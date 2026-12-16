@@ -1,0 +1,13 @@
+---
+description: Plan application work from the README and the enabled Framework modules
+alwaysApply: true
+---
+
+# Plan with the framework
+
+Read `README.md` and `framework.config.json` before designing or implementing application behaviour.
+
+- Use a module only when the config marks it on.
+- Leave a module unused when the config marks it off.
+- Do not plan work around a catalogue idea that App-Framework has not implemented.
+- Keep product behaviour in this application.

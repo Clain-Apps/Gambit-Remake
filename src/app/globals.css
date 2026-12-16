@@ -1,0 +1,72 @@
+@import "@app-framework/ui/styles.css";
+
+.skip-link {
+  position: absolute;
+  left: var(--af-space-4);
+  top: var(--af-space-4);
+  transform: translateY(-160%);
+  padding: var(--af-space-2) var(--af-space-3);
+  background: var(--af-color-panel);
+  color: var(--af-color-text);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.demo-header,
+.demo-main,
+.demo-footer {
+  width: min(100% - 2rem, var(--af-measure-max));
+  margin-inline: auto;
+}
+
+.demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--af-space-3);
+  padding-top: var(--af-space-5);
+}
+
+.demo-kicker {
+  margin: 0;
+  color: var(--af-color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.demo-main {
+  padding-block: var(--af-space-5) var(--af-space-6);
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--af-space-3);
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--af-space-3);
+}
+
+.demo-footer {
+  padding-bottom: var(--af-space-5);
+  color: var(--af-color-text-muted);
+}
+
+@media (max-width: 40rem) {
+  .demo-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-top: var(--af-space-4);
+  }
+
+  .demo-grid {
+    grid-template-columns: 1fr;
+  }
+}

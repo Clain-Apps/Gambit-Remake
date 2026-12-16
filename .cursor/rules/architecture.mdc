@@ -1,0 +1,15 @@
+---
+description: Architectural boundaries for an app started from App-Template
+alwaysApply: true
+---
+
+# Architecture
+
+This is a Next.js application. App-Framework owns reusable packages, shared Cursor standards, and the deploy workflow.
+
+- Read `README.md` and `framework.config.json` before adding behaviour.
+- Put pages and server routes in `src/app`. Put shared application code in `src`.
+- Use a Framework module only when `framework.config.json` marks it on and the package or workflow is installed.
+- Do not copy Framework source, and do not add deploy settings.
+- Leave `.cursor/rules/framework` unchanged. Product rules belong beside that folder.
+- If a second application needs the same behaviour, propose it in App-Framework.

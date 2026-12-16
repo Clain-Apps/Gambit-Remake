@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "app-config": true,
+    "cursor-standards": true,
+    "deploy": true,
+    "dev-tools": false,
+    "ui": true
+  },
+  "workflowRef": "main"
+}

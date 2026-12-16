@@ -1,0 +1,18 @@
+# managed-by: @app-framework/dev-tools deploy
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+    uses: Clain-Apps/App-Framework/.github/workflows/deploy.yml@main
+    secrets:
+      VPS_SSH_KEY: "${{ secrets.VPS_SSH_KEY }}"
