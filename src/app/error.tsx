@@ -8,7 +8,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main id="main" className="demo-main">
+    <main id="main" className="page-main">
       <af-heading level="1">Something went wrong</af-heading>
       <p>This page could not be displayed.</p>
       {error.digest ? <p>Reference: {error.digest}</p> : null}

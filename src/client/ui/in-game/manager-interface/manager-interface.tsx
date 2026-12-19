@@ -1,16 +1,16 @@
-import type { GameState } from "@/shared-types/game/game-state";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./manager-interface.module.scss";
 
 export function ManagerInterface({
-  gameState,
+  gameView,
   playerId,
   onSetReady,
 }: {
-  gameState: GameState;
+  gameView: PlayerGameView;
   playerId: string;
   onSetReady(isReady: boolean): void;
 }) {
-  const { players, fighters, employees, weekFighters, managerOptionsSecondsRemaining } = gameState;
+  const { players, fighters, employees, weekFighters, managerOptionsSecondsRemaining } = gameView;
 
   return (
     <af-panel>

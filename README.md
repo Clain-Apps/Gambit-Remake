@@ -1,49 +1,43 @@
-# App-Template
+# Gambit
 
-Starting point for a new Next.js application. The first page is a demo of the App Framework interface elements and styles. Replace that demo with the application you want to build. Next.js covers pages, server routes, and backend work in one app. Do not rebuild the shared framework or the deploy pipeline.
+A multiplayer game about managing fighters, placing bets, and outwitting rival managers. This is a remake; the original game is described in [docs/original-game](docs/original-game/README.md).
 
-## Start a new app
+The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, with placeholders standing in for fights, news and player actions.
 
-1. On GitHub, use **Use this template**.
-2. Make the new repository public. Deploy needs the organisation secret `VPS_SSH_KEY`, and that secret is currently available to public repositories.
-3. Rename `name` in `package.json` to the repository name.
-4. Push to `main`. The app is served at `https://<repository-name>.clain.au`.
+It is a Next.js application started from App-Template. Do not rebuild the shared framework or the deploy pipeline.
 
-## What this starter already has
+## How the code is organised
 
-- Next.js App Router in `src/app`
-- A demo landing page that shows `af-theme`, `af-heading`, `af-panel`, buttons, and forms
-- Application configuration in `src/configuration.ts`
-- Shared deploy caller in `.github/workflows/deploy.yml`
-- Shared Cursor rules in `.cursor/rules/framework`
+| Path                               | Holds                                                        |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `src/app`                          | Thin Next.js pages and layouts                               |
+| `src/client/ui`                    | Screens: landing page, pre-game lobby, in game               |
+| `src/client/server-communications` | The browser's connection to the server                       |
+| `src/server/client-communications` | Player connections, payload validation, lobby, running games |
+| `src/server/game`                  | Game rules. `game.ts` is the only file used from outside it  |
+| `src/shared-types`                 | Types used by both the client and the server                 |
+
+Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%20Separation%20of%20Concerns.md) before adding a module. ESLint enforces the import boundaries it describes.
+
+## Framework modules
 
 `framework.config.json` is the list of Framework modules. `true` means this app uses that module. `false` means it does not.
 
-| Module             | This starter | Purpose                   |
-| ------------------ | ------------ | ------------------------- |
-| `app-config`       | on           | Typed environment values  |
-| `cursor-standards` | on           | Shared Cursor rules       |
-| `deploy`           | on           | Shared deploy workflow    |
-| `dev-tools`        | off          | Framework CLI             |
-| `realtime`         | on           | Socket.IO connections     |
-| `ui`               | on           | Shared interface elements |
+| Module             | This app | Purpose                   |
+| ------------------ | -------- | ------------------------- |
+| `app-config`       | on       | Typed environment values  |
+| `cursor-standards` | on       | Shared Cursor rules       |
+| `deploy`           | on       | Shared deploy workflow    |
+| `dev-tools`        | off      | Framework CLI             |
+| `realtime`         | on       | Socket.IO connections     |
+| `ui`               | on       | Shared interface elements |
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
-
-## Where to put new work
-
-| Path                    | Put this here                         |
-| ----------------------- | ------------------------------------- |
-| `src/app`               | Pages, layouts, and server routes     |
-| `src`                   | Application code used by those routes |
-| `.cursor/rules`         | Rules for this product only           |
-| `framework.config.json` | Which Framework modules are on        |
 
 Leave `.cursor/rules/framework` and `.github/workflows/deploy.yml` unchanged.
 
 ## Do
 
-- Start every new app from this template.
 - Keep generic solutions in [App-Framework](https://github.com/Clain-Apps/App-Framework).
 - Turn a Framework module on in `framework.config.json`, then install its GitHub Release file.
 - Use Next.js for frontend and backend work in this app.
@@ -65,4 +59,4 @@ pnpm dev
 pnpm check
 ```
 
-The page title comes from `APP_NAME` in `.env`. See `.env.example`. The deployed starter is `https://app-template.clain.au`.
+The page title comes from `APP_NAME` in `.env`. See `.env.example`.

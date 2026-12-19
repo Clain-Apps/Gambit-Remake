@@ -4,10 +4,10 @@ import type {
   LobbyClientEvents,
   LobbyServerEvents,
 } from "@/shared-types/communications/lobby-events";
-import type { GameState } from "@/shared-types/game/game-state";
-import type { ActiveGames } from "./active-games/active-games";
-import { readChatMessage, readGameId, readLobbyPlayer, readReadyFlag } from "./lobby-payloads";
-import type { LobbyHost } from "./lobby/lobby-host";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import type { ActiveGames } from "./active-games";
+import { readChatMessage, readGameId, readPlayer, readReadyFlag } from "./incoming-payloads";
+import type { LobbyHost } from "./lobby-host";
 
 export function createPlayerConnectionHandler(
   lobbyHost: LobbyHost,
@@ -17,7 +17,7 @@ export function createPlayerConnectionHandler(
   LobbyServerEvents & GameServerEvents
 > {
   return function handlePlayerConnection(socket, server) {
-    const player = readLobbyPlayer(socket.handshake.auth);
+    const player = readPlayer(socket.handshake.auth);
     if (player === undefined) {
       socket.disconnect(true);
       return;
@@ -27,17 +27,16 @@ export function createPlayerConnectionHandler(
       server.emit("lobbyStateUpdated", lobbyHost.readLobbyState());
     }
 
-    function broadcastGameState(gameState: GameState): void {
-      const playerRooms = gameState.players.map(({ id }) => playerRoom(id));
-      server.to(playerRooms).emit("gameStateUpdated", gameState);
+    function sendGameView(playerId: string, gameView: PlayerGameView): void {
+      server.to(playerRoom(playerId)).emit("gameViewUpdated", gameView);
     }
 
     // Each player has a room, so a game reaches them again after they reconnect.
     void socket.join(playerRoom(player.id));
     lobbyHost.connectPlayer(player);
     broadcastLobbyState();
-    const currentGameState = activeGames.findGameState(player.id);
-    if (currentGameState !== undefined) socket.emit("gameStateUpdated", currentGameState);
+    const currentGameView = activeGames.findGameView(player.id);
+    if (currentGameView !== undefined) socket.emit("gameViewUpdated", currentGameView);
 
     socket.on("createGame", () => {
       lobbyHost.createGame(player.id);
@@ -60,7 +59,7 @@ export function createPlayerConnectionHandler(
       const game = lobbyHost.startGame(player.id);
       if (game === undefined) return;
       broadcastLobbyState();
-      void activeGames.startGame(game, broadcastGameState);
+      void activeGames.startGame(game, sendGameView);
     });
 
     socket.on("setReady", (value) => {

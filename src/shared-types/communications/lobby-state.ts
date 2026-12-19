@@ -1,12 +1,9 @@
-export type LobbyPlayer = {
-  id: string;
-  name: string;
-};
+import type { Player } from "../player";
 
 export type GameBeingCreated = {
   id: string;
-  creator: LobbyPlayer;
-  players: LobbyPlayer[];
+  creator: Player;
+  players: Player[];
 };
 
 export type ChatMessage = {
@@ -16,7 +13,7 @@ export type ChatMessage = {
 };
 
 export type LobbyState = {
-  onlinePlayers: LobbyPlayer[];
+  onlinePlayers: Player[];
   gamesBeingCreated: GameBeingCreated[];
   globalChat: ChatMessage[];
 };

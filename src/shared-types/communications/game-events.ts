@@ -1,4 +1,4 @@
-import type { GameState } from "../game/game-state";
+import type { PlayerGameView } from "../game/player-game-view";
 
 export type GameClientEvents = {
   setReady: (isReady: boolean) => void;
@@ -6,5 +6,5 @@ export type GameClientEvents = {
 };
 
 export type GameServerEvents = {
-  gameStateUpdated: (gameState: GameState) => void;
+  gameViewUpdated: (gameView: PlayerGameView) => void;
 };

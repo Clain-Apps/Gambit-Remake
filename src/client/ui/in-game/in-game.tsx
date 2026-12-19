@@ -1,12 +1,12 @@
-import type { GameState } from "@/shared-types/game/game-state";
-import { FightArena } from "./fight-arena/fight-arena";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { FightArena } from "./fight-arena";
 import styles from "./in-game.module.scss";
-import { LastWeekReport } from "./manager-interface/last-week-report/last-week-report";
+import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
-import { PreFightNews } from "./pre-fight-news/pre-fight-news";
+import { PreFightNews } from "./pre-fight-news";
 
 type InGameProperties = {
-  gameState: GameState;
+  gameView: PlayerGameView;
   playerId: string;
   onSetReady(isReady: boolean): void;
   onStopGame(): void;
@@ -14,19 +14,19 @@ type InGameProperties = {
 };
 
 export function InGame({
-  gameState,
+  gameView,
   playerId,
   onSetReady,
   onStopGame,
   onReturnToLobby,
 }: InGameProperties) {
-  const isGameOver = gameState.weekStage === "game-over";
+  const isGameOver = gameView.weekStage === "game-over";
 
   return (
     <section className={styles.inGame}>
       <div className={styles.weekHeader}>
-        <af-heading level="1">Week {gameState.weekNumber}</af-heading>
-        {gameState.hostId === playerId && !isGameOver && (
+        <af-heading level="1">Week {gameView.weekNumber}</af-heading>
+        {gameView.isHost && !isGameOver && (
           <button type="button" onClick={onStopGame}>
             Stop game
           </button>
@@ -40,26 +40,26 @@ export function InGame({
           </button>
         </af-panel>
       ) : (
-        <CurrentStage gameState={gameState} playerId={playerId} onSetReady={onSetReady} />
+        <CurrentStage gameView={gameView} playerId={playerId} onSetReady={onSetReady} />
       )}
     </section>
   );
 }
 
 function CurrentStage({
-  gameState,
+  gameView,
   playerId,
   onSetReady,
-}: Pick<InGameProperties, "gameState" | "playerId" | "onSetReady">) {
-  const latestFight = gameState.pastFights.at(-1);
+}: Pick<InGameProperties, "gameView" | "playerId" | "onSetReady">) {
+  const latestFight = gameView.pastFights.at(-1);
 
-  switch (gameState.weekStage) {
+  switch (gameView.weekStage) {
     case "last-week-report":
       return latestFight && <LastWeekReport lastWeekFight={latestFight} />;
     case "manager-options":
-      return <ManagerInterface gameState={gameState} playerId={playerId} onSetReady={onSetReady} />;
+      return <ManagerInterface gameView={gameView} playerId={playerId} onSetReady={onSetReady} />;
     case "pre-fight-news":
-      return <PreFightNews preFightNews={gameState.preFightNews} />;
+      return <PreFightNews preFightNews={gameView.preFightNews} />;
     case "fight-day":
       return latestFight && <FightArena fight={latestFight} />;
     default:

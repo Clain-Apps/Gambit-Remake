@@ -1,9 +1,9 @@
-import type { LobbyPlayer } from "@/shared-types/communications/lobby-state";
-import type { GameState } from "@/shared-types/game/game-state";
-import { createEmployee } from "../employee/create-employee";
-import { createFighter } from "../fighter/create-fighter";
-import { gameSettings } from "../game-settings/game-settings";
-import { shuffle } from "../shuffle/shuffle";
+import type { Player } from "@/shared-types/player";
+import type { GameState } from "../game-state";
+import { createEmployee } from "./create-employee";
+import { createFighter } from "./create-fighter";
+import { gameSettings } from "../game-settings";
+import { shuffle } from "../shuffle";
 
 // Placeholder names. There must be at least as many as fighters and employees combined.
 const placeholderNames = [
@@ -29,8 +29,8 @@ const placeholderNames = [
   "Tobias",
 ];
 
-export function setUpGame(hostId: string, players: LobbyPlayer[]): GameState {
-  const { fighterCount, employeeCount, managerOptionsSeconds } = gameSettings;
+export function setUpGame(hostId: string, players: Player[]): GameState {
+  const { fighterCount, employeeCount } = gameSettings;
   const names = shuffle(placeholderNames);
 
   return {
@@ -43,7 +43,7 @@ export function setUpGame(hostId: string, players: LobbyPlayer[]): GameState {
     weekNumber: 0,
     weekStage: "new-week-setup",
     weekFighters: [],
-    managerOptionsSecondsRemaining: managerOptionsSeconds,
+    managerOptionsSecondsRemaining: 0,
     // Placeholder: nothing writes news yet, so the pre-fight news stage is skipped.
     preFightNews: [],
   };

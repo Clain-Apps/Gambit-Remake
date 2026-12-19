@@ -1,6 +1,6 @@
-import { LandingPage } from "@/client/ui/landing-page/landing-page";
+import { Gambit } from "@/client/ui/gambit";
 import type { Metadata } from "next";
-import { loadAppConfig } from "../configuration";
+import { loadAppConfig } from "@/configuration";
 import { ThemeSwitch } from "./theme-switch";
 
 export function generateMetadata(): Metadata {
@@ -22,7 +22,7 @@ export default function HomePage() {
         <ThemeSwitch />
       </header>
       <main id="main" className="page-main">
-        <LandingPage />
+        <Gambit />
       </main>
     </>
   );

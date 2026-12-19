@@ -6,15 +6,16 @@ import type {
   LobbyHandshake,
   LobbyServerEvents,
 } from "@/shared-types/communications/lobby-events";
-import type { LobbyPlayer, LobbyState } from "@/shared-types/communications/lobby-state";
-import type { GameState } from "@/shared-types/game/game-state";
+import type { LobbyState } from "@/shared-types/communications/lobby-state";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import type { Player } from "@/shared-types/player";
 
 export type ConnectionStatus = "connecting" | "connected" | "disconnected";
 
 export type ServerConnection = {
   connectionStatus: ConnectionStatus;
   lobbyState: LobbyState | undefined;
-  gameState: GameState | undefined;
+  gameView: PlayerGameView | undefined;
   createGame(): void;
   joinGame(gameId: string): void;
   leaveGame(): void;
@@ -30,11 +31,11 @@ type ServerSocket = RealtimeClientSocket<
   LobbyClientEvents & GameClientEvents
 >;
 
-export function useServerConnection(player: LobbyPlayer): ServerConnection {
+export function useServerConnection(player: Player): ServerConnection {
   const socketReference = useRef<ServerSocket | undefined>(undefined);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("connecting");
   const [lobbyState, setLobbyState] = useState<LobbyState>();
-  const [gameState, setGameState] = useState<GameState>();
+  const [gameView, setGameView] = useState<PlayerGameView>();
 
   useEffect(() => {
     const handshake: LobbyHandshake = { playerId: player.id, playerName: player.name };
@@ -44,11 +45,11 @@ export function useServerConnection(player: LobbyPlayer): ServerConnection {
     socket.on("connect", () => {
       setConnectionStatus("connected");
       // The server sends the game again if it is still running.
-      setGameState(undefined);
+      setGameView(undefined);
     });
     socket.on("disconnect", () => setConnectionStatus("disconnected"));
     socket.on("lobbyStateUpdated", setLobbyState);
-    socket.on("gameStateUpdated", setGameState);
+    socket.on("gameViewUpdated", setGameView);
 
     return () => {
       socket.disconnect();
@@ -59,7 +60,7 @@ export function useServerConnection(player: LobbyPlayer): ServerConnection {
   return {
     connectionStatus,
     lobbyState,
-    gameState,
+    gameView,
     createGame() {
       socketReference.current?.emit("createGame");
     },
@@ -79,7 +80,7 @@ export function useServerConnection(player: LobbyPlayer): ServerConnection {
       socketReference.current?.emit("stopGame");
     },
     returnToLobby() {
-      setGameState(undefined);
+      setGameView(undefined);
     },
     sendGlobalChatMessage(message) {
       socketReference.current?.emit("sendGlobalChatMessage", message);

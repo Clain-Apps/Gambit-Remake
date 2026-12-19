@@ -4,8 +4,8 @@ import { RegisterAppElements } from "./register-app-elements";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  description: "A demo of the App Framework interface elements.",
-  title: "Application",
+  description: "Manage fighters, place bets, and outwit rival managers.",
+  title: "Gambit",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

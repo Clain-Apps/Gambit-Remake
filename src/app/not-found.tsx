@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main id="main" className="demo-main">
+    <main id="main" className="page-main">
       <af-heading level="1">Page not found</af-heading>
       <p>That page is not part of this application.</p>
       <p>

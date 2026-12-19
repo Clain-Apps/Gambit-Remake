@@ -69,14 +69,14 @@ Target folders come from [Repo Organisation & Separation of Concerns](../Repo%20
 | Old                                                                   | Remake                                               |
 | --------------------------------------------------------------------- | ---------------------------------------------------- |
 | `game-host/`, `connection-manager.ts`, `player.ts`                    | `server/client-communications/`                      |
-| `game-configuration.ts`                                               | `server/game/game-settings/`                         |
+| `game-configuration.ts`                                               | `server/game/game-settings.ts`                       |
 | `game-setup.ts` (creation)                                            | `server/game/game-setup/`                            |
-| `new-week-setup.ts`                                                   | `week-loop-controller/1-new-week-setup/`             |
-| `manager-options-stage.ts`                                            | `week-loop-controller/2-manager-options-stage/`      |
-| `ability-processor.ts` (end of stage execution)                       | `week-loop-controller/3-process-player-actions/`     |
-| `pre-fight-news-stage.ts`                                             | `week-loop-controller/4-pre-fight-news-stage/`       |
-| `fight-day-stage.ts` (running the fight)                              | `week-loop-controller/5-fight-day-stage/`            |
-| `fight-day-stage.ts` (`processManagerBets`), `end-of-week-updates.ts` | `week-loop-controller/6-end-of-week-updates/`        |
+| `new-week-setup.ts`                                                   | `week-loop/set-up-new-week.ts`                       |
+| `manager-options-stage.ts`                                            | `week-loop/run-manager-options-stage.ts`             |
+| `ability-processor.ts` (end of stage execution)                       | `week-loop/` (process player actions, not built)     |
+| `pre-fight-news-stage.ts`                                             | `week-loop/run-pre-fight-news-stage.ts`              |
+| `fight-day-stage.ts` (running the fight)                              | `week-loop/run-fight-day-stage.ts`                   |
+| `fight-day-stage.ts` (`processManagerBets`), `end-of-week-updates.ts` | `week-loop/` (end of week updates, not built)        |
 | `abilities-general/`                                                  | `server/game/manager-and-employee-abilities/`        |
 | `stats.ts`, `fighter-state.ts`                                        | `server/game/fighter-stats/`                         |
 | `octagon.ts`, edge parts of `proximity.ts`                            | `fight/collision-detection-and-physical-boundaries/` |

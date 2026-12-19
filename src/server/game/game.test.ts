@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from "vitest";
+import { createGame } from "./game";
+
+const alice = { id: "alice-id", name: "Alice" };
+const bob = { id: "bob-id", name: "Bob" };
+
+describe("game", () => {
+  it("sends each player their own view", async () => {
+    const sendGameView = vi.fn();
+    const game = createGame(alice.id, [alice, bob], sendGameView);
+    game.stop(alice.id);
+    await game.runUntilGameOver();
+
+    expect(sendGameView).toHaveBeenCalledWith(alice.id, expect.objectContaining({ isHost: true }));
+    expect(sendGameView).toHaveBeenCalledWith(bob.id, expect.objectContaining({ isHost: false }));
+  });
+
+  it("only lets players ready up during the manager options stage", async () => {
+    const game = createGame(alice.id, [alice, bob], vi.fn());
+    game.setReady(bob.id, true);
+    expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
+
+    const gameOver = game.runUntilGameOver();
+    await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
+    game.setReady(bob.id, true);
+    expect(game.readGameView(bob.id).players[1].isReady).toBe(true);
+
+    game.stop(alice.id);
+    await gameOver;
+  });
+
+  it("lets only the host stop the game", async () => {
+    const sendGameView = vi.fn();
+    const game = createGame(alice.id, [alice, bob], sendGameView);
+    const gameOver = game.runUntilGameOver();
+
+    game.stop(bob.id);
+    // A wrongly accepted stop would end the game well before this short pause is over.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(game.readGameView(bob.id).weekStage).toBe("manager-options");
+
+    game.stop(alice.id);
+    await gameOver;
+    expect(sendGameView).toHaveBeenLastCalledWith(
+      bob.id,
+      expect.objectContaining({ weekStage: "game-over" }),
+    );
+  });
+});
