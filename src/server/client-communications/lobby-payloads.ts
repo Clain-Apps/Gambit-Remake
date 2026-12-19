@@ -27,3 +27,7 @@ export function readGameId(value: unknown): string | undefined {
 export function readChatMessage(value: unknown): string | undefined {
   return readTrimmedText(value, chatMessageMaximumLength);
 }
+
+export function readReadyFlag(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
+}

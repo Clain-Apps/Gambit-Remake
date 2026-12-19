@@ -7,6 +7,7 @@ type GamesBeingCreatedProperties = {
   onCreateGame(): void;
   onJoinGame(gameId: string): void;
   onLeaveGame(): void;
+  onStartGame(): void;
 };
 
 export function GamesBeingCreated({
@@ -15,6 +16,7 @@ export function GamesBeingCreated({
   onCreateGame,
   onJoinGame,
   onLeaveGame,
+  onStartGame,
 }: GamesBeingCreatedProperties) {
   const joinedGame = gamesBeingCreated.find((game) =>
     game.players.some((player) => player.id === playerId),
@@ -29,7 +31,12 @@ export function GamesBeingCreated({
           Create game
         </button>
       ) : (
-        <JoinedGame game={joinedGame} playerId={playerId} onLeaveGame={onLeaveGame} />
+        <JoinedGame
+          game={joinedGame}
+          playerId={playerId}
+          onLeaveGame={onLeaveGame}
+          onStartGame={onStartGame}
+        />
       )}
 
       {gamesBeingCreated.length === 0 ? (
@@ -61,10 +68,12 @@ function JoinedGame({
   game,
   playerId,
   onLeaveGame,
+  onStartGame,
 }: {
   game: GameBeingCreated;
   playerId: string;
   onLeaveGame(): void;
+  onStartGame(): void;
 }) {
   const isCreator = game.creator.id === playerId;
 
@@ -79,6 +88,11 @@ function JoinedGame({
           </li>
         ))}
       </ul>
+      {isCreator && (
+        <button type="button" data-emphasis="primary" onClick={onStartGame}>
+          Start game
+        </button>
+      )}
       <button type="button" onClick={onLeaveGame}>
         {isCreator ? "Cancel game" : "Leave game"}
       </button>

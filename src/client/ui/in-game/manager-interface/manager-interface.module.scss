@@ -1,0 +1,17 @@
+.readyList {
+  display: grid;
+  gap: var(--af-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readyLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-2);
+
+  input {
+    width: auto;
+  }
+}

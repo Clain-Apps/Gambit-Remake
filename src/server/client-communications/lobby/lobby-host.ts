@@ -13,6 +13,7 @@ export type LobbyHost = {
   createGame(playerId: string): void;
   joinGame(playerId: string, gameId: string): void;
   leaveGame(playerId: string): void;
+  startGame(playerId: string): GameBeingCreated | undefined;
   addGlobalChatMessage(playerId: string, message: string): void;
   readLobbyState(): LobbyState;
 };
@@ -86,6 +87,14 @@ export function createLobbyHost(): LobbyHost {
     );
   }
 
+  // Only the creator can start their game. It leaves the lobby and is returned to be played.
+  function startGame(playerId: string): GameBeingCreated | undefined {
+    const game = findGameWithPlayer(playerId);
+    if (game?.creator.id !== playerId) return undefined;
+    gamesBeingCreated = gamesBeingCreated.filter((otherGame) => otherGame.id !== game.id);
+    return game;
+  }
+
   function addGlobalChatMessage(playerId: string, message: string): void {
     const player = connectedPlayers.get(playerId)?.player;
     if (player === undefined) return;
@@ -109,6 +118,7 @@ export function createLobbyHost(): LobbyHost {
     createGame,
     joinGame,
     leaveGame,
+    startGame,
     addGlobalChatMessage,
     readLobbyState,
   };

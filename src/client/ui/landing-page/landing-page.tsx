@@ -2,13 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import type { LobbyPlayer } from "@/shared-types/communications/lobby-state";
-import { PreGameLobby } from "./pre-game-lobby/pre-game-lobby";
+import { ConnectedPlayer } from "../connected-player";
 import styles from "./landing-page.module.scss";
 
 export function LandingPage() {
   const [player, setPlayer] = useState<LobbyPlayer>();
 
-  if (player !== undefined) return <PreGameLobby player={player} />;
+  if (player !== undefined) return <ConnectedPlayer player={player} />;
 
   function enterLobby(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();

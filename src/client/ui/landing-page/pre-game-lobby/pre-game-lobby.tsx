@@ -1,24 +1,35 @@
-"use client";
-
-import {
-  useLobbyConnection,
-  type LobbyConnectionStatus,
-} from "@/client/server-communications/use-lobby-connection";
+import type {
+  ConnectionStatus,
+  ServerConnection,
+} from "@/client/server-communications/use-server-connection";
 import type { LobbyPlayer } from "@/shared-types/communications/lobby-state";
 import { GamesBeingCreated } from "./games-being-created";
 import { GlobalChat } from "./global-chat";
 import { OnlinePlayers } from "./online-players";
 import styles from "./pre-game-lobby.module.scss";
 
-const connectionStatusLabels: Record<LobbyConnectionStatus, string> = {
+const connectionStatusLabels: Record<ConnectionStatus, string> = {
   connecting: "Connecting",
   connected: "Connected",
   disconnected: "Disconnected, reconnecting",
 };
 
-export function PreGameLobby({ player }: { player: LobbyPlayer }) {
-  const { connectionStatus, lobbyState, createGame, joinGame, leaveGame, sendGlobalChatMessage } =
-    useLobbyConnection(player);
+export function PreGameLobby({
+  player,
+  serverConnection,
+}: {
+  player: LobbyPlayer;
+  serverConnection: ServerConnection;
+}) {
+  const {
+    connectionStatus,
+    lobbyState,
+    createGame,
+    joinGame,
+    leaveGame,
+    startGame,
+    sendGlobalChatMessage,
+  } = serverConnection;
 
   return (
     <section className={styles.preGameLobby}>
@@ -39,6 +50,7 @@ export function PreGameLobby({ player }: { player: LobbyPlayer }) {
             onCreateGame={createGame}
             onJoinGame={joinGame}
             onLeaveGame={leaveGame}
+            onStartGame={startGame}
           />
           <OnlinePlayers onlinePlayers={lobbyState.onlinePlayers} playerId={player.id} />
           <GlobalChat globalChat={lobbyState.globalChat} onSendMessage={sendGlobalChatMessage} />

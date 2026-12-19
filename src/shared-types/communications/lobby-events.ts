@@ -9,6 +9,7 @@ export type LobbyClientEvents = {
   createGame: () => void;
   joinGame: (gameId: string) => void;
   leaveGame: () => void;
+  startGame: () => void;
   sendGlobalChatMessage: (message: string) => void;
 };
 

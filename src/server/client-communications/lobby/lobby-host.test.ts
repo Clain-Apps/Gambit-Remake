@@ -61,6 +61,21 @@ describe("lobby host", () => {
     ]);
   });
 
+  it("lets only the creator start a game, which takes it out of the lobby", () => {
+    const lobbyHost = createLobbyHostWithAliceAndBob();
+    lobbyHost.createGame(alice.id);
+    const [game] = lobbyHost.readLobbyState().gamesBeingCreated;
+    lobbyHost.joinGame(bob.id, game.id);
+
+    expect(lobbyHost.startGame(bob.id)).toBeUndefined();
+    expect(lobbyHost.startGame(alice.id)).toEqual({
+      id: game.id,
+      creator: alice,
+      players: [alice, bob],
+    });
+    expect(lobbyHost.readLobbyState().gamesBeingCreated).toEqual([]);
+  });
+
   it("takes a player out of the lobby and their game when their last connection closes", () => {
     const lobbyHost = createLobbyHostWithAliceAndBob();
     lobbyHost.connectPlayer(alice);

@@ -1,0 +1,11 @@
+.inGame {
+  display: grid;
+  gap: var(--af-space-3);
+}
+
+.weekHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--af-space-3);
+}
