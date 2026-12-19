@@ -1,0 +1,79 @@
+.lobbyHeader {
+  margin-bottom: var(--af-space-4);
+}
+
+.connectionStatus {
+  margin: 0;
+  color: var(--af-color-text-muted);
+
+  &[data-status="disconnected"] {
+    color: var(--af-color-danger);
+  }
+}
+
+.lobbyColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: var(--af-space-3);
+  align-items: start;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gamesBeingCreated {
+  display: grid;
+  gap: var(--af-space-3);
+}
+
+.globalChat {
+  grid-column: 1 / -1;
+}
+
+.lobbyList {
+  display: grid;
+  gap: var(--af-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gameListItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--af-space-3);
+  padding-block: var(--af-space-2);
+  border-top: 1px solid var(--af-color-border);
+}
+
+.playerCount {
+  display: block;
+  color: var(--af-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.emptyMessage {
+  color: var(--af-color-text-muted);
+}
+
+.chatMessages {
+  display: grid;
+  gap: var(--af-space-1);
+  height: 14rem;
+  margin: 0 0 var(--af-space-3);
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  align-content: start;
+}
+
+.chatForm {
+  display: flex;
+  gap: var(--af-space-2);
+
+  input {
+    flex: 1;
+  }
+}

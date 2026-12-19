@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "realtime-server dev",
     "framework": "framework",
     "framework:setup": "framework-setup",
     "framework:check": "framework-check",
@@ -18,12 +18,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "build": "next build",
-    "start": "next start",
+    "start": "realtime-server start",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
     "prepare": "husky"
   },
   "dependencies": {
     "@app-framework/app-config": "https://github.com/Clain-Apps/App-Framework/releases/download/app-config-v0.1.0/app-framework-app-config-0.1.0.tgz",
+    "@app-framework/realtime": "https://github.com/Clain-Apps/App-Framework/releases/download/realtime-v0.1.0/app-framework-realtime-0.1.0.tgz",
     "@app-framework/ui": "https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz",
     "next": "16.5.2",
     "react": "19.3.1",
@@ -39,6 +40,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "prettier": "3.9.10",
+    "sass": "^1.109.0",
     "typescript": "6.0.3",
     "vitest": "5.0.5"
   },

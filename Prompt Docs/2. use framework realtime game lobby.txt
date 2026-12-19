@@ -1,0 +1,11 @@
+* Rather than build out the whole app straight away I'd like to start with proof of concept of using the frame optional modules (In this example the real time module for Websockets)
+* Based on this repo organization documentation F:\Repos\Active Repos\Gambit-Remake\docs\Repo Organisation & Separation of Concerns.md, I want to start with 
+- server client-communications/
+- shared-types/communications/
+- client/server-communications/ 
+- client/ui/landing-page/
+- client/ui/landing-page/pre-game-lobby/
+
+* The most important part is a proof of concept with the app framework, And using its optional real time module. https://github.com/Clain-Apps/App-Framework
+
+* The next most important part is showing the realtime module By building out the pregame lobby UI where a player can create a game and a second player can join the game. There should also be a list of online playersand a global chat. The strategy  should be similar to the existing game where the client send messages to the back end and the back end broadcast the updates to all connected clients. https://github.com/daniel-clain/gambit

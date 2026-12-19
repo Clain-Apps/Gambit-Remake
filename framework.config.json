@@ -4,6 +4,7 @@
     "cursor-standards": true,
     "deploy": true,
     "dev-tools": false,
+    "realtime": true,
     "ui": true
   },
   "workflowRef": "main"

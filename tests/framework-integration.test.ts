@@ -59,6 +59,7 @@ describe("Framework integration files", () => {
         "cursor-standards": true,
         deploy: true,
         "dev-tools": false,
+        realtime: true,
         ui: true,
       },
       workflowRef: "main",
@@ -72,10 +73,14 @@ describe("Framework integration files", () => {
     expect(packageManifest.dependencies?.["@app-framework/ui"]).toMatch(
       /^https:\/\/github\.com\/Clain-Apps\/App-Framework\/releases\/download\/ui-v[0-9.]+\/app-framework-ui-[0-9.]+\.tgz$/,
     );
+    expect(packageManifest.dependencies?.["@app-framework/realtime"]).toMatch(
+      /^https:\/\/github\.com\/Clain-Apps\/App-Framework\/releases\/download\/realtime-v[0-9.]+\/app-framework-realtime-[0-9.]+\.tgz$/,
+    );
   });
 
-  it("runs as a Next.js server so pages and backend routes can both exist", () => {
-    expect(packageManifest.scripts?.start).toBe("next start");
+  it("runs as a Next.js server with realtime connections on the same port", () => {
+    expect(packageManifest.scripts?.dev).toBe("realtime-server dev");
+    expect(packageManifest.scripts?.start).toBe("realtime-server start");
     expect(readFileSync(path.join(repoRoot, "next.config.ts"), "utf8")).not.toContain(
       'output: "export"',
     );

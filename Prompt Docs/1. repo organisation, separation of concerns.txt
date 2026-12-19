@@ -1,0 +1,51 @@
+I want to make sure the repo organization of this app is clean and human readable and I want to break it down into well named separation of concerns. 
+* this breakdown is to give you an idea of what im thinking, but id like you to go over the existing repo and help me improve this list to a more complete more logical break down of separation of concerns https://github.com/daniel-clain/gambit:
+  - ui
+    ~ landing page
+      - set your name modal
+      - pre game lobby
+    ~ in game
+      - manager interface
+        ~ offer contract
+        ~ empolyee options
+        ~ fighter info
+        ~ loan shark
+        ~ manager info
+        ~ win conditions
+        ~ last week report
+      - pre fight news
+      - fight arena
+        ~ fighters
+        ~ bets
+        ~ fighter stats
+        ~ prize money
+      - win conditions
+        ~ final showdown tournament
+        ~ end game cinematics
+      - post game stats
+  - game
+    ~ game setup
+      - generate random fighters and employees
+    ~ week loop controller
+      - determine week fighters
+      - process player actions
+      - process winnings and expenses
+      - check for win conditions
+      - apply figher modifiers
+      - manage employee and fighter contracts
+      - reset modifiers
+    ~ server client communications
+      - incomming player actions
+      - broadcast updates
+      - handle disconnected player
+      - syncronise fight start time
+    ~ manager and employee abilities
+    ~ figher stats
+    ~ fight 
+      - fighting ai
+        ~ spatial awareness
+        ~ anti stuck
+      - collision detections and physical boundaries
+      - weightings and probabilities
+      - action interupts
+      - schedule generation

@@ -25,6 +25,7 @@ Starting point for a new Next.js application. The first page is a demo of the Ap
 | `cursor-standards` | on           | Shared Cursor rules       |
 | `deploy`           | on           | Shared deploy workflow    |
 | `dev-tools`        | off          | Framework CLI             |
+| `realtime`         | on           | Socket.IO connections     |
 | `ui`               | on           | Shared interface elements |
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
