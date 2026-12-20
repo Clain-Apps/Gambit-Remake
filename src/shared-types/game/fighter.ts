@@ -1,5 +1,43 @@
-// Placeholder shape: stats, contracts and modifiers come later.
-export type Fighter = {
+import type { Contract, RequestedContract } from "./contract";
+
+// The part of a fighter that is public.
+export type FighterIdentity = {
   id: string;
   name: string;
+};
+
+// Something a manager learned, and the week they learned it. It may have changed since.
+export type KnownFact<Value> = {
+  value: Value;
+  observedInWeek: number;
+};
+
+export type FighterFactValues = {
+  strength: number;
+  fitness: number;
+  intelligence: number;
+  aggression: number;
+  numberOfFights: number;
+  numberOfWins: number;
+  publicity: number;
+  // Null when the fighter was found to have no manager.
+  managerName: string | null;
+};
+
+export type FighterFactName = keyof FighterFactValues;
+
+// A missing fact is unknown.
+export type FighterFacts = {
+  [FactName in FighterFactName]?: KnownFact<FighterFactValues[FactName]>;
+};
+
+// What one manager knows about one fighter.
+export type FighterRecord = FighterIdentity & {
+  isYours: boolean;
+  isDead: boolean;
+  facts: FighterFacts;
+  // Only ever filled in for your own fighters.
+  contract: Contract | null;
+  // Filled in while the fighter is looking for a contract.
+  requestedContract: RequestedContract | null;
 };

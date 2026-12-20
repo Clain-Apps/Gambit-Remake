@@ -1,0 +1,96 @@
+import { tournamentFighterCount } from "@/shared-game-rules/ability-definitions";
+import type { FighterRecord } from "@/shared-types/game/fighter";
+import type { ManagerOffice } from "@/shared-types/game/manager-office";
+import type { Order } from "@/shared-types/game/order";
+import { readAllFighterFacts } from "./fighter-knowledge";
+import { findFighter, findManager, listFightersOfManager } from "./find-in-game";
+import { gameSettings } from "./game-settings";
+import type { Fighter, GameState, Manager, ManagerOrder } from "./game-state";
+
+// One manager's private operation: their own people and money, and only what they have learned about
+// anyone else.
+export function createManagerOffice(gameState: GameState, managerId: string): ManagerOffice {
+  const manager = findManager(gameState, managerId);
+  if (manager === undefined) throw new Error("Only a manager in this game has an office.");
+
+  return {
+    money: manager.money,
+    personalTime: {
+      remaining: manager.actionPoints,
+      capacity: manager.isInJail ? 0 : gameSettings.managerActionPoints,
+    },
+    isInJail: manager.isInJail,
+    furtherWeeksInJail: manager.furtherWeeksInJail,
+    hasGivenUp: manager.hasGivenUp,
+    bet: manager.bet,
+    fighters: createFighterRecords(gameState, manager),
+    employees: manager.employees,
+    jobSeekers: gameState.jobSeekers,
+    rivals: gameState.managers
+      .filter(({ id }) => id !== managerId)
+      .map(({ id, name, hasGivenUp }) => ({
+        id,
+        name,
+        hasGivenUp,
+        facts: manager.rivalFacts.get(id) ?? {},
+      })),
+    evidence: manager.evidence,
+    loan: manager.loan,
+    orders: gameState.orders
+      .filter((order) => order.managerId === managerId)
+      .map(createOrderForManager),
+    activity: manager.activity,
+    hasEnoughFightersForTournament:
+      gameState.fighters.filter((fighter) => fighter.managerId !== null).length >=
+      tournamentFighterCount,
+  };
+}
+
+function createFighterRecords(gameState: GameState, manager: Manager): FighterRecord[] {
+  const ownFighters = listFightersOfManager(gameState, manager.id).map((fighter) => ({
+    id: fighter.id,
+    name: fighter.name,
+    isYours: true,
+    isDead: false,
+    facts: readAllFighterFacts(gameState, fighter),
+    contract: fighter.contract,
+    requestedContract: fighter.requestedContract,
+  }));
+
+  const otherFighters = [...manager.fighterFacts].flatMap(([fighterId, facts]) => {
+    const fighter = findFighter(gameState, fighterId);
+    if (fighter === undefined || fighter.managerId === manager.id) return [];
+    return [
+      {
+        id: fighter.id,
+        name: fighter.name,
+        isYours: false,
+        isDead: fighter.isDead,
+        facts,
+        contract: null,
+        requestedContract: findPublicContractRequest(gameState, fighter),
+      },
+    ];
+  });
+
+  return [...ownFighters, ...otherFighters];
+}
+
+// A rival's fighter may be asking their own manager for a new contract, which stays between them.
+function findPublicContractRequest({ jobSeekers }: GameState, fighter: Fighter) {
+  return jobSeekers.find(({ id }) => id === fighter.id)?.requestedContract ?? null;
+}
+
+function createOrderForManager(order: ManagerOrder): Order {
+  return {
+    id: order.id,
+    abilityName: order.abilityName,
+    performerId: order.performerId,
+    performerName: order.performerName,
+    targetId: order.targetId,
+    targetName: order.targetName,
+    weeklyPay: order.weeklyPay,
+    evidenceIds: order.evidenceIds,
+    isResolved: order.isResolved,
+  };
+}

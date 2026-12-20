@@ -1,39 +1,41 @@
 "use client";
 
-import { useState } from "react";
 import { useServerConnection } from "@/client/server-communications/use-server-connection";
-import type { Player } from "@/shared-types/player";
 import { InGame } from "./in-game/in-game";
 import { LandingPage } from "./landing-page/landing-page";
-import { PreGameLobby } from "./pre-game-lobby/pre-game-lobby";
+import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 
-// Chooses the screen: landing page, then the lobby, then the game.
+// The root of the interface. A connected client is always in one of three states: in a game, without
+// a name yet, or in the matchmaking lobby.
 export function Gambit() {
-  const [player, setPlayer] = useState<Player>();
+  const { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame } =
+    useServerConnection();
 
-  function enterLobby(name: string): void {
-    setPlayer({ id: crypto.randomUUID(), name });
+  if (player === undefined) return <p>Connecting…</p>;
+
+  if (gameView !== null) {
+    return (
+      <InGame
+        gameView={gameView}
+        isConnected={isConnected}
+        onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
+        onSendCommand={sendManagerCommand}
+        onStopGame={() => sendToServer("stopGame")}
+        onReturnToLobby={closeGame}
+      />
+    );
   }
 
-  if (player === undefined) return <LandingPage onEnterLobby={enterLobby} />;
-  return <ConnectedPlayer player={player} />;
-}
-
-function ConnectedPlayer({ player }: { player: Player }) {
-  const serverConnection = useServerConnection(player);
-  const { gameView, setReady, stopGame, returnToLobby } = serverConnection;
-
-  if (gameView === undefined) {
-    return <PreGameLobby player={player} serverConnection={serverConnection} />;
+  if (player === null) {
+    return <LandingPage onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)} />;
   }
 
   return (
-    <InGame
-      gameView={gameView}
-      playerId={player.id}
-      onSetReady={setReady}
-      onStopGame={stopGame}
-      onReturnToLobby={returnToLobby}
+    <MatchmakingLobby
+      player={player}
+      lobbyState={lobbyState}
+      isConnected={isConnected}
+      sendToServer={sendToServer}
     />
   );
 }

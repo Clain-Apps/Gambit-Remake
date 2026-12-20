@@ -1,0 +1,258 @@
+import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
+import {
+  explainWrongKindOfTarget,
+  findPerformer,
+  findTarget,
+  listEveryone,
+  listPerformers,
+  type Performer,
+  type Target,
+} from "./find-people";
+
+// Where a blocked manager can do something about it.
+export type Remedy = "job-seekers" | "loan-shark" | "my-team";
+
+export type Block = { reason: string; remedy?: Remedy };
+
+const numberOfFighterFacts = 8;
+const numberOfRivalFacts = 6;
+export const maximumWeeklyPay = 10_000;
+
+// These functions only look at what the player is allowed to see. The browser uses them to explain
+// a choice, and the server uses the same ones to decide, so an explanation never gives away a secret.
+export function explainDecisionBlock({ weekStage, office }: PlayerGameView): Block | null {
+  if (office.hasGivenUp) return { reason: "You have given up, so you can only watch." };
+  if (weekStage !== "manager-options") return { reason: "The manager options stage is over." };
+  return null;
+}
+
+// What stops this ability whoever does it and whoever it is aimed at.
+export function explainAbilityBlock(
+  gameView: PlayerGameView,
+  abilityName: AbilityName,
+): Block | null {
+  const decisionBlock = explainDecisionBlock(gameView);
+  if (decisionBlock !== null) return decisionBlock;
+
+  const ability = abilityDefinitions[abilityName];
+  const { office, weekNumber, maximumWeekNumber } = gameView;
+
+  if (ability.availableFromWeek !== undefined && weekNumber < ability.availableFromWeek) {
+    const isOutOfReach = maximumWeekNumber < ability.availableFromWeek;
+    return {
+      reason: isOutOfReach
+        ? `Opens in week ${ability.availableFromWeek}, but this match ends after week ${maximumWeekNumber}.`
+        : `Opens in week ${ability.availableFromWeek}. It is week ${weekNumber}.`,
+    };
+  }
+
+  if (abilityName === "give-up" && office.money > 0) {
+    return { reason: "You can only give up once you have no money left." };
+  }
+
+  const { requiredProfession } = ability;
+  if (
+    requiredProfession !== undefined &&
+    !office.employees.some(({ profession }) => profession === requiredProfession)
+  ) {
+    return { reason: `You need a ${requiredProfession} on your staff.`, remedy: "job-seekers" };
+  }
+
+  if (abilityName === "domination-victory" && !office.hasEnoughFightersForTournament) {
+    return {
+      reason: `At least ${tournamentFighterCount} fighters must be under contract across all managers.`,
+      remedy: "job-seekers",
+    };
+  }
+
+  if (ability.moneyCost > office.money && abilityName !== "give-up") {
+    return {
+      reason:
+        office.money < 0
+          ? `Your money is $${-office.money} below zero.`
+          : `It costs $${ability.moneyCost} and you have $${office.money}.`,
+      remedy: "loan-shark",
+    };
+  }
+
+  if (abilityName === "prosecute-manager" && office.evidence.length === 0) {
+    return {
+      reason: "You have no evidence. A Private Agent's surveillance can gather it.",
+      remedy: "my-team",
+    };
+  }
+
+  const performers = listPerformers(gameView, abilityName);
+  if (performers.length === 0) {
+    return {
+      reason: `You have no ${ability.professions.join(" or ")}.`,
+      remedy: "job-seekers",
+    };
+  }
+  const performerBlocks = performers.map((performer) =>
+    explainBusyPerformer(gameView, abilityName, performer),
+  );
+  if (performerBlocks.every((block) => block !== null)) {
+    if (performerBlocks.length === 1) return performerBlocks[0];
+    return { reason: "Everyone who can do this has used their time this week." };
+  }
+
+  if (abilityName.endsWith("-victory") && hasOrdered(gameView, abilityName, null)) {
+    return { reason: "You are already attempting this." };
+  }
+
+  // Last, so that everything a player can act on is explained first.
+  if (abilityName === "domination-victory") {
+    return {
+      reason:
+        "You meet the requirements, but the knockout tournament is not built in this version, so it cannot be started.",
+    };
+  }
+
+  if (ability.targetKind !== null && listTargets(gameView, abilityName).length === 0) {
+    return {
+      reason: "There is nobody to aim this at right now.",
+      ...(ability.targetKind.startsWith("own-fighter") && { remedy: "job-seekers" as const }),
+    };
+  }
+
+  return null;
+}
+
+export function explainPerformerBlock(
+  gameView: PlayerGameView,
+  abilityName: AbilityName,
+  performerId: string,
+): Block | null {
+  const performer = findPerformer(gameView, performerId);
+  if (performer === undefined) return { reason: "They do not work for you." };
+  if (!listPerformers(gameView, abilityName).some(({ id }) => id === performerId)) {
+    const { professions } = abilityDefinitions[abilityName];
+    return {
+      reason: `${performer.name} cannot do this. It takes a ${professions.join(" or ")}.`,
+      remedy: "job-seekers",
+    };
+  }
+  return explainBusyPerformer(gameView, abilityName, performer);
+}
+
+function explainBusyPerformer(
+  gameView: PlayerGameView,
+  abilityName: AbilityName,
+  performer: Performer,
+): Block | null {
+  if (performer.timeRemaining >= abilityDefinitions[abilityName].timeCost) return null;
+  if (!performer.isManager) return { reason: `${performer.name} has no time left this week.` };
+  return {
+    reason: gameView.office.isInJail
+      ? "You are in jail, so you have no time of your own this week."
+      : "You have no time of your own left this week.",
+  };
+}
+
+export function explainTargetBlock(
+  gameView: PlayerGameView,
+  abilityName: AbilityName,
+  targetId: string,
+): Block | null {
+  const { targetKind, isOncePerTarget, label } = abilityDefinitions[abilityName];
+  if (targetKind === null) return { reason: "This has no target." };
+
+  const target = findTarget(gameView, targetId);
+  if (target === undefined) return { reason: "They are no longer available." };
+
+  const wrongKind = explainWrongKindOfTarget(gameView, targetKind, target);
+  if (wrongKind !== null) return { reason: wrongKind };
+
+  if (isOncePerTarget && hasOrdered(gameView, abilityName, targetId)) {
+    return {
+      reason: `You already ordered ${label} on ${target.name} this week.`,
+    };
+  }
+  if (abilityName === "research-fighter" || abilityName === "investigate-manager") {
+    return explainNothingLeftToLearn(gameView, target);
+  }
+  if (
+    abilityName === "prosecute-manager" &&
+    !gameView.office.evidence.some(({ accusedId }) => accusedId === targetId)
+  ) {
+    return { reason: `You have no evidence against ${target.name}.` };
+  }
+  return null;
+}
+
+function explainNothingLeftToLearn({ weekNumber }: PlayerGameView, target: Target): Block | null {
+  if (target.kind === "job-seeker") return null;
+  const facts = Object.values(
+    target.kind === "fighter" ? target.fighter.facts : target.rival.facts,
+  );
+  const learnedThisWeek = facts.filter(({ observedInWeek }) => observedInWeek === weekNumber);
+  const numberOfFacts = target.kind === "fighter" ? numberOfFighterFacts : numberOfRivalFacts;
+  return learnedThisWeek.length < numberOfFacts
+    ? null
+    : { reason: `You already learned everything about ${target.name} this week.` };
+}
+
+function hasOrdered(
+  { office }: PlayerGameView,
+  abilityName: AbilityName,
+  targetId: string | null,
+): boolean {
+  return office.orders.some(
+    (order) => order.abilityName === abilityName && order.targetId === targetId,
+  );
+}
+
+// Everyone this ability could be aimed at right now.
+export function listTargets(gameView: PlayerGameView, abilityName: AbilityName): Target[] {
+  return listEveryone(gameView).filter(
+    ({ id }) => explainTargetBlock(gameView, abilityName, id) === null,
+  );
+}
+
+export function explainWeeklyPayBlock(weeklyPay: number | null): Block | null {
+  if (weeklyPay === null || !Number.isInteger(weeklyPay) || weeklyPay < 1) {
+    return { reason: "Enter a weekly offer in whole dollars." };
+  }
+  if (weeklyPay > maximumWeeklyPay) {
+    return { reason: `Offer at most $${maximumWeeklyPay} a week.` };
+  }
+  return null;
+}
+
+// The full check of a finished order.
+export function explainOrderBlock(gameView: PlayerGameView, order: OrderDraft): Block | null {
+  const { abilityName, performerId, targetId, weeklyPay, evidenceIds } = order;
+  const block =
+    explainAbilityBlock(gameView, abilityName) ??
+    explainPerformerBlock(gameView, abilityName, performerId);
+  if (block !== null) return block;
+
+  if (abilityDefinitions[abilityName].targetKind === null) {
+    return targetId === null ? null : { reason: "This has no target." };
+  }
+  if (targetId === null) return { reason: "Choose who this is aimed at." };
+  const targetBlock = explainTargetBlock(gameView, abilityName, targetId);
+  if (targetBlock !== null) return targetBlock;
+
+  if (abilityName === "offer-contract") return explainWeeklyPayBlock(weeklyPay);
+  if (abilityName === "prosecute-manager") return explainEvidenceBlock(gameView, order);
+  if (evidenceIds.length > 0) return { reason: "Evidence is only used in court." };
+  return null;
+}
+
+function explainEvidenceBlock(
+  { office }: PlayerGameView,
+  { targetId, evidenceIds }: OrderDraft,
+): Block | null {
+  if (evidenceIds.length === 0) return { reason: "Choose at least one piece of evidence." };
+  const isUsable = evidenceIds.every((evidenceId) =>
+    office.evidence.some(({ id, accusedId }) => id === evidenceId && accusedId === targetId),
+  );
+  if (!isUsable || new Set(evidenceIds).size !== evidenceIds.length) {
+    return { reason: "That evidence cannot be used against them." };
+  }
+  return null;
+}

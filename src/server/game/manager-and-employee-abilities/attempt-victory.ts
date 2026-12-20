@@ -1,0 +1,60 @@
+import { calculateTotalSkill } from "../find-in-game";
+import type { GameState, Manager, ManagerOrder } from "../game-state";
+import { publishNews } from "../publish-news";
+import { recordActivity } from "../record-activity";
+import { findOrderingManager } from "./order-participants";
+
+// Wins unless one rival has both more money and lawyers at least as good.
+export function attemptWealthVictory(gameState: GameState, order: ManagerOrder): void {
+  const manager = findOrderingManager(gameState, order);
+  const lawyerSkill = calculateTotalSkill(manager.employees, "Lawyer");
+  const isOutmatched = listRivals(gameState, manager).some(
+    (rival) =>
+      rival.money > manager.money && calculateTotalSkill(rival.employees, "Lawyer") >= lawyerSkill,
+  );
+  finishAttempt(gameState, manager, "wealth", !isOutmatched);
+}
+
+// Wins with more strength than the average rival still free to fight back.
+export function attemptSinisterVictory(gameState: GameState, order: ManagerOrder): void {
+  const manager = findOrderingManager(gameState, order);
+  const rivalStrengths = listRivals(gameState, manager)
+    .filter(({ hasGivenUp, isInJail }) => !hasGivenUp && !isInJail)
+    .map(calculateSinisterStrength);
+  const totalRivalStrength = rivalStrengths.reduce((total, strength) => total + strength, 0);
+  const averageRivalStrength = totalRivalStrength / Math.max(1, rivalStrengths.length);
+  const isVictory = calculateSinisterStrength(manager) > averageRivalStrength;
+  finishAttempt(gameState, manager, "sinister", isVictory);
+}
+
+function listRivals({ managers }: GameState, manager: Manager): Manager[] {
+  return managers.filter(({ id }) => id !== manager.id);
+}
+
+function calculateSinisterStrength({ employees }: Manager): number {
+  return calculateTotalSkill(employees, "Thug") + 2 * calculateTotalSkill(employees, "Hitman");
+}
+
+function finishAttempt(
+  gameState: GameState,
+  manager: Manager,
+  kind: "wealth" | "sinister",
+  isVictory: boolean,
+): void {
+  const attempt = kind === "wealth" ? "Wealth Victory" : "Sinister Victory";
+  recordActivity(gameState, manager, {
+    kind: isVictory ? "result" : "warning",
+    message: isVictory
+      ? `Your ${attempt} succeeded. You have won the game.`
+      : `Your ${attempt} failed. The money is gone.`,
+  });
+  if (isVictory) {
+    gameState.victory = { kind, playerId: manager.id, playerName: manager.name };
+    return;
+  }
+  publishNews(
+    gameState,
+    `${manager.name}'s bid for power fails!`,
+    `${manager.name} attempted a ${attempt} and failed.`,
+  );
+}

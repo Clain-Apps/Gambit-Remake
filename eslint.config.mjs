@@ -6,7 +6,7 @@ import prettier from "eslint-config-prettier";
 // The module boundaries described in "docs/Repo Organisation & Separation of Concerns.md".
 const relativeImportAcrossModules = {
   regex:
-    "^(\\.\\./)+(app|client|server|shared-types|server-communications|client-communications|game)/",
+    "^(\\.\\./)+(app|client|server|shared-types|shared-game-rules|server-communications|client-communications|matchmaking-lobby|game)/",
   message: "Use @/ to import from another module. Relative paths are for files in the same module.",
 };
 
@@ -19,18 +19,32 @@ const moduleBoundaries = [
     regex: "^(@|(\\.\\./)*\\.\\.)/(app|client|server)/",
     message: "shared-types may not import from app, client or server.",
   }),
+  restrictImports(["src/shared-game-rules/**"], relativeImportAcrossModules, {
+    regex: "^@/(app|client|server)/",
+    message: "Shared game rules may only import from shared-types.",
+  }),
   restrictImports(["src/client/**"], relativeImportAcrossModules, {
     regex: "^@/(app|server)/",
-    message: "The client may only import from client and shared-types.",
+    message: "The client may only import from client, shared-types and shared-game-rules.",
   }),
   restrictImports(["src/server/client-communications/**"], relativeImportAcrossModules, {
-    regex: "^@/(app|client)/|^@/server/game/(?!game$)",
-    message: "Communications may only use the game through @/server/game/game, and shared-types.",
+    regex: "^@/(app|client|server/(matchmaking-lobby|game))/",
+    message:
+      "Client communications serve the whole app, so they may not know the lobby or the game.",
+  }),
+  restrictImports(["src/server/matchmaking-lobby/**"], relativeImportAcrossModules, {
+    regex: "^@/(app|client)/|^@/server/game/(?!active-games$)",
+    message: "The lobby may only use games through @/server/game/active-games.",
   }),
   restrictImports(["src/server/game/**"], relativeImportAcrossModules, {
     regex:
-      "^@/(app|client|server/client-communications|shared-types/communications)/|^@app-framework/realtime",
-    message: "Game rules may not depend on the app, the client or communications.",
+      "^@/(app|client|server/(client-communications|matchmaking-lobby)|shared-types/(communications|matchmaking-lobby))/|^@app-framework/realtime",
+    message: "Game rules may not depend on the app, the client, the lobby or communications.",
+  }),
+  // The one game file that talks to clients.
+  restrictImports(["src/server/game/handle-game-messages.ts"], relativeImportAcrossModules, {
+    regex: "^@/(app|client|server/matchmaking-lobby|shared-types/matchmaking-lobby)/",
+    message: "Game messages may not depend on the app, the client or the lobby.",
   }),
 ];
 

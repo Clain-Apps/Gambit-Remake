@@ -1,50 +1,36 @@
 import type { Player } from "@/shared-types/player";
 import type { GameState } from "../game-state";
-import { createEmployee } from "./create-employee";
-import { createFighter } from "./create-fighter";
 import { gameSettings } from "../game-settings";
 import { shuffle } from "../shuffle";
-
-// Placeholder names. There must be at least as many as fighters and employees combined.
-const placeholderNames = [
-  "Arthur",
-  "Boris",
-  "Cedric",
-  "Dexter",
-  "Edgar",
-  "Felix",
-  "Gus",
-  "Hector",
-  "Igor",
-  "Jasper",
-  "Klaus",
-  "Leroy",
-  "Magnus",
-  "Nigel",
-  "Otto",
-  "Percy",
-  "Quentin",
-  "Rufus",
-  "Stanley",
-  "Tobias",
-];
+import { createFighter } from "./create-fighter";
+import { createFightingRecords } from "./create-fighting-records";
+import { createManager } from "./create-manager";
+import { createProfessionals } from "./create-professionals";
+import { names } from "./names";
 
 export function setUpGame(hostId: string, players: Player[]): GameState {
-  const { fighterCount, employeeCount } = gameSettings;
-  const names = shuffle(placeholderNames);
+  const { fighterCount, professionalCount, fightsOfHistoryPerFighter } = gameSettings;
+  const availableNames = shuffle(
+    names.filter((name) => !players.some((player) => player.name === name)),
+  );
+  const fighters = availableNames.slice(0, fighterCount).map(createFighter);
+  createFightingRecords(fighters, fightsOfHistoryPerFighter);
 
   return {
     hostId,
-    players: players.map((player) => ({ ...player, isReady: false })),
-    fighters: names.slice(0, fighterCount).map(createFighter),
-    employees: names.slice(fighterCount, fighterCount + employeeCount).map(createEmployee),
-    // Placeholder history: no simulated fights before week 1.
+    managers: players.map((player) => createManager(player, players)),
+    fighters,
+    professionals: createProfessionals(
+      availableNames.slice(fighterCount, fighterCount + professionalCount),
+    ),
+    jobSeekers: [],
     pastFights: [],
     weekNumber: 0,
     weekStage: "new-week-setup",
     weekFighters: [],
     managerOptionsSecondsRemaining: 0,
-    // Placeholder: nothing writes news yet, so the pre-fight news stage is skipped.
+    orders: [],
     preFightNews: [],
+    victory: null,
   };
 }

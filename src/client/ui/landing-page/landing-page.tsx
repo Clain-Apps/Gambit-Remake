@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { textLengthLimits } from "@/shared-types/communications/text-length-limits";
+import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import styles from "./landing-page.module.scss";
 
 export function LandingPage({ onEnterLobby }: { onEnterLobby(playerName: string): void }) {

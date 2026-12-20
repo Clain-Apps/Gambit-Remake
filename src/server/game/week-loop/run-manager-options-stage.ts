@@ -6,18 +6,19 @@ export async function runManagerOptionsStage(
   gameState: GameState,
   { wait, announceGameState }: StageTools,
 ): Promise<void> {
-  for (const player of gameState.players) player.isReady = false;
+  for (const manager of gameState.managers) manager.isReady = false;
   gameState.managerOptionsSecondsRemaining = gameSettings.managerOptionsSeconds;
   gameState.weekStage = "manager-options";
   announceGameState();
 
-  while (gameState.managerOptionsSecondsRemaining > 0 && !isEveryPlayerReady(gameState)) {
+  while (gameState.managerOptionsSecondsRemaining > 0 && !isEveryManagerReady(gameState)) {
     await wait(1);
     gameState.managerOptionsSecondsRemaining -= 1;
     announceGameState();
   }
 }
 
-function isEveryPlayerReady(gameState: GameState): boolean {
-  return gameState.players.every((player) => player.isReady);
+// Nobody waits for a manager who has given up.
+function isEveryManagerReady(gameState: GameState): boolean {
+  return gameState.managers.every(({ isReady, hasGivenUp }) => isReady || hasGivenUp);
 }

@@ -1,0 +1,71 @@
+import {
+  betSizeLabels,
+  calculateBetWinnings,
+  calculateOwnerWinnings,
+  calculateStake,
+} from "@/shared-game-rules/betting-rules";
+import type { Fighter, GameState, Manager } from "../game-state";
+import { recordActivity, referToFighter } from "../record-activity";
+
+// The original game promised this share back after a draw, but took it a second time by mistake.
+const shareReturnedAfterDraw = 0.9;
+
+// Takes every stake and pays every winner, once, as soon as the fight ends.
+export function settleBets(gameState: GameState, winner: Fighter | null): void {
+  for (const manager of gameState.managers) {
+    recordActivity(gameState, manager, {
+      kind: "result",
+      message:
+        winner === null ? "This week's fight was a draw." : `${winner.name} won this week's fight.`,
+      people: gameState.weekFighters.map(referToFighter),
+    });
+    settleBet(gameState, manager, winner);
+    payOwnerWinnings(gameState, manager, winner);
+  }
+}
+
+function settleBet(gameState: GameState, manager: Manager, winner: Fighter | null): void {
+  const { weekFighters } = gameState;
+  const fighter = weekFighters.find(({ id }) => id === manager.bet?.fighterId);
+  if (manager.bet === null || fighter === undefined) return;
+
+  const betName = `${betSizeLabels[manager.bet.size].toLowerCase()} bet on ${fighter.name}`;
+  function report(message: string): void {
+    recordActivity(gameState, manager, {
+      kind: "money",
+      message: `${message} You have $${manager.money}.`,
+      people: fighter && [referToFighter(fighter)],
+    });
+  }
+
+  const stake = calculateStake(manager.money, manager.bet.size);
+  if (stake === 0) {
+    report(`Your ${betName} did not count, because there was no money left to stake.`);
+    return;
+  }
+  manager.money -= stake;
+
+  if (winner === null) {
+    const returned = Math.round(stake * shareReturnedAfterDraw);
+    manager.money += returned;
+    report(`Your ${betName} staked $${stake}. After the draw, $${returned} came back.`);
+  } else if (winner.id !== fighter.id) {
+    report(`Your ${betName} lost. It cost $${stake}.`);
+  } else {
+    const totalPublicity = weekFighters.reduce((total, { publicity }) => total + publicity, 0);
+    const winnings = calculateBetWinnings(stake, weekFighters.length, totalPublicity);
+    manager.money += winnings;
+    report(`Your ${betName} won. Staked $${stake}, paid $${winnings}, up $${winnings - stake}.`);
+  }
+}
+
+function payOwnerWinnings(gameState: GameState, manager: Manager, winner: Fighter | null): void {
+  if (winner === null || winner.managerId !== manager.id) return;
+  const ownerWinnings = calculateOwnerWinnings(winner.publicity);
+  manager.money += ownerWinnings;
+  recordActivity(gameState, manager, {
+    kind: "money",
+    message: `Your fighter ${winner.name} won, which earned you $${ownerWinnings} as their manager. You have $${manager.money}.`,
+    people: [referToFighter(winner)],
+  });
+}

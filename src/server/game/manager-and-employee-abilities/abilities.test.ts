@@ -1,0 +1,438 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createPlayerGameView } from "../create-player-game-view";
+import {
+  aliceId,
+  bobId,
+  createTestGame,
+  giveEvidenceForTest,
+  giveOrder,
+  hireForTest,
+  readMessages,
+  signFighterForTest,
+} from "../game-for-tests";
+import { resolveWaitingOrders } from "./resolve-orders";
+
+// Every chance in these tests is decided by this one value from 0 to 1. A low value succeeds.
+function rollEverything(value: number): void {
+  vi.spyOn(Math, "random").mockReturnValue(value);
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("research", () => {
+  it("teaches random facts at once, only to the manager who paid", () => {
+    const { gameState, alice, bob } = createTestGame();
+    giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
+
+    expect(Object.values(alice.fighterFacts.get("seth-id") ?? {})).toHaveLength(4);
+    expect(bob.fighterFacts.get("seth-id")).toEqual({});
+  });
+
+  it("keeps facts it did not refresh as they were, with the week they were seen", () => {
+    const { gameState, alice } = createTestGame();
+    alice.fighterFacts.set("seth-id", { strength: { value: 99, observedInWeek: 1 } });
+    gameState.weekNumber = 3;
+    // With this roll the shuffle moves the first fact, strength, to the end, so it is not picked.
+    rollEverything(0);
+    giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
+
+    const facts = alice.fighterFacts.get("seth-id") ?? {};
+    expect(facts.strength).toEqual({ value: 99, observedInWeek: 1 });
+    expect(Object.values(facts).filter(({ observedInWeek }) => observedInWeek === 3)).toHaveLength(
+      4,
+    );
+  });
+
+  it("stops once everything is known this week", () => {
+    const { gameState, alice } = createTestGame();
+    giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
+    giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
+    expect(giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" })).toMatchObject({
+      reason: "You already learned everything about Seth this week.",
+    });
+    expect(alice.actionPoints).toBe(1);
+  });
+});
+
+it("investigation teaches as many facts as the agent's skill, frozen at that moment", () => {
+  const { gameState, alice, bob } = createTestGame();
+  const performerId = hireForTest(alice, "Adam", "Private Agent", 3);
+  // With this roll the shuffle changes nothing, so the first three facts are learned.
+  rollEverything(0.999999);
+  giveOrder(gameState, alice, "investigate-manager", { performerId, targetId: bobId });
+  bob.money = 1;
+
+  const { facts } = createPlayerGameView(gameState, aliceId).office.rivals[0];
+  expect(Object.keys(facts)).toEqual(["money", "debt", "employees"]);
+  expect(facts.money).toEqual({ value: 750, observedInWeek: 1 });
+  expect(facts.debt?.value).toBe(0);
+  expect(createPlayerGameView(gameState, bobId).office.rivals[0].facts).toEqual({});
+});
+
+describe("training", () => {
+  it("waits for the stage to end, then happens once", () => {
+    const { gameState, alice } = createTestGame();
+    const performerId = hireForTest(alice, "Jake", "Trainer", 2);
+    const seth = gameState.weekFighters[1];
+    const { strength } = seth;
+    rollEverything(0);
+    giveOrder(gameState, alice, "train-fighter", { performerId, targetId: "seth-id" });
+    expect(seth.strength).toBe(strength);
+
+    resolveWaitingOrders(gameState, "before-fight");
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(seth.strength).toBe(strength + 1);
+    expect(gameState.preFightNews).toHaveLength(1);
+  });
+
+  it("keeps progress for later when it is not enough for a gain", () => {
+    const { gameState, alice } = createTestGame();
+    giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(gameState.weekFighters[1].trainingProgress).toBe(1);
+    expect(readMessages(alice)).toContain("Seth trained, but needs more");
+  });
+});
+
+it("promotion raises publicity by the promoter's skill", () => {
+  const { gameState, alice } = createTestGame();
+  const seth = gameState.weekFighters[1];
+  signFighterForTest(alice, seth);
+  const performerId = hireForTest(alice, "Paul", "Promoter", 3);
+  giveOrder(gameState, alice, "promote-fighter", { performerId, targetId: "seth-id" });
+  resolveWaitingOrders(gameState, "before-fight");
+  expect(seth.publicity).toBe(3);
+});
+
+it("taking a dive marks your own fighter", () => {
+  const { gameState, alice } = createTestGame();
+  const seth = gameState.weekFighters[1];
+  signFighterForTest(alice, seth);
+  giveOrder(gameState, alice, "take-a-dive", { targetId: "seth-id" });
+  resolveWaitingOrders(gameState, "before-fight");
+  expect(seth.condition.isTakingADive).toBe(true);
+  expect(alice.money).toBe(550);
+});
+
+describe("attacks", () => {
+  it("injure an unguarded fighter", () => {
+    const { gameState, alice } = createTestGame();
+    const performerId = hireForTest(alice, "Tim", "Thug");
+    rollEverything(0.5);
+    giveOrder(gameState, alice, "assault-fighter", { performerId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(gameState.weekFighters[1].condition.isInjured).toBe(true);
+  });
+
+  it("are stopped by a rival's guard, and the news does not name anybody behind it", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const performerId = hireForTest(alice, "Tim", "Thug");
+    const guardId = hireForTest(bob, "Bruce", "Thug", 3);
+    // The same roll that succeeds above.
+    rollEverything(0.5);
+    giveOrder(gameState, alice, "assault-fighter", { performerId, targetId: "seth-id" });
+    giveOrder(gameState, bob, "guard-fighter", { performerId: guardId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+
+    expect(gameState.weekFighters[1].condition.isInjured).toBe(false);
+    expect(gameState.preFightNews).toHaveLength(1);
+    expect(gameState.preFightNews[0].headline).toBe("Seth guarded from assailant!");
+    expect(gameState.preFightNews[0].message).not.toMatch(/Alice|Tim|Bob|Bruce/);
+  });
+
+  it.each([
+    { roll: 0.02, effect: "isDead" },
+    { roll: 0.3, effect: "isHallucinating" },
+    { roll: 0.6, effect: "isSick" },
+  ] as const)("can poison a fighter until $effect", ({ roll, effect }) => {
+    const { gameState, alice } = createTestGame();
+    const performerId = hireForTest(alice, "Adam", "Private Agent");
+    hireForTest(alice, "Dave", "Drug Dealer");
+    rollEverything(roll);
+    giveOrder(gameState, alice, "poison-fighter", { performerId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    const { isDead, condition } = gameState.weekFighters[1];
+    expect({ isDead, ...condition }[effect]).toBe(true);
+  });
+
+  it("remove only the murdered fighter, and tell their manager", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const [robert, seth] = gameState.weekFighters;
+    signFighterForTest(bob, robert);
+    signFighterForTest(bob, seth);
+    const hitmanId = hireForTest(alice, "Hugh", "Hitman");
+    const trainerId = hireForTest(alice, "Jake", "Trainer");
+    rollEverything(0.1);
+    giveOrder(gameState, alice, "murder-fighter", { performerId: hitmanId, targetId: "seth-id" });
+    giveOrder(gameState, alice, "train-fighter", { performerId: trainerId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+
+    expect(seth).toMatchObject({ isDead: true, managerId: null, contract: null });
+    expect(robert).toMatchObject({ isDead: false, managerId: bobId });
+    expect(readMessages(bob)).toContain("Your fighter Seth was murdered.");
+    expect(readMessages(alice)).toContain("Train Fighter did not happen, because Seth was found");
+    expect(createPlayerGameView(gameState, aliceId).office.fighters).toContainEqual(
+      expect.objectContaining({ id: "seth-id", isDead: true }),
+    );
+  });
+
+  it.each([
+    { roll: 0.01, isDead: true },
+    { roll: 0.5, isDead: false },
+  ])("include doping, which can kill (roll $roll)", ({ roll, isDead }) => {
+    const { gameState, alice } = createTestGame();
+    hireForTest(alice, "Dave", "Drug Dealer");
+    rollEverything(roll);
+    giveOrder(gameState, alice, "dope-fighter", { targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    const seth = gameState.weekFighters[1];
+    expect(seth.isDead).toBe(isDead);
+    expect(seth.condition.isDoped).toBe(!isDead);
+  });
+});
+
+describe("surveillance", () => {
+  it("sees a crime that was ordered before the surveillance was", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const thugId = hireForTest(bob, "Bruce", "Thug");
+    const agentId = hireForTest(alice, "Adam", "Private Agent");
+    rollEverything(0.5);
+    giveOrder(gameState, bob, "assault-fighter", { performerId: thugId, targetId: "seth-id" });
+    giveOrder(gameState, alice, "do-surveillance", { performerId: agentId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+
+    expect(alice.evidence).toEqual([
+      expect.objectContaining({ accusedId: bobId, crime: "assault-fighter", weekNumber: 1 }),
+    ]);
+    expect(bob.evidence).toEqual([]);
+    expect(readMessages(bob)).not.toContain("Adam");
+  });
+
+  it("does not collect evidence of a manager's own crimes", () => {
+    const { gameState, alice } = createTestGame();
+    const thugId = hireForTest(alice, "Tim", "Thug");
+    const agentId = hireForTest(alice, "Adam", "Private Agent");
+    rollEverything(0.5);
+    giveOrder(gameState, alice, "assault-fighter", { performerId: thugId, targetId: "seth-id" });
+    giveOrder(gameState, alice, "do-surveillance", { performerId: agentId, targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(alice.evidence).toEqual([]);
+  });
+});
+
+describe("prosecution", () => {
+  it("only accepts your own evidence against the manager being prosecuted", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const order = { performerId: hireForTest(alice, "Larry", "Lawyer"), targetId: bobId };
+    expect(giveOrder(gameState, alice, "prosecute-manager", order).isAccepted).toBe(false);
+
+    const evidenceId = giveEvidenceForTest(alice, bob);
+    for (const evidenceIds of [[], ["made-up"], [evidenceId, evidenceId]]) {
+      const answer = giveOrder(gameState, alice, "prosecute-manager", { ...order, evidenceIds });
+      expect(answer.isAccepted).toBe(false);
+    }
+    expect(alice.money).toBe(750);
+  });
+
+  it("pays the fine to the winner, jails for murder, and uses up the evidence", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const performerId = hireForTest(alice, "Larry", "Lawyer");
+    hireForTest(bob, "Bruce", "Thug");
+    hireForTest(bob, "Jake", "Trainer");
+    const evidenceIds = [giveEvidenceForTest(alice, bob, "murder-fighter")];
+    giveEvidenceForTest(alice, bob, "assault-fighter");
+    bob.money = 1000;
+    rollEverything(0.5);
+    giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
+    expect(gameState.preFightNews[0].message).toBe("Alice has filed a lawsuit against Bob.");
+
+    resolveWaitingOrders(gameState, "end-of-week");
+    expect(bob.money).toBe(775);
+    expect(alice.money).toBe(750 - 500 + 225);
+    expect(bob.furtherWeeksInJail).toBe(1);
+    expect(bob.employees.map(({ name }) => name)).toEqual(["Jake"]);
+    expect(alice.evidence.map(({ crime }) => crime)).toEqual(["assault-fighter"]);
+  });
+
+  it("uses up the evidence of a lost case, and takes no money", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const performerId = hireForTest(alice, "Larry", "Lawyer", 1);
+    const evidenceIds = [giveEvidenceForTest(alice, bob)];
+    rollEverything(0.95);
+    giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
+    resolveWaitingOrders(gameState, "end-of-week");
+    expect(bob.money).toBe(750);
+    expect(alice.evidence).toEqual([]);
+    expect(readMessages(alice)).toContain("The case against Bob failed");
+  });
+});
+
+it("pays less for drugs when more dealers sell", () => {
+  const { gameState, alice, bob } = createTestGame();
+  const daveId = hireForTest(alice, "Dave", "Drug Dealer", 1);
+  const denisId = hireForTest(bob, "Denis", "Drug Dealer", 3);
+  giveOrder(gameState, alice, "sell-drugs", { performerId: daveId });
+  giveOrder(gameState, bob, "sell-drugs", { performerId: denisId });
+  resolveWaitingOrders(gameState, "end-of-week");
+  expect(alice.money).toBe(750 - 200 + 351);
+  expect(bob.money).toBe(750 - 200 + 751);
+});
+
+describe("contract offers", () => {
+  function createGameWithOffers(alicePay: number, bobPay: number) {
+    const game = createTestGame();
+    const { gameState, alice, bob } = game;
+    gameState.jobSeekers = [
+      {
+        kind: "professional",
+        id: "jake-id",
+        name: "Jake",
+        profession: "Trainer",
+        skill: 2,
+        requestedContract: { weeklyPay: 100, numberOfWeeks: 6 },
+      },
+    ];
+    giveOrder(gameState, alice, "offer-contract", { targetId: "jake-id", weeklyPay: alicePay });
+    giveOrder(gameState, bob, "offer-contract", { targetId: "jake-id", weeklyPay: bobPay });
+    return game;
+  }
+
+  it("hire nobody until the end of the week", () => {
+    const { gameState, alice } = createGameWithOffers(100, 110);
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(alice.employees).toEqual([]);
+    expect(createPlayerGameView(gameState, aliceId).office.orders).toEqual([
+      expect.objectContaining({ isResolved: false, weeklyPay: 100 }),
+    ]);
+  });
+
+  it("give the candidate to the highest bidder only, and tell both", () => {
+    const { gameState, alice, bob } = createGameWithOffers(100, 110);
+    resolveWaitingOrders(gameState, "end-of-week");
+    resolveWaitingOrders(gameState, "end-of-week");
+    expect(alice.employees).toEqual([]);
+    expect(bob.employees).toEqual([
+      expect.objectContaining({
+        id: "jake-id",
+        contract: { weeklyPay: 110, weeksRemaining: 6 },
+      }),
+    ]);
+    expect(gameState.jobSeekers).toEqual([]);
+    expect(readMessages(alice)).toContain("Jake turned down your offer of $100");
+    expect(readMessages(alice)).not.toContain("110");
+    expect(readMessages(bob)).toContain("Jake accepted your offer: $110 a week for 6 weeks.");
+  });
+
+  it.each([
+    { roll: 0, isHired: true },
+    { roll: 0.999, isHired: false },
+  ])("below the asking price can go either way (roll $roll)", ({ roll, isHired }) => {
+    const { gameState, alice, bob } = createGameWithOffers(60, 1);
+    rollEverything(roll);
+    resolveWaitingOrders(gameState, "end-of-week");
+    expect(alice.employees).toHaveLength(isHired ? 1 : 0);
+    expect(bob.employees).toEqual([]);
+    expect(readMessages(bob)).toContain("declined your offer of $1 a week as too low");
+  });
+
+  it("that tie are settled by chance, for exactly one manager", () => {
+    const { gameState, alice, bob } = createGameWithOffers(100, 100);
+    resolveWaitingOrders(gameState, "end-of-week");
+    expect(alice.employees.length + bob.employees.length).toBe(1);
+  });
+
+  it("need sensible pay and somebody who is looking for work", () => {
+    const { gameState, alice } = createTestGame();
+    const targetId = gameState.jobSeekers[0].id;
+    for (const weeklyPay of [null, 0, -5, 1.5, 1_000_000]) {
+      const answer = giveOrder(gameState, alice, "offer-contract", { targetId, weeklyPay });
+      expect(answer.isAccepted).toBe(false);
+    }
+    expect(
+      giveOrder(gameState, alice, "offer-contract", { targetId: "seth-id", weeklyPay: 10 }),
+    ).toMatchObject({ reason: "Seth is not looking for a contract this week." });
+  });
+});
+
+describe("victories", () => {
+  it.each([
+    { abilityName: "wealth-victory", profession: "Lawyer" },
+    { abilityName: "sinister-victory", profession: "Hitman" },
+  ] as const)(
+    "$abilityName opens in week 15 with money and a $profession",
+    ({ abilityName, profession }) => {
+      const { gameState, alice } = createTestGame();
+      alice.money = 20_000;
+      expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
+        reason: "Opens in week 15, but this match ends after week 5.",
+      });
+      gameState.weekNumber = 15;
+      expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
+        reason: `You need a ${profession} on your staff.`,
+      });
+      hireForTest(alice, "Leo", profession);
+      alice.money = 4999;
+      expect(giveOrder(gameState, alice, abilityName).isAccepted).toBe(false);
+
+      alice.money = 20_000;
+      expect(giveOrder(gameState, alice, abilityName).isAccepted).toBe(true);
+      expect(gameState.victory).toBeNull();
+      expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
+        reason: "You are already attempting this.",
+      });
+      resolveWaitingOrders(gameState, "before-fight");
+      expect(gameState.victory?.playerId).toBe(aliceId);
+    },
+  );
+
+  it("fail with Wealth against a richer rival with equal lawyers, and keep the money", () => {
+    const { gameState, alice, bob } = createTestGame();
+    gameState.weekNumber = 15;
+    hireForTest(alice, "Larry", "Lawyer", 2);
+    hireForTest(bob, "Leo", "Lawyer", 2);
+    alice.money = 10_500;
+    giveOrder(gameState, alice, "wealth-victory");
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(gameState.victory).toBeNull();
+    expect(alice.money).toBe(500);
+    expect(gameState.preFightNews[0].message).toContain("Alice attempted a Wealth Victory");
+  });
+
+  it("fail with Sinister when only equal to the average rival", () => {
+    const { gameState, alice, bob } = createTestGame();
+    gameState.weekNumber = 15;
+    hireForTest(alice, "Hugh", "Hitman", 1);
+    hireForTest(bob, "Bruce", "Thug", 2);
+    alice.money = 5000;
+    giveOrder(gameState, alice, "sinister-victory");
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(gameState.victory).toBeNull();
+  });
+
+  it("recognise when Domination is earned, but take no money for a missing tournament", () => {
+    const { gameState, alice, bob } = createTestGame();
+    gameState.weekNumber = 15;
+    alice.money = 5000;
+    expect(giveOrder(gameState, alice, "domination-victory")).toMatchObject({
+      reason: "At least 8 fighters must be under contract across all managers.",
+    });
+    for (const fighter of gameState.fighters.slice(0, 8)) signFighterForTest(bob, fighter);
+    expect(giveOrder(gameState, alice, "domination-victory")).toMatchObject({
+      reason: expect.stringContaining("the knockout tournament is not built"),
+    });
+    expect(alice.money).toBe(5000);
+  });
+});
+
+it("only lets a manager with no money give up, and ends their decisions", () => {
+  const { gameState, alice } = createTestGame();
+  expect(giveOrder(gameState, alice, "give-up").isAccepted).toBe(false);
+  alice.money = 0;
+  expect(giveOrder(gameState, alice, "give-up").isAccepted).toBe(true);
+  expect(alice.hasGivenUp).toBe(true);
+  expect(giveOrder(gameState, alice, "give-up")).toMatchObject({
+    reason: "You have given up, so you can only watch.",
+  });
+});

@@ -1,0 +1,95 @@
+import { pickOne, pickWholeNumber } from "../chance";
+import { findFighter } from "../find-in-game";
+import type { GameState, ManagerOrder } from "../game-state";
+import { recordActivity, referToFighter, referToProfessional } from "../record-activity";
+import { findOrderingManager } from "./order-participants";
+
+// Every offer for one candidate is answered together. Offers below what the candidate will accept are
+// refused, then the highest pay wins, then chance decides a tie.
+export function answerContractOffers(gameState: GameState, offers: ManagerOrder[]): void {
+  const candidateIds = new Set(offers.map(({ targetId }) => targetId));
+  for (const candidateId of candidateIds) {
+    answerOffersToCandidate(
+      gameState,
+      offers.filter(({ targetId }) => targetId === candidateId),
+    );
+  }
+}
+
+function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): void {
+  const candidateId = offers[0].targetId;
+  const fighter = findFighter(gameState, candidateId);
+  const jobSeeker = gameState.jobSeekers.find(({ id }) => id === candidateId);
+  const requestedContract = jobSeeker?.requestedContract ?? fighter?.requestedContract;
+
+  function report(order: ManagerOrder, answer: string): void {
+    const person = { id: String(candidateId), name: String(order.targetName) };
+    recordActivity(gameState, findOrderingManager(gameState, order), {
+      kind: "result",
+      message: `${order.targetName} ${answer}`,
+      people: [fighter === undefined ? referToProfessional(person) : referToFighter(person)],
+    });
+  }
+
+  if (fighter?.isDead || !requestedContract) {
+    for (const order of offers) report(order, "can no longer accept your offer.");
+    return;
+  }
+
+  const acceptableOffers: ManagerOrder[] = [];
+  for (const order of offers) {
+    // Between 50% and 100% of what they asked for, decided separately for each offer.
+    const lowestAcceptableShare = pickWholeNumber(5, 10) / 10;
+    if (readWeeklyPay(order) < requestedContract.weeklyPay * lowestAcceptableShare) {
+      report(order, `declined your offer of $${readWeeklyPay(order)} a week as too low.`);
+    } else {
+      acceptableOffers.push(order);
+    }
+  }
+
+  const highestPay = Math.max(...acceptableOffers.map(readWeeklyPay));
+  const acceptedOffer = pickOne(
+    acceptableOffers.filter((order) => readWeeklyPay(order) === highestPay),
+  );
+  if (acceptedOffer === undefined) return;
+
+  signContract(gameState, acceptedOffer, requestedContract.numberOfWeeks);
+  report(
+    acceptedOffer,
+    `accepted your offer: $${highestPay} a week for ${requestedContract.numberOfWeeks} weeks.`,
+  );
+  for (const order of acceptableOffers) {
+    if (order !== acceptedOffer) {
+      report(order, `turned down your offer of $${readWeeklyPay(order)} for another manager's.`);
+    }
+  }
+}
+
+function signContract(gameState: GameState, offer: ManagerOrder, numberOfWeeks: number): void {
+  // The end of this week takes one week off every contract, which makes next week the first.
+  const contract = { weeklyPay: readWeeklyPay(offer), weeksRemaining: numberOfWeeks };
+  const jobSeeker = gameState.jobSeekers.find(({ id }) => id === offer.targetId);
+  gameState.jobSeekers = gameState.jobSeekers.filter((other) => other !== jobSeeker);
+
+  if (jobSeeker?.kind === "professional") {
+    const { id, name, profession, skill } = jobSeeker;
+    findOrderingManager(gameState, offer).employees.push({
+      id,
+      name,
+      profession,
+      skill,
+      contract,
+      actionPoints: 1,
+    });
+    return;
+  }
+  const fighter = findFighter(gameState, offer.targetId);
+  if (fighter === undefined) return;
+  fighter.managerId = offer.managerId;
+  fighter.contract = contract;
+  fighter.requestedContract = null;
+}
+
+function readWeeklyPay({ weeklyPay }: ManagerOrder): number {
+  return weeklyPay ?? 0;
+}

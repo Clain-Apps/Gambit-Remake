@@ -1,17 +1,84 @@
-import type { Employee } from "@/shared-types/game/employee";
-import type { Fighter } from "@/shared-types/game/fighter";
-import type { GamePlayer, PastFight, WeekStage } from "@/shared-types/game/player-game-view";
+import type { ActivityEntry } from "@/shared-types/game/activity";
+import type { Contract, RequestedContract } from "@/shared-types/game/contract";
+import type { Employee, JobSeeker, Professional } from "@/shared-types/game/employee";
+import type { FighterFacts } from "@/shared-types/game/fighter";
+import type { Bet } from "@/shared-types/game/manager-command";
+import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
+import type { Order } from "@/shared-types/game/order";
+import type { NewsItem, PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
+import type { Player } from "@/shared-types/player";
+
+// What has happened to a fighter this week.
+export type FighterCondition = {
+  isInjured: boolean;
+  isDoped: boolean;
+  isSick: boolean;
+  isHallucinating: boolean;
+  isTakingADive: boolean;
+  totalGuardSkill: number;
+  watcher: Watcher | null;
+};
+
+// The private agent watching a fighter or a manager this week.
+export type Watcher = { managerId: string; agentName: string; agentSkill: number };
+
+export type Fighter = {
+  id: string;
+  name: string;
+  strength: number;
+  fitness: number;
+  intelligence: number;
+  aggression: number;
+  numberOfFights: number;
+  numberOfWins: number;
+  publicity: number;
+  trainingProgress: number;
+  isDead: boolean;
+  managerId: string | null;
+  contract: Contract | null;
+  requestedContract: RequestedContract | null;
+  condition: FighterCondition;
+};
+
+export type Manager = Player & {
+  isReady: boolean;
+  hasGivenUp: boolean;
+  money: number;
+  actionPoints: number;
+  isInJail: boolean;
+  // Weeks of the sentence still to serve after the current week.
+  furtherWeeksInJail: number;
+  bet: Bet | null;
+  employees: Employee[];
+  // Fighters this manager has heard of, by fighter id, with what they learned about each.
+  fighterFacts: Map<string, FighterFacts>;
+  // What this manager learned about each rival, by manager id.
+  rivalFacts: Map<string, RivalFacts>;
+  evidence: Evidence[];
+  loan: Loan | null;
+  activity: ActivityEntry[];
+  watcher: Watcher | null;
+  // Commands already carried out, so that sending one twice changes nothing.
+  carriedOutRequestIds: Set<string>;
+};
+
+export type ManagerOrder = Order & { managerId: string };
 
 // The full truth of one game, including anything players must not see.
 export type GameState = {
   hostId: string;
-  players: GamePlayer[];
+  managers: Manager[];
   fighters: Fighter[];
-  employees: Employee[];
+  // Professionals nobody employs and who are not looking for work this week.
+  professionals: Professional[];
+  jobSeekers: JobSeeker[];
   pastFights: PastFight[];
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: Fighter[];
   managerOptionsSecondsRemaining: number;
-  preFightNews: string[];
+  // This week's orders from every manager, in the order they were accepted.
+  orders: ManagerOrder[];
+  preFightNews: NewsItem[];
+  victory: Victory | null;
 };

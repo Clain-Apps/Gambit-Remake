@@ -17,13 +17,24 @@ describe("game", () => {
 
   it("only lets players ready up during the manager options stage", async () => {
     const game = createGame(alice.id, [alice, bob], vi.fn());
-    game.setReady(bob.id, true);
+    game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
 
     const gameOver = game.runUntilGameOver();
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
-    game.setReady(bob.id, true);
+    game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(true);
+
+    game.stop(alice.id);
+    await gameOver;
+  });
+
+  it("ignores a ready message meant for another week", async () => {
+    const game = createGame(alice.id, [alice, bob], vi.fn());
+    const gameOver = game.runUntilGameOver();
+    await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
+    game.setReady(bob.id, true, 0);
+    expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
 
     game.stop(alice.id);
     await gameOver;

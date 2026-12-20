@@ -7,7 +7,7 @@ Sources: `game-settings/game-configuration.ts`, `game-setup.ts`, `week-controlle
 - The game begins 1 second after it is created, at week 1.
 - Each manager starts with **$750** and **3 action points**, and a random image (Fat Man or Moustache Man).
 - **30 fighters**: strength `random(1..4)`, fitness `random(1..4)`, aggression `random(1..5)`, intelligence `random(1..10)`, publicity 0.
-- **Fake history**: 150 simulated past fights of 2 to 4 fighters. The winner is a weighted pick using `round(fitness + strength + aggression / 2 + intelligence)`. This only fills in fights and wins.
+- **Fake history**: 90 simulated past fights of 2 to 4 fighters. The winner is a weighted pick using `round(fitness + strength + aggression / 2 + intelligence)`. This only fills in fights and wins.
 - **40 professionals**, skill `random(1..3)`. First the minimum of each profession, then weighted picks up to 40. The configured maximums are never enforced.
 
 | Profession    | Minimum | Maximum (unused) | Weight |
@@ -44,7 +44,7 @@ Names come from a list of 98 male first names, shuffled, with player names remov
 
 ### Main event
 
-If this week and next week are not events, and the week is later than 15, there is a 20% chance that **next** week is a Main Event. It is announced as news for 5 seconds. A Main Event has 10 fighters, and all winnings are tripled. The announcement says "top 10 fighters", but they are picked like any other week.
+If this week and next week are not events, and the week is later than 15, there is a 20% chance that **next** week is a Main Event. It is announced as news for 5 seconds. A Main Event has 10 fighters, and bet winnings are doubled. The announcement says "top 10 fighters" and "tripled", but they are picked like any other week, and the code doubles.
 
 ### Job seekers
 
@@ -63,15 +63,15 @@ Professionals leave the pool while seeking work, and return at the end of the we
 | Thug          | 5 + `random(1..4)` | $10         |
 | Trainer       | 6 + `random(1..5)` | $5 × skill  |
 
-Fighter job seekers are random living fighters without a contract. Their weekly cost: let `half = round((strength + fitness + intelligence + aggression) / 2)`; cost is `half + random(0..half)`. They ask for 5 or 6 weeks.
+Fighter job seekers are random living fighters without a contract. Their weekly cost: let `half = round((strength + fitness + intelligence + aggression) / 2)`; cost is `half + random(0..half)`. They ask for 7 or 8 weeks.
 
 ### This week's fighters
 
 | Week       | Fighters |
 | ---------- | -------- |
-| 1 to 6     | 2        |
-| 7 to 14    | 3        |
-| 15 onwards | 4        |
+| 1 to 5     | 2        |
+| 6 to 10    | 3        |
+| 11 onwards | 4        |
 | Main Event | 10       |
 
 Weighted pick by `1 + publicity`, excluding dead fighters and last week's fighters.
@@ -98,7 +98,7 @@ Shows each news item for 3 seconds, or its own duration. It cannot be paused.
 
 ## 4. Fight Day and payouts
 
-The fight lasts at most `120 + 10 × fighters` seconds, after a 3 second countdown. See [5-fight-engine.md](5-fight-engine.md).
+The fight lasts at most 120 seconds, or 180 in a Main Event, after a 3 second countdown. See [5-fight-engine.md](5-fight-engine.md).
 
 ### Bets
 
@@ -117,29 +117,26 @@ The amount is worked out and deducted **when the fight ends**, from whatever mon
 ```text
 winnings = 0
 if your bet won:
-    winnings += 150
-    winnings += 10 × (total publicity of all fighters in the fight)
-    winnings += 2 × bet amount
+    winnings += (350 + 10 × total publicity of all fighters in the fight + 1.2 × bet amount)
+                × (1 + 0.2 × number of fighters)
+                × 2 in a Main Event
 if you own the winner:
-    winnings += 100
-    winnings += round(winnings × winner's publicity × 0.2)
-if Main Event:
-    winnings ×= 3
+    winnings += 400 + 400 × winner's publicity / 2
 ```
 
-Because the bet was already deducted, a winning bet's net gain is `bet + 150 + publicity bonus`.
+The owner's share does not depend on betting, and is not doubled in a Main Event.
 
-Examples, starting from $1,000 with a large bet **(run)**:
+Examples, starting from $1,000 with a large bet in a 2-fighter week:
 
 | Situation                                      | Money afterwards                                                                |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| Bet wins, no publicity                         | $1,650                                                                          |
-| Bet wins on your own fighter with publicity 3  | $2,548                                                                          |
-| Same, in a Main Event                          | $6,644                                                                          |
-| No bet, your own fighter with publicity 3 wins | $1,160                                                                          |
-| Draw                                           | $250 (bug: the message promises half the bet back, the code takes another half) |
+| Bet wins, no publicity                         | $1,830                                                                          |
+| Bet wins on your own fighter with publicity 3  | $2,872                                                                          |
+| Same, in a Main Event (10 fighters)            | $7,380                                                                          |
+| No bet, your own fighter with publicity 3 wins | $2,000                                                                          |
+| Draw                                           | $50 (bug: the message promises 90% of the bet back, the code takes another 90%) |
 
-Afterwards the winnings screen shows for 8 seconds if anybody won money, otherwise 1 second.
+Afterwards the winnings screen shows for 8 seconds if anybody won money, otherwise 2 seconds.
 
 ## 5. End of week updates
 
@@ -159,7 +156,7 @@ Then for the game:
 
 1. Roll the event flag forward.
 2. Return unhired job seekers.
-3. Clear fighter effects: guards, injured, doping, sick, hallucinating, surveillance. **Taking a dive and publicity are not cleared** **(run)**.
+3. Clear fighter effects: guards, injured, doping, sick, hallucinating, surveillance, taking a dive. **Publicity is never cleared.**
 4. Shrink extreme stats. Each of strength, fitness and aggression above 8 has a 25% chance to drop: from 8 to 10, `round(stat - (stat - 8) × 0.2)`; above 10, `round(stat - (stat - 10) × 0.5)`. Strength and fitness are checked on their effective value, aggression on its base value.
 5. Clear old news.
 
@@ -177,9 +174,9 @@ Then for the game:
 - 10% interest a week, rounded.
 - Pay back at least $50 a week. A loan taken this week is excused.
 - Missing 1 week gives a warning.
-- From the 2nd missed week on, each week one random fighter you own permanently loses 2 strength, fitness or intelligence. He is also marked injured, but that is cleared in the same update, so it has no effect **(run)**. With no fighters, nothing happens.
+- From the 2nd missed week on, each week one random fighter you own permanently loses 2 strength, fitness or intelligence. He is also marked injured, but that is cleared in the same update, so it has no effect. With no fighters, nothing happens.
 - Borrowing again lowers the "paid back this week" counter by the amount borrowed.
 
 ## Jail
 
-While in jail a manager has 0 action points; employees can still act. Sentences are meant to last several weeks, but always last exactly one **(run)**. See [9-known-bugs.md](9-known-bugs.md).
+While in jail a manager has 0 action points; employees can still act. Sentences are meant to last several weeks, but always last exactly one. See [9-known-bugs.md](9-known-bugs.md).

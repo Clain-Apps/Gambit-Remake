@@ -1,0 +1,104 @@
+import { ActivityPage } from "./activity-list";
+import { ContactsPage } from "./contacts-page";
+import { EvidencePage } from "./evidence-page";
+import { FighterPage } from "./fighter-page";
+import { HowToWinPage } from "./how-to-win-page";
+import { IntelPage } from "./intel-page";
+import { JobSeekersPage } from "./job-seekers-page";
+import { LoanSharkPage } from "./loan-shark-page";
+import styles from "./manager-interface.module.scss";
+import { MyActionsPage } from "./my-actions-page";
+import { MyTeamPage } from "./my-team-page";
+import { useOffice } from "./office-context";
+import type { OfficePage } from "./office-page";
+import { OrderPage } from "./order-page";
+import { ProfessionalPage } from "./professional-page";
+import { RivalPage } from "./rival-page";
+import { SchedulePage } from "./schedule-page";
+import type { OfficePages } from "./use-office-pages";
+
+export function OfficeDialog({
+  officePages,
+  notice,
+  onBack,
+}: {
+  officePages: OfficePages;
+  notice: string;
+  onBack(): void;
+}) {
+  const { managerOptionsSecondsRemaining, office } = useOffice().gameView;
+  const { dialogReference, openPages, closeAll } = officePages;
+
+  return (
+    <dialog
+      ref={dialogReference}
+      className={styles.officeDialog}
+      aria-label="Office"
+      onClose={closeAll}
+    >
+      <div className={styles.dialogHeader}>
+        {openPages.length > 1 && (
+          <button type="button" onClick={onBack}>
+            Back
+          </button>
+        )}
+        <button type="button" onClick={closeAll}>
+          Close
+        </button>
+        <span>
+          {managerOptionsSecondsRemaining} seconds left, ${office.money}
+        </span>
+      </div>
+      <p role="status" className={styles.notice}>
+        {openPages.length > 0 && notice}
+      </p>
+      {openPages.map(({ key, page }, index) => {
+        const isCurrent = index === openPages.length - 1;
+        return (
+          <div key={key} hidden={!isCurrent} data-current-page={isCurrent || undefined}>
+            <PageContent page={page} />
+          </div>
+        );
+      })}
+    </dialog>
+  );
+}
+
+function PageContent({ page }: { page: OfficePage }) {
+  switch (page.name) {
+    case "schedule":
+      return <SchedulePage />;
+    case "my-actions":
+      return <MyActionsPage />;
+    case "activity":
+      return <ActivityPage />;
+    case "contacts":
+      return <ContactsPage />;
+    case "job-seekers":
+      return <JobSeekersPage />;
+    case "my-team":
+      return <MyTeamPage />;
+    case "intel":
+      return <IntelPage />;
+    case "evidence":
+      return <EvidencePage />;
+    case "loan-shark":
+      return <LoanSharkPage />;
+    case "how-to-win":
+      return <HowToWinPage />;
+    case "fighter":
+      return <FighterPage fighterId={page.fighterId} />;
+    case "rival":
+      return <RivalPage rivalId={page.rivalId} />;
+    case "professional":
+      return <ProfessionalPage professionalId={page.professionalId} />;
+    case "order":
+      return (
+        <OrderPage
+          abilityName={page.abilityName}
+          initialPerformerId={page.performerId}
+          initialTargetId={page.targetId}
+        />
+      );
+  }
+}

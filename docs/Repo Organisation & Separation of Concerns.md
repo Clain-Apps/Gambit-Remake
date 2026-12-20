@@ -1,15 +1,33 @@
 # Gambit Repo Organisation & Separation of Concerns
 
+## What Happens When Someone Opens Gambit
+
+1. The server returns the same page to everyone, and the browser opens a websocket at once.
+2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name. The server turns the key into a public id, so refreshing the page brings back the same player. There is no account and no sign-in.
+3. What the player sees depends on their state on the server:
+
+| State                     | Screen                           |
+| ------------------------- | -------------------------------- |
+| In a game                 | The game                         |
+| Has a name, not in a game | Matchmaking lobby                |
+| No name yet               | Landing page, which asks for one |
+
+A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
+
+---
+
 ## Core Principles
 
 - **Human-readable, specific names:** Avoid generic buckets like `utils/`, `helpers/`, `media/`, or vague names like `abilities/` on their own.
-- **Top-level split:** Separate the codebase into `shared-types/`, `client/`, and `server/`.
+- **Two main parts:** The game, and everything before entering a game. They stay apart on the client, on the server and in shared types.
+- **Top-level split:** Separate the codebase into `shared-types/`, `shared-game-rules/`, `client/`, and `server/`.
 - **Thin Next.js routing layer:** Next.js App Router requires `src/app/` for pages, layouts, and API routes. Keep `src/app/` as thin entrypoints that render from `src/client/` and delegate to `src/server/`.
 - **Co-located assets:** Images, sprites, sound effects, videos, and styles live inside the specific feature/concern that owns them—not in a global media folder.
 - **Chronological week loop:** `week-loop/week-stages.ts` lists the stages in the order they run. File names carry no numbers, so adding a stage never means renaming others.
 - **Folders are earned:** A module starts as one file, and becomes a folder when it has several. Do not create empty or single-file folders ahead of time.
 - **Stages set up what they use:** Each week stage prepares its own state when it starts, so no later stage has to reset it.
-- **Boundary separation:** Keep multiplayer/network communication separate from UI rendering on the client, and separate from game rules on the server.
+- **One set of rules for a decision:** What a player may do is decided by `shared-game-rules/`, using only what that player is allowed to see. The browser uses it to explain a blocked choice, and the server uses the same functions to accept or refuse, so a refusal never gives away a secret.
+- **Communications are generic:** Communications folders only hold what the whole app shares. Messages about the lobby live with the lobby, and messages about a game live with the game.
 
 ---
 
@@ -23,30 +41,32 @@ src/
 │
 ├── shared-types/                             # Common types shared by both client and server
 │   ├── player.ts                             # A person playing: used by the lobby and the game
-│   ├── game/                                 # PlayerGameView (all that one player may see), WeekStage, Fighter,
-│   │                                         # Employee; later Bet, Contract, Evidence, Lawsuit, NewsItem
-│   └── communications/                       # Lobby state, lobby & game events, text length limits
+│   ├── game/                                 # PlayerGameView (all that one player may see), ManagerOffice (their private
+│   │                                         # side of it), Fighter, Employee, Contract, Order, ManagerCommand, Activity
+│   │                                         # game-messages.ts: what a player in a game and the server tell each other
+│   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
+│   └── communications/                       # How a client identifies itself; the full list of messages
+│
+├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
+│                                             # timing, why an order is blocked, betting and loan terms
 │
 ├── client/                                   # Everything that runs in the browser
-│   ├── server-communications/                # Connection/reconnection, sending player actions,
+│   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
 │       ├── landing-page/                     # Set your name; landing assets co-located here
-│       ├── pre-game-lobby/                   # Create/join game, player list, lobby chat
+│       ├── matchmaking-lobby/                # Create/join game, player list, lobby chat, change name
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/
-│           ├── manager-interface/            # Manager view assets co-located here
-│           │   ├── headbar/                  # Week, money, action points, rules/game explanation
-│           │   ├── next-fight-and-bets/
-│           │   ├── offer-contract/
-│           │   ├── employee-options/         # Your employees, job seekers, ability cards
-│           │   ├── fighter-info/             # Your fighters, known/scouted fighters
-│           │   ├── loan-shark/
-│           │   ├── manager-info/             # Rival managers
-│           │   └── win-conditions/
+│           ├── manager-interface/            # The manager options stage
+│           │   ├── manager-interface.tsx     # This week's fight as home, with one dialog over it
+│           │   ├── this-weeks-fight.tsx      # The fighters and your bet
+│           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
+│           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
+│           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here
 │           ├── fight-arena/                  # Arena layers, fighter skins/sprites & fight sounds co-located here
 │           │   ├── fighters/
@@ -60,14 +80,22 @@ src/
 │           └── post-game-stats/
 │
 └── server/                                   # Everything that runs on the server
-    ├── client-communications/
-    │   ├── handle-player-connection.ts       # Connects socket events to the lobby and active games
-    │   ├── incoming-payloads.ts              # Validates everything a browser sends
-    │   ├── lobby-host.ts                     # Online players, games being created, global chat
-    │   └── active-games.ts                   # Which games are running, and which player is in which
-    │                                         # Later: pause/rejoin, synchronise fight start time
-    └── game/                                 # Pure game rules & simulation (no transport/UI code)
-        ├── game.ts                           # The entry: the only file used from outside this folder
+    ├── server.ts                             # Where the back end starts: creates the lobby and the active games,
+    │                                         # and hands every new client to both
+    ├── client-communications/                # What any client needs, whatever they are doing
+    │   ├── client-socket.ts                  # The type of a client's connection
+    │   ├── identify-client.ts                # Who is this? Secret key to public id
+    │   ├── read-text.ts                      # Checks any text a browser sends
+    │   └── when-client-has-gone.ts           # Tells a refresh apart from leaving
+    ├── matchmaking-lobby/
+    │   ├── matchmaking-lobby.ts              # Online players, games being created, global chat
+    │   └── handle-lobby-messages.ts          # Connects lobby messages to the lobby
+    └── game/
+        ├── active-games.ts                   # The entry: which games are running, and who is in which
+        ├── handle-game-messages.ts           # Connects game messages to the player's game
+        │                                     # Later: pause/rejoin, synchronise fight start time
+        │                                     # Everything below is pure rules & simulation (no transport/UI code)
+        ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── game-settings.ts                  # Configuration & tuning values
@@ -75,13 +103,15 @@ src/
         ├── week-loop/                        # week-stages.ts holds the order; one file per stage:
         │                                     # - set-up-new-week: week fighters & schedule, job seekers
         │                                     # - last week report
-        │                                     # - manager options: collect player actions & bets
-        │                                     # - later, process player actions: abilities & fighter modifiers
+        │                                     # - manager options: wait until all are ready or time is up
+        │                                     # - resolve orders before the fight
         │                                     # - pre-fight news
         │                                     # - fight day: run the week's fight(s)
-        │                                     # - later, end of week updates: winnings & expenses, contracts,
-        │                                     #   win conditions, last week report
-        ├── manager-and-employee-abilities/   # Ability processor (timing, order, costs) & individual ability files:
+        │                                     # - resolve orders at the end of the week
+        │                                     # - end of week updates: wages, contracts, loans, jail
+        ├── manager-decisions/                # One manager's command: read it, check it, then change a bet, a loan
+        │                                     # or accept an order
+        ├── manager-and-employee-abilities/   # resolve-orders.ts and individual ability files:
         │                                     # train-fighter, offer-contract, dope-fighter, poison-fighter,
         │                                     # assault-fighter, murder-fighter, guard-fighter, do-surveillance,
         │                                     # investigate-manager, prosecute-manager, research-fighter,
@@ -103,14 +133,21 @@ src/
 
 ```text
 app ──► client/ui ──► client/server-communications ──► shared-types
-instrumentation ──► server/client-communications ──► server/game/game.ts ──► shared-types
+           └──► shared-game-rules ──► shared-types
+instrumentation ──► server/server.ts ──► server/client-communications ──► shared-types
+                                    ├──► server/matchmaking-lobby ──► server/game/active-games.ts
+                                    └──► server/game ──► shared-game-rules ──► shared-types
 ```
 
-1. `shared-types/` imports nothing from `client/`, `server/`, or `app/`.
+1. `shared-types/` imports nothing from `client/`, `server/`, or `app/`. `shared-game-rules/` imports only from `shared-types/`.
 2. `client/ui/` reads state and triggers actions through `client/server-communications/`; it never imports from `server/`.
-3. `server/game/` contains pure domain logic; it never imports from `client/`, `app/` or any communications folder, and does not depend on WebSocket/HTTP transport details.
-4. `server/client-communications/` validates incoming payloads at the boundary, uses the game only through `server/game/game.ts`, and sends each player their own `PlayerGameView`.
-5. `app/` only wires Next.js routes to `client/` views and `server/` handlers.
-6. Use relative imports inside a module, and `@/` between modules.
+3. `server/client-communications/` serves the whole app, so it never imports from the lobby or the game.
+4. `server/matchmaking-lobby/` starts games only through `server/game/active-games.ts`.
+5. `server/game/` never imports from the lobby. Only `handle-game-messages.ts` may talk to clients; the rest is pure domain logic that knows nothing about WebSocket or HTTP. Each player is only ever sent their own `PlayerGameView`.
+6. Everything a browser sends is checked where it arrives, in the `handle-…-messages.ts` files. Manager commands are read by `manager-decisions/read-manager-command.ts`.
+7. `app/` only wires Next.js routes to `client/` views and `server/` handlers.
+8. Use relative imports inside a module, and `@/` between modules.
 
-`eslint.config.mjs` enforces the import boundaries for `shared-types`, `client` and `server`, so `pnpm lint` fails when one is crossed.
+`eslint.config.mjs` enforces the import boundaries for `shared-types`, `shared-game-rules`, `client` and `server`, so `pnpm lint` fails when one is crossed.
+
+Tests sit next to what they test. Tests that need both the client and the server live in `tests/`.

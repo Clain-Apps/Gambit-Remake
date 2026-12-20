@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { createMatchmakingLobby } from "./matchmaking-lobby";
+
+const alice = { id: "alice-id", name: "Alice" };
+const bob = { id: "bob-id", name: "Bob" };
+
+function createMatchmakingLobbyWithAliceAndBob() {
+  const matchmakingLobby = createMatchmakingLobby();
+  matchmakingLobby.enter(alice);
+  matchmakingLobby.enter(bob);
+  return matchmakingLobby;
+}
+
+describe("matchmaking lobby", () => {
+  it("lists every player who entered as online", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    expect(matchmakingLobby.readLobbyState().onlinePlayers).toEqual([alice, bob]);
+  });
+
+  it("lets a second player join a game another player created", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.joinGame(bob.id, game.id);
+
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
+      { id: game.id, creator: alice, players: [alice, bob] },
+    ]);
+  });
+
+  it("keeps a player in only one game at a time", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.joinGame(alice.id, game.id);
+
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
+      { id: game.id, creator: alice, players: [alice] },
+    ]);
+  });
+
+  it("cancels the game when its creator leaves", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.joinGame(bob.id, matchmakingLobby.readLobbyState().gamesBeingCreated[0].id);
+    matchmakingLobby.leaveGame(alice.id);
+
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([]);
+  });
+
+  it("removes a joined player who leaves without cancelling the game", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.joinGame(bob.id, game.id);
+    matchmakingLobby.leaveGame(bob.id);
+
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
+      { id: game.id, creator: alice, players: [alice] },
+    ]);
+  });
+
+  it("lets only the creator start a game, which takes it out of the lobby", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.joinGame(bob.id, game.id);
+
+    expect(matchmakingLobby.startGame(bob.id)).toBeUndefined();
+    expect(matchmakingLobby.startGame(alice.id)).toEqual({
+      id: game.id,
+      creator: alice,
+      players: [alice, bob],
+    });
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([]);
+  });
+
+  it("takes a player out of the lobby and their game when they leave", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.leave(alice.id);
+
+    expect(matchmakingLobby.findPlayer(alice.id)).toBeUndefined();
+    expect(matchmakingLobby.readLobbyState().onlinePlayers).toEqual([bob]);
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([]);
+  });
+
+  it("keeps a returning player in the game they created", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.enter(alice);
+
+    expect(matchmakingLobby.readLobbyState().onlinePlayers).toEqual([alice, bob]);
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toHaveLength(1);
+  });
+
+  it("shares global chat messages from online players only", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.addGlobalChatMessage(bob.id, "Ready when you are");
+    matchmakingLobby.addGlobalChatMessage("unknown-id", "Hello?");
+
+    expect(matchmakingLobby.readLobbyState().globalChat).toEqual([
+      { id: expect.any(String), playerName: "Bob", message: "Ready when you are" },
+    ]);
+  });
+});

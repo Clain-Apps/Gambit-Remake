@@ -1,3 +1,6 @@
+import { declareDefaultVictory } from "./declare-default-victory";
+import { resolveOrdersAtEndOfWeek, resolveOrdersBeforeFight } from "./resolve-orders-stages";
+import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
 import { runFightDayStage } from "./run-fight-day-stage";
 import { runLastWeekReportStage } from "./run-last-week-report-stage";
 import { runManagerOptionsStage } from "./run-manager-options-stage";
@@ -11,8 +14,10 @@ export const weekStages: WeekStageRunner[] = [
   setUpNewWeek,
   runLastWeekReportStage,
   runManagerOptionsStage,
-  // Placeholder: processing player actions goes here once players have actions.
+  resolveOrdersBeforeFight,
   runPreFightNewsStage,
+  declareDefaultVictory,
   runFightDayStage,
-  // Placeholder: end of week updates go here once there are winnings, wages and contracts.
+  resolveOrdersAtEndOfWeek,
+  runEndOfWeekUpdates,
 ];

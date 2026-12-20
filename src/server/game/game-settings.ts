@@ -1,10 +1,21 @@
-// Every value here is a placeholder.
+import { loadGameTimingConfig } from "@/configuration";
+
+// Placeholder values. The week cap and the stage lengths are far shorter than the original game's.
 export const gameSettings = {
-  fighterCount: 8,
-  employeeCount: 8,
   maximumWeekNumber: 5,
   lastWeekReportSeconds: 5,
-  managerOptionsSeconds: 30,
+  // 30 unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
+  managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
   preFightNewsSeconds: 5,
   fightDaySeconds: 5,
+
+  // The values below are the original game's.
+  fighterCount: 30,
+  fightsOfHistoryPerFighter: 3,
+  professionalCount: 40,
+  startingMoney: 750,
+  managerActionPoints: 3,
+  // For two players. Each further player adds one of each.
+  professionalJobSeekersPerWeek: 3,
+  fighterJobSeekersPerWeek: 2,
 };

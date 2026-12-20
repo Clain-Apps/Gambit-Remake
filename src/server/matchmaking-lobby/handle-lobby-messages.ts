@@ -1,0 +1,80 @@
+import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
+import { readText } from "@/server/client-communications/read-text";
+import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
+import type { ActiveGames } from "@/server/game/active-games";
+import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
+import type { MatchmakingLobby } from "./matchmaking-lobby";
+
+const gameIdMaximumLength = 64;
+
+// Passes one client's messages to the lobby, and tells every client when the lobby changes.
+export function handleLobbyMessages(
+  socket: ClientSocket,
+  clientSockets: ClientSockets,
+  clientId: string,
+  matchmakingLobby: MatchmakingLobby,
+  activeGames: ActiveGames,
+): void {
+  function announceLobbyState(): void {
+    clientSockets.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
+  }
+
+  function announcePlayer(): void {
+    const player = matchmakingLobby.findPlayer(clientId) ?? null;
+    clientSockets.to(clientId).emit("playerUpdated", player);
+  }
+
+  function enterLobby(playerName: unknown): void {
+    const name = readText(playerName, textLengthLimits.playerName);
+    if (name !== undefined) matchmakingLobby.enter({ id: clientId, name });
+    announcePlayer();
+    announceLobbyState();
+  }
+
+  // A returning client already has a name, so they go straight into the lobby.
+  enterLobby(socket.handshake.auth.playerName);
+
+  socket.on("enterLobby", enterLobby);
+
+  socket.on("leaveLobby", () => {
+    matchmakingLobby.leave(clientId);
+    announcePlayer();
+    announceLobbyState();
+  });
+
+  socket.on("createGame", () => {
+    matchmakingLobby.createGame(clientId);
+    announceLobbyState();
+  });
+
+  socket.on("joinGame", (value: unknown) => {
+    const gameId = readText(value, gameIdMaximumLength);
+    if (gameId === undefined) return;
+    matchmakingLobby.joinGame(clientId, gameId);
+    announceLobbyState();
+  });
+
+  socket.on("leaveGame", () => {
+    matchmakingLobby.leaveGame(clientId);
+    announceLobbyState();
+  });
+
+  socket.on("startGame", () => {
+    const game = matchmakingLobby.startGame(clientId);
+    if (game === undefined) return;
+    announceLobbyState();
+    void activeGames.startGame(game.creator.id, game.players);
+  });
+
+  socket.on("sendGlobalChatMessage", (value: unknown) => {
+    const message = readText(value, textLengthLimits.chatMessage);
+    if (message === undefined) return;
+    matchmakingLobby.addGlobalChatMessage(clientId, message);
+    announceLobbyState();
+  });
+
+  whenClientHasGone(socket, clientSockets, clientId, () => {
+    matchmakingLobby.leave(clientId);
+    announceLobbyState();
+  });
+}

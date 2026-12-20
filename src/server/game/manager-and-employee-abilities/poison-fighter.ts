@@ -1,0 +1,80 @@
+import { pickNumber } from "../chance";
+import type { Fighter, GameState, ManagerOrder } from "../game-state";
+import { publishNews } from "../publish-news";
+import { recordActivity, referToFighter } from "../record-activity";
+import { attemptAttack } from "./attack-chance";
+import { exposeCrimeToWatchers } from "./do-surveillance";
+import { killFighter } from "./fighter-death";
+import {
+  findOrderingManager,
+  findPerformingEmployee,
+  findTargetFighter,
+} from "./order-participants";
+
+const baseChance = 85;
+
+type PoisonEffect = "death" | "hallucination" | "sickness";
+
+export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
+  const fighter = findTargetFighter(gameState, order);
+  const { performerName } = order;
+
+  function report(message: string): void {
+    recordActivity(gameState, findOrderingManager(gameState, order), {
+      kind: "result",
+      message,
+      people: [referToFighter(fighter)],
+    });
+  }
+
+  exposeCrimeToWatchers(gameState, { ...order, abilityName: "poison-fighter" });
+  const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
+  const outcome = attemptAttack(fighter, skill, baseChance);
+
+  if (outcome === "stopped-by-guards") {
+    report(`${performerName} failed to poison ${fighter.name}, who was guarded.`);
+    publishNews(
+      gameState,
+      `${fighter.name} guarded from assailant!`,
+      `Guards stopped somebody trying to poison ${fighter.name}.`,
+    );
+    return;
+  }
+  if (outcome === "failure") {
+    report(`${performerName} failed to poison ${fighter.name}.`);
+    return;
+  }
+
+  const effect = pickPoisonEffect();
+  if (effect === "death") {
+    report(`${performerName} poisoned ${fighter.name}, who died.`);
+    killFighter(gameState, fighter, "died from poison");
+    publishNews(gameState, `${fighter.name} dead!`, `${fighter.name} died from poisoning.`);
+    return;
+  }
+  if (!applyPoison(fighter, effect)) {
+    report(`${performerName} poisoned ${fighter.name}, who already had the same symptoms.`);
+    return;
+  }
+  const symptom = effect === "sickness" ? "sick" : "hallucinating";
+  report(`${performerName} poisoned ${fighter.name}, who is now ${symptom}.`);
+  publishNews(
+    gameState,
+    `${fighter.name} ${symptom}!`,
+    `${fighter.name} is ${symptom}. Poisoning is suspected.`,
+  );
+}
+
+function pickPoisonEffect(): PoisonEffect {
+  const severity = pickNumber(0, 100);
+  if (severity < 5) return "death";
+  return severity < 40 ? "hallucination" : "sickness";
+}
+
+// False when the fighter already had this effect, which wastes the attempt.
+function applyPoison({ condition }: Fighter, effect: "hallucination" | "sickness"): boolean {
+  const symptom = effect === "sickness" ? "isSick" : "isHallucinating";
+  if (condition[symptom]) return false;
+  condition[symptom] = true;
+  return true;
+}

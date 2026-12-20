@@ -1,89 +1,84 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { connectRealtime, type RealtimeClientSocket } from "@app-framework/realtime/client";
-import type { GameClientEvents, GameServerEvents } from "@/shared-types/communications/game-events";
-import type {
-  LobbyClientEvents,
-  LobbyHandshake,
-  LobbyServerEvents,
-} from "@/shared-types/communications/lobby-events";
-import type { LobbyState } from "@/shared-types/communications/lobby-state";
+import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
+import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
+import { forgetPlayerName, readRememberedClient, rememberPlayerName } from "./remembered-client";
 
-export type ConnectionStatus = "connecting" | "connected" | "disconnected";
+const answerTimeoutMilliseconds = 5000;
+
+export type SendToServer = <MessageName extends keyof MessagesToServer>(
+  messageName: MessageName,
+  ...details: Parameters<MessagesToServer[MessageName]>
+) => void;
 
 export type ServerConnection = {
-  connectionStatus: ConnectionStatus;
+  isConnected: boolean;
+  // Undefined until the server has answered, then null when the client has not set their name.
+  player: Player | null | undefined;
   lobbyState: LobbyState | undefined;
-  gameView: PlayerGameView | undefined;
-  createGame(): void;
-  joinGame(gameId: string): void;
-  leaveGame(): void;
-  startGame(): void;
-  setReady(isReady: boolean): void;
-  stopGame(): void;
-  returnToLobby(): void;
-  sendGlobalChatMessage(message: string): void;
+  gameView: PlayerGameView | null;
+  sendToServer: SendToServer;
+  sendManagerCommand(command: ManagerCommand): Promise<CommandAnswer>;
+  closeGame(): void;
 };
 
-type ServerSocket = RealtimeClientSocket<
-  LobbyServerEvents & GameServerEvents,
-  LobbyClientEvents & GameClientEvents
->;
-
-export function useServerConnection(player: Player): ServerConnection {
-  const socketReference = useRef<ServerSocket | undefined>(undefined);
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("connecting");
+// Connects as soon as the app opens, before the client has a name, and reconnects by itself.
+export function useServerConnection(): ServerConnection {
+  const socketReference = useRef<RealtimeClientSocket<MessagesToClient, MessagesToServer>>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const [player, setPlayer] = useState<Player | null>();
   const [lobbyState, setLobbyState] = useState<LobbyState>();
-  const [gameView, setGameView] = useState<PlayerGameView>();
+  const [gameView, setGameView] = useState<PlayerGameView | null>(null);
 
   useEffect(() => {
-    const handshake: LobbyHandshake = { playerId: player.id, playerName: player.name };
-    const socket: ServerSocket = connectRealtime({ auth: handshake });
+    const socket = connectRealtime<MessagesToClient, MessagesToServer>({
+      // Read again on every reconnection, so a name set since the page opened is included.
+      auth: (sendIdentity) => sendIdentity(readRememberedClient()),
+    });
     socketReference.current = socket;
 
-    socket.on("connect", () => {
-      setConnectionStatus("connected");
-      // The server sends the game again if it is still running.
-      setGameView(undefined);
-    });
-    socket.on("disconnect", () => setConnectionStatus("disconnected"));
+    socket.on("connect", () => setIsConnected(true));
+    socket.on("disconnect", () => setIsConnected(false));
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("gameViewUpdated", setGameView);
+    socket.on("playerUpdated", (updatedPlayer) => {
+      setPlayer(updatedPlayer);
+      if (updatedPlayer === null) forgetPlayerName();
+      else rememberPlayerName(updatedPlayer.name);
+    });
 
     return () => {
       socket.disconnect();
-      socketReference.current = undefined;
+      socketReference.current = null;
     };
-  }, [player.id, player.name]);
+  }, []);
 
-  return {
-    connectionStatus,
-    lobbyState,
-    gameView,
-    createGame() {
-      socketReference.current?.emit("createGame");
+  const sendToServer = useCallback<SendToServer>((messageName, ...details) => {
+    socketReference.current?.emit(messageName, ...details);
+  }, []);
+
+  // Always answers. A command that got no answer can be sent again with the same request id.
+  const sendManagerCommand = useCallback(
+    async (command: ManagerCommand): Promise<CommandAnswer> => {
+      try {
+        const socket = socketReference.current;
+        if (socket === null) throw new Error("There is no connection.");
+        return await socket
+          .timeout(answerTimeoutMilliseconds)
+          .emitWithAck("sendManagerCommand", command);
+      } catch {
+        return { isAccepted: false, reason: "The server did not answer. Try again." };
+      }
     },
-    joinGame(gameId) {
-      socketReference.current?.emit("joinGame", gameId);
-    },
-    leaveGame() {
-      socketReference.current?.emit("leaveGame");
-    },
-    startGame() {
-      socketReference.current?.emit("startGame");
-    },
-    setReady(isReady) {
-      socketReference.current?.emit("setReady", isReady);
-    },
-    stopGame() {
-      socketReference.current?.emit("stopGame");
-    },
-    returnToLobby() {
-      setGameView(undefined);
-    },
-    sendGlobalChatMessage(message) {
-      socketReference.current?.emit("sendGlobalChatMessage", message);
-    },
-  };
+    [],
+  );
+
+  function closeGame(): void {
+    setGameView(null);
+  }
+
+  return { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame };
 }

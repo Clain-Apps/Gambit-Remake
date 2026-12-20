@@ -7,6 +7,11 @@ export async function runWeekLoop(gameState: GameState, stageTools: StageTools):
   while (gameState.weekNumber < gameSettings.maximumWeekNumber) {
     for (const runWeekStage of weekStages) {
       await runWeekStage(gameState, stageTools);
+      if (isGameDecided(gameState)) return;
     }
   }
+}
+
+function isGameDecided({ victory, managers }: GameState): boolean {
+  return victory !== null || managers.every(({ hasGivenUp }) => hasGivenUp);
 }

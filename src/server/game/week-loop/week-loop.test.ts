@@ -29,7 +29,10 @@ describe("week loop", () => {
   });
 
   it("shows the pre-fight news stage when there is news", async () => {
-    const gameState = { ...createTestGame(), preFightNews: ["Placeholder news"] };
+    const gameState = {
+      ...createTestGame(),
+      preFightNews: [{ id: "news-1", headline: "Headline", message: "Message" }],
+    };
     const stageTools = createTestStageTools();
     await runPreFightNewsStage(gameState, stageTools);
 
@@ -49,7 +52,7 @@ describe("week loop", () => {
       await runFightDayStage(gameState, createTestStageTools());
       random.mockRestore();
 
-      expect(gameState.pastFights[0].winner).toBe(gameState.weekFighters[winnerIndex]);
+      expect(gameState.pastFights[0].winner?.id).toBe(gameState.weekFighters[winnerIndex].id);
     },
   );
 
@@ -58,8 +61,8 @@ describe("week loop", () => {
     const stageTools = createTestStageTools();
     stageTools.wait.mockImplementation(async () => {
       const secondsPassed = stageTools.wait.mock.calls.length;
-      if (secondsPassed === 1) gameState.players[0].isReady = true;
-      if (secondsPassed === 3) gameState.players[1].isReady = true;
+      if (secondsPassed === 1) gameState.managers[0].isReady = true;
+      if (secondsPassed === 3) gameState.managers[1].isReady = true;
     });
     await runManagerOptionsStage(gameState, stageTools);
 
@@ -73,6 +76,16 @@ describe("week loop", () => {
 
     expect(gameState.managerOptionsSecondsRemaining).toBe(0);
     expect(stageTools.wait).toHaveBeenCalledTimes(gameSettings.managerOptionsSeconds);
+  });
+
+  it("does not wait for a manager who has given up", async () => {
+    const gameState = createTestGame();
+    gameState.managers[0].hasGivenUp = true;
+    gameState.managers[1].hasGivenUp = true;
+    const stageTools = createTestStageTools();
+    await runManagerOptionsStage(gameState, stageTools);
+
+    expect(stageTools.wait).not.toHaveBeenCalled();
   });
 
   it("advances one week at a time up to the maximum, with two different fighters", async () => {
@@ -93,11 +106,11 @@ describe("week loop", () => {
 
   it("starts the manager options stage with a full timer and nobody ready", async () => {
     const gameState = createTestGame();
-    for (const player of gameState.players) player.isReady = true;
+    for (const manager of gameState.managers) manager.isReady = true;
     gameState.managerOptionsSecondsRemaining = 4;
     const stageTools = createTestStageTools();
     stageTools.announceGameState.mockImplementationOnce(() => {
-      expect(gameState.players.some((player) => player.isReady)).toBe(false);
+      expect(gameState.managers.some((manager) => manager.isReady)).toBe(false);
       expect(gameState.managerOptionsSecondsRemaining).toBe(gameSettings.managerOptionsSeconds);
     });
     await runManagerOptionsStage(gameState, stageTools);

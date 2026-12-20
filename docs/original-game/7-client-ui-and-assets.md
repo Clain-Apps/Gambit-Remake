@@ -1,6 +1,6 @@
 # 7. Client UI and Assets
 
-Sources: `client/`. All game screens are redrawn from the single state object the server sends.
+Sources: `client/`. All game screens are redrawn from the single state object the server sends, except the fight, which each client plays back from its schedule.
 
 ## Which screen shows
 
@@ -15,6 +15,7 @@ A client named `Game Display`, or a manager who has given up, sees the big-scree
 
 ## Login and lobby
 
+- Leaving the page asks for confirmation. Phones get a fullscreen button.
 - The name and a timestamp-based id are kept in `localStorage` (`clientName`, `clientId`).
 - The lobby shows connected players, games being created (create, join, leave, ready, start, cancel), active games to rejoin, and global chat.
 
@@ -57,7 +58,10 @@ A newspaper slides in for each item with a headline, message and a picture chose
 
 - Arena images in two layers, behind and in front of the fighters. The octagon is drawn at 63.8% of the width.
 - Each fighter is one still image per pose, flipped by facing direction, with name and spirit face above: 0 😨, 1 😟, 2 😐, 3 🙂, 4 😁, 5 😈.
-- A fighter on a rampage is tinted (hue rotate 340°).
+- The face is replaced during an affliction: sick 🤮, flinching 😖, hallucinating 😱.
+- A fighter on a rampage, at high or low energy, or suffering an affliction is tinted.
+- Commentary announces knockouts and the winner. The Game Display reads it aloud with speech synthesis.
+- A debug clock was left in the bottom right corner.
 - Countdown, then "Fight!" animation (400 ms in, 800 ms hold, 400 ms out), time left, and the winner's name.
 - **Fighter states drawer** (left): known stats, plus icons for poisoned, injured, doped, taking a dive, hallucinating. The icons show for **every** fighter, even facts the manager never discovered.
 - **Managers' bets drawer** (bottom): who bet on whom, and size.
@@ -117,10 +121,9 @@ Paths under `source-code/client/`.
 | `sinister-victory.mp4`                                              | 78                    |
 | `fail-sinister-victory1.mp4`, `fail-sinister-victory2.mp4` (random) | 66, 45                |
 | `wealth-victory.mp4`                                                | 50                    |
+| `fail-wealth-victory.mp4`                                           | 31                    |
 | `domination-victory.mp4`                                            | 37                    |
 | `default-victory.mp4`                                               | 35                    |
-
-Failing a Wealth Victory plays the **winning** video on `main`, although `fail-wealth-victory.mp4` exists.
 
 Unused: `robot.jpg`, `in-jail.jpg`, `taken-to-jail.jpg`, `gather-evidence.png`, and the `original-sizes` folder. The Fast and Muscle skin folders also contain source GIFs of _Super Street Fighter 2_ characters, so check the rights to the fighter art before releasing the remake.
 

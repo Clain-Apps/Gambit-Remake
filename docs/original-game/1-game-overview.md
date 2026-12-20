@@ -22,7 +22,7 @@ Players use their own phones or browsers. An optional shared big screen joins th
 6. **Fight day.** Countdown, live fight, money rain for the winners.
 7. **End of week.** Contract offers, drug sales and lawsuits resolve, then wages, loan interest and expiring contracts.
 
-Week 1 starts with 2 fighters per fight. Later fights have 3, then 4. From week 16, occasional 10-fighter "Main Events" triple all winnings.
+Week 1 starts with 2 fighters per fight. Later fights have 3, then 4. From week 16, occasional 10-fighter "Main Events" double bet winnings.
 
 ## What a manager has
 
@@ -48,12 +48,12 @@ The manager personally can: Dope, Train, Research, Offer Contract, Take A Dive, 
 
 ## Winning
 
-| Victory        | How                                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sinister**   | Pay $10,000 from week 20. Wins if your thugs and hitmen are strong enough compared with rivals.                                                                                 |
-| **Wealth**     | Pay $10,000 from week 20. Wins if your money and lawyers are large enough compared with rivals.                                                                                 |
-| **Domination** | Pay $10,000 from week 20, with at least 8 fighters under contract across all managers. Starts an 8-fighter knockout tournament. Whoever owns the winning fighter wins the game. |
-| **Default**    | Be the last manager who has not given up.                                                                                                                                       |
+| Victory        | How                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sinister**   | Pay $5,000 from week 15. Wins if your thugs and hitmen are together more skilled than your rivals' average.                                                                    |
+| **Wealth**     | Pay $10,000 from week 15. Wins unless a rival has both more money and lawyers at least as skilled.                                                                             |
+| **Domination** | Pay $5,000 from week 15, with at least 8 fighters under contract across all managers. Starts an 8-fighter knockout tournament. Whoever owns the winning fighter wins the game. |
+| **Default**    | Be the last manager who has not given up.                                                                                                                                      |
 
 Exact checks are in [4-abilities.md](4-abilities.md).
 

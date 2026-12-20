@@ -1,8 +1,11 @@
 import { setTimeout as waitMilliseconds } from "node:timers/promises";
+import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
 import { createPlayerGameView } from "./create-player-game-view";
+import { findManager } from "./find-in-game";
 import { setUpGame } from "./game-setup/set-up-game";
+import { carryOutCommand } from "./manager-decisions/carry-out-command";
 import { runWeekLoop } from "./week-loop/run-week-loop";
 
 export type SendGameView = (playerId: string, gameView: PlayerGameView) => void;
@@ -11,22 +14,18 @@ export type Game = {
   hasPlayer(playerId: string): boolean;
   readGameView(playerId: string): PlayerGameView;
   runUntilGameOver(): Promise<void>;
-  setReady(playerId: string, isReady: boolean): void;
+  setReady(playerId: string, isReady: boolean, weekNumber: number): void;
+  carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
   stop(playerId: string): void;
 };
 
-// The entry to the game module: code outside server/game uses a game only through this.
 export function createGame(hostId: string, players: Player[], sendGameView: SendGameView): Game {
   const gameState = setUpGame(hostId, players);
   const stopController = new AbortController();
   const { signal } = stopController;
 
-  function findPlayer(playerId: string) {
-    return gameState.players.find((player) => player.id === playerId);
-  }
-
   function hasPlayer(playerId: string): boolean {
-    return findPlayer(playerId) !== undefined;
+    return findManager(gameState, playerId) !== undefined;
   }
 
   function readGameView(playerId: string): PlayerGameView {
@@ -34,7 +33,7 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
   }
 
   function announceGameState(): void {
-    for (const { id } of gameState.players) sendGameView(id, readGameView(id));
+    for (const { id } of gameState.managers) sendGameView(id, readGameView(id));
   }
 
   async function wait(seconds: number): Promise<void> {
@@ -52,11 +51,18 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
     announceGameState();
   }
 
-  function setReady(playerId: string, isReady: boolean): void {
-    const player = findPlayer(playerId);
-    if (player === undefined || gameState.weekStage !== "manager-options") return;
-    player.isReady = isReady;
+  function setReady(playerId: string, isReady: boolean, weekNumber: number): void {
+    const manager = findManager(gameState, playerId);
+    if (manager === undefined || manager.hasGivenUp) return;
+    if (gameState.weekStage !== "manager-options" || gameState.weekNumber !== weekNumber) return;
+    manager.isReady = isReady;
     announceGameState();
+  }
+
+  function carryOutPlayerCommand(playerId: string, command: ManagerCommand): CommandAnswer {
+    const answer = carryOutCommand(gameState, playerId, command);
+    if (answer.isAccepted) announceGameState();
+    return answer;
   }
 
   // Only the host can stop the game.
@@ -64,5 +70,12 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
     if (playerId === gameState.hostId) stopController.abort();
   }
 
-  return { hasPlayer, readGameView, runUntilGameOver, setReady, stop };
+  return {
+    hasPlayer,
+    readGameView,
+    runUntilGameOver,
+    setReady,
+    carryOutCommand: carryOutPlayerCommand,
+    stop,
+  };
 }

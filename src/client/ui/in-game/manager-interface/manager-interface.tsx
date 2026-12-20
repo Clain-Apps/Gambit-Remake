@@ -1,45 +1,76 @@
+import { useCallback, useState } from "react";
+import type {
+  CommandAnswer,
+  ManagerCommand,
+  ManagerDecision,
+} from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./manager-interface.module.scss";
+import { OfficeContext } from "./office-context";
+import { OfficeDialog } from "./office-dialog";
+import { OfficeLinks } from "./office-links";
+import { OfficeStatus } from "./office-status";
+import { ThisWeeksFight } from "./this-weeks-fight";
+import { useOfficePages } from "./use-office-pages";
+import { LatestActivity } from "./activity-list";
 
+// The manager options stage. This week's fight is always the home view, and everything else opens
+// over it in one dialog. The whole interface goes away when the stage ends, taking any unfinished
+// choice with it.
 export function ManagerInterface({
   gameView,
-  playerId,
   onSetReady,
+  onSendCommand,
 }: {
   gameView: PlayerGameView;
-  playerId: string;
   onSetReady(isReady: boolean): void;
+  onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
 }) {
-  const { players, fighters, employees, weekFighters, managerOptionsSecondsRemaining } = gameView;
+  const officePages = useOfficePages();
+  const [notice, setNotice] = useState("");
+  const { weekNumber, office } = gameView;
+
+  const sendDecision = useCallback(
+    (decision: ManagerDecision, requestId: string) =>
+      onSendCommand({ requestId, weekNumber, decision }),
+    [onSendCommand, weekNumber],
+  );
+
+  function goBack(newNotice = ""): void {
+    setNotice(newNotice);
+    officePages.goBack();
+  }
 
   return (
-    <af-panel>
-      <af-heading level="2">Manager options</af-heading>
-      <p>
-        Time left: <strong>{managerOptionsSecondsRemaining}</strong> seconds
-      </p>
-      <p>This week&rsquo;s fight: {weekFighters.map((fighter) => fighter.name).join(" vs ")}</p>
-
-      <af-heading level="3">Players</af-heading>
-      <ul className={styles.readyList}>
-        {players.map((player) => (
-          <li key={player.id}>
-            <label className={styles.readyLabel}>
-              <input
-                type="checkbox"
-                checked={player.isReady}
-                disabled={player.id !== playerId}
-                onChange={(event) => onSetReady(event.target.checked)}
-              />
-              {player.name} ready
-            </label>
-          </li>
-        ))}
-      </ul>
-
-      {/* Placeholder lists: these only show that game setup created people. */}
-      <p>Fighters: {fighters.map((fighter) => fighter.name).join(", ")}</p>
-      <p>Employees: {employees.map((employee) => employee.name).join(", ")}</p>
-    </af-panel>
+    <OfficeContext
+      value={{
+        gameView,
+        sendDecision,
+        goBack,
+        openPage(page) {
+          setNotice("");
+          officePages.openPage(page);
+        },
+      }}
+    >
+      <div className={styles.office}>
+        <OfficeStatus onSetReady={onSetReady} />
+        <p role="status" className={styles.notice}>
+          {officePages.openPages.length === 0 && notice}
+        </p>
+        {office.hasGivenUp && <p>You have given up. You can look around, but not act.</p>}
+        {office.isInJail && (
+          <p>
+            You are in jail this week
+            {office.furtherWeeksInJail > 0 && ` and for ${office.furtherWeeksInJail} more`}. Your
+            employees can still work for you.
+          </p>
+        )}
+        <ThisWeeksFight />
+        <OfficeLinks />
+        <LatestActivity />
+      </div>
+      <OfficeDialog officePages={officePages} notice={notice} onBack={() => goBack()} />
+    </OfficeContext>
   );
 }
