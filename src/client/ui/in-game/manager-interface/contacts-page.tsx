@@ -2,6 +2,7 @@ import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
+import { PhoneTabs } from "./phone-tabs";
 
 export function ContactsPage() {
   const { gameView, openPage } = useOffice();
@@ -10,28 +11,28 @@ export function ContactsPage() {
 
   return (
     <>
+      <PhoneTabs currentRoute="contacts" />
       <PageTitle>Contacts</PageTitle>
-      <button type="button" onClick={() => openPage({ name: "activity" })}>
-        Activity
-      </button>
 
-      <af-heading level="3">Your people</af-heading>
+      <h3>Your people</h3>
       {employees.length + yourFighters.length === 0 && <p>Nobody works for you yet.</p>}
-      <ul className={styles.plainList}>
+      <ul className={styles.contactList}>
         {employees.map(({ id, name, profession }) => (
           <li key={id}>
-            <PersonButton kind="professional" id={id} name={name} /> {profession}
+            <PersonButton kind="professional" id={id} name={name} />
+            <span className={styles.contactRole}>{profession}</span>
           </li>
         ))}
         {yourFighters.map(({ id, name }) => (
           <li key={id}>
-            <PersonButton kind="fighter" id={id} name={name} /> Your fighter
+            <PersonButton kind="fighter" id={id} name={name} />
+            <span className={styles.contactRole}>Your fighter</span>
           </li>
         ))}
       </ul>
 
-      <af-heading level="3">Managers</af-heading>
-      <ul className={styles.plainList}>
+      <h3>Managers</h3>
+      <ul className={styles.contactList}>
         {rivals.map(({ id, name }) => (
           <li key={id}>
             <PersonButton kind="manager" id={id} name={name} />
@@ -39,7 +40,7 @@ export function ContactsPage() {
         ))}
       </ul>
 
-      <af-heading level="3">Others</af-heading>
+      <h3>Others</h3>
       <div className={styles.buttonRow}>
         <button type="button" onClick={() => openPage({ name: "loan-shark" })}>
           Loan shark

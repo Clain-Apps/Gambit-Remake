@@ -1,5 +1,6 @@
 import { betSizeLabels } from "@/shared-game-rules/betting-rules";
 import type { PastFight, PlayerGameView } from "@/shared-types/game/player-game-view";
+import styles from "./in-game.module.scss";
 
 // Placeholder: shows the result only, with no fight on screen.
 export function FightArena({ fight, gameView }: { fight: PastFight; gameView: PlayerGameView }) {
@@ -9,8 +10,8 @@ export function FightArena({ fight, gameView }: { fight: PastFight; gameView: Pl
   );
 
   return (
-    <af-panel>
-      <af-heading level="2">Fight day</af-heading>
+    <section className={styles.stageSheet}>
+      <h2>Fight day</h2>
       <p>{fight.fighters.map((fighter) => fighter.name).join(" vs ")}</p>
       {fight.winner === null ? (
         <p>The fight was a draw.</p>
@@ -20,7 +21,7 @@ export function FightArena({ fight, gameView }: { fight: PastFight; gameView: Pl
         </p>
       )}
 
-      <af-heading level="3">Bets</af-heading>
+      <h3>Bets</h3>
       <ul>
         {players.map((player) => {
           const bet = revealedBets.find(({ playerId }) => playerId === player.id);
@@ -34,7 +35,7 @@ export function FightArena({ fight, gameView }: { fight: PastFight; gameView: Pl
         })}
       </ul>
 
-      <af-heading level="3">Your money this week</af-heading>
+      <h3>Your money this week</h3>
       {yourMoneyResults.length === 0 ? (
         <p>Nothing changed. You have ${office.money}.</p>
       ) : (
@@ -44,6 +45,6 @@ export function FightArena({ fight, gameView }: { fight: PastFight; gameView: Pl
           ))}
         </ul>
       )}
-    </af-panel>
+    </section>
   );
 }

@@ -172,9 +172,6 @@ importers:
       '@app-framework/realtime':
         specifier: https://github.com/Clain-Apps/App-Framework/releases/download/realtime-v0.1.0/app-framework-realtime-0.1.0.tgz
         version: https://github.com/Clain-Apps/App-Framework/releases/download/realtime-v0.1.0/app-framework-realtime-0.1.0.tgz(next@16.5.2(@babel/core@7.29.7)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))
-      '@app-framework/ui':
-        specifier: https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz
-        version: https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz
       next:
         specifier: 16.5.2
         version: 16.5.2(@babel/core@7.29.7)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
@@ -236,11 +233,6 @@ packages:
     hasBin: true
     peerDependencies:
       next: '>=16'
-
-  '@app-framework/ui@https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz':
-    resolution: {integrity: sha512-eD/Nq+GLhN7HGRA65GpAl3ea8WhwKrnY7+h3K7plx6NQI+QFGTpPDOkHWbG1RiPMN6Ry3QhaPOqnDDfBQbiSrA==, tarball: https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz}
-    version: 0.2.0
-    engines: {node: '>=22'}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2571,8 +2563,6 @@ snapshots:
       - bufferutil
       - supports-color
       - utf-8-validate
-
-  '@app-framework/ui@https://github.com/Clain-Apps/App-Framework/releases/download/ui-v0.2.0/app-framework-ui-0.2.0.tgz': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:

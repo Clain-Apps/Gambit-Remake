@@ -1,0 +1,808 @@
+@use "sass:math";
+
+// The office art is 911 pixels wide. Every overlay is placed in fractions of the scene's width, so
+// it stays on the same spot of the picture at any size.
+$art-width: 911;
+
+@function on-art($pixels) {
+  @return math.div($pixels, $art-width) * 100cqw;
+}
+
+$paper-focus: #1d4ed8;
+
+.office {
+  position: relative;
+  isolation: isolate;
+}
+
+// The same office, blurred, fills the space beside the scene on wide screens.
+.ambientLight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.32) saturate(1.2);
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+// ---------------------------------------------------------------- Status strip
+
+.statusDock {
+  position: sticky;
+  top: var(--week-bar-height, 0px);
+  z-index: 2;
+}
+
+.officeStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0;
+  padding: 0.35rem max(0.75rem, env(safe-area-inset-right)) 0.35rem
+    max(0.75rem, env(safe-area-inset-left));
+  background: linear-gradient(#141010, #0a0808);
+  border-bottom: 1px solid rgb(217 169 75 / 0.35);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.6);
+  font:
+    600 1.15rem/1.1 var(--font-print),
+    Georgia,
+    serif;
+
+  > * + * {
+    border-left: 1px solid rgb(255 247 236 / 0.35);
+  }
+}
+
+.statusItem,
+.statusButton,
+.readyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.9rem;
+}
+
+.statusItem[data-running-low] {
+  color: var(--gambit-neon-pink-soft);
+}
+
+.statusIcon {
+  width: 1.6rem;
+  color: var(--gambit-mint);
+}
+
+.statusButton,
+.readyButton {
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.statusButton {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 247 236 / 0.4);
+  text-underline-offset: 0.25em;
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.readyBox {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid currentColor;
+  font-size: 0.85rem;
+  line-height: 1;
+
+  [aria-pressed="true"] & {
+    border-color: var(--gambit-mint);
+    background: var(--gambit-mint);
+    color: var(--gambit-ink);
+  }
+}
+
+// One lamp for each rival: lit when they are ready, dark while they think, cold when they gave up.
+.rivalLamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  padding: 0.2rem 0.9rem;
+  list-style: none;
+}
+
+.rivalLamp {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.4rem;
+  font: 700 0.75rem/1.15 var(--font-body);
+}
+
+.lampShade {
+  grid-row: span 2;
+  width: 1.7rem;
+  height: 0.95rem;
+  border-radius: 1rem 1rem 0.15rem 0.15rem;
+  background: linear-gradient(#5a5452, #2a2625);
+  border-bottom: 2px solid #8b8582;
+
+  [data-state="ready"] > & {
+    background: linear-gradient(#ff9bb2, var(--gambit-neon-pink));
+    border-bottom-color: #fff0f4;
+    box-shadow: 0 0.45rem 0.9rem rgb(255 80 124 / 0.75);
+  }
+
+  [data-state="given-up"] > & {
+    opacity: 0.35;
+  }
+}
+
+.lampName {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lampState {
+  color: var(--gambit-street-grey);
+  font-weight: 400;
+
+  [data-state="ready"] > & {
+    color: var(--gambit-neon-pink-soft);
+  }
+}
+
+.notices {
+  display: grid;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: rgb(5 4 4 / 0.88);
+  color: var(--gambit-mint);
+  font-weight: 700;
+  text-align: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------- The scene
+
+.officeScene {
+  container: office-scene / inline-size;
+  position: relative;
+  display: flow-root;
+  width: min(100%, 46rem);
+  margin-inline: auto;
+  // Matches the bottom edge of the desk, for when the desk needs more room than the art has.
+  background: #140b07;
+  box-shadow: 0 0 4rem rgb(0 0 0 / 0.7);
+}
+
+.officeArt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+// ---------------------------------------------------------------- The sign on the wall
+
+.howToWinPlaque {
+  container: plaque / inline-size;
+  position: absolute;
+  top: on-art(133);
+  left: on-art(157);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.35em;
+  width: on-art(194);
+  height: on-art(218);
+  padding: 0.4em;
+  border: 0;
+  color: var(--gambit-gold);
+  font-size: clamp(0.6rem, 1.75cqw, 1rem);
+  font-weight: 400;
+}
+
+.plaqueTitle {
+  width: 100%;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgb(217 169 75 / 0.5);
+  color: #f0d9a3;
+  font:
+    700 1.25em/1 var(--font-print),
+    Georgia,
+    serif;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.plaqueRoute {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  font:
+    600 1em/1 var(--font-print),
+    Georgia,
+    serif;
+  color: #f0d9a3;
+}
+
+.plaqueIcon {
+  flex: none;
+  width: 1.9em;
+  fill: var(--gambit-gold);
+  filter: drop-shadow(0 0 0.2em rgb(217 169 75 / 0.4));
+}
+
+// Too small to read the route names: the icons stand for them.
+@container plaque (max-width: 7.5rem) {
+  .plaqueRoute {
+    justify-content: center;
+  }
+
+  .plaqueRouteName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .plaqueIcon {
+    width: 1.6em;
+  }
+}
+
+// ---------------------------------------------------------------- The monitor
+
+.monitorScreen {
+  container: monitor / inline-size;
+  position: absolute;
+  top: on-art(428);
+  left: on-art(38);
+  width: on-art(835);
+  height: on-art(509);
+  overflow: hidden;
+  font-size: clamp(0.75rem, 1.75cqw, 1rem);
+}
+
+// The sports site on the screen: cream paper, black ink, dark pine buttons.
+.circuit {
+  --accent: var(--gambit-pine);
+  --on-accent: var(--gambit-paper);
+  --focus-colour: #{$paper-focus};
+
+  height: 100%;
+  padding: 0 1.1em 0.9em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 0.4), transparent 60%),
+    linear-gradient(var(--gambit-paper), #e5d4b0);
+  color: var(--gambit-ink);
+  scrollbar-color: var(--gambit-pine) transparent;
+}
+
+.browserBar {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin: 0 -1.1em 0.4em;
+  padding: 0.35em 1.1em;
+  background: #2b2b2b;
+  color: #cfcfcf;
+  font-size: 0.85em;
+}
+
+.address {
+  flex: 1;
+  padding: 0.1em 0.8em;
+  border: 1px solid #555;
+  border-radius: 1em;
+  background: #1c1c1c;
+}
+
+.circuitMasthead {
+  display: grid;
+  grid-template-areas:
+    "logo link"
+    "headline headline";
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1em;
+  padding-top: 0.3em;
+}
+
+.circuitLogo {
+  grid-area: logo;
+  justify-self: start;
+  margin: 0;
+  padding: 0 0.15em;
+  font:
+    italic 2.3em/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  // A mint marker stroke under the name.
+  background: linear-gradient(transparent 62%, var(--gambit-mint) 62% 88%, transparent 88%);
+}
+
+.fightHeadline {
+  grid-area: headline;
+  margin: 0.25em 0 0.45em;
+  padding-block: 0.15em;
+  border-top: 3px solid var(--gambit-ink);
+  border-bottom: 1px solid var(--gambit-ink);
+  font:
+    italic 2.1em/1.05 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.circuitLink {
+  grid-area: link;
+  min-height: 2.25rem;
+  padding: 0 0.3em;
+  border: 0;
+  font:
+    italic 1.35em var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.fightCard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5em), 1fr));
+  gap: 0.6em 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fighterCard {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  padding: 0 0.6em;
+  border-left: 1px solid rgb(23 18 13 / 0.35);
+
+  &:first-child {
+    border-left: 0;
+  }
+}
+
+.fighterPortrait {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  font-size: 2.4em;
+}
+
+.fighterName {
+  max-width: 100%;
+  font:
+    italic 1.75em/1.1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: "ⓘ" / "";
+    margin-left: 0.25em;
+    font: 400 0.7em var(--font-body);
+    vertical-align: 0.25em;
+  }
+}
+
+.betButtons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4em;
+  width: 100%;
+}
+
+.betButton {
+  min-height: 2.5rem;
+  padding: 0 0.3em;
+  border: 0;
+  background: var(--gambit-pine);
+  color: var(--gambit-paper);
+  font:
+    italic 1.35em var(--font-headline),
+    Impact,
+    sans-serif;
+  box-shadow: inset 0 -0.15em 0 rgb(0 0 0 / 0.35);
+
+  &[aria-pressed="true"] {
+    background: var(--gambit-mint);
+    color: var(--gambit-ink);
+    outline: 2px solid var(--gambit-ink);
+    outline-offset: -2px;
+  }
+}
+
+.stakeGuide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 0 1em;
+  margin: 0.6em 0 0;
+  padding: 0.3em 0;
+  border-top: 1px solid var(--gambit-ink);
+  border-bottom: 1px solid var(--gambit-ink);
+  list-style: none;
+  font:
+    italic 1.05em/1.3 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.betBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4em;
+  margin-top: 0.6em;
+  padding: 0.15em 0.8em;
+  background: var(--gambit-pine);
+  color: var(--gambit-paper);
+
+  > * + * {
+    padding-left: 0.6em;
+    border-left: 1px solid rgb(238 224 192 / 0.45);
+  }
+}
+
+.betStatus {
+  flex: 1 1 10em;
+  margin: 0;
+  padding-block: 0.45em;
+  font:
+    italic 1.25em/1.15 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+
+  strong {
+    font-weight: 400;
+  }
+}
+
+.betEstimate {
+  font: 0.75em var(--font-body);
+}
+
+.betBarButton,
+.howBetsPay summary {
+  min-height: 2.5rem;
+  padding: 0 0.3em;
+  border: 0;
+  font:
+    italic 1.05em var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.howBetsPay {
+  summary {
+    display: flex;
+    align-items: center;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] {
+    flex-basis: 100%;
+    padding: 0 0 0.6em;
+    border-left: 0;
+  }
+
+  p {
+    font-size: 0.95em;
+  }
+}
+
+.refusal {
+  margin: 0.5em 0 0;
+  color: var(--gambit-stamp-red);
+  font-weight: 700;
+}
+
+// A small screen: one line of heading, and no pictures, so the fighters and bets fit.
+@container monitor (max-width: 30rem) {
+  // Doubled, to outrank the portrait's own display.
+  .browserBar,
+  .fighterCard .fighterPortrait {
+    display: none;
+  }
+
+  .circuitMasthead {
+    grid-template-areas: "logo headline link";
+    grid-template-columns: auto 1fr auto;
+    border-bottom: 2px solid var(--gambit-ink);
+    margin-bottom: 0.4em;
+  }
+
+  .circuitLogo {
+    font-size: 1.45em;
+  }
+
+  .fightHeadline {
+    margin: 0;
+    border: 0;
+    font-size: 1.25em;
+  }
+
+  .circuitLink {
+    font-size: 1.1em;
+  }
+
+  .fighterName {
+    font-size: 1.4em;
+  }
+
+  .stakeGuide {
+    font-size: 0.95em;
+  }
+
+  .betStatus {
+    font-size: 1.1em;
+  }
+}
+
+// ---------------------------------------------------------------- The desk
+
+.desk {
+  --focus-colour: #ffd36e;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    "news team intel"
+    "phone phone shark"
+    "phone phone evidence";
+  align-items: start;
+  gap: 3cqw 4cqw;
+  min-height: on-art(510);
+  margin: on-art(1130) 0 on-art(87);
+  padding: 3cqw 4cqw 2cqw;
+  font-size: clamp(0.75rem, 2cqw, 1.1rem);
+}
+
+.deskItem {
+  --focus-colour: #ffd36e;
+
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.25em;
+  min-height: 2.75rem;
+  padding: 0.6em 0.7em;
+  border: 0;
+  color: var(--gambit-ink);
+  font-weight: 400;
+  text-align: left;
+  box-shadow: 0 1.2cqw 2.4cqw rgb(0 0 0 / 0.6);
+  transition: transform 0.15s;
+
+  &:is(button):hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-0.2em) rotate(var(--tilt, 0deg));
+  }
+}
+
+.newspaper {
+  --tilt: -5deg;
+
+  grid-area: news;
+  justify-self: stretch;
+  min-height: 7em;
+  transform: rotate(var(--tilt));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 0.55em, rgb(23 18 13 / 0.18) 0.55em 0.6em) 0
+      100% / 100% 40% no-repeat,
+    linear-gradient(#e4dac4, #cfc2a4);
+}
+
+.newspaperMasthead {
+  font:
+    1.55em/0.95 var(--font-headline),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+
+.newspaperDeck {
+  padding-top: 0.2em;
+  border-top: 2px solid var(--gambit-ink);
+  font:
+    italic 500 0.85em/1.2 var(--font-print),
+    Georgia,
+    serif;
+}
+
+.clipboard {
+  --tilt: 2deg;
+
+  grid-area: team;
+  justify-self: stretch;
+  min-height: 8em;
+  padding-top: 1.3em;
+  transform: rotate(var(--tilt));
+  border: 0.45em solid #714a2c;
+  background: linear-gradient(#efe4c9, #e0d1ac);
+
+  // The metal clip.
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.75em;
+    left: 30%;
+    width: 40%;
+    height: 1.3em;
+    background: linear-gradient(#c8c6bd, #6d6b64);
+    box-shadow: 0 0.15em 0.3em rgb(0 0 0 / 0.5);
+  }
+}
+
+.clipboardTitle {
+  width: 100%;
+  border-bottom: 2px solid var(--gambit-ink);
+  font:
+    700 1.1em/1.1 var(--font-print),
+    Georgia,
+    serif;
+  text-transform: uppercase;
+}
+
+.clipboardLine {
+  max-width: 100%;
+  overflow: hidden;
+  font:
+    0.8em/1.35 var(--font-typewriter),
+    "Courier New",
+    monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.binder {
+  --tilt: -2deg;
+
+  grid-area: intel;
+  justify-self: stretch;
+  place-items: center;
+  min-height: 8em;
+  transform: rotate(var(--tilt));
+  border-left: 0.6em solid #170d09;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 0.5em), #b98b3d calc(100% - 0.5em)) 0 20% / 100%
+      12% no-repeat,
+    linear-gradient(90deg, transparent calc(100% - 0.5em), #8e3b2f calc(100% - 0.5em)) 0 40% / 100%
+      12% no-repeat,
+    radial-gradient(ellipse at 30% 30%, #4a2d22, #22130d);
+}
+
+.binderLabel {
+  padding: 0.15em 0.5em;
+  border: 2px solid #c27d45;
+  color: #d08a4f;
+  font:
+    700 1.3em/1.1 var(--font-print),
+    Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.evidenceEnvelope {
+  --tilt: 4deg;
+
+  grid-area: evidence;
+  justify-self: stretch;
+  transform: rotate(var(--tilt));
+  background: linear-gradient(160deg, #d8b46f, #b68f4c);
+  color: var(--gambit-stamp-red);
+  font:
+    700 1em var(--font-print),
+    Georgia,
+    serif;
+  text-transform: uppercase;
+}
+
+.businessCard {
+  --tilt: -7deg;
+
+  grid-area: shark;
+  justify-self: stretch;
+  min-height: 4.5em;
+  transform: rotate(var(--tilt));
+  background: linear-gradient(#ede2c9, #d7c8a6);
+}
+
+.businessCardFin {
+  width: 1.6em;
+  height: 0.9em;
+  background: var(--gambit-ink);
+  clip-path: polygon(0 100%, 55% 0, 100% 100%, 60% 70%);
+}
+
+.businessCardName {
+  font:
+    700 1em/1 var(--font-print),
+    Georgia,
+    serif;
+  text-transform: uppercase;
+}
+
+.debt {
+  color: var(--gambit-stamp-red);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+// A phone face up on the desk. Rounded, because phones are.
+.phone {
+  --tilt: -2deg;
+  --accent: var(--gambit-mint);
+  --focus-colour: var(--gambit-mint);
+
+  grid-area: phone;
+  justify-self: stretch;
+  padding: 0.5em 0.7em 0.7em;
+  transform: rotate(var(--tilt));
+  border: 0.4em solid #1f1d1e;
+  border-radius: 1.2em;
+  background: var(--gambit-phone-glass);
+  color: var(--gambit-cream);
+  font: 0.95em/1.3 var(--font-body);
+}
+
+@container office-scene (min-width: 36rem) {
+  .desk {
+    grid-template-areas:
+      "news team intel"
+      "shark phone evidence";
+    gap: 3cqw 5cqw;
+    padding-inline: 6cqw;
+  }
+
+  .phone {
+    align-self: end;
+  }
+}

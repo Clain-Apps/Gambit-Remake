@@ -2,7 +2,7 @@
 
 A multiplayer game about managing fighters, placing bets, and outwitting rival managers. This is a remake; the original game is described in [docs/original-game](docs/original-game/README.md).
 
-The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. The fight is still a placeholder that picks a living fighter at random, so strength, training and doping do not affect it. A match ends after 5 weeks, but the victories open in week 15, so for now a match is only won when every rival gives up.
+The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. The fight is still a placeholder that picks a living fighter at random, so strength, training and doping do not affect it. A match ends after 30 weeks. The victories open in week 15.
 
 It is a Next.js application started from App-Template. Do not rebuild the shared framework or the deploy pipeline.
 
@@ -33,7 +33,9 @@ Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%2
 | `deploy`           | on       | Shared deploy workflow    |
 | `dev-tools`        | off      | Framework CLI             |
 | `realtime`         | on       | Socket.IO connections     |
-| `ui`               | on       | Shared interface elements |
+| `ui`               | off      | Shared interface elements |
+
+`ui` is off because Gambit has its own look: rain and neon outside, nicotine-stained paperwork in the office, sharp corners throughout. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
 
@@ -64,4 +66,4 @@ pnpm check
 
 The page title comes from `APP_NAME` in `.env`. See `.env.example`.
 
-The manager options stage lasts 30 seconds. For an unhurried playtest, set `MANAGER_OPTIONS_SECONDS`, such as `MANAGER_OPTIONS_SECONDS=180`, in `.env`.
+The manager options stage lasts 2 minutes. To change it, set `MANAGER_OPTIONS_SECONDS`, such as `MANAGER_OPTIONS_SECONDS=300`, in `.env`.

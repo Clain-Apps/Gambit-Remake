@@ -1,4 +1,5 @@
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import styles from "./in-game.module.scss";
 
 const victoryDescriptions = {
   wealth: "a Wealth Victory",
@@ -17,8 +18,8 @@ export function GameOver({
   const finalActivity = office.activity.filter((entry) => entry.weekNumber === weekNumber);
 
   return (
-    <af-panel>
-      <af-heading level="2">Game over</af-heading>
+    <section className={styles.stageSheet}>
+      <h2>Game over</h2>
       {victory === null ? (
         <p>The game ended without a winner.</p>
       ) : (
@@ -32,7 +33,7 @@ export function GameOver({
       </button>
       {finalActivity.length > 0 && (
         <>
-          <af-heading level="3">Your last week</af-heading>
+          <h3>Your last week</h3>
           <ul>
             {finalActivity.map((entry) => (
               <li key={entry.id}>{entry.message}</li>
@@ -40,6 +41,6 @@ export function GameOver({
           </ul>
         </>
       )}
-    </af-panel>
+    </section>
   );
 }

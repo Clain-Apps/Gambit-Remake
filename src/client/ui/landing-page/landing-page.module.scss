@@ -1,13 +1,174 @@
+// Speckled wear for painted lettering, drawn by the browser so no texture file is needed.
+$worn-paint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045 0.11' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -11 8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+
+$door-red: #8b2a2c;
+$old-paint: #e6dcc5;
+
 .landingPage {
-  max-width: 28rem;
-  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 20% 40%, #10151a, #040506 70%);
+}
+
+.doorScene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: min(62vw, calc(100dvh * 731 / 620));
+  // Melts the art's left edge into the night.
+  mask-image: linear-gradient(90deg, transparent, black 22%);
+}
+
+.doorArt {
+  object-fit: cover;
+  object-position: left center;
+}
+
+// Light rain over the whole street.
+.rain {
+  position: absolute;
+  inset: -20% 0 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(
+    104deg,
+    transparent 0 46px,
+    rgb(255 255 255 / 0.07) 46px 47px,
+    transparent 47px 91px
+  );
+  background-size: 91px 180px;
+  pointer-events: none;
+  animation: rain-falls 0.9s linear infinite;
+}
+
+@keyframes rain-falls {
+  to {
+    background-position: -40px 180px;
+  }
+}
+
+.entrance {
+  display: grid;
+  justify-items: center;
+  width: min(30rem, 42vw);
+  margin-left: 7vw;
+  padding-block: max(2rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-bottom));
+}
+
+.title {
+  color: $old-paint;
+  font:
+    clamp(5rem, 10vw, 9.5rem) / 0.9 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0.04em 0 rgb(0 0 0 / 0.6);
+  mask-image: $worn-paint;
+  mask-size: 260px;
 }
 
 .tagline {
-  color: var(--af-color-text-muted);
+  margin: 0.75rem 0 2.25rem;
+  color: var(--gambit-street-grey);
+  font:
+    italic 500 1.05rem/1.35 var(--font-print),
+    Georgia,
+    serif;
+  text-align: center;
 }
 
-.setYourNameForm {
+.nameForm {
   display: grid;
-  gap: var(--af-space-3);
+  justify-items: center;
+  gap: 1.75rem;
+  width: min(100%, 22rem);
+}
+
+.nameField {
+  width: 100%;
+  margin: 0;
+
+  input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding-inline: 1rem;
+    border-color: rgb(230 220 197 / 0.75);
+    background: rgb(0 0 0 / 0.45);
+    color: $old-paint;
+    font:
+      500 1.35rem var(--font-print),
+      Georgia,
+      serif;
+
+    &::placeholder {
+      color: rgb(230 220 197 / 0.5);
+      font-style: italic;
+    }
+  }
+}
+
+.enterButton {
+  min-width: 14rem;
+  min-height: 3.25rem;
+  border: 0;
+  background: $door-red;
+  color: $old-paint;
+  font:
+    700 1.6rem var(--font-print),
+    Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0.5rem 1.5rem rgb(0 0 0 / 0.5);
+  clip-path: polygon(1% 4%, 99% 0, 100% 96%, 0 100%);
+}
+
+.connection {
+  min-height: 1.5em;
+  margin: 1rem 0 0;
+  color: var(--gambit-neon-pink-soft);
+  font-weight: 700;
+}
+
+// Phones: the door stands over the form.
+@media (max-width: 760px) {
+  .landingPage {
+    align-items: end;
+  }
+
+  .doorScene {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 62dvh;
+    mask-image: linear-gradient(180deg, black 55%, transparent);
+  }
+
+  .doorArt {
+    object-position: 62% top;
+  }
+
+  .entrance {
+    width: 100%;
+    margin: 0;
+    padding: 34dvh max(1.25rem, env(safe-area-inset-right))
+      max(1.75rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .title {
+    font-size: clamp(4.25rem, 24vw, 6.5rem);
+  }
+
+  .tagline {
+    margin-bottom: 1.5rem;
+  }
+
+  .nameForm {
+    gap: 1.1rem;
+  }
 }

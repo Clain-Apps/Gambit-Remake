@@ -17,9 +17,9 @@ export function JobSeekersPage() {
         These people are looking for work this week only. Every manager sees them, but offers are
         private. They answer at the end of the week.
       </p>
-      <af-heading level="3">Professionals</af-heading>
+      <h3>Professionals</h3>
       <JobSeekerList jobSeekers={professionals} />
-      <af-heading level="3">Fighters</af-heading>
+      <h3>Fighters</h3>
       <JobSeekerList jobSeekers={fighters} />
     </>
   );
@@ -28,13 +28,16 @@ export function JobSeekersPage() {
 function JobSeekerList({ jobSeekers }: { jobSeekers: JobSeeker[] }) {
   if (jobSeekers.length === 0) return <p>Nobody this week.</p>;
   return (
-    <ul className={styles.plainList}>
+    <ul className={`${styles.plainList} ${styles.jobSeekerList}`}>
       {jobSeekers.map((jobSeeker) => (
         <li key={jobSeeker.id}>
-          <PersonButton kind={jobSeeker.kind} id={jobSeeker.id} name={jobSeeker.name} />{" "}
-          {jobSeeker.kind === "professional" &&
-            `${jobSeeker.profession}, skill ${jobSeeker.skill}, `}
-          {describeRequest(jobSeeker.requestedContract)}. <OfferButton candidateId={jobSeeker.id} />
+          <p>
+            <PersonButton kind={jobSeeker.kind} id={jobSeeker.id} name={jobSeeker.name} />{" "}
+            {jobSeeker.kind === "professional" &&
+              `${jobSeeker.profession}, skill ${jobSeeker.skill}, `}
+            {describeRequest(jobSeeker.requestedContract)}.
+          </p>
+          <OfferButton candidateId={jobSeeker.id} />
         </li>
       ))}
     </ul>

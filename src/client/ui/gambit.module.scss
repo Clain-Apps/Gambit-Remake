@@ -1,0 +1,10 @@
+.connecting {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--gambit-neon-mint);
+  font: bold 0.85rem var(--font-label);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}

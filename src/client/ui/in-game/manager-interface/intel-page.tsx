@@ -25,7 +25,7 @@ export function IntelPage() {
         />
       </label>
 
-      <af-heading level="3">Fighters</af-heading>
+      <h3>Fighters</h3>
       <ul className={styles.plainList}>
         {office.fighters.filter(matchesFilter).map(({ id, name, isYours, isDead, facts }) => (
           <li key={id}>
@@ -37,7 +37,7 @@ export function IntelPage() {
         ))}
       </ul>
 
-      <af-heading level="3">Managers</af-heading>
+      <h3>Managers</h3>
       <ul className={styles.plainList}>
         {office.rivals.filter(matchesFilter).map(({ id, name, hasGivenUp, facts }) => (
           <li key={id}>

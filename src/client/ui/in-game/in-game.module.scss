@@ -1,11 +1,106 @@
 .inGame {
-  display: grid;
-  gap: var(--af-space-3);
+  // The week bar stays at the top; the manager interface docks its status strip just below it.
+  --week-bar-height: 2.75rem;
+
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: radial-gradient(ellipse at 50% 0%, rgb(120 40 50 / 0.25), transparent 60%), #0d0807;
 }
 
 .weekHeader {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--af-space-3);
+  gap: 1rem;
+  height: var(--week-bar-height);
+  padding: 0 max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+  background: #050304;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.weekTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font:
+    1.15rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gameName {
+  color: var(--gambit-neon-pink);
+  font-style: italic;
+}
+
+.stopButton {
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border-color: rgb(255 255 255 / 0.3);
+  font-size: 0.85rem;
+}
+
+// Pinned to the bottom, so it never pushes the office out of place.
+.connectionAlert {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: var(--gambit-neon-pink-deep);
+  color: var(--gambit-cream);
+  font-weight: 700;
+  text-align: center;
+}
+
+// Last week's report, the news, the fight and the end: a printed sheet on the dark.
+.stageSheet {
+  --focus-colour: var(--gambit-pine-bright);
+  --accent: var(--gambit-pine);
+  --on-accent: var(--gambit-paper);
+
+  width: min(100% - 1.5rem, 40rem);
+  margin: 1.5rem auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.35), transparent 55%),
+    var(--gambit-paper);
+  color: var(--gambit-ink);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.6);
+
+  h2 {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px double var(--gambit-ink);
+    font:
+      italic 2.2rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 1.1rem 0 0.4rem;
+    font:
+      700 1.2rem var(--font-print),
+      Georgia,
+      serif;
+  }
+
+  ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.2rem;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
 }

@@ -25,12 +25,12 @@ export function AbilityList({
   const { gameView, openPage } = useOffice();
 
   return (
-    <ul className={styles.plainList}>
+    <ul className={styles.abilityList}>
       {names.map((abilityName) => {
         const { label, moneyCost } = abilityDefinitions[abilityName];
         const block = findBlock(gameView, abilityName, performerId, targetId);
         return (
-          <li key={abilityName}>
+          <li key={abilityName} data-blocked={block !== null || undefined}>
             {block === null ? (
               <button
                 type="button"

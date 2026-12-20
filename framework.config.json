@@ -5,7 +5,7 @@
     "deploy": true,
     "dev-tools": false,
     "realtime": true,
-    "ui": true
+    "ui": false
   },
   "workflowRef": "main"
 }

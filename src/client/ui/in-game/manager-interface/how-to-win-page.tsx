@@ -45,7 +45,7 @@ function VictoryRoute({ abilityName }: { abilityName: VictoryAbilityName }) {
 
   return (
     <section>
-      <af-heading level="3">{label}</af-heading>
+      <h3>{label}</h3>
       <p>{effect}</p>
       <p>{risk}</p>
       <ul>
@@ -108,7 +108,7 @@ function GiveUpSection() {
 
   return (
     <section>
-      <af-heading level="3">Give Up</af-heading>
+      <h3>Give Up</h3>
       <p>
         {effect} {risk}
       </p>

@@ -1,9 +1,10 @@
 import type { NewsItem } from "@/shared-types/game/player-game-view";
+import styles from "./in-game.module.scss";
 
 export function PreFightNews({ preFightNews }: { preFightNews: NewsItem[] }) {
   return (
-    <af-panel>
-      <af-heading level="2">Pre-fight news</af-heading>
+    <section className={styles.stageSheet}>
+      <h2>Pre-fight news</h2>
       <ul>
         {preFightNews.map((newsItem) => (
           <li key={newsItem.id}>
@@ -11,6 +12,6 @@ export function PreFightNews({ preFightNews }: { preFightNews: NewsItem[] }) {
           </li>
         ))}
       </ul>
-    </af-panel>
+    </section>
   );
 }

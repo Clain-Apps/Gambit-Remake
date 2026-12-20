@@ -128,12 +128,12 @@ describe("giving an order", () => {
 });
 
 describe("how to win", () => {
-  it("shows three routes and says when the match is too short for them", () => {
+  it("shows three routes and says which week they open", () => {
     const text = readText(drawPage(createTestGame(), createElement(HowToWinPage)));
     for (const route of ["Wealth Victory", "Sinister Victory", "Domination Victory"]) {
       expect(text).toContain(route);
     }
-    expect(text.match(/Opens in week 15, but this match ends after week 5/g)).toHaveLength(3);
+    expect(text.match(/Opens in week 15\. It is week 1\./g)).toHaveLength(3);
     expect(text).not.toContain("Attempt a");
   });
 

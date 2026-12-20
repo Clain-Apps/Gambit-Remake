@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import styles from "./manager-interface.module.scss";
 
 // A missing observation means the fact is unknown. A learned zero is shown as a zero.
 export function FactLine({
@@ -11,17 +12,16 @@ export function FactLine({
   children: ReactNode;
 }) {
   return (
-    <div>
+    <div className={styles.factLine}>
       <dt>{label}</dt>
-      <dd>
-        {observedInWeek === undefined ? (
-          "Unknown"
-        ) : (
-          <>
-            {children} (seen in week {observedInWeek})
-          </>
-        )}
-      </dd>
+      {observedInWeek === undefined ? (
+        <dd className={styles.unknownFact}>Unknown</dd>
+      ) : (
+        <>
+          <dd className={styles.factValue}>{children}</dd>
+          <dd className={styles.factWeek}>seen in week {observedInWeek}</dd>
+        </>
+      )}
     </div>
   );
 }

@@ -4,31 +4,31 @@ import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
+import { PhoneTabs } from "./phone-tabs";
 
 const previewLength = 3;
 // How close to the end still counts as reading the latest entry.
 const endTolerancePixels = 24;
 
+// The phone's lock screen on the desk: the newest entries first.
 export function LatestActivity() {
-  const { gameView, openPage } = useOffice();
-  const latestEntries = gameView.office.activity.slice(-previewLength).reverse();
+  const latestEntries = useOffice().gameView.office.activity.slice(-previewLength).reverse();
 
   return (
-    <af-panel tone="muted">
-      <af-heading level="3">Latest activity</af-heading>
+    <section className={styles.latestActivity} aria-labelledby="latest-activity-title">
+      <h3 id="latest-activity-title" className="visually-hidden">
+        Latest activity
+      </h3>
       {latestEntries.length === 0 ? (
-        <p>Nothing has happened yet.</p>
+        <p className={styles.quietLine}>Nothing has happened yet.</p>
       ) : (
-        <ul className={styles.plainList}>
+        <ul className={styles.latestActivityList}>
           {latestEntries.map((entry) => (
             <ActivityLine key={entry.id} entry={entry} />
           ))}
         </ul>
       )}
-      <button type="button" onClick={() => openPage({ name: "activity" })}>
-        See all activity
-      </button>
-    </af-panel>
+    </section>
   );
 }
 
@@ -65,8 +65,11 @@ export function ActivityPage() {
 
   return (
     <>
+      <PhoneTabs currentRoute="activity" />
       <PageTitle>Activity</PageTitle>
-      <p>Everything that happened to you, oldest first. Only you can see this.</p>
+      <p className={styles.quietLine}>
+        Everything that happened to you, oldest first. Only you can see this.
+      </p>
       {activity.length === 0 && <p>Nothing has happened yet.</p>}
       <ol
         ref={listReference}
@@ -83,8 +86,8 @@ export function ActivityPage() {
           />
         ))}
       </ol>
-      <button type="button" onClick={jumpToLatest}>
-        {hasUnseenEntries ? "Jump to latest (new activity)" : "Jump to latest"}
+      <button type="button" className={styles.jumpToLatest} onClick={jumpToLatest}>
+        {hasUnseenEntries ? "Jump to latest (new activity) ↓" : "Jump to latest ↓"}
       </button>
     </>
   );
@@ -98,16 +101,18 @@ function ActivityLine({
   isFirstOfWeek?: boolean;
 }) {
   return (
-    <li data-kind={entry.kind}>
+    <li className={styles.activityLine} data-kind={entry.kind}>
       {isFirstOfWeek && <strong className={styles.weekDivider}>Week {entry.weekNumber}</strong>}
-      {entry.message}
-      {entry.people.length > 0 && (
-        <span className={styles.peopleButtons}>
-          {entry.people.map((person) => (
-            <PersonButton key={person.id} {...person} />
-          ))}
-        </span>
-      )}
+      <span className={styles.activityText}>
+        {entry.message}
+        {entry.people.length > 0 && (
+          <span className={styles.peopleButtons}>
+            {entry.people.map((person) => (
+              <PersonButton key={person.id} {...person} />
+            ))}
+          </span>
+        )}
+      </span>
     </li>
   );
 }

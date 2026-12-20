@@ -21,7 +21,7 @@ export function LoanSharkPage() {
   return (
     <>
       <PageTitle>Loan Shark</PageTitle>
-      <af-heading level="3">His terms</af-heading>
+      <h3>His terms</h3>
       <ul>
         <li>You can owe at most ${maximumDebt}.</li>
         <li>{weeklyInterestPercentage}% interest is added at the end of every week.</li>
@@ -38,7 +38,7 @@ export function LoanSharkPage() {
 
       {loan !== null && (
         <>
-          <af-heading level="3">Your agreement</af-heading>
+          <h3>Your agreement</h3>
           <p>
             You owe <strong>${loan.debt}</strong>. {describeNextWeekEnd(office)}
           </p>

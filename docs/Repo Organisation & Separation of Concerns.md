@@ -55,16 +55,22 @@ src/
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
-│       ├── landing-page/                     # Set your name; landing assets co-located here
-│       ├── matchmaking-lobby/                # Create/join game, player list, lobby chat, change name
+│       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
+│       ├── landing-page/                     # Set your name at the street door; door art co-located here
+│       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
+│       │                                     # name; alley, bouncer and neon fist art co-located here
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/
 │           ├── manager-interface/            # The manager options stage
-│           │   ├── manager-interface.tsx     # This week's fight as home, with one dialog over it
+│           │   ├── manager-interface.tsx     # The office scene: this week's fight on the monitor as home, the desk
+│           │   │                             # and the wall sign, with one dialog over it. office-background.webp is
+│           │   │                             # the scene; office-scene.module.scss places everything on it
 │           │   ├── this-weeks-fight.tsx      # The fighters and your bet
-│           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
+│           │   ├── office-dialog.tsx         # Shows the open page, printed on what opened it (phone, case file,
+│           │   │                             # clipboard, newspaper, sign, paperwork); use-office-pages.ts remembers
+│           │   │                             # the way back
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here

@@ -28,15 +28,21 @@ export function InGame({
 
   return (
     <section className={styles.inGame}>
-      <div className={styles.weekHeader}>
-        <af-heading level="1">Week {gameView.weekNumber}</af-heading>
+      <header className={styles.weekHeader}>
+        <h1 className={styles.weekTitle}>
+          <span className={styles.gameName}>Gambit</span> Week {gameView.weekNumber}
+        </h1>
         {gameView.isHost && !isGameOver && (
-          <button type="button" onClick={onStopGame}>
+          <button type="button" className={styles.stopButton} onClick={onStopGame}>
             Stop game
           </button>
         )}
-      </div>
-      {!isConnected && <p role="alert">Disconnected, reconnecting. Your place is kept.</p>}
+      </header>
+      {!isConnected && (
+        <p role="alert" className={styles.connectionAlert}>
+          Disconnected, reconnecting. Your place is kept.
+        </p>
+      )}
       {isGameOver ? (
         <GameOver gameView={gameView} onReturnToLobby={onReturnToLobby} />
       ) : (

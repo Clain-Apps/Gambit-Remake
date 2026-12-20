@@ -1,39 +1,79 @@
-import styles from "./manager-interface.module.scss";
+import { LatestActivity } from "./activity-list";
 import { useOffice } from "./office-context";
-import type { OfficePage } from "./office-page";
+import styles from "./office-scene.module.scss";
+import { PhoneTabs } from "./phone-tabs";
 
-// The way to everything that is not this week's fight.
+const namesOnTheClipboard = 3;
+
+// The desk: the way to everything that is not this week's fight, the sign or your own time.
 export function OfficeLinks() {
   const { gameView, openPage } = useOffice();
   const { jobSeekers, employees, fighters, evidence, loan } = gameView.office;
-  const teamSize = employees.length + fighters.filter(({ isYours }) => isYours).length;
+  const yourFighters = fighters.filter(({ isYours }) => isYours);
+  const team = [...yourFighters, ...employees];
   const hasDebt = loan !== null && loan.debt > 0;
 
-  const links: { label: string; page: OfficePage }[] = [
-    { label: "Schedule", page: { name: "schedule" } },
-    { label: "My Actions", page: { name: "my-actions" } },
-    { label: "Phone: Activity", page: { name: "activity" } },
-    { label: "Phone: Contacts", page: { name: "contacts" } },
-    { label: `Job Seekers (${jobSeekers.length})`, page: { name: "job-seekers" } },
-    { label: `My Team (${teamSize})`, page: { name: "my-team" } },
-    { label: "Intel", page: { name: "intel" } },
-    ...(evidence.length > 0
-      ? [{ label: `Evidence (${evidence.length})`, page: { name: "evidence" } as const }]
-      : []),
-    {
-      label: hasDebt ? `Loan Shark: you owe $${loan.debt}` : "Loan Shark",
-      page: { name: "loan-shark" },
-    },
-    { label: "How to Win", page: { name: "how-to-win" } },
-  ];
-
   return (
-    <nav aria-label="Office" className={styles.buttonRow}>
-      {links.map(({ label, page }) => (
-        <button key={page.name} type="button" onClick={() => openPage(page)}>
-          {label}
+    <nav aria-label="Office" className={styles.desk}>
+      <button
+        type="button"
+        className={`${styles.deskItem} ${styles.newspaper}`}
+        onClick={() => openPage({ name: "job-seekers" })}
+      >
+        <span className={styles.newspaperMasthead}>Job Seekers</span>
+        <span className={styles.newspaperDeck}>
+          ({jobSeekers.length}) looking for work this week
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className={`${styles.deskItem} ${styles.clipboard}`}
+        onClick={() => openPage({ name: "my-team" })}
+      >
+        <span className={styles.clipboardTitle}>My Team ({team.length})</span>
+        {team.slice(0, namesOnTheClipboard).map(({ id, name }, index) => (
+          <span key={id} className={styles.clipboardLine}>
+            {String(index + 1).padStart(2, "0")} {name}
+          </span>
+        ))}
+        {team.length > namesOnTheClipboard && (
+          <span className={styles.clipboardLine}>+{team.length - namesOnTheClipboard} more</span>
+        )}
+      </button>
+
+      <button
+        type="button"
+        className={`${styles.deskItem} ${styles.binder}`}
+        onClick={() => openPage({ name: "intel" })}
+      >
+        <span className={styles.binderLabel}>Intel</span>
+      </button>
+
+      {evidence.length > 0 && (
+        <button
+          type="button"
+          className={`${styles.deskItem} ${styles.evidenceEnvelope}`}
+          onClick={() => openPage({ name: "evidence" })}
+        >
+          Evidence ({evidence.length})
         </button>
-      ))}
+      )}
+
+      <button
+        type="button"
+        className={`${styles.deskItem} ${styles.businessCard}`}
+        onClick={() => openPage({ name: "loan-shark" })}
+      >
+        <span className={styles.businessCardFin} aria-hidden="true" />
+        <span className={styles.businessCardName}>Loan Shark</span>
+        {hasDebt && <span className={styles.debt}>You owe ${loan.debt}</span>}
+      </button>
+
+      <div className={`${styles.deskItem} ${styles.phone}`}>
+        <PhoneTabs />
+        <LatestActivity />
+      </div>
     </nav>
   );
 }

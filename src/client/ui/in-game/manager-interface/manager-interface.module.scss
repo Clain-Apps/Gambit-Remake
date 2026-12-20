@@ -1,136 +1,87 @@
-.office {
-  display: grid;
-  gap: var(--af-space-3);
+// Everything that opens over the office, and the pieces its pages share. Each page is printed on
+// what opened it: a phone, a case file, the team clipboard, the newspaper, the wall sign, or plain
+// paperwork. The look sets a few colours and fonts, and every page element follows them.
 
-  af-panel {
-    margin-block: 0;
+$paper-focus: #1d4ed8;
+
+// ---------------------------------------------------------------- Shared pieces
+
+.plainList {
+  display: grid;
+  gap: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 0.45rem 0;
+    border-bottom: 1px dashed var(--page-rule, rgb(0 0 0 / 0.3));
+    overflow-wrap: anywhere;
   }
 }
 
-.statusLine {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--af-space-1) var(--af-space-3);
+// Each person's terms, then the way to make them an offer.
+.jobSeekerList > li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+
+  p {
+    margin: 0;
+  }
 }
 
 .buttonRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--af-space-2);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.plainList {
-  display: grid;
-  gap: var(--af-space-2);
-  margin: 0 0 var(--af-space-3);
-  padding: 0;
-  list-style: none;
-}
-
-.notice:empty {
-  display: none;
-}
-
-.fighterRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--af-space-2);
-  padding-block: var(--af-space-2);
-  border-top: 1px solid var(--af-color-border);
-}
-
-.betButtons {
-  display: flex;
-  gap: var(--af-space-2);
-
-  button {
-    padding-inline: var(--af-space-3);
-  }
-}
-
-.officeDialog {
-  // Fills a phone, and leaves a margin on anything larger.
-  width: min(100%, 44rem);
-  max-width: 100%;
-  height: 100%;
-  max-height: 100dvh;
-  padding: 0 var(--af-space-3) var(--af-space-4);
-  overflow-y: auto;
-  color: var(--af-color-text);
-  background: var(--af-color-surface);
-  border: 1px solid var(--af-color-border);
-
-  button {
-    white-space: normal;
-  }
-
-  dl > div {
-    display: grid;
-    grid-template-columns: 10rem 1fr;
-    gap: var(--af-space-2);
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-.dialogHeader {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--af-space-2);
-  padding-block: var(--af-space-2);
-  margin-bottom: var(--af-space-3);
-  background: var(--af-color-surface);
-  border-bottom: 1px solid var(--af-color-border);
-}
-
-// Reads as a link, with a finger-sized target.
+// Reads as a link, with a target big enough for a finger.
 button.personButton {
-  padding: 0 var(--af-space-2);
-  font-weight: 600;
-  text-decoration: underline;
+  min-height: 2rem;
+  padding: 0 0.2rem;
+  border: 0;
   background: transparent;
-  border-color: transparent;
-}
-
-.activityList {
-  display: grid;
-  gap: var(--af-space-2);
-  align-content: start;
-  max-height: 60dvh;
-  margin: 0 0 var(--af-space-3);
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.weekDivider {
-  display: block;
-  margin-top: var(--af-space-2);
+  color: var(--link-colour, inherit);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .peopleButtons {
   display: inline-flex;
   flex-wrap: wrap;
+  margin-left: 0.25rem;
 }
 
-.orderForm {
-  max-width: none;
+// Stands in for a portrait.
+.initialsPortrait {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background:
+    radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.6px) 0 0 / 5px 5px,
+    radial-gradient(circle at 35% 30%, #4d8a77, #10291f 75%);
+  color: rgb(238 224 192 / 0.85);
+  font:
+    1.6rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+}
+
+.quietLine {
+  opacity: 0.8;
 }
 
 .choice {
   display: flex;
   align-items: center;
-  gap: var(--af-space-2);
-  min-height: var(--af-size-control);
+  gap: 0.6rem;
+  min-height: var(--control-height);
   margin-bottom: 0;
   font-weight: 400;
 
@@ -138,5 +89,753 @@ button.personButton {
     flex: none;
     width: 1.25rem;
     min-height: 1.25rem;
+    accent-color: var(--accent);
   }
+}
+
+.orderForm {
+  display: block;
+}
+
+.abilityList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  > li > button {
+    width: 100%;
+    min-height: 3.25rem;
+    border-width: 2px;
+    font-family: var(--font-print), Georgia, serif;
+    font-size: 1.05rem;
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  > li[data-blocked] {
+    padding: 0.5rem 0.65rem;
+    border: 1px dashed var(--page-rule, currentColor);
+    font-size: 0.9rem;
+  }
+}
+
+// ---------------------------------------------------------------- The dialog
+
+.officeDialog {
+  // Opens below the week bar and the office status strip, which stay in view.
+  --dialog-top: calc(var(--week-bar-height, 0px) + var(--office-status-height, 0px));
+  --page-background: var(--gambit-paper);
+  --page-ink: var(--gambit-ink);
+  --page-rule: rgb(23 18 13 / 0.35);
+  --accent: var(--gambit-pine);
+  --on-accent: var(--gambit-paper);
+  --link-colour: var(--gambit-pine-bright);
+  --focus-colour: #{$paper-focus};
+  --title-font: italic 2.4rem/1 var(--font-headline), Impact, sans-serif;
+  --heading-font: 700 1.15rem/1.2 var(--font-print), Georgia, serif;
+
+  position: fixed;
+  inset: var(--dialog-top) 0 0;
+  width: min(100%, 46rem);
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: transparent;
+  color: var(--page-ink);
+
+  &::backdrop {
+    inset: var(--dialog-top, 0) 0 0;
+    background: rgb(5 3 3 / 0.62);
+  }
+}
+
+.dialogHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  background: #120f0d;
+  color: var(--gambit-cream);
+  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.4);
+  --focus-colour: #ffd36e;
+}
+
+.dialogHeaderButton {
+  border: 0;
+  font:
+    700 1.1rem var(--font-print),
+    Georgia,
+    serif;
+}
+
+.dialogHeaderInfo {
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.dialogPage {
+  min-height: calc(100% - var(--control-height));
+  padding: 1.25rem clamp(1rem, 4vw, 2rem) 2rem;
+  background: var(--page-background);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.6);
+  overflow-wrap: break-word;
+
+  h2 {
+    margin-bottom: 0.6rem;
+    font: var(--title-font);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  h3 {
+    margin: 1.4rem 0 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid var(--page-ink);
+    font: var(--heading-font);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  section + section {
+    margin-top: 1rem;
+  }
+
+  ul:not([class]) {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+  }
+
+  button {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  button[type="submit"],
+  button[data-emphasis="primary"] {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  input:not([type="radio"], [type="checkbox"]),
+  select {
+    width: min(100%, 24rem);
+    background: rgb(255 255 255 / 0.45);
+  }
+
+  fieldset {
+    border-color: var(--page-rule);
+  }
+
+  form {
+    margin-bottom: 1rem;
+  }
+
+  details {
+    margin-bottom: 1rem;
+  }
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--accent);
+  background: rgb(0 0 0 / 0.06);
+  font-weight: 700;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------- Case file (Intel and records)
+
+.officeDialog[data-look="case-file"] {
+  --page-background:
+    radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 0.35), transparent 50%),
+    linear-gradient(#ead7aa, #dcc28c);
+  --title-font: 700 clamp(2.2rem, 8vw, 3.4rem) / 1 var(--font-print), Georgia, serif;
+
+  .dialogPage {
+    border-left: 0.9rem solid #2b1a13;
+  }
+}
+
+.caseFileHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-bottom: 0.5rem;
+
+  > div {
+    flex: 1 1 14rem;
+  }
+}
+
+// A photo held on with a paperclip.
+.caseFilePhoto {
+  position: relative;
+  width: 8rem;
+  aspect-ratio: 1;
+  border: 0.4rem solid #f4efe3;
+  box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 0.35);
+  font-size: 2.6rem;
+  transform: rotate(-3deg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.9rem;
+    left: 1rem;
+    width: 0.8rem;
+    height: 2rem;
+    border: 2px solid #8b8a85;
+    border-radius: 0.4rem;
+  }
+}
+
+.caseFileSummary {
+  font:
+    italic 500 1.2rem/1.35 var(--font-print),
+    Georgia,
+    serif;
+}
+
+// The dark band over what you know, with the week on the right.
+.knowledgeBand,
+.actionsBand {
+  .dialogPage & {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    background: var(--gambit-pine);
+    color: var(--gambit-paper);
+    clip-path: polygon(0.4rem 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+  }
+
+  span {
+    font-size: 0.85em;
+  }
+}
+
+.factTable {
+  margin: 0 0 1rem;
+  border: 1px solid var(--page-ink);
+  font:
+    1rem/1.3 var(--font-typewriter),
+    "Courier New",
+    monospace;
+}
+
+.factLine {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) 3fr auto;
+  align-items: baseline;
+
+  & + & {
+    border-top: 1px solid var(--page-rule);
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    padding: 0.5rem 0.6rem;
+  }
+
+  dt {
+    border-right: 1px solid var(--page-rule);
+    font-weight: 700;
+  }
+}
+
+.factValue {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.factWeek {
+  color: var(--gambit-ink-faded);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.unknownFact {
+  grid-column: span 2;
+  color: var(--gambit-ink-faded);
+  font-style: italic;
+  text-align: center;
+}
+
+@media (max-width: 30rem) {
+  .factLine {
+    grid-template-columns: 1fr auto;
+
+    dt {
+      grid-column: 1 / -1;
+      border-right: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  .unknownFact {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+// ---------------------------------------------------------------- Clipboard (My Team)
+
+.officeDialog[data-look="clipboard"] {
+  --page-background: linear-gradient(#efe5cc, #e3d4b0);
+
+  .dialogPage {
+    position: relative;
+    margin-top: 1.5rem;
+    border: 0.8rem solid #774b2b;
+    border-top-width: 1.6rem;
+
+    // The clip.
+    &::before {
+      content: "";
+      position: absolute;
+      top: -2.4rem;
+      left: calc(50% - 4rem);
+      width: 8rem;
+      height: 2.2rem;
+      background: linear-gradient(#d0cec5, #67655e);
+      box-shadow: 0 0.3rem 0.6rem rgb(0 0 0 / 0.45);
+      clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+    }
+  }
+}
+
+.payrollSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--page-ink);
+  font:
+    1.15rem/1.25 var(--font-print),
+    Georgia,
+    serif;
+
+  strong {
+    font:
+      1.6rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+  }
+}
+
+.payrollWeek {
+  font:
+    2.3rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+
+  // The rule only divides the week from the wages when they share a line.
+  @media (min-width: 30rem) {
+    padding-right: 1.25rem;
+    border-right: 2px solid var(--page-ink);
+  }
+}
+
+// A section name on a slanted mint tab.
+.sectionTab {
+  .dialogPage & {
+    display: inline-block;
+    margin-top: 1.4rem;
+    padding: 0.15rem 1.4rem 0.1rem 0.7rem;
+    border: 0;
+    background: #7fcab5;
+    font:
+      italic 1.5rem/1.1 var(--font-headline),
+      Impact,
+      sans-serif;
+    clip-path: polygon(0.5rem 0, 100% 0, calc(100% - 0.6rem) 100%, 0 100%);
+  }
+}
+
+.payroll {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payrollRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--page-ink);
+
+  p {
+    margin: 0.1rem 0 0;
+  }
+}
+
+.payrollPortrait {
+  width: clamp(3.5rem, 15vw, 5.5rem);
+  aspect-ratio: 1;
+  font-size: 1.5rem;
+}
+
+.payrollDetails {
+  min-width: 0;
+  font:
+    1.05rem/1.3 var(--font-print),
+    Georgia,
+    serif;
+}
+
+.payrollName {
+  .dialogPage & {
+    padding: 0;
+    color: var(--page-ink);
+    font:
+      1.7rem/1.05 var(--font-headline),
+      Impact,
+      sans-serif;
+    letter-spacing: 0.02em;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.payrollNote {
+  font-style: italic;
+}
+
+.availability {
+  color: var(--gambit-ink-faded);
+
+  &[data-free="true"] {
+    color: var(--gambit-pine-bright);
+  }
+}
+
+.finalWeekStamp {
+  flex: none;
+  align-self: center;
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--gambit-stamp-red);
+  border-radius: 50%;
+  color: var(--gambit-stamp-red);
+  font:
+    italic 700 1.1rem var(--font-print),
+    Georgia,
+    serif;
+  transform: rotate(-8deg);
+}
+
+.seeJobSeekers {
+  .dialogPage & {
+    width: 100%;
+    margin-top: 1.25rem;
+    border: 0;
+    border-top: 2px solid var(--page-ink);
+    color: var(--page-ink);
+    font:
+      1.8rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    min-height: 3.5rem;
+  }
+}
+
+// ---------------------------------------------------------------- Newspaper (Job Seekers)
+
+.officeDialog[data-look="newspaper"] {
+  --page-background:
+    repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.015) 3px 4px), #e6ddc8;
+  --title-font: 3rem/0.95 var(--font-headline), Impact, sans-serif;
+
+  .dialogPage h2 {
+    padding-bottom: 0.3rem;
+    border-bottom: 4px double var(--page-ink);
+    text-align: center;
+  }
+
+  .dialogPage > div > ul {
+    column-width: 18rem;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--page-rule);
+
+    > li {
+      break-inside: avoid;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Wall sign (How to Win)
+
+.officeDialog[data-look="plaque"] {
+  --page-background: radial-gradient(ellipse at 50% 0%, #2a2420, #0f0d0c 70%);
+  --page-ink: #f0d9a3;
+  --page-rule: rgb(217 169 75 / 0.45);
+  --accent: var(--gambit-gold);
+  --on-accent: #120f0d;
+  --link-colour: var(--gambit-gold);
+  --focus-colour: #8af5ed;
+  --title-font: 700 2.4rem/1 var(--font-print), Georgia, serif;
+
+  .dialogPage {
+    border: 0.6rem solid #8a6a2c;
+    outline: 2px solid #3b2a10;
+    outline-offset: -0.9rem;
+
+    h2 {
+      text-align: center;
+    }
+
+    h3 {
+      border-bottom-color: var(--page-rule);
+      color: var(--gambit-gold);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Phone (Activity and Contacts)
+
+.officeDialog[data-look="phone"] {
+  --page-background: var(--gambit-phone-glass);
+  --page-ink: var(--gambit-cream);
+  --page-rule: rgb(147 230 196 / 0.3);
+  --accent: var(--gambit-mint);
+  --on-accent: var(--gambit-ink);
+  --link-colour: var(--gambit-mint);
+  --focus-colour: #ffd36e;
+  --title-font: 700 1.6rem/1.1 var(--font-body);
+  --heading-font: 700 1.1rem/1.2 var(--font-body);
+
+  width: min(100%, 30rem);
+
+  .dialogPage {
+    margin: 0.75rem;
+    border: 0.55rem solid #1c1b1c;
+    border-radius: 2.2rem;
+    padding-top: 1.75rem;
+    min-height: calc(100% - var(--control-height) - 1.5rem);
+
+    h2 {
+      text-transform: none;
+    }
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border: 0;
+      text-transform: none;
+
+      &::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: var(--gambit-mint);
+      }
+    }
+  }
+}
+
+.phoneTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.phoneTab {
+  .dialogPage &,
+  & {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid rgb(255 247 236 / 0.5);
+    border-radius: 0.75rem;
+    color: var(--gambit-cream);
+    font: 700 0.95rem var(--font-body);
+  }
+
+  &[aria-current="page"] {
+    border: 2px solid var(--gambit-mint);
+    background: rgb(147 230 196 / 0.12);
+  }
+}
+
+.phoneTabIcon {
+  width: 1.1rem;
+  color: var(--gambit-mint);
+}
+
+.latestActivity {
+  border-top: 1px solid rgb(147 230 196 / 0.25);
+  padding-top: 0.4em;
+}
+
+.latestActivityList {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 0.3em 0.5em;
+    border-radius: 0.5em;
+    background: rgb(147 230 196 / 0.1);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    --link-colour: var(--gambit-mint);
+    min-height: 1.75rem;
+  }
+}
+
+// Oldest first, a dot for each entry on a line down the left.
+.activityList {
+  display: grid;
+  align-content: start;
+  max-height: 58dvh;
+  margin: 0 0 1rem;
+  padding: 0 0 0 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.activityLine {
+  position: relative;
+  padding: 0.35rem 0 0.35rem 2.6rem;
+
+  // The line.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.55rem;
+    width: 2px;
+    background: rgb(147 230 196 / 0.5);
+  }
+}
+
+.weekDivider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0.4rem -2.4rem;
+  padding-left: 0.1rem;
+  font-size: 1.35rem;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--gambit-mint);
+  }
+}
+
+// The entry's text carries the dot, so a week heading above it never covers it.
+.activityText {
+  position: relative;
+  display: block;
+
+  &::before {
+    content: "•" / "";
+    position: absolute;
+    top: 0.1rem;
+    left: -2.6rem;
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 2px solid var(--gambit-mint);
+    border-radius: 50%;
+    background: var(--gambit-phone-glass);
+    color: var(--gambit-mint);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  [data-kind="money"] > &::before {
+    content: "$" / "";
+  }
+
+  [data-kind="order"] > &::before {
+    content: "›" / "";
+  }
+
+  [data-kind="result"] > &::before {
+    content: "★" / "";
+  }
+
+  [data-kind="news"] > &::before {
+    content: "≡" / "";
+  }
+
+  [data-kind="warning"] > &::before {
+    content: "!" / "";
+    border-color: var(--gambit-neon-pink-soft);
+    color: var(--gambit-neon-pink-soft);
+  }
+}
+
+.jumpToLatest {
+  .dialogPage & {
+    width: 100%;
+    min-height: 3rem;
+    border: 2px solid var(--gambit-mint);
+    border-radius: 0.9rem;
+    color: var(--gambit-cream);
+  }
+}
+
+.contactList {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 0.75rem;
+    background: rgb(147 230 196 / 0.08);
+  }
+}
+
+.contactRole {
+  opacity: 0.75;
 }

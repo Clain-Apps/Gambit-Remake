@@ -3,6 +3,7 @@ import { rivalFactLabels } from "@/shared-game-rules/fact-labels";
 import type { RivalFactName, RivalFacts } from "@/shared-types/game/manager-office";
 import { abilitiesForRival, AbilityList } from "./ability-list";
 import { FactLine } from "./fact-line";
+import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
@@ -24,8 +25,10 @@ export function RivalPage({ rivalId }: { rivalId: string }) {
         Rival manager. {rival.hasGivenUp ? "Has given up." : isReady ? "Ready." : "Not ready yet."}
       </p>
 
-      <af-heading level="3">What you know (it is week {weekNumber})</af-heading>
-      <dl>
+      <h3 className={styles.knowledgeBand}>
+        What you know <span>it is week {weekNumber}</span>
+      </h3>
+      <dl className={styles.factTable}>
         {factNames.map((factName) => (
           <FactLine
             key={factName}
@@ -39,7 +42,7 @@ export function RivalPage({ rivalId }: { rivalId: string }) {
 
       {!rival.hasGivenUp && (
         <>
-          <af-heading level="3">Actions</af-heading>
+          <h3 className={styles.actionsBand}>Actions</h3>
           <AbilityList names={abilitiesForRival} targetId={rivalId} />
         </>
       )}

@@ -1,7 +1,6 @@
 import { Gambit } from "@/client/ui/gambit";
 import type { Metadata } from "next";
 import { loadAppConfig } from "@/configuration";
-import { ThemeSwitch } from "./theme-switch";
 
 export function generateMetadata(): Metadata {
   const { APP_NAME } = loadAppConfig();
@@ -12,18 +11,11 @@ export function generateMetadata(): Metadata {
   };
 }
 
+// Each screen is full-bleed and draws its own scene.
 export default function HomePage() {
-  const { APP_NAME } = loadAppConfig();
-
   return (
-    <>
-      <header className="page-header">
-        <p className="page-kicker">{APP_NAME}</p>
-        <ThemeSwitch />
-      </header>
-      <main id="main" className="page-main">
-        <Gambit />
-      </main>
-    </>
+    <main id="main">
+      <Gambit />
+    </main>
   );
 }

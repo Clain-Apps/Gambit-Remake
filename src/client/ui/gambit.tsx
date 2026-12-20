@@ -1,6 +1,7 @@
 "use client";
 
 import { useServerConnection } from "@/client/server-communications/use-server-connection";
+import styles from "./gambit.module.scss";
 import { InGame } from "./in-game/in-game";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
@@ -11,7 +12,13 @@ export function Gambit() {
   const { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame } =
     useServerConnection();
 
-  if (player === undefined) return <p>Connecting…</p>;
+  if (player === undefined) {
+    return (
+      <p role="status" className={styles.connecting}>
+        Connecting…
+      </p>
+    );
+  }
 
   if (gameView !== null) {
     return (
@@ -27,7 +34,12 @@ export function Gambit() {
   }
 
   if (player === null) {
-    return <LandingPage onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)} />;
+    return (
+      <LandingPage
+        isConnected={isConnected}
+        onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)}
+      />
+    );
   }
 
   return (

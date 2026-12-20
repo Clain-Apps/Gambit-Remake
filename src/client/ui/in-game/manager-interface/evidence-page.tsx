@@ -20,9 +20,9 @@ export function EvidencePage() {
       {evidence.length === 0 && <p>You have no evidence left.</p>}
       {accusedRivals.map((rival) => (
         <section key={rival.id}>
-          <af-heading level="3">
+          <h3>
             <PersonButton kind="manager" id={rival.id} name={rival.name} />
-          </af-heading>
+          </h3>
           <ul className={styles.plainList}>
             {evidence
               .filter(({ accusedId }) => accusedId === rival.id)

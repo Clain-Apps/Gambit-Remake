@@ -9,16 +9,18 @@ import {
   winningsRules,
 } from "@/shared-game-rules/betting-rules";
 import type { ManagerDecision } from "@/shared-types/game/manager-command";
-import styles from "./manager-interface.module.scss";
+import { InitialsPortrait } from "./initials-portrait";
 import { useOffice } from "./office-context";
+import styles from "./office-scene.module.scss";
 import { PersonButton } from "./person-button";
 
 type BetRequest = { number: number; description: string };
 
-// The home view: who is fighting, and your one bet. Each size button places the bet in one press.
+// The home view, on the office monitor: who is fighting, and your one bet. Each size button places
+// the bet in one press.
 export function ThisWeeksFight() {
-  const { gameView, sendDecision } = useOffice();
-  const { weekFighters, office } = gameView;
+  const { gameView, sendDecision, openPage } = useOffice();
+  const { weekFighters, weekNumber, office } = gameView;
   const { bet, money } = office;
   const [pendingRequest, setPendingRequest] = useState<BetRequest | null>(null);
   const [refusal, setRefusal] = useState("");
@@ -39,23 +41,43 @@ export function ThisWeeksFight() {
   const backedFighter = weekFighters.find(({ id }) => id === bet?.fighterId);
 
   return (
-    <af-panel>
-      <af-heading level="2">This week&rsquo;s fight</af-heading>
-      <p>
-        Press a fighter&rsquo;s name to see what you know about them. Press a size to bet.{" "}
-        {betSizes
-          .map(
-            (size) =>
-              `${betSizeLabels[size]} is ${betSizePercentages[size]}% (now $${calculateStake(money, size)})`,
-          )
-          .join(", ")}
-        .
+    <section className={styles.circuit} aria-labelledby="this-weeks-fight-title">
+      <p className={styles.browserBar} aria-hidden="true">
+        <span>←</span> <span>→</span> <span>⟳</span>
+        <span className={styles.address}>circuit.local</span>
       </p>
 
-      <ul className={styles.plainList} aria-label="Fighters this week">
+      <header className={styles.circuitMasthead}>
+        <p className={styles.circuitLogo} aria-hidden="true">
+          Circuit
+        </p>
+        <h2 id="this-weeks-fight-title" className={styles.fightHeadline}>
+          <span className="visually-hidden">This week&rsquo;s fight: </span>
+          Tonight <span aria-hidden="true">/</span> Week {weekNumber}
+        </h2>
+        <button
+          type="button"
+          className={styles.circuitLink}
+          onClick={() => openPage({ name: "schedule" })}
+        >
+          Schedule ›
+        </button>
+      </header>
+
+      <p className="visually-hidden">
+        Press a fighter&rsquo;s name to see what you know about them. Press a size to bet.
+      </p>
+
+      <ul className={styles.fightCard} aria-label="Fighters this week">
         {weekFighters.map((fighter) => (
-          <li key={fighter.id} className={styles.fighterRow}>
-            <PersonButton kind="fighter" id={fighter.id} name={fighter.name} />
+          <li key={fighter.id} className={styles.fighterCard}>
+            <InitialsPortrait name={fighter.name} className={styles.fighterPortrait} />
+            <PersonButton
+              kind="fighter"
+              id={fighter.id}
+              name={fighter.name}
+              className={styles.fighterName}
+            />
             <span className={styles.betButtons}>
               {betSizes.map((size) => {
                 const isAccepted = bet?.fighterId === fighter.id && bet.size === size;
@@ -64,8 +86,8 @@ export function ThisWeeksFight() {
                   <button
                     key={size}
                     type="button"
+                    className={styles.betButton}
                     aria-pressed={isAccepted}
-                    data-emphasis={isAccepted ? "primary" : undefined}
                     disabled={office.hasGivenUp}
                     aria-label={`${sizeLabel} bet on ${fighter.name}, about $${calculateStake(money, size)}`}
                     onClick={() =>
@@ -75,7 +97,8 @@ export function ThisWeeksFight() {
                       )
                     }
                   >
-                    {sizeLabel[0]} ${calculateStake(money, size)}
+                    {sizeLabel[0]}
+                    {isAccepted && <span aria-hidden="true">✓</span>}
                   </button>
                 );
               })}
@@ -84,46 +107,63 @@ export function ThisWeeksFight() {
         ))}
       </ul>
 
-      <p role="status">
-        {bet !== null && backedFighter !== undefined ? (
-          <>
-            Accepted bet:{" "}
-            <strong>
-              {betSizeLabels[bet.size]} on {backedFighter.name}
-            </strong>
-            , an estimated ${calculateStake(money, bet.size)}.
-          </>
-        ) : (
-          "You have no bet this week."
+      <ul className={styles.stakeGuide} aria-label="Stakes">
+        {betSizes.map((size) => (
+          <li key={size}>
+            {betSizeLabels[size]} {betSizePercentages[size]}% ≈ ${calculateStake(money, size)}
+          </li>
+        ))}
+      </ul>
+
+      <div className={styles.betBar}>
+        <p role="status" className={styles.betStatus}>
+          {bet !== null && backedFighter !== undefined ? (
+            <>
+              <span className="visually-hidden">Accepted bet: </span>
+              <strong>
+                {backedFighter.name} · {betSizeLabels[bet.size]}
+              </strong>
+              <span className={styles.betEstimate}>
+                , an estimated ${calculateStake(money, bet.size)}
+              </span>
+            </>
+          ) : (
+            "You have no bet this week."
+          )}
+          {pendingRequest !== null && ` Sending: ${pendingRequest.description}…`}
+        </p>
+        {bet !== null && !office.hasGivenUp && (
+          <button
+            type="button"
+            className={styles.betBarButton}
+            onClick={() => void sendBet({ kind: "remove-bet" }, "Removing your bet")}
+          >
+            Remove bet
+          </button>
         )}
-        {pendingRequest !== null && ` Sending: ${pendingRequest.description}…`}
-      </p>
-      {bet !== null && !office.hasGivenUp && (
-        <button
-          type="button"
-          onClick={() => void sendBet({ kind: "remove-bet" }, "Removing your bet")}
-        >
-          Remove bet
-        </button>
+        <details className={styles.howBetsPay}>
+          <summary>How bets pay ›</summary>
+          <p>
+            Nothing is taken now. When the fight ends, the stake is taken from whatever money you
+            have then. A win pays ${winningsRules.baseAmount} plus {winningsRules.stakeMultiplier}{" "}
+            times the stake plus ${winningsRules.amountPerPublicity} per point of the
+            fighters&rsquo; total publicity, all multiplied by{" "}
+            {Number(calculateFighterMultiplier(weekFighters.length).toFixed(2))} for this
+            week&rsquo;s {weekFighters.length} fighters. Managing the winner earns at least $
+            {winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you backed and
+            the size on fight day, but never the amount.
+          </p>
+          <p>
+            The fight is still a placeholder that picks a living fighter at random, so nobody is a
+            favourite.
+          </p>
+        </details>
+      </div>
+      {refusal !== "" && (
+        <p role="alert" className={styles.refusal}>
+          {refusal}
+        </p>
       )}
-      {refusal !== "" && <p role="alert">{refusal}</p>}
-      <details>
-        <summary>How bets pay</summary>
-        <p>
-          Nothing is taken now. When the fight ends, the stake is taken from whatever money you have
-          then. A win pays ${winningsRules.baseAmount} plus {winningsRules.stakeMultiplier} times
-          the stake plus ${winningsRules.amountPerPublicity} per point of the fighters&rsquo; total
-          publicity, all multiplied by{" "}
-          {Number(calculateFighterMultiplier(weekFighters.length).toFixed(2))} for this week&rsquo;s{" "}
-          {weekFighters.length} fighters. Managing the winner earns at least $
-          {winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you backed and
-          the size on fight day, but never the amount.
-        </p>
-        <p>
-          The fight is still a placeholder that picks a living fighter at random, so nobody is a
-          favourite.
-        </p>
-      </details>
-    </af-panel>
+    </section>
   );
 }

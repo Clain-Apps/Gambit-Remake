@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { RegisterAppElements } from "./register-app-elements";
+import { gambitFontVariables } from "@/client/ui/gambit-fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,17 +8,21 @@ export const metadata: Metadata = {
   title: "Gambit",
 };
 
+// Reaches under a phone's notch and home bar; each screen pads itself with the safe-area insets.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#080c11",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={gambitFontVariables}>
       <body>
-        <RegisterAppElements />
-        <af-theme name="light">
-          <a className="skip-link" href="#main">
-            Skip to content
-          </a>
-          {children}
-        </af-theme>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        {children}
       </body>
     </html>
   );

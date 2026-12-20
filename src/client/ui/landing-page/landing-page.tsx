@@ -1,35 +1,64 @@
+import Image from "next/image";
 import type { FormEvent } from "react";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import styles from "./landing-page.module.scss";
+import steelDoor from "./steel-door.webp";
 
-export function LandingPage({ onEnterLobby }: { onEnterLobby(playerName: string): void }) {
+// The street door. The player gives a name, and is let in to the lobby.
+export function LandingPage({
+  isConnected,
+  onEnterLobby,
+}: {
+  isConnected: boolean;
+  onEnterLobby(playerName: string): void;
+}) {
   function submitName(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (!isConnected) return;
     const name = String(new FormData(event.currentTarget).get("playerName") ?? "").trim();
     if (name !== "") onEnterLobby(name);
   }
 
   return (
-    <section className={styles.landingPage}>
-      <af-heading level="1">Gambit</af-heading>
-      <p className={styles.tagline}>Manage fighters, place bets, and outwit rival managers.</p>
-      <af-panel>
-        <form className={styles.setYourNameForm} onSubmit={submitName}>
-          <label>
-            Your name
+    <section className={styles.landingPage} aria-labelledby="landing-title">
+      <div className={styles.doorScene} aria-hidden="true">
+        <Image
+          src={steelDoor}
+          alt=""
+          fill
+          preload
+          sizes="(max-width: 760px) 100vw, 60vw"
+          className={styles.doorArt}
+        />
+      </div>
+      <div className={styles.rain} aria-hidden="true" />
+
+      <div className={styles.entrance}>
+        <h1 id="landing-title" className={styles.title}>
+          Gambit
+        </h1>
+        <p className={styles.tagline}>Manage fighters, place bets, and outwit rival managers.</p>
+        <form className={styles.nameForm} onSubmit={submitName}>
+          <label className={styles.nameField}>
+            <span className="visually-hidden">Your name</span>
             <input
               name="playerName"
               type="text"
+              placeholder="Your name"
               maxLength={textLengthLimits.playerName}
+              autoComplete="nickname"
               required
               autoFocus
             />
           </label>
-          <button type="submit" data-emphasis="primary">
-            Enter the lobby
+          <button type="submit" className={styles.enterButton} disabled={!isConnected}>
+            Enter
           </button>
         </form>
-      </af-panel>
+        <p role="status" className={styles.connection}>
+          {isConnected ? "" : "Lost the connection. Reconnecting…"}
+        </p>
+      </div>
     </section>
   );
 }

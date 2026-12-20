@@ -366,7 +366,7 @@ describe("victories", () => {
       const { gameState, alice } = createTestGame();
       alice.money = 20_000;
       expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
-        reason: "Opens in week 15, but this match ends after week 5.",
+        reason: "Opens in week 15. It is week 1.",
       });
       gameState.weekNumber = 15;
       expect(giveOrder(gameState, alice, abilityName)).toMatchObject({

@@ -1,13 +1,17 @@
+import type { Contract } from "@/shared-types/game/contract";
 import type { Employee } from "@/shared-types/game/employee";
 import { describeContract } from "./contract-text";
+import { InitialsPortrait } from "./initials-portrait";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
 
+// The payroll sheet on the clipboard: fighters, then staff.
 export function MyTeamPage() {
   const { gameView, openPage } = useOffice();
-  const { employees, fighters, orders } = gameView.office;
+  const { weekNumber, office } = gameView;
+  const { employees, fighters, orders } = office;
   const yourFighters = fighters.filter(({ isYours }) => isYours);
   // Free staff first, then by profession.
   const sortedEmployees = employees.toSorted(
@@ -26,7 +30,12 @@ export function MyTeamPage() {
   return (
     <>
       <PageTitle>My Team</PageTitle>
-      <p>Wages due at the end of this week: ${weeklyWages}.</p>
+      <p className={styles.payrollSummary}>
+        <span className={styles.payrollWeek}>Week {weekNumber}</span>
+        <span>
+          Wages due at the end of this week: <strong>${weeklyWages}</strong>.
+        </span>
+      </p>
 
       {leaving.length > 0 && (
         <p>
@@ -38,50 +47,80 @@ export function MyTeamPage() {
         </p>
       )}
 
-      <af-heading level="3">Fighters</af-heading>
+      <h3 className={styles.sectionTab}>Fighters</h3>
       {yourFighters.length === 0 && <p>You have no fighters.</p>}
-      <ul className={styles.plainList}>
+      <ul className={styles.payroll}>
         {yourFighters.map(({ id, name, contract }) => {
           const isFighting = gameView.weekFighters.some((fighter) => fighter.id === id);
+          const numberOfOrders = orders.filter(({ targetId }) => targetId === id).length;
           return (
-            <li key={id}>
-              <PersonButton kind="fighter" id={id} name={name} />{" "}
-              {contract && describeContract(contract)}.{isFighting && " Fights this week."}
-              {describeOrdersFor(orders.filter(({ targetId }) => targetId === id).length)}
+            <li key={id} className={styles.payrollRow}>
+              <InitialsPortrait name={name} className={styles.payrollPortrait} />
+              <div className={styles.payrollDetails}>
+                <PersonButton kind="fighter" id={id} name={name} className={styles.payrollName} />
+                {contract && <p>{describeContract(contract)}.</p>}
+                {isFighting && <p className={styles.payrollNote}>Fights this week.</p>}
+                {numberOfOrders > 0 && (
+                  <p className={styles.payrollNote}>{describeOrders(numberOfOrders)}</p>
+                )}
+              </div>
+              <FinalWeekStamp contract={contract} />
             </li>
           );
         })}
       </ul>
 
-      <af-heading level="3">Staff</af-heading>
+      <h3 className={styles.sectionTab}>Staff</h3>
       {employees.length === 0 && <p>You have no staff.</p>}
-      <ul className={styles.plainList}>
+      <ul className={styles.payroll}>
         {sortedEmployees.map((employee) => (
-          <EmployeeLine key={employee.id} employee={employee} />
+          <EmployeeRow key={employee.id} employee={employee} />
         ))}
       </ul>
 
-      {(yourFighters.length === 0 || employees.length === 0) && (
-        <button type="button" onClick={() => openPage({ name: "job-seekers" })}>
-          See job seekers
-        </button>
-      )}
+      <button
+        type="button"
+        className={styles.seeJobSeekers}
+        onClick={() => openPage({ name: "job-seekers" })}
+      >
+        See job seekers ›
+      </button>
     </>
   );
 }
 
-function EmployeeLine({ employee }: { employee: Employee }) {
+function EmployeeRow({ employee }: { employee: Employee }) {
   const { id, name, profession, skill, contract, actionPoints } = employee;
+  const isFree = actionPoints > 0;
   return (
-    <li>
-      <strong>{actionPoints > 0 ? "Free" : "Busy"}</strong>{" "}
-      <PersonButton kind="professional" id={id} name={name} /> {profession}, skill {skill},{" "}
-      {describeContract(contract)}.
+    <li className={styles.payrollRow}>
+      <InitialsPortrait name={name} className={styles.payrollPortrait} />
+      <div className={styles.payrollDetails}>
+        <PersonButton kind="professional" id={id} name={name} className={styles.payrollName} />
+        <p className={styles.payrollNote}>
+          {profession}, skill {skill}
+        </p>
+        <p>
+          {describeContract(contract)}.{" "}
+          <strong className={styles.availability} data-free={isFree}>
+            {isFree ? "Free" : "Busy"}
+          </strong>
+        </p>
+      </div>
+      <FinalWeekStamp contract={contract} />
     </li>
   );
 }
 
-function describeOrdersFor(numberOfOrders: number): string {
-  if (numberOfOrders === 0) return "";
-  return ` ${numberOfOrders} ${numberOfOrders === 1 ? "order" : "orders"} this week.`;
+function FinalWeekStamp({ contract }: { contract: Contract | null | undefined }) {
+  if (contract?.weeksRemaining !== 0) return null;
+  return (
+    <span className={styles.finalWeekStamp} aria-hidden="true">
+      Final week
+    </span>
+  );
+}
+
+function describeOrders(numberOfOrders: number): string {
+  return `${numberOfOrders} ${numberOfOrders === 1 ? "order" : "orders"} this week.`;
 }

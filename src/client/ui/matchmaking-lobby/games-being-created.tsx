@@ -1,18 +1,23 @@
+import { useEffect, useRef } from "react";
 import type { GameBeingCreated } from "@/shared-types/matchmaking-lobby/lobby-state";
+import { JoinedGame } from "./joined-game";
 import styles from "./matchmaking-lobby.module.scss";
 
 type GamesBeingCreatedProperties = {
   gamesBeingCreated: GameBeingCreated[];
   playerId: string;
+  isConnected: boolean;
   onCreateGame(): void;
   onJoinGame(gameId: string): void;
   onLeaveGame(): void;
   onStartGame(): void;
 };
 
+// The open games to join, or once the player is in one, that game's roster in their place.
 export function GamesBeingCreated({
   gamesBeingCreated,
   playerId,
+  isConnected,
   onCreateGame,
   onJoinGame,
   onLeaveGame,
@@ -21,81 +26,75 @@ export function GamesBeingCreated({
   const joinedGame = gamesBeingCreated.find((game) =>
     game.players.some((player) => player.id === playerId),
   );
+  const headingReference = useRef<HTMLHeadingElement>(null);
+  const isInGame = joinedGame !== undefined;
+  const wasInGame = useRef(isInGame);
+
+  // The button that was pressed has gone, so focus moves to the heading of what replaced it.
+  useEffect(() => {
+    if (wasInGame.current === isInGame) return;
+    wasInGame.current = isInGame;
+    headingReference.current?.focus();
+  }, [isInGame]);
+
+  if (joinedGame !== undefined) {
+    return (
+      <JoinedGame
+        game={joinedGame}
+        playerId={playerId}
+        isConnected={isConnected}
+        headingReference={headingReference}
+        onLeaveGame={onLeaveGame}
+        onStartGame={onStartGame}
+      />
+    );
+  }
 
   return (
-    <af-panel className={styles.gamesBeingCreated}>
-      <af-heading level="2">Games</af-heading>
-
-      {joinedGame === undefined ? (
-        <button type="button" data-emphasis="primary" onClick={onCreateGame}>
-          Create game
+    <div className={styles.games}>
+      <div className={styles.sectionHeading}>
+        <h2 ref={headingReference} tabIndex={-1}>
+          Open games
+        </h2>
+        <button
+          type="button"
+          data-emphasis="primary"
+          className={styles.primaryButton}
+          disabled={!isConnected}
+          onClick={onCreateGame}
+        >
+          + Create game
         </button>
-      ) : (
-        <JoinedGame
-          game={joinedGame}
-          playerId={playerId}
-          onLeaveGame={onLeaveGame}
-          onStartGame={onStartGame}
-        />
-      )}
+      </div>
 
       {gamesBeingCreated.length === 0 ? (
-        <p className={styles.emptyMessage}>No games yet. Create one and invite a rival.</p>
+        <p className={styles.emptyMessage}>No open games yet. Create one to get started.</p>
       ) : (
-        <ul className={styles.lobbyList}>
-          {gamesBeingCreated.map((game) => (
-            <li key={game.id} className={styles.gameListItem}>
-              <span>
-                {game.creator.name}&rsquo;s game
-                <span className={styles.playerCount}>
-                  {game.players.length} {game.players.length === 1 ? "player" : "players"}
-                </span>
-              </span>
-              {joinedGame === undefined && (
-                <button type="button" onClick={() => onJoinGame(game.id)}>
-                  Join
+        <ul className={styles.openGames}>
+          {gamesBeingCreated.map((game) => {
+            const gameName = `${game.creator.name}’s game`;
+            return (
+              <li key={game.id} className={styles.openGame}>
+                <p className={styles.openGameName}>
+                  <strong>{gameName}</strong>
+                  <span className={styles.playerCount}>
+                    {game.players.length} {game.players.length === 1 ? "player" : "players"}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  className={styles.joinButton}
+                  aria-label={`Join ${gameName}`}
+                  disabled={!isConnected}
+                  onClick={() => onJoinGame(game.id)}
+                >
+                  Join →
                 </button>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
-    </af-panel>
-  );
-}
-
-function JoinedGame({
-  game,
-  playerId,
-  onLeaveGame,
-  onStartGame,
-}: {
-  game: GameBeingCreated;
-  playerId: string;
-  onLeaveGame(): void;
-  onStartGame(): void;
-}) {
-  const isCreator = game.creator.id === playerId;
-
-  return (
-    <af-panel tone="accent">
-      <af-heading level="3">{isCreator ? "Your game" : `${game.creator.name}'s game`}</af-heading>
-      <ul className={styles.lobbyList}>
-        {game.players.map((player) => (
-          <li key={player.id}>
-            {player.name}
-            {player.id === game.creator.id && " (creator)"}
-          </li>
-        ))}
-      </ul>
-      {isCreator && (
-        <button type="button" data-emphasis="primary" onClick={onStartGame}>
-          Start game
-        </button>
-      )}
-      <button type="button" onClick={onLeaveGame}>
-        {isCreator ? "Cancel game" : "Leave game"}
-      </button>
-    </af-panel>
+    </div>
   );
 }

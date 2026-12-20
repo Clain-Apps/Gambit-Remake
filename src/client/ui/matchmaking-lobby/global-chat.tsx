@@ -5,9 +5,11 @@ import styles from "./matchmaking-lobby.module.scss";
 
 export function GlobalChat({
   globalChat,
+  isConnected,
   onSendMessage,
 }: {
   globalChat: ChatMessage[];
+  isConnected: boolean;
   onSendMessage(message: string): void;
 }) {
   const messagesReference = useRef<HTMLOListElement>(null);
@@ -17,8 +19,10 @@ export function GlobalChat({
     if (messages !== null) messages.scrollTop = messages.scrollHeight;
   }, [globalChat]);
 
+  // The message box stays usable while reconnecting, so nothing typed is lost. Only sending waits.
   function sendMessage(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (!isConnected) return;
     const form = event.currentTarget;
     const message = String(new FormData(form).get("message") ?? "").trim();
     if (message === "") return;
@@ -27,13 +31,20 @@ export function GlobalChat({
   }
 
   return (
-    <af-panel className={styles.globalChat}>
-      <af-heading level="2">Global chat</af-heading>
-      <ol ref={messagesReference} className={styles.chatMessages} aria-live="polite">
+    <section className={styles.globalChat} aria-labelledby="global-chat-title">
+      <h2 id="global-chat-title">Global chat</h2>
+      {/* Focusable, so the history can be scrolled with the keyboard. */}
+      <ol
+        ref={messagesReference}
+        className={styles.chatMessages}
+        aria-live="polite"
+        aria-label="Chat messages"
+        tabIndex={0}
+      >
         {globalChat.length === 0 && <li className={styles.emptyMessage}>No messages yet.</li>}
         {globalChat.map((chatMessage) => (
           <li key={chatMessage.id}>
-            <strong>{chatMessage.playerName}:</strong> {chatMessage.message}
+            <b className={styles.chatName}>{chatMessage.playerName}</b> {chatMessage.message}
           </li>
         ))}
       </ol>
@@ -42,12 +53,14 @@ export function GlobalChat({
           name="message"
           type="text"
           maxLength={textLengthLimits.chatMessage}
-          placeholder="Say something"
+          placeholder="Say something…"
           aria-label="Chat message"
           autoComplete="off"
         />
-        <button type="submit">Send</button>
+        <button type="submit" disabled={!isConnected}>
+          Send →
+        </button>
       </form>
-    </af-panel>
+    </section>
   );
 }

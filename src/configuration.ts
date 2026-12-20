@@ -13,7 +13,7 @@ export const appConfig = defineConfig({
 
 const gameTimingConfig = defineConfig({
   server: {
-    MANAGER_OPTIONS_SECONDS: { kind: "number", default: 30 },
+    MANAGER_OPTIONS_SECONDS: { kind: "number", default: 120 },
   },
 });
 

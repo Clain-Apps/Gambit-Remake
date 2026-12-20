@@ -8,11 +8,11 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main id="main" className="page-main">
-      <af-heading level="1">Something went wrong</af-heading>
+    <main id="main" className="plain-page">
+      <h1>Something went wrong</h1>
       <p>This page could not be displayed.</p>
       {error.digest ? <p>Reference: {error.digest}</p> : null}
-      <button type="button" onClick={() => reset()}>
+      <button type="button" data-emphasis="primary" onClick={() => reset()}>
         Try again
       </button>
     </main>

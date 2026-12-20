@@ -1,11 +1,12 @@
 import type { PastFight } from "@/shared-types/game/player-game-view";
+import styles from "./in-game.module.scss";
 
 export function LastWeekReport({ lastWeekFight }: { lastWeekFight: PastFight }) {
   const { winner, weekNumber } = lastWeekFight;
 
   return (
-    <af-panel>
-      <af-heading level="2">Last week&rsquo;s report</af-heading>
+    <section className={styles.stageSheet}>
+      <h2>Last week&rsquo;s report</h2>
       {winner === null ? (
         <p>The week {weekNumber} fight was a draw.</p>
       ) : (
@@ -13,6 +14,6 @@ export function LastWeekReport({ lastWeekFight }: { lastWeekFight: PastFight }) 
           <strong>{winner.name}</strong> won the week {weekNumber} fight.
         </p>
       )}
-    </af-panel>
+    </section>
   );
 }

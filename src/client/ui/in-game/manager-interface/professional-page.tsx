@@ -22,7 +22,7 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
             ? "Free this week."
             : `Busy this week${ordersThisWeek.length > 0 ? ` with ${ordersThisWeek.map(({ targetName }) => targetName ?? "selling").join(", ")}` : ""}.`}
         </p>
-        <af-heading level="3">What {name} can do</af-heading>
+        <h3>What {name} can do</h3>
         <AbilityList
           names={listAbilitiesForPerformer(false, profession)}
           performerId={professionalId}

@@ -1,10 +1,10 @@
 import { loadGameTimingConfig } from "@/configuration";
 
-// Placeholder values. The week cap and the stage lengths are far shorter than the original game's.
+// Placeholder values. The week cap and the stage lengths are shorter than the original game's.
 export const gameSettings = {
-  maximumWeekNumber: 5,
+  maximumWeekNumber: 30,
   lastWeekReportSeconds: 5,
-  // 30 unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
+  // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
   preFightNewsSeconds: 5,
   fightDaySeconds: 5,

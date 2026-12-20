@@ -3,7 +3,9 @@ import type { FighterFactName } from "@/shared-types/game/fighter";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
 import { describeContract, describeRequest } from "./contract-text";
 import { FactLine } from "./fact-line";
+import { InitialsPortrait } from "./initials-portrait";
 import { OfferButton } from "./job-seekers-page";
+import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 
@@ -24,17 +26,24 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
 
   return (
     <>
-      <PageTitle>{name}</PageTitle>
-      <p>
-        {isDead ? "Dead. " : isYours ? "Your fighter. " : "Not your fighter. "}
-        {isFighting && "Fights this week. "}
-        {contract && `${describeContract(contract)}. `}
-        {requestedContract && `${describeRequest(requestedContract)}. `.replace(/^a/, "A")}
-      </p>
-      {requestedContract !== null && <OfferButton candidateId={fighterId} />}
+      <div className={styles.caseFileHeader}>
+        <InitialsPortrait name={name} className={styles.caseFilePhoto} />
+        <div>
+          <PageTitle>{name}</PageTitle>
+          <p className={styles.caseFileSummary}>
+            {isDead ? "Dead. " : isYours ? "Your fighter. " : "Not your fighter. "}
+            {isFighting && "Fights this week. "}
+            {contract && `${describeContract(contract)}. `}
+            {requestedContract && `${describeRequest(requestedContract)}. `.replace(/^a/, "A")}
+          </p>
+          {requestedContract !== null && <OfferButton candidateId={fighterId} />}
+        </div>
+      </div>
 
-      <af-heading level="3">What you know (it is week {weekNumber})</af-heading>
-      <dl>
+      <h3 className={styles.knowledgeBand}>
+        What you know <span>it is week {weekNumber}</span>
+      </h3>
+      <dl className={styles.factTable}>
         {factNames.map((factName) => {
           const fact = facts[factName];
           return (
@@ -51,8 +60,8 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
 
       {fightsSeen.length > 0 && (
         <>
-          <af-heading level="3">Fights in this match</af-heading>
-          <ul>
+          <h3>Fights in this match</h3>
+          <ul className={styles.plainList}>
             {fightsSeen.map((fight) => (
               <li key={fight.weekNumber}>
                 Week {fight.weekNumber}:{" "}
@@ -78,7 +87,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
 
       {!isDead && (
         <>
-          <af-heading level="3">Actions</af-heading>
+          <h3 className={styles.actionsBand}>Actions</h3>
           <AbilityList names={listAbilitiesForFighter(isYours)} targetId={fighterId} />
         </>
       )}

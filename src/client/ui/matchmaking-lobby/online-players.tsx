@@ -9,9 +9,11 @@ export function OnlinePlayers({
   playerId: string;
 }) {
   return (
-    <af-panel tone="muted">
-      <af-heading level="2">Online players ({onlinePlayers.length})</af-heading>
-      <ul className={styles.lobbyList}>
+    <details open className={styles.onlinePlayers}>
+      <summary>
+        <h2>Online players ({onlinePlayers.length})</h2>
+      </summary>
+      <ul className={styles.playerNames}>
         {onlinePlayers.map((player) => (
           <li key={player.id}>
             {player.name}
@@ -19,6 +21,6 @@ export function OnlinePlayers({
           </li>
         ))}
       </ul>
-    </af-panel>
+    </details>
   );
 }

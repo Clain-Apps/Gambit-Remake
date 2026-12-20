@@ -17,6 +17,26 @@ import { RivalPage } from "./rival-page";
 import { SchedulePage } from "./schedule-page";
 import type { OfficePages } from "./use-office-pages";
 
+// What each page is printed on, matching the thing on the desk or wall that opened it.
+type PageLook = "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
+
+const pageLooks: Record<OfficePage["name"], PageLook> = {
+  activity: "phone",
+  contacts: "phone",
+  intel: "case-file",
+  fighter: "case-file",
+  rival: "case-file",
+  professional: "case-file",
+  evidence: "case-file",
+  "my-team": "clipboard",
+  "job-seekers": "newspaper",
+  "how-to-win": "plaque",
+  schedule: "paperwork",
+  "my-actions": "paperwork",
+  "loan-shark": "paperwork",
+  order: "paperwork",
+};
+
 export function OfficeDialog({
   officePages,
   notice,
@@ -28,38 +48,44 @@ export function OfficeDialog({
 }) {
   const { managerOptionsSecondsRemaining, office } = useOffice().gameView;
   const { dialogReference, openPages, closeAll } = officePages;
+  const currentPage = openPages.at(-1)?.page;
 
   return (
     <dialog
       ref={dialogReference}
       className={styles.officeDialog}
+      data-look={currentPage === undefined ? undefined : pageLooks[currentPage.name]}
       aria-label="Office"
       onClose={closeAll}
     >
       <div className={styles.dialogHeader}>
-        {openPages.length > 1 && (
-          <button type="button" onClick={onBack}>
-            Back
+        {openPages.length > 1 ? (
+          <button type="button" className={styles.dialogHeaderButton} onClick={onBack}>
+            ‹ Back
           </button>
+        ) : (
+          <span />
         )}
-        <button type="button" onClick={closeAll}>
-          Close
-        </button>
-        <span>
+        <span className={styles.dialogHeaderInfo}>
           {managerOptionsSecondsRemaining} seconds left, ${office.money}
         </span>
+        <button type="button" className={styles.dialogHeaderButton} onClick={closeAll}>
+          Close ×
+        </button>
       </div>
-      <p role="status" className={styles.notice}>
-        {openPages.length > 0 && notice}
-      </p>
-      {openPages.map(({ key, page }, index) => {
-        const isCurrent = index === openPages.length - 1;
-        return (
-          <div key={key} hidden={!isCurrent} data-current-page={isCurrent || undefined}>
-            <PageContent page={page} />
-          </div>
-        );
-      })}
+      <div className={styles.dialogPage}>
+        <p role="status" className={styles.notice}>
+          {openPages.length > 0 && notice}
+        </p>
+        {openPages.map(({ key, page }, index) => {
+          const isCurrent = index === openPages.length - 1;
+          return (
+            <div key={key} hidden={!isCurrent} data-current-page={isCurrent || undefined}>
+              <PageContent page={page} />
+            </div>
+          );
+        })}
+      </div>
     </dialog>
   );
 }

@@ -60,19 +60,18 @@ describe("Framework integration files", () => {
         deploy: true,
         "dev-tools": false,
         realtime: true,
-        ui: true,
+        ui: false,
       },
       workflowRef: "main",
     });
   });
 
-  it("installs the required app-config module from its App-Framework GitHub Release", () => {
+  it("installs the modules that are on from their App-Framework GitHub Releases", () => {
     expect(packageManifest.dependencies?.["@app-framework/app-config"]).toMatch(
       /^https:\/\/github\.com\/Clain-Apps\/App-Framework\/releases\/download\/app-config-v[0-9.]+\/app-framework-app-config-[0-9.]+\.tgz$/,
     );
-    expect(packageManifest.dependencies?.["@app-framework/ui"]).toMatch(
-      /^https:\/\/github\.com\/Clain-Apps\/App-Framework\/releases\/download\/ui-v[0-9.]+\/app-framework-ui-[0-9.]+\.tgz$/,
-    );
+    // Gambit has its own look, so the shared interface elements are off.
+    expect(packageManifest.dependencies?.["@app-framework/ui"]).toBeUndefined();
     expect(packageManifest.dependencies?.["@app-framework/realtime"]).toMatch(
       /^https:\/\/github\.com\/Clain-Apps\/App-Framework\/releases\/download\/realtime-v[0-9.]+\/app-framework-realtime-[0-9.]+\.tgz$/,
     );
@@ -104,7 +103,7 @@ describe.skipIf(frameworkCli === undefined)("Framework CLI", () => {
     );
     expect(result.stdout).toContain("deploy  standard  opt-in  available  selectable  on");
     expect(result.stdout).toContain("dev-tools  core  default-enabled  available  selectable  off");
-    expect(result.stdout).toContain("ui  core  default-enabled  available  selectable  on");
+    expect(result.stdout).toContain("ui  core  default-enabled  available  selectable  off");
   });
 
   it("leaves a valid configuration and managed caller unchanged", () => {

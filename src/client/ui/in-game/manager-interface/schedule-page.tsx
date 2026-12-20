@@ -9,7 +9,7 @@ export function SchedulePage() {
   return (
     <>
       <PageTitle>Schedule</PageTitle>
-      <af-heading level="3">This week (week {weekNumber})</af-heading>
+      <h3>This week (week {weekNumber})</h3>
       <ul>
         {weekFighters.map((fighter) => (
           <li key={fighter.id}>
@@ -18,14 +18,14 @@ export function SchedulePage() {
         ))}
       </ul>
 
-      <af-heading level="3">Coming weeks</af-heading>
+      <h3>Coming weeks</h3>
       <p>
         {weekNumber >= maximumWeekNumber
           ? "This is the last fight of the match."
           : `Not announced. Each week's fighters are only drawn when that week starts. The match ends after week ${maximumWeekNumber}.`}
       </p>
 
-      <af-heading level="3">Earlier fights</af-heading>
+      <h3>Earlier fights</h3>
       {pastFights.length === 0 && <p>None yet.</p>}
       <ul className={styles.plainList}>
         {pastFights.toReversed().map((fight) => (
