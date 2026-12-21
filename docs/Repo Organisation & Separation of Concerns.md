@@ -61,7 +61,7 @@ src/
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Set your name at the street door; door art co-located here
-│       ├── matchmaking-lobby/                # Menu (create game, exit to change name), games to join, joined game
+│       ├── matchmaking-lobby/                # Menu (create game), exit to change name, games to join, joined game
 │       │                                     # roster, player list, lobby chat, player avatars; alley, bouncer and
 │       │                                     # neon fist art co-located here
 │       └── in-game/

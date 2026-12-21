@@ -41,11 +41,9 @@ export function MatchmakingLobby({
       </picture>
 
       <LobbyMenu
-        playerName={player.name}
         isConnected={isConnected}
         showCreateGame={gamesBeingCreated.length > 0 && joinedGame === undefined}
         onCreateGame={createGame}
-        onExit={() => sendToServer("leaveLobby")}
       />
 
       {lobbyState === undefined ? (
@@ -76,6 +74,16 @@ export function MatchmakingLobby({
           </aside>
         </>
       )}
+
+      <button
+        type="button"
+        className={styles.exitButton}
+        aria-label="Exit to the front door, where you can change your name"
+        disabled={!isConnected}
+        onClick={() => sendToServer("leaveLobby")}
+      >
+        ← Exit
+      </button>
     </div>
   );
 }
