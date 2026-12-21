@@ -58,12 +58,14 @@ src/
 │   │                                         # refreshing the page when the server has restarted
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
+│       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
+│       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Set your name at the street door; door art co-located here
-│       ├── matchmaking-lobby/                # Menu (create game), exit to change name, games to join, joined game
-│       │                                     # roster, player list, lobby chat, player avatars; alley, bouncer and
-│       │                                     # neon fist art co-located here
+│       ├── matchmaking-lobby/                # Neon sign to create a game, game panel (host, players, join/start),
+│       │                                     # online players, lobby chat, player avatars, exit to change name;
+│       │                                     # alley, bouncer and neon fist art co-located here
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for

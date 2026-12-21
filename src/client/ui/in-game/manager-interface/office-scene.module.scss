@@ -210,6 +210,36 @@ $paper-focus: #1d4ed8;
   margin-inline: auto;
   background: #140b07;
   box-shadow: 0 0 4rem rgb(0 0 0 / 0.7);
+
+  // The first week starts with the desk lamp being switched on.
+  &[data-first-week="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle at 16% 20%, rgb(5 5 12 / 0.75), #05050c 45%);
+    opacity: 0;
+    pointer-events: none;
+    animation: lamp-comes-on 1.5s linear;
+  }
+}
+
+@keyframes lamp-comes-on {
+  0%,
+  25%,
+  34%,
+  50% {
+    opacity: 1;
+  }
+
+  28%,
+  31% {
+    opacity: 0.4;
+  }
+
+  53% {
+    opacity: 0.55;
+  }
 }
 
 .officeArt {

@@ -114,20 +114,82 @@ button[data-emphasis="primary"] {
   color: var(--on-accent);
 }
 
-/* A lit sign: the one main thing to do on a screen at night. */
+/* A neon sign: the one main thing to do on a screen at night. The inner line is a second tube, and
+   a glint crosses it now and then. */
 button[data-emphasis="neon"] {
-  border: 2px solid var(--gambit-neon-pink);
-  background: linear-gradient(#1d1670, #a51672);
-  color: var(--gambit-moonlight);
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #ffb3d3;
+  background: linear-gradient(150deg, #211478, #96106e);
+  color: #fff;
   font:
     400 1.5rem/1 var(--font-headline),
     Impact,
     sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-shadow:
+    0 0 0.15em var(--gambit-neon-pink),
+    0 0 0.5em var(--gambit-neon-pink);
   box-shadow:
-    0 0 1.25rem rgb(255 74 148 / 0.45),
-    inset 0 0 0.75rem rgb(255 74 148 / 0.35);
+    0 0 0.3rem var(--gambit-neon-pink),
+    0 0 1.25rem rgb(255 74 148 / 0.7),
+    inset 0 0 1rem rgb(255 74 148 / 0.6);
+  transition: transform 0.18s ease-out;
+}
+
+button[data-emphasis="neon"]::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--gambit-neon-blue);
+  box-shadow: 0 0 6px var(--gambit-neon-blue);
+  pointer-events: none;
+}
+
+button[data-emphasis="neon"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  pointer-events: none;
+  transform: translateX(-120%);
+  animation: neon-glint 4s 1s ease-in-out infinite;
+}
+
+@keyframes neon-glint {
+  30%,
+  to {
+    transform: translateX(400%);
+  }
+}
+
+/* A smaller sign, for what is not the main thing to do. Set --sign to the colour of its tube. */
+button[data-emphasis="sign"] {
+  gap: 0.6em;
+  border: 2px solid var(--sign, var(--gambit-neon-blue));
+  background: rgb(7 10 22 / 0.8);
+  color: var(--sign, var(--gambit-neon-blue));
+  font:
+    400 1.15rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 0.6em var(--sign, var(--gambit-neon-blue));
+  box-shadow:
+    0 0 0.6rem color-mix(in srgb, var(--sign, var(--gambit-neon-blue)) 45%, transparent),
+    inset 0 0 0.6rem color-mix(in srgb, var(--sign, var(--gambit-neon-blue)) 30%, transparent);
+  transition: transform 0.18s ease-out;
+}
+
+button:is([data-emphasis="neon"], [data-emphasis="sign"]):hover:not(:disabled) {
+  transform: scale(1.03);
+}
+
+button:is([data-emphasis="neon"], [data-emphasis="sign"]):active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 button[data-emphasis="quiet"] {
@@ -224,6 +286,7 @@ a {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

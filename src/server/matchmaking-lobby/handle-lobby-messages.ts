@@ -62,8 +62,9 @@ export function handleLobbyMessages(
   socket.on("startGame", () => {
     const game = matchmakingLobby.startGame(clientId);
     if (game === undefined) return;
-    announceLobbyState();
+    // The players hear about their game first, so they never see a lobby that has lost it.
     void activeGames.startGame(game.creator.id, game.players);
+    announceLobbyState();
   });
 
   socket.on("sendGlobalChatMessage", (value: unknown) => {
