@@ -2,11 +2,13 @@ import type { GameBeingCreated } from "@/shared-types/matchmaking-lobby/lobby-st
 import styles from "./matchmaking-lobby.module.scss";
 import { PlayerAvatar } from "./player-avatar";
 
-// One game that is waiting to start: who is hosting, who has joined, and the one thing this player
-// can do about it. Everybody sees the same panel; only the action at the bottom differs.
+// One game that is waiting to start: its host, who has joined, and what this player can do about it.
+// Everybody sees the same panel; only the buttons differ. When there are several games to choose
+// from, each is cut down to what is needed to choose.
 export function GamePanel({
   game,
   playerId,
+  isOneOfSeveral,
   isConnected,
   onJoinGame,
   onLeaveGame,
@@ -14,6 +16,7 @@ export function GamePanel({
 }: {
   game: GameBeingCreated;
   playerId: string;
+  isOneOfSeveral: boolean;
   isConnected: boolean;
   onJoinGame(): void;
   onLeaveGame(): void;
@@ -22,73 +25,67 @@ export function GamePanel({
   const { creator: host, players } = game;
   const isHost = host.id === playerId;
   const hasJoined = players.some(({ id }) => id === playerId);
-  const joinedPlayers = players.filter(({ id }) => id !== host.id);
   const titleId = `game-${game.id}`;
+  const playerCount = `${players.length} ${players.length === 1 ? "player" : "players"}`;
 
   return (
-    <article className={styles.gamePanel} aria-labelledby={titleId}>
-      <header className={styles.host}>
-        <PlayerAvatar playerName={host.name} />
-        <div className={styles.hostWords}>
-          <h2 id={titleId} className={styles.gamePanelTitle}>
-            {host.name}&rsquo;s game
-          </h2>
-          <p className={styles.hostTag}>{isHost ? "You are the host" : "Host"}</p>
-        </div>
+    <article
+      className={styles.gamePanel}
+      data-one-of-several={isOneOfSeveral}
+      aria-labelledby={titleId}
+    >
+      <header className={styles.gamePanelHeader}>
+        <h2 id={titleId}>{isHost ? "Your game" : `${host.name}’s game`}</h2>
+        <p>{playerCount}</p>
       </header>
 
-      {joinedPlayers.length === 0 ? (
-        <p className={styles.nobodyJoined}>Nobody else has joined yet</p>
-      ) : (
-        <ul className={styles.joinedPlayers} aria-label="Players who have joined">
-          {joinedPlayers.map((player) => (
+      {!isOneOfSeveral && (
+        <ul className={styles.roster} aria-label="Players in this game">
+          {players.map((player) => (
             <li key={player.id}>
               <PlayerAvatar playerName={player.name} />
-              <span>
+              <span className={styles.rosterName}>
                 {player.name}
                 {player.id === playerId && " (you)"}
               </span>
+              {player.id === host.id && <span className={styles.hostTag}>Host</span>}
             </li>
           ))}
         </ul>
       )}
 
-      {!hasJoined && (
-        <button
-          type="button"
-          data-emphasis="neon"
-          className={styles.gameAction}
-          aria-label={`Join ${host.name}’s game`}
-          disabled={!isConnected}
-          onClick={onJoinGame}
-        >
-          Join game
-        </button>
-      )}
-      {isHost && (
-        <button
-          type="button"
-          data-emphasis="neon"
-          className={styles.gameAction}
-          disabled={!isConnected}
-          onClick={onStartGame}
-        >
-          Start game
-        </button>
-      )}
       {hasJoined && !isHost && (
-        <p className={styles.waitingMessage}>Waiting for {host.name} to start</p>
+        <p className={styles.waitingMessage}>Waiting for {host.name} to start the game</p>
       )}
-      {hasJoined && (
-        <button
-          type="button"
-          className={styles.leaveButton}
-          disabled={!isConnected}
-          onClick={onLeaveGame}
-        >
-          {isHost ? "Cancel game" : "Leave game"}
-        </button>
-      )}
+
+      <div className={styles.gamePanelButtons}>
+        {hasJoined && (
+          <button
+            type="button"
+            data-emphasis="secondary"
+            disabled={!isConnected}
+            onClick={onLeaveGame}
+          >
+            {isHost ? "Cancel" : "Leave game"}
+          </button>
+        )}
+        {isHost && (
+          <button type="button" data-emphasis="main" disabled={!isConnected} onClick={onStartGame}>
+            Start game
+          </button>
+        )}
+        {!hasJoined && (
+          <button
+            type="button"
+            data-emphasis="main"
+            aria-label={`Join ${host.name}’s game`}
+            disabled={!isConnected}
+            onClick={onJoinGame}
+          >
+            {isOneOfSeveral ? "Join" : "Join game"}
+          </button>
+        )}
+      </div>
     </article>
   );
 }

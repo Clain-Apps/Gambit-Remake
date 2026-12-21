@@ -13,7 +13,6 @@
   --gambit-neon-pink-soft: #ff7fb4;
   --gambit-neon-pink-deep: #8f1d63;
   --gambit-neon-blue: #4fdcff;
-  --gambit-neon-violet: #b79bff;
   --gambit-neon-green: #6dffa2;
 
   /* The office */
@@ -30,7 +29,7 @@
   --gambit-wood: #2a1710;
 
   /* Type */
-  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-body: var(--font-interface), system-ui, sans-serif;
   --font-label: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 
   /* Defaults for the night-time screens */
@@ -53,10 +52,24 @@ html {
 
 body {
   margin: 0;
-  min-height: 100dvh;
   background: var(--gambit-night);
   color: var(--gambit-moonlight);
-  font: 1rem/1.45 var(--font-body);
+  font: 1rem/1.4 var(--font-body);
+}
+
+/* Gambit is an app, not a page: the screen itself never scrolls or bounces. Every screen fits this
+   frame, and a list that can grow without limit scrolls inside itself. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
 }
 
 h1,
@@ -97,6 +110,9 @@ button {
   font-weight: 700;
   text-align: center;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:hover:not(:disabled) {
@@ -114,81 +130,48 @@ button[data-emphasis="primary"] {
   color: var(--on-accent);
 }
 
-/* A neon sign: the one main thing to do on a screen at night. The inner line is a second tube, and
-   a glint crosses it now and then. */
-button[data-emphasis="neon"] {
+/* The two buttons of the screens at night. Both have the notched corners of a fight ticket. There is
+   one main button on a screen: the thing the player came to do. */
+button:is([data-emphasis="main"], [data-emphasis="secondary"]) {
   position: relative;
-  overflow: hidden;
-  border: 3px solid #ffb3d3;
-  background: linear-gradient(150deg, #211478, #96106e);
-  color: #fff;
+  isolation: isolate;
+  min-height: 3.5rem;
+  padding-inline: 1.5rem;
+  border: 0;
+  color: var(--gambit-moonlight);
   font:
-    400 1.5rem/1 var(--font-headline),
+    400 1.25rem/1 var(--font-headline),
     Impact,
     sans-serif;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-shadow:
-    0 0 0.15em var(--gambit-neon-pink),
-    0 0 0.5em var(--gambit-neon-pink);
-  box-shadow:
-    0 0 0.3rem var(--gambit-neon-pink),
-    0 0 1.25rem rgb(255 74 148 / 0.7),
-    inset 0 0 1rem rgb(255 74 148 / 0.6);
-  transition: transform 0.18s ease-out;
+  letter-spacing: 0.02em;
+  transition: transform 0.12s ease-out;
 }
 
-button[data-emphasis="neon"]::before {
+button:is([data-emphasis="main"], [data-emphasis="secondary"])::before {
   content: "";
   position: absolute;
-  inset: 5px;
-  border: 1px solid var(--gambit-neon-blue);
-  box-shadow: 0 0 6px var(--gambit-neon-blue);
-  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background: #222c50;
+  clip-path: polygon(
+    0.625rem 0,
+    100% 0,
+    100% calc(100% - 0.625rem),
+    calc(100% - 0.625rem) 100%,
+    0 100%,
+    0 0.625rem
+  );
 }
 
-button[data-emphasis="neon"]::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 35%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
-  pointer-events: none;
-  transform: translateX(-120%);
-  animation: neon-glint 4s 1s ease-in-out infinite;
+button[data-emphasis="main"] {
+  color: #1c0411;
 }
 
-@keyframes neon-glint {
-  30%,
-  to {
-    transform: translateX(400%);
-  }
+button[data-emphasis="main"]::before {
+  background: var(--gambit-neon-pink);
 }
 
-/* A smaller sign, for what is not the main thing to do. Set --sign to the colour of its tube. */
-button[data-emphasis="sign"] {
-  gap: 0.6em;
-  border: 2px solid var(--sign, var(--gambit-neon-blue));
-  background: rgb(7 10 22 / 0.8);
-  color: var(--sign, var(--gambit-neon-blue));
-  font:
-    400 1.15rem/1 var(--font-headline),
-    Impact,
-    sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 0 0 0.6em var(--sign, var(--gambit-neon-blue));
-  box-shadow:
-    0 0 0.6rem color-mix(in srgb, var(--sign, var(--gambit-neon-blue)) 45%, transparent),
-    inset 0 0 0.6rem color-mix(in srgb, var(--sign, var(--gambit-neon-blue)) 30%, transparent);
-  transition: transform 0.18s ease-out;
-}
-
-button:is([data-emphasis="neon"], [data-emphasis="sign"]):hover:not(:disabled) {
-  transform: scale(1.03);
-}
-
-button:is([data-emphasis="neon"], [data-emphasis="sign"]):active:not(:disabled) {
+button:is([data-emphasis="main"], [data-emphasis="secondary"]):active:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -267,9 +250,10 @@ a {
 }
 
 /* The fallback screens: errors and pages that do not exist. */
-.plain-page {
+#main.plain-page {
   max-width: 36rem;
   margin: 0 auto;
+  overflow-y: auto;
   padding: max(3rem, env(safe-area-inset-top)) 1.25rem 3rem;
 }
 

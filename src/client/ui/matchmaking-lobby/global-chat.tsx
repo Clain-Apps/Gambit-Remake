@@ -6,10 +6,13 @@ import { neonColourOf, PlayerAvatar } from "./player-avatar";
 
 export function GlobalChat({
   globalChat,
+  isOpen,
   isConnected,
   onSendMessage,
 }: {
   globalChat: ChatMessage[];
+  // On a phone: whether the chat is showing. It cannot be scrolled until it is.
+  isOpen: boolean;
   isConnected: boolean;
   onSendMessage(message: string): void;
 }) {
@@ -18,7 +21,7 @@ export function GlobalChat({
   useEffect(() => {
     const messages = messagesReference.current;
     if (messages !== null) messages.scrollTop = messages.scrollHeight;
-  }, [globalChat]);
+  }, [globalChat, isOpen]);
 
   // The message box stays usable while reconnecting, so nothing typed is lost. Only sending waits.
   function sendMessage(event: FormEvent<HTMLFormElement>): void {

@@ -1,6 +1,6 @@
 import styles from "./player-avatar.module.scss";
 
-const neonColours = ["blue", "pink", "green", "violet"];
+const neonColours = ["blue", "pink", "green"];
 
 // The same name always gets the same colour, so a player can be followed from the list to the chat.
 export function neonColourOf(playerName: string): string {
@@ -11,7 +11,7 @@ export function neonColourOf(playerName: string): string {
   return neonColours[total % neonColours.length];
 }
 
-// A player's initial on a neon tile. Their name is always written beside it.
+// A player's initial. Their name is always written beside it.
 export function PlayerAvatar({ playerName }: { playerName: string }) {
   const [initial = "?"] = playerName.trim();
   return (

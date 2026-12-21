@@ -53,6 +53,7 @@ src/
 ├── client/                                   # Everything that runs in the browser
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
 │   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
+│   ├── install-on-phone/                     # Installing Gambit as an app: the browser's offer, the service worker
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time,
 │   │                                         # refreshing the page when the server has restarted
@@ -61,11 +62,12 @@ src/
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
+│       ├── gambit-logo/                      # The neon fist and the name
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Set your name at the street door; door art co-located here
-│       ├── matchmaking-lobby/                # Neon sign to create a game, game panel (host, players, join/start),
-│       │                                     # online players, lobby chat, player avatars, exit to change name;
-│       │                                     # alley, bouncer and neon fist art co-located here
+│       ├── matchmaking-lobby/                # Game panels (host, players, join/start), create game, exit to change
+│       │                                     # name, players and chat (a summary on phones), player avatars;
+│       │                                     # alley and bouncer art co-located here
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for

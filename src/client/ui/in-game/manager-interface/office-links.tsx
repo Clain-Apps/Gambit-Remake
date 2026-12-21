@@ -1,20 +1,18 @@
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import { GamePicture } from "@/client/ui/game-picture";
-import { LatestActivity } from "./activity-list";
 import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
-import { PhoneTabs } from "./phone-tabs";
 import { deskPictures } from "./pictures/office-pictures";
-
-const namesOnTheClipboard = 3;
 
 // The desk: the way to everything that is not this week's fight, the sign or your own time. Each
 // thing on it is a picture with a strip of tape that says, in words, what it is.
 export function OfficeLinks() {
   const { gameView, openPage } = useOffice();
-  const { jobSeekers, employees, fighters, evidence, loan } = gameView.office;
+  const { weekNumber } = gameView;
+  const { jobSeekers, employees, fighters, evidence, loan, activity } = gameView.office;
   const yourFighters = fighters.filter(({ isYours }) => isYours);
   const team = [...yourFighters, ...employees];
+  const newsThisWeek = activity.filter((entry) => entry.weekNumber === weekNumber).length;
   const hasDebt = loan !== null && loan.debt > 0;
 
   return (
@@ -34,20 +32,6 @@ export function OfficeLinks() {
         onClick={() => openPage({ name: "my-team" })}
       >
         <DeskArt image={deskPictures.clipboard} />
-        {team.length > 0 && (
-          <span className={styles.clipboardNote}>
-            {team.slice(0, namesOnTheClipboard).map(({ id, name }) => (
-              <span key={id} className={styles.clipboardLine}>
-                {name}
-              </span>
-            ))}
-            {team.length > namesOnTheClipboard && (
-              <span className={styles.clipboardLine}>
-                +{team.length - namesOnTheClipboard} more
-              </span>
-            )}
-          </span>
-        )}
         <span className={styles.tapeLabel}>My Team ({team.length})</span>
       </button>
 
@@ -93,12 +77,8 @@ export function OfficeLinks() {
         onClick={() => openPage({ name: "activity" })}
       >
         <DeskArt image={deskPictures.phone} />
-        <span className={styles.tapeLabel}>Phone</span>
+        <span className={styles.tapeLabel}>Phone{newsThisWeek > 0 && ` (${newsThisWeek})`}</span>
       </button>
-      <div className={styles.phoneMessages}>
-        <PhoneTabs />
-        <LatestActivity />
-      </div>
     </nav>
   );
 }

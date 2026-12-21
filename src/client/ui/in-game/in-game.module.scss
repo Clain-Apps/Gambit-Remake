@@ -1,23 +1,24 @@
 .inGame {
   // The week bar stays at the top; the manager interface docks its status strip just below it.
-  --week-bar-height: 2.75rem;
+  --week-bar-height: 2.5rem;
 
-  min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
 }
 
 .weekHeader {
-  position: sticky;
-  top: 0;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  box-sizing: content-box;
   height: var(--week-bar-height);
-  padding: 0 max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) 0
+    max(0.75rem, env(safe-area-inset-left));
   background: #05070f;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
@@ -69,7 +70,10 @@
   --on-accent: var(--gambit-paper);
 
   width: min(100% - 1.5rem, 40rem);
-  margin: 1.5rem auto;
+  max-height: calc(100% - 1.5rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.25rem 1.5rem 1.5rem;
   background:
     radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.35), transparent 55%),

@@ -30,6 +30,7 @@ export function SceneProgression({ place, children }: { place: Place; children: 
   return (
     <div
       key={shown.place}
+      className={styles.place}
       data-leaving-for={isLeaving ? place : undefined}
       inert={isLeaving}
       style={{ "--leaving-time": `${leavingMilliseconds}ms` } as CSSProperties}

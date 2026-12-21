@@ -227,7 +227,9 @@ button.personButton {
 
 .officeDialog {
   // Opens below the week bar and the office status strip, which stay in view.
-  --dialog-top: calc(var(--week-bar-height, 0px) + var(--office-status-height, 0px));
+  --dialog-top: calc(
+    env(safe-area-inset-top) + var(--week-bar-height, 0px) + var(--office-status-height, 0px)
+  );
   --page-background: var(--gambit-paper);
   --page-ink: var(--gambit-ink);
   --page-rule: rgb(23 18 13 / 0.35);
@@ -912,38 +914,6 @@ button.personButton {
 .phoneTabIcon {
   width: 1.1rem;
   color: var(--gambit-mint);
-}
-
-.latestActivity {
-  border-top: 1px solid rgb(147 230 196 / 0.25);
-  padding-top: 0.4em;
-}
-
-.latestActivityList {
-  display: grid;
-  gap: 0.35em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  > li {
-    padding: 0.3em 0.5em;
-    border-radius: 0.5em;
-    background: rgb(147 230 196 / 0.1);
-    font-size: 0.9em;
-    overflow-wrap: anywhere;
-  }
-
-  button {
-    --link-colour: var(--gambit-mint);
-    min-height: 1.75rem;
-  }
-
-  // The line down the side belongs to the full history.
-  .activityLine::before,
-  .activityText::before {
-    display: none;
-  }
 }
 
 // Oldest first, a dot for each entry on a line down the left.

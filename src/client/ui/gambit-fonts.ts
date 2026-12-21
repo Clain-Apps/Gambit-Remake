@@ -1,11 +1,18 @@
-import { Anton, Courier_Prime, Zilla_Slab } from "next/font/google";
+import { Anton, Barlow, Courier_Prime, Zilla_Slab } from "next/font/google";
 
-// Gambit's three voices, self-hosted by Next.js. Each sets a CSS variable that globals.css uses.
+// Gambit's four voices, self-hosted by Next.js. Each sets a CSS variable that globals.css uses.
 // Heavy condensed type for headlines and signs.
 const headlineFont = Anton({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-headline",
+});
+
+// The plain voice of the interface, drawn from road signs and number plates.
+const interfaceFont = Barlow({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-interface",
 });
 
 // A slab serif for printed paperwork, case files and signs.
@@ -23,6 +30,6 @@ const typewriterFont = Courier_Prime({
   variable: "--font-typewriter",
 });
 
-export const gambitFontVariables = [headlineFont, printFont, typewriterFont]
+export const gambitFontVariables = [headlineFont, interfaceFont, printFont, typewriterFont]
   .map(({ variable }) => variable)
   .join(" ");

@@ -1,53 +1,51 @@
-// Two parts: the games, and a quieter panel of players and chat on the right. Nothing covers the
-// bouncer at the club door, who stands between them. Phones stack everything, with the bouncer above
-// the games.
-$phone: 760px;
-$narrow: 1240px;
-$rule: 1px solid rgb(79 220 255 / 0.2);
+// The alley fills the screen. On a phone everything stacks at the bottom, clear of the bouncer: the
+// games, a summary of players and chat, then the buttons. Wide screens put the games and buttons in
+// a column on the left, and players and chat in a panel on the right, with the bouncer between them.
+//
+// The lobby always fits the screen. Only lists that can grow without limit scroll, inside themselves.
+$wide: "(min-width: 761px)";
+$panel-background: rgb(10 14 30 / 0.9);
+$hairline: 1px solid rgb(174 188 216 / 0.18);
 
 .matchmakingLobby {
+  --edge: 1rem;
+
   position: relative;
   isolation: isolate;
-  // The neon glow reaches past the edge of a phone, which must not make the page scroll sideways.
-  overflow-x: clip;
   display: grid;
-  --side-panel-width: 23rem;
-  // The art stops just behind the panel's left edge.
-  --scene-right: calc(var(--side-panel-width) - 1rem);
-  // How much of the art the bouncer and the door take up, measured from its right edge. The art is
-  // as tall as the screen, or as wide as the space it has, whichever is larger.
-  --bouncer-and-door: max(50dvh, (100vw - var(--scene-right)) * 0.29);
-
   grid-template:
-    "name . side" auto
-    "games . side" minmax(0, 1fr)
-    "exit . side" auto / minmax(0, 1fr) var(--bouncer-and-door) var(--side-panel-width);
-  height: 100dvh;
-  min-height: 34rem;
-  padding: max(1.75rem, env(safe-area-inset-top)) max(1.75rem, env(safe-area-inset-right))
-    max(1.75rem, env(safe-area-inset-bottom)) max(1.75rem, env(safe-area-inset-left));
+    "logo" auto
+    "games" minmax(0, 1fr)
+    "players" auto
+    "buttons" auto / minmax(0, 1fr);
+  gap: 0.75rem;
+  height: 100%;
+  padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  overflow: hidden;
 
-  // Darkens the alley behind the name of the game and the exit.
+  // Shade for the logo at the top and everything at the bottom, and none on the bouncer.
   &::before {
     content: "";
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      linear-gradient(90deg, rgb(7 10 22 / 0.85), transparent 32%),
-      linear-gradient(rgb(7 10 22 / 0.15), rgb(7 10 22 / 0.45));
+    background: linear-gradient(
+      rgb(7 10 22 / 0.7),
+      transparent 16% 40%,
+      rgb(7 10 22 / 0.85) 75%,
+      var(--gambit-night)
+    );
     pointer-events: none;
   }
 }
 
-// Stops where the side panel starts, so the bouncer and the club door are not hidden behind it.
 .scene {
-  position: fixed;
-  inset: 0 var(--scene-right) 0 0;
+  position: absolute;
+  inset: 0;
   z-index: -2;
-  mask-image: linear-gradient(270deg, transparent, black 8rem);
   // Leaving for the office walks in through the club door.
-  transform-origin: 87% 60%;
+  transform-origin: 96% 24%;
   animation: alley-settles 1.8s cubic-bezier(0.16, 1, 0.3, 1);
 
   [data-leaving-for="office"] & {
@@ -55,9 +53,16 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
   }
 }
 
+.sceneArt {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
 @keyframes alley-settles {
   from {
-    transform: scale(1.18);
+    transform: scale(1.12);
   }
 }
 
@@ -68,277 +73,319 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
 }
 
 // What is not part of the alley gets out of the way as the player leaves.
-.gameName,
+.logo,
 .games,
-.sidePanel,
-.exitButton {
+.playersAndChat,
+.lobbyButtons {
   [data-leaving-for] & {
     opacity: 0;
     transition: opacity calc(var(--leaving-time) * 0.35);
   }
 }
 
-.sceneArt {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
-}
+.logo {
+  --logo-size: 1.75rem;
 
-.gameName {
-  grid-area: name;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-left: -0.6rem;
-}
-
-.neonFist {
-  width: 54px;
-  height: auto;
-}
-
-.gameTitle {
-  color: var(--gambit-moonlight);
-  font:
-    3.25rem/1 var(--font-headline),
-    Impact,
-    sans-serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-shadow: 0.04em 0.05em 0 var(--gambit-neon-pink);
-}
-
-// The green exit sign.
-.exitButton {
-  --sign: var(--gambit-neon-green);
-
-  grid-area: exit;
-  justify-self: start;
-
-  i {
-    width: 0.6em;
-    height: 0.6em;
-    border: solid currentColor;
-    border-width: 0 0 3px 3px;
-    transform: rotate(45deg);
-    transition: translate 0.18s ease-out;
-  }
-
-  &:hover:not(:disabled) i {
-    translate: -0.25em 0;
-  }
+  grid-area: logo;
 }
 
 // ---------------------------------------------------------------- The games
 
 .games {
   grid-area: games;
+  align-self: end;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  min-height: 0;
+  gap: 0.5rem;
+  max-height: 100%;
   overflow-y: auto;
-  // Room for the neon glow, which scrolling would otherwise cut off.
-  padding: 1.75rem;
+  overscroll-behavior: contain;
   outline: none;
-
-  // Centred while it fits, and scrolls from the top when it does not.
-  &::before,
-  &::after {
-    content: "";
-    flex: 1;
-  }
-
-  > * {
-    flex-shrink: 0;
-  }
 }
 
 .connectionLost {
   margin: 0;
+  padding: 0.75rem 1rem;
+  background: $panel-background;
   color: var(--gambit-neon-pink-soft);
   font-weight: 700;
-  text-align: center;
-  text-shadow: 0 1px 4px black;
 }
 
+// On a short screen the list of players gives way first, so the buttons always show.
 .gamePanel {
-  display: grid;
-  gap: 1.25rem;
-  width: min(100%, 27rem);
-  padding: 1.5rem;
-  border: 2px solid var(--gambit-neon-blue);
-  background: var(--gambit-night-panel);
-  box-shadow:
-    0 0 1.5rem rgb(79 220 255 / 0.35),
-    inset 0 0 1.5rem rgb(79 220 255 / 0.12);
-  animation: panel-lands 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-}
-
-.host {
-  --avatar-size: 4rem;
-
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 1rem;
+  min-height: 11rem;
+  padding: 1rem;
+  background: $panel-background;
+  animation: panel-arrives 0.25s ease-out;
+
+  &[data-one-of-several="true"] {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+  }
 }
 
-.hostWords {
+@keyframes panel-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.gamePanelHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
   min-width: 0;
+
+  h2 {
+    min-width: 0;
+    font:
+      1.5rem/1.15 var(--font-headline),
+      Impact,
+      sans-serif;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    flex: none;
+    margin: 0;
+    color: var(--gambit-street-grey);
+    font-size: 0.9375rem;
+  }
+
+  [data-one-of-several="true"] > & {
+    display: grid;
+    gap: 0.125rem;
+
+    h2 {
+      font-size: 1.25rem;
+    }
+  }
 }
 
-.gamePanelTitle {
-  color: var(--gambit-moonlight);
-  font:
-    2rem/1.1 var(--font-headline),
-    Impact,
-    sans-serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-shadow: 0 0 1rem rgb(79 220 255 / 0.7);
-  overflow-wrap: anywhere;
-}
+.roster {
+  --avatar-size: 1.875rem;
 
-.hostTag {
-  margin: 0.3rem 0 0;
-  color: var(--gambit-neon-pink-soft);
-  font-weight: 700;
-}
-
-.joinedPlayers {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+  column-gap: 1.25rem;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 
   li {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem;
-    background: rgb(79 220 255 / 0.09);
-    font-weight: 700;
-    overflow-wrap: anywhere;
-    animation: player-joins 0.6s ease-out backwards;
-  }
-}
-
-.nobodyJoined {
-  margin: 0;
-  color: var(--gambit-street-grey);
-}
-
-.gameAction {
-  width: 100%;
-  min-height: 4.25rem;
-  font-size: 1.85rem;
-}
-
-.waitingMessage {
-  margin: 0;
-  color: var(--gambit-neon-blue);
-  font-weight: 700;
-  text-align: center;
-  overflow-wrap: anywhere;
-
-  &::after {
-    content: "…";
-    animation: waiting-dots 1.4s ease-in-out infinite;
-  }
-}
-
-.leaveButton {
-  justify-self: center;
-  padding: 0;
-  border: 0;
-  color: var(--gambit-street-grey);
-  font-weight: 400;
-
-  &:hover:not(:disabled) {
-    color: var(--gambit-moonlight);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-}
-
-@keyframes panel-lands {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem) scale(0.94);
+    gap: 0.625rem;
+    min-width: 0;
+    padding-block: 0.4375rem;
+    border-top: $hairline;
+    // Somebody who has just joined is lit for a moment.
+    animation: player-joins 1.2s ease-out;
   }
 }
 
 @keyframes player-joins {
   from {
-    background: var(--gambit-neon-blue);
-    transform: translateX(-1rem);
+    background: rgb(79 220 255 / 0.35);
   }
 }
 
-@keyframes waiting-dots {
-  50% {
-    opacity: 0.15;
-  }
+.rosterName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-// ---------------------------------------------------------------- Players and chat, on the right
+.hostTag {
+  color: var(--gambit-neon-blue);
+  font-size: 0.9375rem;
+}
 
-.sidePanel {
-  grid-area: side;
+.waitingMessage {
+  margin: 0;
+  color: var(--gambit-street-grey);
+  overflow-wrap: anywhere;
+}
+
+.gamePanelButtons {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border: $rule;
-  background: var(--gambit-night-panel);
-  animation: side-panel-arrives 0.7s 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  gap: 0.5rem;
+
+  [data-emphasis="main"] {
+    flex: 1;
+  }
+
+  // Leaving is all that somebody who has joined can do.
+  [data-emphasis="secondary"]:only-child {
+    flex: 1;
+  }
 }
 
-@keyframes side-panel-arrives {
-  from {
-    opacity: 0;
-    transform: translateX(2.5rem);
+.lobbyButtons {
+  grid-area: buttons;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.createButton {
+  flex: 1;
+}
+
+// ---------------------------------------------------------------- Players and chat
+
+.playersAndChat {
+  grid-area: players;
+  min-height: 0;
+}
+
+.summary {
+  --avatar-size: 1.625rem;
+
+  display: grid;
+  justify-content: stretch;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  background: $panel-background;
+  font-weight: 400;
+  text-align: left;
+}
+
+.summaryPlayers {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.faces {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.openArrow {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin: 0.25rem 0.25rem 0 auto;
+  border: solid var(--gambit-street-grey);
+  border-width: 2px 0 0 2px;
+  transform: rotate(45deg);
+}
+
+.summaryMessage {
+  overflow: hidden;
+  color: var(--gambit-street-grey);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  b {
+    color: var(--gambit-moonlight);
+    font-weight: 600;
   }
+}
+
+.backdrop,
+.panel {
+  display: none;
+}
+
+.playersAndChat[data-open="true"] {
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    background: rgb(3 5 12 / 0.7);
+  }
+
+  .panel {
+    position: absolute;
+    inset: 12% 0 0;
+    z-index: 2;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #0c1226;
+    animation: panel-slides-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes panel-slides-up {
+  from {
+    transform: translateY(40%);
+  }
+}
+
+.panel,
+.playersAndChat[data-open="true"] .panel {
+  flex-direction: column;
+}
+
+.playersAndChat[data-open="true"] .panel {
+  display: flex;
+}
+
+.closeButton {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  border: 0;
+  color: var(--gambit-street-grey);
+  font-weight: 600;
 }
 
 .sideTitle {
-  color: var(--gambit-neon-blue);
-  font-size: 0.95rem;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .onlineCount {
   margin-left: 0.25rem;
   color: var(--gambit-street-grey);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .onlinePlayers {
-  --avatar-size: 1.6rem;
+  --avatar-size: 1.75rem;
 
   flex: none;
   display: flex;
   flex-direction: column;
-  max-height: 27%;
+  max-height: 32%;
   padding: 1rem 0 0.75rem 1rem;
-  border-bottom: $rule;
+  border-bottom: $hairline;
 }
 
 .playerNames {
-  display: grid;
-  gap: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
   margin: 0.75rem 0 0;
   padding: 0 1rem 0 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 
   li {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
     min-width: 0;
-    font-size: 0.95rem;
     overflow-wrap: anywhere;
   }
 }
@@ -352,29 +399,28 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
 }
 
 .chatMessages {
-  --avatar-size: 2rem;
-
   flex: 1;
   min-height: 0;
   margin: 0.75rem 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   overflow-wrap: anywhere;
 
   li {
     display: flex;
-    gap: 0.6rem;
+    gap: 0.75rem;
   }
 
   li:not(:first-child, [data-follow-up="true"]) {
-    margin-top: 0.85rem;
+    margin-top: 0.875rem;
   }
 
   // Lines up under the message above, where the avatar would be.
   li[data-follow-up="true"] {
-    margin-top: 0.15rem;
-    padding-left: 2.6rem;
+    margin-top: 0.125rem;
+    padding-left: 3rem;
   }
 }
 
@@ -389,7 +435,7 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
 .chatName {
   display: block;
   color: var(--gambit-neon-blue);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   line-height: 1.2;
 
   &[data-neon="pink"] {
@@ -399,16 +445,12 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
   &[data-neon="green"] {
     color: var(--gambit-neon-green);
   }
-
-  &[data-neon="violet"] {
-    color: var(--gambit-neon-violet);
-  }
 }
 
 .chatForm {
   display: flex;
-  border: 1px solid rgb(79 220 255 / 0.35);
-  background: rgb(7 10 22 / 0.6);
+  min-height: 3rem;
+  background: rgb(174 188 216 / 0.12);
 
   // The whole box lights up, so the input inside needs no outline of its own.
   &:has(input:focus-visible) {
@@ -434,91 +476,95 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
   }
 }
 
-// ---------------------------------------------------------------- Smaller screens
+// ---------------------------------------------------------------- Wide screens
 
-// Tablets and small windows have no room beside the bouncer, so the games sit low, below his face.
-@media (max-width: $narrow) {
+@media #{$wide} {
   .matchmakingLobby {
-    --side-panel-width: clamp(17rem, 34vw, 21rem);
+    --edge: clamp(1rem, 3.5vh, 2rem);
+    --panel-width: clamp(18rem, 27vw, 24rem);
+    // The art stops just behind the panel, so the bouncer and the door are not hidden by it.
+    --scene-right: calc(var(--panel-width) + var(--edge) - 1.5rem);
 
     grid-template:
-      "name side" auto
-      "games side" minmax(0, 1fr)
-      "exit side" auto / minmax(0, 1fr) var(--side-panel-width);
-    column-gap: 1.5rem;
-  }
-
-  .games {
-    padding-inline: 0;
-
-    &::after {
-      content: none;
-    }
-  }
-}
-
-@media (max-width: $phone) {
-  .matchmakingLobby {
-    --name-height: 3.5rem;
-    --row-gap: 1.25rem;
-
-    grid-template: "name" auto "games" auto "side" auto "exit" auto / minmax(0, 1fr);
-    align-content: start;
-    gap: var(--row-gap);
-    height: auto;
-    min-height: 100dvh;
-    padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(0.5rem, env(safe-area-inset-bottom));
+      "logo . players" auto
+      "games . players" minmax(0, 1fr)
+      "buttons . players" auto / minmax(0, 23rem) minmax(0, 1fr) var(--panel-width);
 
     &::before {
-      background: linear-gradient(transparent 35%, rgb(7 10 22 / 0.75));
+      background: linear-gradient(80deg, rgb(7 10 22 / 0.88), transparent 45%);
     }
   }
 
   .scene {
-    inset: 0;
-    mask-image: none;
-    transform-origin: 96% 24%;
+    right: var(--scene-right);
+    mask-image: linear-gradient(270deg, transparent, black 8rem);
+    transform-origin: 87% 60%;
   }
 
   .sceneArt {
-    object-position: center top;
+    object-position: right center;
   }
 
-  .gameName {
-    min-height: var(--name-height);
+  .logo {
+    --logo-size: 2.75rem;
   }
 
-  .neonFist {
-    width: 44px;
+  // A menu down the left side: the main thing to do, then the way out below it.
+  .lobbyButtons {
+    flex-direction: column-reverse;
   }
 
-  .gameTitle {
-    font-size: 2.25rem;
+  .exitButton {
+    align-self: flex-start;
   }
 
-  // Starts just below the bouncer's boots: he stands in the top third of the art.
-  .games {
-    padding: max(0px, 35dvh - var(--name-height) - var(--row-gap) - 0.75rem) 0 0;
-    overflow: visible;
+  .summary,
+  .closeButton {
+    display: none;
   }
 
-  .gamePanel {
-    padding: 1.25rem;
+  .playersAndChat .panel {
+    display: flex;
+    height: 100%;
+    background: $panel-background;
   }
 
-  .onlinePlayers {
-    max-height: 11rem;
+  .playersAndChat[data-open="true"] {
+    .panel {
+      position: static;
+      padding: 0;
+      animation: none;
+    }
+
+    .backdrop {
+      display: none;
+    }
+  }
+
+  .playerNames {
+    display: grid;
+  }
+}
+
+// A phone on its side.
+@media #{$wide} and (max-height: 32rem) {
+  .logo {
+    --logo-size: 1.75rem;
+  }
+
+  .lobbyButtons {
+    flex-direction: row;
+    align-items: stretch;
   }
 
   .playerNames {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.1rem;
   }
+}
 
-  // Most of a screen, and still leaves something to hold when scrolling past it.
-  .chatMessages {
-    flex: none;
-    height: max(18rem, 55dvh);
+// The shortest phones, or a keyboard over the screen.
+@media (max-width: 760px) and (max-height: 26rem) {
+  .summary {
+    display: none;
   }
 }

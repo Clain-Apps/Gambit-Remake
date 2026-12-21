@@ -6,31 +6,8 @@ import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
 import { PhoneTabs } from "./phone-tabs";
 
-const previewLength = 3;
 // How close to the end still counts as reading the latest entry.
 const endTolerancePixels = 24;
-
-// The phone's lock screen on the desk: the newest entries first.
-export function LatestActivity() {
-  const latestEntries = useOffice().gameView.office.activity.slice(-previewLength).reverse();
-
-  return (
-    <section className={styles.latestActivity} aria-labelledby="latest-activity-title">
-      <h3 id="latest-activity-title" className="visually-hidden">
-        Latest activity
-      </h3>
-      {latestEntries.length === 0 ? (
-        <p className={styles.quietLine}>Nothing has happened yet.</p>
-      ) : (
-        <ul className={styles.latestActivityList}>
-          {latestEntries.map((entry) => (
-            <ActivityLine key={entry.id} entry={entry} />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 export function ActivityPage() {
   const { activity } = useOffice().gameView.office;

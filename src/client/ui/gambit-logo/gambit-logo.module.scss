@@ -1,0 +1,24 @@
+// Set --logo-size to the height of the letters.
+.logo {
+  display: flex;
+  align-items: center;
+  // The picture has room around the fist for its glow, which this takes back.
+  margin-left: calc(var(--logo-size) * -0.35);
+}
+
+.fist {
+  width: calc(var(--logo-size) * 1.75);
+  height: auto;
+  margin-block: calc(var(--logo-size) * -0.3);
+}
+
+.name {
+  margin-left: calc(var(--logo-size) * -0.16);
+  color: var(--gambit-moonlight);
+  font:
+    var(--logo-size) / 1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
