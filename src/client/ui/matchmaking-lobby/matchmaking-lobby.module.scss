@@ -8,6 +8,8 @@ $rule: 1px solid rgb(79 220 255 / 0.2);
 .matchmakingLobby {
   position: relative;
   isolation: isolate;
+  // The neon glow reaches past the edge of a phone, which must not make the page scroll sideways.
+  overflow-x: clip;
   display: grid;
   --side-panel-width: 23rem;
   // The art stops just behind the panel's left edge.
