@@ -3,6 +3,7 @@ import type { Employee, JobSeeker, Professional } from "./employee";
 import type { FighterIdentity, FighterRecord, KnownFact } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { Order } from "./order";
+import type { PortraitName } from "./portrait";
 
 export type RivalFactValues = {
   money: number;
@@ -23,6 +24,7 @@ export type RivalFacts = {
 export type RivalRecord = {
   id: string;
   name: string;
+  portrait: PortraitName | null;
   hasGivenUp: boolean;
   facts: RivalFacts;
 };

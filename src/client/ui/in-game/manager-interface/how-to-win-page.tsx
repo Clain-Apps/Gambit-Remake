@@ -1,3 +1,4 @@
+import { GamePicture } from "@/client/ui/game-picture";
 import {
   abilityDefinitions,
   tournamentFighterCount,
@@ -6,8 +7,10 @@ import {
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
 import type { Profession } from "@/shared-types/game/employee";
 import type { ManagerOffice } from "@/shared-types/game/manager-office";
+import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
+import { abilityPictures } from "./pictures/ability-pictures";
 import { RemedyButton } from "./remedy-button";
 
 type VictoryAbilityName = (typeof victoryAbilityNames)[number];
@@ -45,7 +48,10 @@ function VictoryRoute({ abilityName }: { abilityName: VictoryAbilityName }) {
 
   return (
     <section>
-      <h3>{label}</h3>
+      <h3 className={styles.emblemHeading}>
+        <GamePicture image={abilityPictures[abilityName]} className={styles.emblem} />
+        {label}
+      </h3>
       <p>{effect}</p>
       <p>{risk}</p>
       <ul>
@@ -108,7 +114,10 @@ function GiveUpSection() {
 
   return (
     <section>
-      <h3>Give Up</h3>
+      <h3 className={styles.emblemHeading}>
+        <GamePicture image={abilityPictures["give-up"]} className={styles.emblem} />
+        Give Up
+      </h3>
       <p>
         {effect} {risk}
       </p>

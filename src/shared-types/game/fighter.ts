@@ -1,9 +1,12 @@
 import type { Contract, RequestedContract } from "./contract";
+import type { PortraitName } from "./portrait";
 
 // The part of a fighter that is public.
 export type FighterIdentity = {
   id: string;
   name: string;
+  // The same for every player, all game. Null until somebody has seen the fighter.
+  portrait: PortraitName | null;
 };
 
 // Something a manager learned, and the week they learned it. It may have changed since.

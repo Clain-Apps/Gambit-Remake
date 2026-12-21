@@ -3,11 +3,13 @@ import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { RivalRecord } from "@/shared-types/game/manager-office";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import type { PortraitName } from "@/shared-types/game/portrait";
 import { abilityDefinitions, type TargetKind } from "./ability-definitions";
 
 export type Performer = {
   id: string;
   name: string;
+  portrait: PortraitName | null;
   isManager: boolean;
   role: string;
   // Null for the manager, who has no skill level.
@@ -35,9 +37,11 @@ export function findPerformer(
 }
 
 function describeManagerAsPerformer({ playerId, players, office }: PlayerGameView): Performer {
+  const you = players.find(({ id }) => id === playerId);
   return {
     id: playerId,
-    name: players.find(({ id }) => id === playerId)?.name ?? "You",
+    name: you?.name ?? "You",
+    portrait: you?.portrait ?? null,
     isManager: true,
     role: "You",
     skill: null,
@@ -50,6 +54,7 @@ function describeEmployeeAsPerformer(employee: Employee): Performer {
   return {
     id: employee.id,
     name: employee.name,
+    portrait: employee.portrait,
     isManager: false,
     role: employee.profession,
     skill: employee.skill,
@@ -58,10 +63,11 @@ function describeEmployeeAsPerformer(employee: Employee): Performer {
   };
 }
 
-export type Target =
-  | { kind: "fighter"; id: string; name: string; fighter: FighterRecord }
-  | { kind: "rival"; id: string; name: string; rival: RivalRecord }
-  | { kind: "job-seeker"; id: string; name: string; jobSeeker: JobSeeker };
+export type Target = { id: string; name: string; portrait: PortraitName | null } & (
+  | { kind: "fighter"; fighter: FighterRecord }
+  | { kind: "rival"; rival: RivalRecord }
+  | { kind: "job-seeker"; jobSeeker: JobSeeker }
+);
 
 // A fighter looking for work is found as a fighter, so they keep one identity everywhere.
 export function findTarget(gameView: PlayerGameView, targetId: string): Target | undefined {
@@ -74,12 +80,14 @@ export function listEveryone({ office }: PlayerGameView): Target[] {
       kind: "fighter",
       id: fighter.id,
       name: fighter.name,
+      portrait: fighter.portrait,
       fighter,
     })),
     ...office.rivals.map((rival): Target => ({
       kind: "rival",
       id: rival.id,
       name: rival.name,
+      portrait: rival.portrait,
       rival,
     })),
     ...office.jobSeekers
@@ -88,6 +96,7 @@ export function listEveryone({ office }: PlayerGameView): Target[] {
         kind: "job-seeker",
         id: jobSeeker.id,
         name: jobSeeker.name,
+        portrait: jobSeeker.portrait,
         jobSeeker,
       })),
   ];

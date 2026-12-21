@@ -1,3 +1,4 @@
+import { GamePicture } from "@/client/ui/game-picture";
 import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
 import {
   explainAbilityBlock,
@@ -9,6 +10,7 @@ import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
+import { abilityPictures } from "./pictures/ability-pictures";
 import { RemedyButton } from "./remedy-button";
 
 // Everything that can be ordered from here. What cannot be done now says why instead of offering a
@@ -29,6 +31,9 @@ export function AbilityList({
       {names.map((abilityName) => {
         const { label, moneyCost } = abilityDefinitions[abilityName];
         const block = findBlock(gameView, abilityName, performerId, targetId);
+        const picture = (
+          <GamePicture image={abilityPictures[abilityName]} className={styles.abilityPicture} />
+        );
         return (
           <li key={abilityName} data-blocked={block !== null || undefined}>
             {block === null ? (
@@ -36,11 +41,17 @@ export function AbilityList({
                 type="button"
                 onClick={() => openPage({ name: "order", abilityName, performerId, targetId })}
               >
-                {label} (${moneyCost})
+                {picture}
+                <span>
+                  {label} (${moneyCost})
+                </span>
               </button>
             ) : (
               <>
-                <strong>{label}</strong>: not now. {block.reason} <RemedyButton block={block} />
+                {picture}
+                <span>
+                  <strong>{label}</strong>: not now. {block.reason} <RemedyButton block={block} />
+                </span>
               </>
             )}
           </li>

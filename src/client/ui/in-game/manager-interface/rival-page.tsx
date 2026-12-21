@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { rivalFactLabels } from "@/shared-game-rules/fact-labels";
 import type { RivalFactName, RivalFacts } from "@/shared-types/game/manager-office";
 import { abilitiesForRival, AbilityList } from "./ability-list";
@@ -20,10 +21,18 @@ export function RivalPage({ rivalId }: { rivalId: string }) {
 
   return (
     <>
-      <PageTitle>{rival.name}</PageTitle>
-      <p>
-        Rival manager. {rival.hasGivenUp ? "Has given up." : isReady ? "Ready." : "Not ready yet."}
-      </p>
+      <div className={styles.caseFileHeader}>
+        <span className={styles.caseFilePhoto}>
+          <Portrait portrait={rival.portrait} name={rival.name} />
+        </span>
+        <div>
+          <PageTitle>{rival.name}</PageTitle>
+          <p className={styles.caseFileSummary}>
+            Rival manager.{" "}
+            {rival.hasGivenUp ? "Has given up." : isReady ? "Ready." : "Not ready yet."}
+          </p>
+        </div>
+      </div>
 
       <h3 className={styles.knowledgeBand}>
         What you know <span>it is week {weekNumber}</span>
@@ -54,14 +63,17 @@ function describeFacts(facts: RivalFacts): Record<RivalFactName, ReactNode> {
   return {
     money: `$${facts.money?.value}`,
     debt: `$${facts.debt?.value}`,
-    employees: listOrNone(
-      facts.employees?.value.map(
-        ({ name, profession, skill }) => `${name} (${profession}, ${skill})`,
-      ),
-    ),
+    employees: facts.employees?.value.length
+      ? facts.employees.value.map(({ id, name, portrait, profession, skill }) => (
+          <span key={id} className={styles.rivalEmployee}>
+            <PersonButton kind="professional" id={id} name={name} portrait={portrait} />
+            {profession}, {skill}
+          </span>
+        ))
+      : "None",
     fighters: facts.fighters?.value.length
-      ? facts.fighters.value.map(({ id, name }) => (
-          <PersonButton key={id} kind="fighter" id={id} name={name} />
+      ? facts.fighters.value.map((fighter) => (
+          <PersonButton key={fighter.id} kind="fighter" {...fighter} />
         ))
       : "None",
     evidence: listOrNone(facts.evidence?.value),

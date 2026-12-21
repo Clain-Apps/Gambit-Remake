@@ -1,5 +1,7 @@
+import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
+import { officeIcons } from "./pictures/office-pictures";
 
 const runningLowSeconds = 15;
 
@@ -19,7 +21,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
       </h2>
 
       <p className={styles.statusItem}>
-        <BanknoteIcon />
+        <GamePicture image={officeIcons.money} className={styles.statusIcon} />
         <span className="visually-hidden">Cash:</span>
         <strong>${office.money}</strong>
       </p>
@@ -30,6 +32,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
         aria-label={`My Time: ${remaining} of ${capacity} free`}
         onClick={() => openPage({ name: "my-actions" })}
       >
+        <GamePicture image={officeIcons.myActions} className={styles.statusIcon} />
         My Time {remaining}/{capacity}
       </button>
 
@@ -37,6 +40,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
         className={styles.statusItem}
         data-running-low={managerOptionsSecondsRemaining <= runningLowSeconds || undefined}
       >
+        <GamePicture image={officeIcons.stopwatch} className={styles.statusIcon} />
         <span className="visually-hidden">Time left:</span>
         <span className={styles.timer}>{formatClock(managerOptionsSecondsRemaining)}</span>
       </p>
@@ -60,7 +64,10 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
           const state = manager.hasGivenUp ? "given-up" : manager.isReady ? "ready" : "not-ready";
           return (
             <li key={manager.id} className={styles.rivalLamp} data-state={state}>
-              <span className={styles.lampShade} aria-hidden="true" />
+              <GamePicture
+                image={state === "ready" ? officeIcons.lampOn : officeIcons.lampOff}
+                className={styles.lamp}
+              />
               <span className={styles.lampName}>{manager.name}</span>
               <span className={styles.lampState}>
                 {manager.hasGivenUp ? "has given up" : manager.isReady ? "ready" : "not ready"}
@@ -77,14 +84,4 @@ function formatClock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
-function BanknoteIcon() {
-  return (
-    <svg className={styles.statusIcon} viewBox="0 0 32 20" aria-hidden="true">
-      <rect x="1" y="3" width="30" height="16" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="4" y="1" width="24" height="2" fill="currentColor" />
-      <circle cx="16" cy="11" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
 }

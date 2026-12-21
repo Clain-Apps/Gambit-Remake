@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GamePicture } from "@/client/ui/game-picture";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import {
   betSizeLabels,
   betSizePercentages,
@@ -9,10 +11,10 @@ import {
   winningsRules,
 } from "@/shared-game-rules/betting-rules";
 import type { ManagerDecision } from "@/shared-types/game/manager-command";
-import { InitialsPortrait } from "./initials-portrait";
 import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
 import { PersonButton } from "./person-button";
+import { bannerPictures, officeIcons } from "./pictures/office-pictures";
 
 type BetRequest = { number: number; description: string };
 
@@ -48,6 +50,7 @@ export function ThisWeeksFight() {
       </p>
 
       <header className={styles.circuitMasthead}>
+        <GamePicture image={bannerPictures.tonight} className={styles.circuitBanner} />
         <p className={styles.circuitLogo} aria-hidden="true">
           Circuit
         </p>
@@ -71,7 +74,11 @@ export function ThisWeeksFight() {
       <ul className={styles.fightCard} aria-label="Fighters this week">
         {weekFighters.map((fighter) => (
           <li key={fighter.id} className={styles.fighterCard}>
-            <InitialsPortrait name={fighter.name} className={styles.fighterPortrait} />
+            <Portrait
+              portrait={fighter.portrait}
+              name={fighter.name}
+              className={styles.fighterPortrait}
+            />
             <PersonButton
               kind="fighter"
               id={fighter.id}
@@ -97,6 +104,7 @@ export function ThisWeeksFight() {
                       )
                     }
                   >
+                    <GamePicture image={officeIcons.chips[size]} className={styles.betChips} />
                     {sizeLabel[0]}
                     {isAccepted && <span aria-hidden="true">✓</span>}
                   </button>

@@ -23,12 +23,21 @@ $paper-focus: #1d4ed8;
 // Each person's terms, then the way to make them an offer.
 .jobSeekerList > li {
   display: grid;
+  grid-template-columns: auto 1fr;
   justify-items: start;
-  gap: 0.35rem;
+  gap: 0.35rem 0.75rem;
 
   p {
     margin: 0;
   }
+}
+
+// Doubled, to outrank the portrait's own size.
+.jobSeekerList .jobSeekerPhoto {
+  grid-row: span 2;
+  width: 4.5rem;
+  border: 1px solid var(--page-ink);
+  filter: sepia(0.35);
 }
 
 .buttonRow {
@@ -48,6 +57,7 @@ button.personButton {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  vertical-align: middle;
 }
 
 .peopleButtons {
@@ -56,21 +66,52 @@ button.personButton {
   margin-left: 0.25rem;
 }
 
-// Stands in for a portrait.
-.initialsPortrait {
+.personButton .personFace,
+.person .personFace {
+  width: 2.25rem;
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+// A title over a wide picture.
+.pageBanner {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  flex: none;
-  place-items: center;
-  background:
-    radial-gradient(rgb(0 0 0 / 0.35) 1px, transparent 1.6px) 0 0 / 5px 5px,
-    radial-gradient(circle at 35% 30%, #4d8a77, #10291f 75%);
-  color: rgb(238 224 192 / 0.85);
-  font:
-    1.6rem/1 var(--font-headline),
-    Impact,
-    sans-serif;
-  letter-spacing: 0.05em;
-  text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+  align-items: end;
+  min-height: 6rem;
+  margin-bottom: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  background: #0d0a0b;
+  color: var(--gambit-cream);
+
+  .dialogPage & h2 {
+    margin: 0;
+    color: inherit;
+    text-shadow: 0 2px 6px #000;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 20%, rgb(6 4 5 / 0.8));
+  }
+}
+
+.pageBannerArt {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .quietLine {
@@ -97,6 +138,21 @@ button.personButton {
   display: block;
 }
 
+.orderHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.orderPicture {
+  flex: none;
+  width: clamp(5.5rem, 26vw, 8rem);
+  height: auto;
+  border: 2px solid var(--page-ink);
+  transform: rotate(-2deg);
+}
+
 .abilityList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
@@ -107,7 +163,9 @@ button.personButton {
 
   > li > button {
     width: 100%;
-    min-height: 3.25rem;
+    min-height: 4.25rem;
+    padding: 0 0.75rem 0 0;
+    gap: 0.75rem;
     border-width: 2px;
     font-family: var(--font-print), Georgia, serif;
     font-size: 1.05rem;
@@ -116,10 +174,53 @@ button.personButton {
   }
 
   > li[data-blocked] {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
     padding: 0.5rem 0.65rem;
     border: 1px dashed var(--page-rule, currentColor);
     font-size: 0.9rem;
   }
+}
+
+.abilityPicture {
+  flex: none;
+  width: 4.25rem;
+  height: 4.25rem;
+  object-fit: cover;
+
+  [data-blocked] > & {
+    width: 3rem;
+    height: 3rem;
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+}
+
+.emblemHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.emblem {
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  object-fit: contain;
+}
+
+.sharkEmblem {
+  width: 6rem;
+  height: auto;
+}
+
+.rivalEmployee {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.35rem;
+  margin-right: 0.75rem;
 }
 
 // ---------------------------------------------------------------- The dialog
@@ -132,7 +233,7 @@ button.personButton {
   --page-rule: rgb(23 18 13 / 0.35);
   --accent: var(--gambit-pine);
   --on-accent: var(--gambit-paper);
-  --link-colour: var(--gambit-pine-bright);
+  --link-colour: var(--gambit-pine);
   --focus-colour: #{$paper-focus};
   --title-font: italic 2.4rem/1 var(--font-headline), Impact, sans-serif;
   --heading-font: 700 1.15rem/1.2 var(--font-print), Georgia, serif;
@@ -144,22 +245,25 @@ button.personButton {
   height: auto;
   max-height: none;
   margin: 0 auto;
-  padding: 0 0 env(safe-area-inset-bottom);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: 0;
+  overflow: hidden;
   border: 0;
   background: transparent;
   color: var(--page-ink);
 
+  &[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
   &::backdrop {
     inset: var(--dialog-top, 0) 0 0;
-    background: rgb(5 3 3 / 0.62);
+    background: rgb(5 3 3 / 0.78);
   }
 }
 
 .dialogHeader {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -186,12 +290,93 @@ button.personButton {
   opacity: 0.8;
 }
 
-.dialogPage {
-  min-height: calc(100% - var(--control-height));
-  padding: 1.25rem clamp(1rem, 4vw, 2rem) 2rem;
+// Room for the object, which may hang over the edges: a hand or a sleeve is there to be cropped.
+.sheetStage {
+  // Where the blank part of the picture is, as fractions of it.
+  --blank-left: 0;
+  --blank-right: 1;
+  --blank-top: 0;
+  --blank-bottom: 1;
+  // The picture's width over its height.
+  --art-ratio: calc(941 / 1672);
+  // How far the picture may be pulled out of proportion to fit a taller or wider screen.
+  --maximum-stretch: 1.18;
+  // How much of the picture shows around the blank part.
+  --room-above: 1rem;
+  --room-below: 1rem;
+  --room-beside: 1rem;
+
+  container: sheet-stage / size;
+  position: relative;
+  overflow: hidden;
+}
+
+// The blank part of the object, and the page on it. The picture is sized from this, not the other way
+// round, so that the text gets nearly the whole width of a phone.
+.sheet {
+  --blank-width: calc(var(--blank-right) - var(--blank-left));
+  --blank-height: calc(var(--blank-bottom) - var(--blank-top));
+  --blank-ratio: calc(var(--art-ratio) * var(--blank-width) / var(--blank-height));
+  --available-height: calc(100cqh - var(--room-above) - var(--room-below));
+  --sheet-width: min(
+    100cqw - 2 * var(--room-beside),
+    var(--available-height) * var(--blank-ratio) * var(--maximum-stretch)
+  );
+
+  --sheet-height: min(
+    var(--available-height),
+    var(--sheet-width) / var(--blank-ratio) * var(--maximum-stretch)
+  );
+
+  position: absolute;
+  top: var(--room-above);
+  left: calc((100cqw - var(--sheet-width)) / 2);
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  // Shows only when the picture is missing.
   background: var(--page-background);
-  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.6);
+  animation: pick-up 0.28s ease-out;
+}
+
+@keyframes pick-up {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) rotate(-3deg) scale(0.94);
+  }
+}
+
+.sheetArt {
+  position: absolute;
+  top: calc(-100% * var(--blank-top) / var(--blank-height));
+  left: calc(-100% * var(--blank-left) / var(--blank-width));
+  width: calc(100% / var(--blank-width));
+  max-width: none;
+  height: calc(100% / var(--blank-height));
+  pointer-events: none;
+}
+
+// Too low for an object and its page, such as a phone on its side: the page takes all of it.
+@container sheet-stage (max-height: 24rem) {
+  .sheet {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sheetArt {
+    display: none;
+  }
+}
+
+.dialogPage {
+  position: absolute;
+  inset: 0;
+  padding: 0.75rem 0.6rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-wrap: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: var(--page-rule) transparent;
 
   h2 {
     margin-bottom: 0.6rem;
@@ -267,15 +452,17 @@ button.personButton {
 
 // ---------------------------------------------------------------- Case file (Intel and records)
 
-.officeDialog[data-look="case-file"] {
-  --page-background:
-    radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 0.35), transparent 50%),
-    linear-gradient(#ead7aa, #dcc28c);
-  --title-font: 700 clamp(2.2rem, 8vw, 3.4rem) / 1 var(--font-print), Georgia, serif;
-
-  .dialogPage {
-    border-left: 0.9rem solid #2b1a13;
-  }
+.sheetStage[data-look="case-file"] {
+  --page-background: #e0b981;
+  --title-font: 700 clamp(1.9rem, 8vw, 2.6rem) / 1 var(--font-print), Georgia, serif;
+  // Clear of the thumb on the left.
+  --blank-left: 0.185;
+  --blank-right: 0.885;
+  --blank-top: 0.175;
+  --blank-bottom: 0.865;
+  --room-above: 2.4rem;
+  --room-below: 1.75rem;
+  --room-beside: 1.5rem;
 }
 
 .caseFileHeader {
@@ -286,25 +473,32 @@ button.personButton {
   margin-bottom: 0.5rem;
 
   > div {
-    flex: 1 1 14rem;
+    flex: 1 1 9rem;
   }
 }
 
 // A photo held on with a paperclip.
 .caseFilePhoto {
   position: relative;
-  width: 8rem;
-  aspect-ratio: 1;
+  flex: none;
+  width: 7.5rem;
   border: 0.4rem solid #f4efe3;
   box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 0.35);
-  font-size: 2.6rem;
   transform: rotate(-3deg);
+
+  > span,
+  > img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
 
   &::before {
     content: "";
     position: absolute;
     top: -0.9rem;
     left: 1rem;
+    z-index: 1;
     width: 0.8rem;
     height: 2rem;
     border: 2px solid #8b8a85;
@@ -406,28 +600,16 @@ button.personButton {
 
 // ---------------------------------------------------------------- Clipboard (My Team)
 
-.officeDialog[data-look="clipboard"] {
-  --page-background: linear-gradient(#efe5cc, #e3d4b0);
-
-  .dialogPage {
-    position: relative;
-    margin-top: 1.5rem;
-    border: 0.8rem solid #774b2b;
-    border-top-width: 1.6rem;
-
-    // The clip.
-    &::before {
-      content: "";
-      position: absolute;
-      top: -2.4rem;
-      left: calc(50% - 4rem);
-      width: 8rem;
-      height: 2.2rem;
-      background: linear-gradient(#d0cec5, #67655e);
-      box-shadow: 0 0.3rem 0.6rem rgb(0 0 0 / 0.45);
-      clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
-    }
-  }
+.sheetStage[data-look="clipboard"] {
+  --page-background: #e8cda2;
+  --blank-left: 0.065;
+  --blank-right: 0.87;
+  --blank-top: 0.195;
+  --blank-bottom: 0.925;
+  // Shows the clip.
+  --room-above: 5rem;
+  --room-below: 1.9rem;
+  --room-beside: 1.1rem;
 }
 
 .payrollSummary {
@@ -499,10 +681,10 @@ button.personButton {
   }
 }
 
-.payrollPortrait {
-  width: clamp(3.5rem, 15vw, 5.5rem);
-  aspect-ratio: 1;
-  font-size: 1.5rem;
+// Doubled, to outrank the portrait's own size.
+.payrollRow .payrollPortrait {
+  width: clamp(4rem, 18vw, 5.5rem);
+  border: 1px solid var(--page-ink);
 }
 
 .payrollDetails {
@@ -570,32 +752,42 @@ button.personButton {
 
 // ---------------------------------------------------------------- Newspaper (Job Seekers)
 
-.officeDialog[data-look="newspaper"] {
-  --page-background:
-    repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.015) 3px 4px), #e6ddc8;
-  --title-font: 3rem/0.95 var(--font-headline), Impact, sans-serif;
+.sheetStage[data-look="newspaper"] {
+  --page-background: #b9a48e;
+  --page-rule: rgb(23 18 13 / 0.55);
+  --title-font: 2.3rem/1 var(--font-headline), Impact, sans-serif;
+  --blank-left: 0.075;
+  --blank-right: 0.925;
+  --blank-top: 0.105;
+  --blank-bottom: 0.765;
+  // Shows the photo under the listings.
+  --room-above: 1.9rem;
+  --room-below: 23cqh;
+  --room-beside: 1rem;
 
-  .dialogPage h2 {
-    padding-bottom: 0.3rem;
-    border-bottom: 4px double var(--page-ink);
-    text-align: center;
+  .dialogPage {
+    padding: 0 0.4rem 1rem;
   }
 
-  .dialogPage > div > ul {
-    column-width: 18rem;
-    column-gap: 2rem;
-    column-rule: 1px solid var(--page-rule);
-
-    > li {
-      break-inside: avoid;
-    }
+  // The masthead stays put, and covers the listings that scroll under it.
+  .dialogPage h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    // Exactly over the two printed rules.
+    min-height: calc(var(--sheet-height) * 0.135);
+    margin-inline: -0.4rem;
+    border-block: 5px double var(--page-ink);
+    background: #bba690;
   }
 }
 
 // ---------------------------------------------------------------- Wall sign (How to Win)
 
-.officeDialog[data-look="plaque"] {
-  --page-background: radial-gradient(ellipse at 50% 0%, #2a2420, #0f0d0c 70%);
+.sheetStage[data-look="plaque"] {
+  --page-background: #1d2124;
   --page-ink: #f0d9a3;
   --page-rule: rgb(217 169 75 / 0.45);
   --accent: var(--gambit-gold);
@@ -603,11 +795,19 @@ button.personButton {
   --link-colour: var(--gambit-gold);
   --focus-colour: #8af5ed;
   --title-font: 700 2.4rem/1 var(--font-print), Georgia, serif;
+  --art-ratio: 1;
+  --maximum-stretch: 3;
+  // Inside the screws.
+  --blank-left: 0.04;
+  --blank-right: 0.96;
+  --blank-top: 0.09;
+  --blank-bottom: 0.91;
+  --room-above: 3.75rem;
+  --room-below: 3.75rem;
 
   .dialogPage {
-    border: 0.6rem solid #8a6a2c;
-    outline: 2px solid #3b2a10;
-    outline-offset: -0.9rem;
+    color: var(--page-ink);
+    background: rgb(12 13 15 / 0.55);
 
     h2 {
       text-align: center;
@@ -620,10 +820,26 @@ button.personButton {
   }
 }
 
+// ---------------------------------------------------------------- Paperwork (orders, loans, plans)
+
+.sheetStage[data-look="paperwork"] {
+  --page-background: #dfae72;
+  --art-ratio: 1;
+  --maximum-stretch: 3;
+  // Clear of the punched holes.
+  --blank-left: 0.1;
+  --blank-right: 0.96;
+  --blank-top: 0.025;
+  --blank-bottom: 0.975;
+  --room-above: 1.25rem;
+  --room-below: 1.25rem;
+  --room-beside: 1.6rem;
+}
+
 // ---------------------------------------------------------------- Phone (Activity and Contacts)
 
-.officeDialog[data-look="phone"] {
-  --page-background: var(--gambit-phone-glass);
+.sheetStage[data-look="phone"] {
+  --page-background: #000;
   --page-ink: var(--gambit-cream);
   --page-rule: rgb(147 230 196 / 0.3);
   --accent: var(--gambit-mint);
@@ -633,14 +849,20 @@ button.personButton {
   --title-font: 700 1.6rem/1.1 var(--font-body);
   --heading-font: 700 1.1rem/1.2 var(--font-body);
 
-  width: min(100%, 30rem);
+  // Inside the glass, below the camera.
+  --blank-left: 0.175;
+  --blank-right: 0.855;
+  --blank-top: 0.085;
+  --blank-bottom: 0.815;
+  --room-above: 3.5rem;
+  // Shows the hand.
+  --room-below: 3.25rem;
+  --room-beside: 2.1rem;
 
   .dialogPage {
-    margin: 0.75rem;
-    border: 0.55rem solid #1c1b1c;
-    border-radius: 2.2rem;
-    padding-top: 1.75rem;
-    min-height: calc(100% - var(--control-height) - 1.5rem);
+    padding: 0.5rem 0.5rem 1.25rem;
+    border-radius: 0 0 2rem 2rem;
+    color: var(--page-ink);
 
     h2 {
       text-transform: none;
@@ -716,13 +938,20 @@ button.personButton {
     --link-colour: var(--gambit-mint);
     min-height: 1.75rem;
   }
+
+  // The line down the side belongs to the full history.
+  .activityLine::before,
+  .activityText::before {
+    display: none;
+  }
 }
 
 // Oldest first, a dot for each entry on a line down the left.
 .activityList {
   display: grid;
   align-content: start;
-  max-height: 58dvh;
+  // Fills the glass, and leaves room for the tabs, the title and the button below.
+  max-height: max(11rem, 100cqh - 24rem);
   margin: 0 0 1rem;
   padding: 0 0 0 0.25rem;
   overflow-y: auto;

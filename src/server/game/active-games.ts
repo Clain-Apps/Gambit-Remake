@@ -5,6 +5,7 @@ import { createGame, type Game, type SendGameView } from "./game";
 
 export type ActiveGames = {
   startGame(hostId: string, players: Player[]): Promise<void>;
+  arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
   stopGame(playerId: string): void;
@@ -28,6 +29,10 @@ export function createActiveGames(sendGameView: SendGameView): ActiveGames {
     activeGames.delete(game);
   }
 
+  function arrive(playerId: string): void {
+    findActiveGame(playerId)?.arrive(playerId);
+  }
+
   function setReady(playerId: string, isReady: boolean, weekNumber: number): void {
     findActiveGame(playerId)?.setReady(playerId, isReady, weekNumber);
   }
@@ -49,5 +54,5 @@ export function createActiveGames(sendGameView: SendGameView): ActiveGames {
     return findActiveGame(playerId)?.readGameView(playerId);
   }
 
-  return { startGame, setReady, carryOutCommand, stopGame, findGameView };
+  return { startGame, arrive, setReady, carryOutCommand, stopGame, findGameView };
 }

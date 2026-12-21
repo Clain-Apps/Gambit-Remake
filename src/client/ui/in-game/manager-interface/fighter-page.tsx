@@ -1,9 +1,9 @@
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName } from "@/shared-types/game/fighter";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
 import { describeContract, describeRequest } from "./contract-text";
 import { FactLine } from "./fact-line";
-import { InitialsPortrait } from "./initials-portrait";
 import { OfferButton } from "./job-seekers-page";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -17,7 +17,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
   const fighter = office.fighters.find(({ id }) => id === fighterId);
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
 
-  const { name, isYours, isDead, facts, contract, requestedContract } = fighter;
+  const { name, portrait, isYours, isDead, facts, contract, requestedContract } = fighter;
   const isFighting = weekFighters.some(({ id }) => id === fighterId);
   const fightsSeen = pastFights.filter(({ fighters }) =>
     fighters.some(({ id }) => id === fighterId),
@@ -27,7 +27,9 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
   return (
     <>
       <div className={styles.caseFileHeader}>
-        <InitialsPortrait name={name} className={styles.caseFilePhoto} />
+        <span className={styles.caseFilePhoto}>
+          <Portrait portrait={portrait} name={name} />
+        </span>
         <div>
           <PageTitle>{name}</PageTitle>
           <p className={styles.caseFileSummary}>

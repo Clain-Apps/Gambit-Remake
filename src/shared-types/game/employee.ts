@@ -1,5 +1,6 @@
 import type { Contract, RequestedContract } from "./contract";
 import type { FighterIdentity } from "./fighter";
+import type { PortraitName } from "./portrait";
 
 export type Profession =
   | "Lawyer"
@@ -14,6 +15,8 @@ export type Profession =
 export type Professional = {
   id: string;
   name: string;
+  // The same for every player, all game. Null until they first look for work.
+  portrait: PortraitName | null;
   profession: Profession;
   // 1 to 3.
   skill: number;

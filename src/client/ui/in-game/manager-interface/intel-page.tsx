@@ -1,8 +1,9 @@
 import { useState } from "react";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
-import { PageTitle } from "./page-title";
+import { PageBanner } from "./page-banner";
 import { PersonButton } from "./person-button";
+import { bannerPictures } from "./pictures/office-pictures";
 
 export function IntelPage() {
   const { weekNumber, weekFighters, office } = useOffice().gameView;
@@ -14,7 +15,7 @@ export function IntelPage() {
 
   return (
     <>
-      <PageTitle>Intel</PageTitle>
+      <PageBanner image={bannerPictures.surveillance} title="Intel" />
       <p>What you know about others. Nobody else can see this. It is week {weekNumber}.</p>
       <label>
         Find by name
@@ -27,22 +28,24 @@ export function IntelPage() {
 
       <h3>Fighters</h3>
       <ul className={styles.plainList}>
-        {office.fighters.filter(matchesFilter).map(({ id, name, isYours, isDead, facts }) => (
-          <li key={id}>
-            <PersonButton kind="fighter" id={id} name={name} />{" "}
-            {isYours ? "Your fighter. " : `${Object.keys(facts).length} of 8 facts learned. `}
-            {isDead && "Dead. "}
-            {weekFighters.some((fighter) => fighter.id === id) && "Fights this week."}
-          </li>
-        ))}
+        {office.fighters
+          .filter(matchesFilter)
+          .map(({ id, name, portrait, isYours, isDead, facts }) => (
+            <li key={id}>
+              <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
+              {isYours ? "Your fighter. " : `${Object.keys(facts).length} of 8 facts learned. `}
+              {isDead && "Dead. "}
+              {weekFighters.some((fighter) => fighter.id === id) && "Fights this week."}
+            </li>
+          ))}
       </ul>
 
       <h3>Managers</h3>
       <ul className={styles.plainList}>
-        {office.rivals.filter(matchesFilter).map(({ id, name, hasGivenUp, facts }) => (
+        {office.rivals.filter(matchesFilter).map(({ id, name, portrait, hasGivenUp, facts }) => (
           <li key={id}>
-            <PersonButton kind="manager" id={id} name={name} /> {Object.keys(facts).length} of 6
-            facts learned.{hasGivenUp && " Has given up."}
+            <PersonButton kind="manager" id={id} name={name} portrait={portrait} />{" "}
+            {Object.keys(facts).length} of 6 facts learned.{hasGivenUp && " Has given up."}
           </li>
         ))}
       </ul>

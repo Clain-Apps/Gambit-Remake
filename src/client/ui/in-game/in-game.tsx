@@ -5,11 +5,13 @@ import { GameOver } from "./game-over";
 import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
+import { ManagersArriving } from "./managers-arriving";
 import { PreFightNews } from "./pre-fight-news";
 
 type InGameProperties = {
   gameView: PlayerGameView;
   isConnected: boolean;
+  onArrive(): void;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
   onStopGame(): void;
@@ -19,6 +21,7 @@ type InGameProperties = {
 export function InGame({
   gameView,
   isConnected,
+  onArrive,
   onSetReady,
   onSendCommand,
   onStopGame,
@@ -30,7 +33,8 @@ export function InGame({
     <section className={styles.inGame}>
       <header className={styles.weekHeader}>
         <h1 className={styles.weekTitle}>
-          <span className={styles.gameName}>Gambit</span> Week {gameView.weekNumber}
+          <span className={styles.gameName}>Gambit</span>
+          {gameView.weekNumber > 0 && <> Week {gameView.weekNumber}</>}
         </h1>
         {gameView.isHost && !isGameOver && (
           <button type="button" className={styles.stopButton} onClick={onStopGame}>
@@ -46,7 +50,13 @@ export function InGame({
       {isGameOver ? (
         <GameOver gameView={gameView} onReturnToLobby={onReturnToLobby} />
       ) : (
-        <CurrentStage gameView={gameView} onSetReady={onSetReady} onSendCommand={onSendCommand} />
+        <CurrentStage
+          gameView={gameView}
+          isConnected={isConnected}
+          onArrive={onArrive}
+          onSetReady={onSetReady}
+          onSendCommand={onSendCommand}
+        />
       )}
     </section>
   );
@@ -54,12 +64,19 @@ export function InGame({
 
 function CurrentStage({
   gameView,
+  isConnected,
+  onArrive,
   onSetReady,
   onSendCommand,
-}: Pick<InGameProperties, "gameView" | "onSetReady" | "onSendCommand">) {
+}: Pick<
+  InGameProperties,
+  "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand"
+>) {
   const latestFight = gameView.pastFights.at(-1);
 
   switch (gameView.weekStage) {
+    case "managers-arriving":
+      return <ManagersArriving gameView={gameView} isConnected={isConnected} onArrive={onArrive} />;
     case "last-week-report":
       return latestFight && <LastWeekReport lastWeekFight={latestFight} />;
     case "manager-options":

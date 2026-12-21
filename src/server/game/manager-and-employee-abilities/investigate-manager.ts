@@ -1,5 +1,6 @@
 import { rivalFactLabels } from "@/shared-game-rules/fact-labels";
 import type { RivalFactName, RivalFactValues } from "@/shared-types/game/manager-office";
+import { identifyFighter } from "../create-player-game-view";
 import { listFightersOfManager } from "../find-in-game";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
 import { recordActivity, referToManager } from "../record-activity";
@@ -45,13 +46,14 @@ function readRivalFacts(gameState: GameState, rival: Manager): RivalFactValues {
   return {
     money: rival.money,
     debt: rival.loan?.debt ?? 0,
-    employees: rival.employees.map(({ id, name, profession, skill }) => ({
+    employees: rival.employees.map(({ id, name, portrait, profession, skill }) => ({
       id,
       name,
+      portrait,
       profession,
       skill,
     })),
-    fighters: listFightersOfManager(gameState, rival.id).map(({ id, name }) => ({ id, name })),
+    fighters: listFightersOfManager(gameState, rival.id).map(identifyFighter),
     evidence: rival.evidence.map(({ description }) => description),
     recentActivity: rival.activity.slice(-recentActivityLength).map(({ message }) => message),
   };

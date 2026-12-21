@@ -2,8 +2,11 @@ import type { Player } from "../player";
 import type { FighterIdentity } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
+import type { PortraitName } from "./portrait";
 
 export type WeekStage =
+  // Before the first week, while browsers download the pictures the game needs.
+  | "managers-arriving"
   | "new-week-setup"
   | "last-week-report"
   | "manager-options"
@@ -11,7 +14,13 @@ export type WeekStage =
   | "fight-day"
   | "game-over";
 
-export type GamePlayer = Player & { isReady: boolean; hasGivenUp: boolean };
+export type GamePlayer = Player & {
+  portrait: PortraitName | null;
+  // Their browser has everything it needs to start.
+  hasArrived: boolean;
+  isReady: boolean;
+  hasGivenUp: boolean;
+};
 
 export type PastFight = {
   weekNumber: number;

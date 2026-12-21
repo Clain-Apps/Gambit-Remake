@@ -289,6 +289,7 @@ describe("contract offers", () => {
         kind: "professional",
         id: "jake-id",
         name: "Jake",
+        portrait: null,
         profession: "Trainer",
         skill: 2,
         requestedContract: { weeklyPay: 100, numberOfWeeks: 6 },

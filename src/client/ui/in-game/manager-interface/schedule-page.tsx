@@ -1,19 +1,20 @@
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
-import { PageTitle } from "./page-title";
+import { PageBanner } from "./page-banner";
 import { PersonButton } from "./person-button";
+import { bannerPictures } from "./pictures/office-pictures";
 
 export function SchedulePage() {
   const { weekNumber, maximumWeekNumber, weekFighters, pastFights } = useOffice().gameView;
 
   return (
     <>
-      <PageTitle>Schedule</PageTitle>
+      <PageBanner image={bannerPictures.schedule} title="Schedule" />
       <h3>This week (week {weekNumber})</h3>
-      <ul>
+      <ul className={styles.plainList}>
         {weekFighters.map((fighter) => (
           <li key={fighter.id}>
-            <PersonButton kind="fighter" id={fighter.id} name={fighter.name} />
+            <PersonButton kind="fighter" {...fighter} />
           </li>
         ))}
       </ul>

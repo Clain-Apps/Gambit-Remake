@@ -28,9 +28,10 @@ export function createManagerOffice(gameState: GameState, managerId: string): Ma
     jobSeekers: gameState.jobSeekers,
     rivals: gameState.managers
       .filter(({ id }) => id !== managerId)
-      .map(({ id, name, hasGivenUp }) => ({
+      .map(({ id, name, portrait, hasGivenUp }) => ({
         id,
         name,
+        portrait,
         hasGivenUp,
         facts: manager.rivalFacts.get(id) ?? {},
       })),
@@ -50,6 +51,7 @@ function createFighterRecords(gameState: GameState, manager: Manager): FighterRe
   const ownFighters = listFightersOfManager(gameState, manager.id).map((fighter) => ({
     id: fighter.id,
     name: fighter.name,
+    portrait: fighter.portrait,
     isYours: true,
     isDead: false,
     facts: readAllFighterFacts(gameState, fighter),
@@ -64,6 +66,7 @@ function createFighterRecords(gameState: GameState, manager: Manager): FighterRe
       {
         id: fighter.id,
         name: fighter.name,
+        portrait: fighter.portrait,
         isYours: false,
         isDead: fighter.isDead,
         facts,

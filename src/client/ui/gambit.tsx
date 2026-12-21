@@ -1,5 +1,6 @@
 "use client";
 
+import { useAssetPreloading } from "@/client/asset-preloading/use-asset-preloading";
 import { useServerConnection } from "@/client/server-communications/use-server-connection";
 import styles from "./gambit.module.scss";
 import { InGame } from "./in-game/in-game";
@@ -11,6 +12,7 @@ import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 export function Gambit() {
   const { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame } =
     useServerConnection();
+  useAssetPreloading();
 
   if (player === undefined) {
     return (
@@ -25,6 +27,7 @@ export function Gambit() {
       <InGame
         gameView={gameView}
         isConnected={isConnected}
+        onArrive={() => sendToServer("arriveInGame")}
         onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
         onSendCommand={sendManagerCommand}
         onStopGame={() => sendToServer("stopGame")}

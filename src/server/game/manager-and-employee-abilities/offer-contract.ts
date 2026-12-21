@@ -23,7 +23,11 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
   const requestedContract = jobSeeker?.requestedContract ?? fighter?.requestedContract;
 
   function report(order: ManagerOrder, answer: string): void {
-    const person = { id: String(candidateId), name: String(order.targetName) };
+    const person = {
+      id: String(candidateId),
+      name: String(order.targetName),
+      portrait: (fighter ?? jobSeeker)?.portrait ?? null,
+    };
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
       message: `${order.targetName} ${answer}`,
@@ -72,10 +76,11 @@ function signContract(gameState: GameState, offer: ManagerOrder, numberOfWeeks: 
   gameState.jobSeekers = gameState.jobSeekers.filter((other) => other !== jobSeeker);
 
   if (jobSeeker?.kind === "professional") {
-    const { id, name, profession, skill } = jobSeeker;
+    const { id, name, portrait, profession, skill } = jobSeeker;
     findOrderingManager(gameState, offer).employees.push({
       id,
       name,
+      portrait,
       profession,
       skill,
       contract,

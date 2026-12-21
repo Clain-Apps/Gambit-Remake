@@ -11,9 +11,11 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
   return {
     playerId,
     isHost: gameState.hostId === playerId,
-    players: managers.map(({ id, name, isReady, hasGivenUp }) => ({
+    players: managers.map(({ id, name, portrait, hasArrived, isReady, hasGivenUp }) => ({
       id,
       name,
+      portrait,
+      hasArrived,
       isReady,
       hasGivenUp,
     })),
@@ -35,6 +37,6 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
   };
 }
 
-export function identifyFighter({ id, name }: FighterIdentity): FighterIdentity {
-  return { id, name };
+export function identifyFighter({ id, name, portrait }: FighterIdentity): FighterIdentity {
+  return { id, name, portrait };
 }

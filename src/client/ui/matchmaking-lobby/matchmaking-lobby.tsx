@@ -1,28 +1,17 @@
-import Image, { getImageProps } from "next/image";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
+import { GamePicture } from "@/client/ui/game-picture";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
-import alleyEntrance from "./alley-entrance.webp";
-import bouncerAtTheDoor from "./bouncer-at-the-door.webp";
 import { GamesBeingCreated } from "./games-being-created";
 import { GlobalChat } from "./global-chat";
+import {
+  neonFistPicture,
+  phoneScenePicture,
+  phoneScreen,
+  wideScenePicture,
+} from "./lobby-pictures";
 import styles from "./matchmaking-lobby.module.scss";
-import neonFist from "./neon-fist.webp";
 import { OnlinePlayers } from "./online-players";
-
-// Wide screens see the whole alley, with the club entrance on the right. Phones see the bouncer up
-// close, with the lobby below his face.
-const phoneWidth = "(max-width: 760px)";
-const sharedSceneProps = {
-  alt: "",
-  sizes: "100vw",
-  loading: "eager",
-  fetchPriority: "high",
-} as const;
-const {
-  props: { srcSet: phoneSceneSourceSet },
-} = getImageProps({ ...sharedSceneProps, src: bouncerAtTheDoor });
-const { props: wideSceneProps } = getImageProps({ ...sharedSceneProps, src: alleyEntrance });
 
 export function MatchmakingLobby({
   player,
@@ -38,16 +27,17 @@ export function MatchmakingLobby({
   return (
     <div className={styles.matchmakingLobby}>
       <picture className={styles.scene}>
-        <source media={phoneWidth} srcSet={phoneSceneSourceSet} />
-        {/* Optimised by Next.js through getImageProps, which next/image cannot do for art direction. */}
-        {/* The alt text is empty, and comes in through the props. */}
-        {/* eslint-disable-next-line jsx-a11y/alt-text */}
-        <img {...wideSceneProps} className={styles.sceneArt} />
+        <source
+          media={phoneScreen}
+          srcSet={phoneScenePicture.attributes.srcSet}
+          sizes={phoneScenePicture.attributes.sizes}
+        />
+        <GamePicture image={wideScenePicture} className={styles.sceneArt} />
       </picture>
 
       <div className={styles.lobbyColumn}>
         <header className={styles.lobbyHeader}>
-          <Image src={neonFist} alt="" width={54} height={54} className={styles.neonFist} />
+          <GamePicture image={neonFistPicture} className={styles.neonFist} />
           <h1 className={styles.gameTitle}>Gambit</h1>
           <small className={styles.label}>Lobby</small>
         </header>

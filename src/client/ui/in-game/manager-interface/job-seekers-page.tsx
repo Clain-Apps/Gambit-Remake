@@ -1,3 +1,4 @@
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { JobSeeker } from "@/shared-types/game/employee";
 import { describeRequest } from "./contract-text";
 import styles from "./manager-interface.module.scss";
@@ -31,6 +32,11 @@ function JobSeekerList({ jobSeekers }: { jobSeekers: JobSeeker[] }) {
     <ul className={`${styles.plainList} ${styles.jobSeekerList}`}>
       {jobSeekers.map((jobSeeker) => (
         <li key={jobSeeker.id}>
+          <Portrait
+            portrait={jobSeeker.portrait}
+            name={jobSeeker.name}
+            className={styles.jobSeekerPhoto}
+          />
           <p>
             <PersonButton kind={jobSeeker.kind} id={jobSeeker.id} name={jobSeeker.name} />{" "}
             {jobSeeker.kind === "professional" &&

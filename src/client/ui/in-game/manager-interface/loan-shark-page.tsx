@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GamePicture } from "@/client/ui/game-picture";
+import { loanSharkPortrait } from "@/client/ui/in-game/portraits/portrait-pictures";
 import {
   calculateMaximumLoan,
   calculateMaximumRepayment,
@@ -8,8 +10,10 @@ import {
   loanRules,
 } from "@/shared-game-rules/loan-rules";
 import type { ManagerOffice } from "@/shared-types/game/manager-office";
+import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
+import { deskPictures, sharkPicture } from "./pictures/office-pictures";
 
 const { maximumDebt, weeklyInterestPercentage, minimumWeeklyPayment, missedWeeksUntilViolence } =
   loanRules;
@@ -20,7 +24,15 @@ export function LoanSharkPage() {
 
   return (
     <>
-      <PageTitle>Loan Shark</PageTitle>
+      <div className={styles.caseFileHeader}>
+        <span className={styles.caseFilePhoto}>
+          <GamePicture image={loanSharkPortrait} />
+        </span>
+        <div>
+          <PageTitle>Loan Shark</PageTitle>
+          <GamePicture image={sharkPicture} className={styles.sharkEmblem} />
+        </div>
+      </div>
       <h3>His terms</h3>
       <ul>
         <li>You can owe at most ${maximumDebt}.</li>
@@ -38,7 +50,10 @@ export function LoanSharkPage() {
 
       {loan !== null && (
         <>
-          <h3>Your agreement</h3>
+          <h3 className={styles.emblemHeading}>
+            <GamePicture image={deskPictures.loanAgreement} className={styles.emblem} />
+            Your agreement
+          </h3>
           <p>
             You owe <strong>${loan.debt}</strong>. {describeNextWeekEnd(office)}
           </p>

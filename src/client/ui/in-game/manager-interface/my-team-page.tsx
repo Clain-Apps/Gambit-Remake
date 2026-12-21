@@ -1,7 +1,7 @@
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { Contract } from "@/shared-types/game/contract";
 import type { Employee } from "@/shared-types/game/employee";
 import { describeContract } from "./contract-text";
-import { InitialsPortrait } from "./initials-portrait";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
@@ -50,12 +50,12 @@ export function MyTeamPage() {
       <h3 className={styles.sectionTab}>Fighters</h3>
       {yourFighters.length === 0 && <p>You have no fighters.</p>}
       <ul className={styles.payroll}>
-        {yourFighters.map(({ id, name, contract }) => {
+        {yourFighters.map(({ id, name, portrait, contract }) => {
           const isFighting = gameView.weekFighters.some((fighter) => fighter.id === id);
           const numberOfOrders = orders.filter(({ targetId }) => targetId === id).length;
           return (
             <li key={id} className={styles.payrollRow}>
-              <InitialsPortrait name={name} className={styles.payrollPortrait} />
+              <Portrait portrait={portrait} name={name} className={styles.payrollPortrait} />
               <div className={styles.payrollDetails}>
                 <PersonButton kind="fighter" id={id} name={name} className={styles.payrollName} />
                 {contract && <p>{describeContract(contract)}.</p>}
@@ -90,11 +90,11 @@ export function MyTeamPage() {
 }
 
 function EmployeeRow({ employee }: { employee: Employee }) {
-  const { id, name, profession, skill, contract, actionPoints } = employee;
+  const { id, name, portrait, profession, skill, contract, actionPoints } = employee;
   const isFree = actionPoints > 0;
   return (
     <li className={styles.payrollRow}>
-      <InitialsPortrait name={name} className={styles.payrollPortrait} />
+      <Portrait portrait={portrait} name={name} className={styles.payrollPortrait} />
       <div className={styles.payrollDetails}>
         <PersonButton kind="professional" id={id} name={name} className={styles.payrollName} />
         <p className={styles.payrollNote}>

@@ -5,6 +5,7 @@ export function createFighter(name: string): Fighter {
   return {
     id: crypto.randomUUID(),
     name,
+    portrait: null,
     strength: pickWholeNumber(1, 4),
     fitness: pickWholeNumber(1, 4),
     intelligence: pickWholeNumber(1, 10),

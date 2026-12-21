@@ -11,6 +11,8 @@ type OpenPage = {
 
 export type OfficePages = {
   dialogReference: RefObject<HTMLDialogElement | null>;
+  // The part of the dialog that scrolls.
+  scrollReference: RefObject<HTMLDivElement | null>;
   openPages: OpenPage[];
   openPage(page: OfficePage): void;
   goBack(): void;
@@ -21,6 +23,7 @@ export type OfficePages = {
 // filter and half-finished choice as it was left.
 export function useOfficePages(): OfficePages {
   const dialogReference = useRef<HTMLDialogElement>(null);
+  const scrollReference = useRef<HTMLDivElement>(null);
   const nextKey = useRef(1);
   const [openPages, setOpenPages] = useState<OpenPage[]>([]);
   const isReturning = useRef(false);
@@ -28,7 +31,7 @@ export function useOfficePages(): OfficePages {
   const currentKey = currentPage?.key;
 
   function openPage(page: OfficePage): void {
-    const scrollTop = dialogReference.current?.scrollTop ?? 0;
+    const scrollTop = scrollReference.current?.scrollTop ?? 0;
     const focusedElement =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const key = nextKey.current;
@@ -64,10 +67,11 @@ export function useOfficePages(): OfficePages {
     const heading = dialog.querySelector<HTMLElement>("[data-current-page] [data-page-title]");
     const element = focusTarget?.isConnected ? focusTarget : heading;
     element?.focus({ preventScroll: true });
-    dialog.scrollTop = isReturning.current ? (currentPage?.scrollTop ?? 0) : 0;
+    const scrollTop = isReturning.current ? (currentPage?.scrollTop ?? 0) : 0;
+    scrollReference.current?.scrollTo({ top: scrollTop, behavior: "instant" });
     // Only when the page changes, so that server updates never move focus or scrolling.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentKey]);
 
-  return { dialogReference, openPages, openPage, goBack, closeAll };
+  return { dialogReference, scrollReference, openPages, openPage, goBack, closeAll };
 }

@@ -10,6 +10,8 @@ export function handleGameMessages(
 ): void {
   socket.emit("gameViewUpdated", activeGames.findGameView(clientId) ?? null);
 
+  socket.on("arriveInGame", () => activeGames.arrive(clientId));
+
   socket.on("setReady", (isReady: unknown, weekNumber: unknown) => {
     if (typeof isReady !== "boolean" || typeof weekNumber !== "number") return;
     activeGames.setReady(clientId, isReady, weekNumber);

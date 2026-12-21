@@ -1,6 +1,7 @@
 import type { RequestedContract } from "@/shared-types/game/contract";
 import type { JobSeeker, Profession } from "@/shared-types/game/employee";
 import { pickWholeNumber } from "../chance";
+import { dealFighterPortrait, dealProfessionalPortrait } from "../deal-portraits";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
 import { shuffle } from "../shuffle";
@@ -32,6 +33,7 @@ export function findJobSeekers(gameState: GameState): void {
     0,
     gameSettings.professionalJobSeekersPerWeek + furtherPlayers,
   );
+  for (const professional of professionals) dealProfessionalPortrait(gameState, professional);
   gameState.professionals = gameState.professionals.filter(
     (professional) => !professionals.includes(professional),
   );
@@ -43,6 +45,7 @@ export function findJobSeekers(gameState: GameState): void {
     0,
     gameSettings.fighterJobSeekersPerWeek + furtherPlayers,
   );
+  for (const fighter of fighters) dealFighterPortrait(gameState, fighter);
 
   gameState.jobSeekers = [
     ...professionals.map((professional): JobSeeker => {
@@ -60,6 +63,7 @@ export function findJobSeekers(gameState: GameState): void {
       kind: "fighter",
       id: fighter.id,
       name: fighter.name,
+      portrait: fighter.portrait,
       requestedContract: decideFighterTerms(fighter),
     })),
   ];
@@ -68,8 +72,8 @@ export function findJobSeekers(gameState: GameState): void {
 function returnUnhiredProfessionals(gameState: GameState): void {
   for (const jobSeeker of gameState.jobSeekers) {
     if (jobSeeker.kind === "fighter") continue;
-    const { id, name, profession, skill } = jobSeeker;
-    gameState.professionals.push({ id, name, profession, skill });
+    const { id, name, portrait, profession, skill } = jobSeeker;
+    gameState.professionals.push({ id, name, portrait, profession, skill });
   }
 }
 

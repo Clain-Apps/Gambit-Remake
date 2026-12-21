@@ -5,6 +5,7 @@ import type { FighterFacts } from "@/shared-types/game/fighter";
 import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
+import type { PortraitName } from "@/shared-types/game/portrait";
 import type { NewsItem, PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
 
@@ -25,6 +26,7 @@ export type Watcher = { managerId: string; agentName: string; agentSkill: number
 export type Fighter = {
   id: string;
   name: string;
+  portrait: PortraitName | null;
   strength: number;
   fitness: number;
   intelligence: number;
@@ -41,6 +43,8 @@ export type Fighter = {
 };
 
 export type Manager = Player & {
+  portrait: PortraitName | null;
+  hasArrived: boolean;
   isReady: boolean;
   hasGivenUp: boolean;
   money: number;

@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GamePicture } from "@/client/ui/game-picture";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import {
   abilityDefinitions,
   describeOrder,
@@ -18,6 +20,7 @@ import { countWeeks } from "./contract-text";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
+import { abilityPictures } from "./pictures/ability-pictures";
 import { RemedyButton } from "./remedy-button";
 
 // Every order is filled in here, whether the player started from the target, from whoever does it, or
@@ -99,8 +102,13 @@ export function OrderPage({
 
   return (
     <form className={styles.orderForm} onSubmit={(event) => void confirm(event)}>
-      <PageTitle>{ability.label}</PageTitle>
-      <p>{ability.effect}</p>
+      <div className={styles.orderHeader}>
+        <GamePicture image={abilityPictures[abilityName]} className={styles.orderPicture} />
+        <div>
+          <PageTitle>{ability.label}</PageTitle>
+          <p>{ability.effect}</p>
+        </div>
+      </div>
       <p>
         <strong>Risk:</strong> {ability.risk}
       </p>
@@ -130,6 +138,7 @@ export function OrderPage({
                   disabled={performerBlock !== null}
                   onChange={() => setChosenPerformerId(option.id)}
                 />
+                <Portrait portrait={option.portrait} name={option.name} />
                 <span>{performerBlock?.reason ?? describePerformer(option)}</span>
               </label>
             );
@@ -141,7 +150,7 @@ export function OrderPage({
         <fieldset>
           <legend>{ability.targetRole}</legend>
           {targetBlock !== null && <p>{targetBlock.reason}</p>}
-          {listTargets(gameView, abilityName).map(({ id, name }) => (
+          {listTargets(gameView, abilityName).map(({ id, name, portrait }) => (
             <label key={id} className={styles.choice}>
               <input
                 type="radio"
@@ -153,6 +162,7 @@ export function OrderPage({
                   setEvidenceIds([]);
                 }}
               />
+              <Portrait portrait={portrait} name={name} />
               <span>{name}</span>
             </label>
           ))}

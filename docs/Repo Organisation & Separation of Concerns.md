@@ -51,26 +51,32 @@ src/
 │                                             # timing, why an order is blocked, betting and loan terms
 │
 ├── client/                                   # Everything that runs in the browser
+│   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
+│   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
+│       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Set your name at the street door; door art co-located here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and neon fist art co-located here
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
+│           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
+│           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/
 │           ├── manager-interface/            # The manager options stage
 │           │   ├── manager-interface.tsx     # The office scene: this week's fight on the monitor as home, the desk
-│           │   │                             # and the wall sign, with one dialog over it. office-background.webp is
-│           │   │                             # the scene; office-scene.module.scss places everything on it
+│           │   │                             # and the wall sign, with one dialog over it. office-scene.module.scss
+│           │   │                             # places everything on it
+│           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── this-weeks-fight.tsx      # The fighters and your bet
-│           │   ├── office-dialog.tsx         # Shows the open page, printed on what opened it (phone, case file,
-│           │   │                             # clipboard, newspaper, sign, paperwork); use-office-pages.ts remembers
-│           │   │                             # the way back
+│           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
+│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file,
+│           │   │                             # clipboard, newspaper, sign, paperwork)
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here
@@ -103,6 +109,8 @@ src/
         │                                     # Everything below is pure rules & simulation (no transport/UI code)
         ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser
+        ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
+        ├── deal-portraits.ts                 # Gives everybody a face that they keep, the same for every player
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
@@ -132,6 +140,16 @@ src/
             ├── action-interrupts/            # Action promises, timers, combat execution
             └── final-showdown-tournament/    # Tournament bracket & elimination fights
 ```
+
+---
+
+## Pictures
+
+Every picture is downloaded before it is needed, starting when the page opens: the entrance and the lobby first, then what the office needs at the start of a game, then the rest.
+
+To add one, put the file beside the screen that shows it, register it in that feature's `…-pictures.ts` file with `registerImage`, and show it with `GamePicture`. Registering is what puts it on the preloader's list, and gives the preloader and the screen the same address. A test fails when a picture is not registered, or is used through `next/image` or a stylesheet's `url()`, because the preloader would not know the address.
+
+Give `width` as the largest size it is ever shown at. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
 ---
 

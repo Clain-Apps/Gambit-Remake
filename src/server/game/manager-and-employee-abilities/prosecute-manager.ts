@@ -101,7 +101,13 @@ function sendToJail(gameState: GameState, accused: Manager, weeksInJail: number)
   );
   accused.employees = accused.employees.filter((employee) => !lostEmployees.includes(employee));
   gameState.professionals.push(
-    ...lostEmployees.map(({ id, name, profession, skill }) => ({ id, name, profession, skill })),
+    ...lostEmployees.map(({ id, name, portrait, profession, skill }) => ({
+      id,
+      name,
+      portrait,
+      profession,
+      skill,
+    })),
   );
   return lostEmployees.map(({ name, profession }) => `${name} (${profession})`);
 }

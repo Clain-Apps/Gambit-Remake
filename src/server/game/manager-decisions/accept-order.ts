@@ -60,11 +60,11 @@ export function acceptOrder(
   return null;
 }
 
-function referToTarget({ kind, id, name }: Target): PersonReference {
+function referToTarget({ kind, id, name, portrait }: Target): PersonReference {
   const personKinds = {
     fighter: "fighter",
     rival: "manager",
     "job-seeker": "professional",
   } as const;
-  return { kind: personKinds[kind], id, name };
+  return { kind: personKinds[kind], id, name, portrait };
 }

@@ -3,6 +3,9 @@
 // The office art is 911 pixels wide. Every overlay is placed in fractions of the scene's width, so
 // it stays on the same spot of the picture at any size.
 $art-width: 911;
+$art-height: 1727;
+// Where the bare part of the desk starts, below the keyboard.
+$desk-top: 1130;
 
 @function on-art($pixels) {
   @return math.div($pixels, $art-width) * 100cqw;
@@ -73,8 +76,9 @@ $paper-focus: #1d4ed8;
 }
 
 .statusIcon {
-  width: 1.6rem;
-  color: var(--gambit-mint);
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
 }
 
 .statusButton,
@@ -89,6 +93,26 @@ $paper-focus: #1d4ed8;
   text-decoration: underline;
   text-decoration-color: rgb(255 247 236 / 0.4);
   text-underline-offset: 0.25em;
+}
+
+// On a phone, your own money, time and choice share one line, which leaves more of the office in view.
+@media (max-width: 30rem) {
+  .officeStatus {
+    padding-inline: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .statusItem,
+  .statusButton,
+  .readyButton {
+    gap: 0.3rem;
+    padding: 0 0.35rem;
+  }
+
+  .statusIcon {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
 }
 
 .timer {
@@ -129,18 +153,14 @@ $paper-focus: #1d4ed8;
   font: 700 0.75rem/1.15 var(--font-body);
 }
 
-.lampShade {
+.lamp {
   grid-row: span 2;
-  width: 1.7rem;
-  height: 0.95rem;
-  border-radius: 1rem 1rem 0.15rem 0.15rem;
-  background: linear-gradient(#5a5452, #2a2625);
-  border-bottom: 2px solid #8b8582;
+  width: 2.1rem;
+  height: 2.1rem;
+  object-fit: contain;
 
   [data-state="ready"] > & {
-    background: linear-gradient(#ff9bb2, var(--gambit-neon-pink));
-    border-bottom-color: #fff0f4;
-    box-shadow: 0 0.45rem 0.9rem rgb(255 80 124 / 0.75);
+    filter: drop-shadow(0 0.4rem 0.6rem rgb(255 80 124 / 0.75));
   }
 
   [data-state="given-up"] > & {
@@ -186,20 +206,37 @@ $paper-focus: #1d4ed8;
 .officeScene {
   container: office-scene / inline-size;
   position: relative;
-  display: flow-root;
   width: min(100%, 46rem);
   margin-inline: auto;
-  // Matches the bottom edge of the desk, for when the desk needs more room than the art has.
   background: #140b07;
   box-shadow: 0 0 4rem rgb(0 0 0 / 0.7);
 }
 
 .officeArt {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   height: auto;
+}
+
+// The wall, down to the front of the keyboard, at its true proportions.
+.officeWall {
+  position: relative;
+  height: on-art($desk-top);
+  overflow: hidden;
+}
+
+// The rest of the same picture. The bare wood stretches to fit whatever is on it, so nothing hangs
+// over the edge of the desk on a narrow screen.
+.deskSurface {
+  position: relative;
+  overflow: hidden;
+}
+
+.deskSurfaceArt {
+  position: absolute;
+  top: math.percentage(math.div(-$desk-top, $art-height - $desk-top));
+  left: 0;
+  width: 100%;
+  height: math.percentage(math.div($art-height, $art-height - $desk-top));
 }
 
 // ---------------------------------------------------------------- The sign on the wall
@@ -212,7 +249,7 @@ $paper-focus: #1d4ed8;
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 0.35em;
+  gap: 0.15em;
   width: on-art(194);
   height: on-art(218);
   padding: 0.4em;
@@ -249,9 +286,9 @@ $paper-focus: #1d4ed8;
 
 .plaqueIcon {
   flex: none;
-  width: 1.9em;
-  fill: var(--gambit-gold);
-  filter: drop-shadow(0 0 0.2em rgb(217 169 75 / 0.4));
+  width: 2.4em;
+  height: 2.4em;
+  object-fit: contain;
 }
 
 // Too small to read the route names: the icons stand for them.
@@ -269,7 +306,8 @@ $paper-focus: #1d4ed8;
   }
 
   .plaqueIcon {
-    width: 1.6em;
+    width: 1.9rem;
+    height: 1.45rem;
   }
 }
 
@@ -322,7 +360,10 @@ $paper-focus: #1d4ed8;
   background: #1c1c1c;
 }
 
+// The site's heading, over a photo of the ringside crowd.
 .circuitMasthead {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-areas:
     "logo link"
@@ -330,7 +371,27 @@ $paper-focus: #1d4ed8;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: 1em;
-  padding-top: 0.3em;
+  margin: 0 -1.1em 0.6em;
+  padding: 0.5em 1.1em 0;
+  background: #120a0c;
+  color: var(--gambit-paper);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(10 5 7 / 0.55), rgb(10 5 7 / 0.25) 45%, rgb(10 5 7 / 0.8));
+  }
+}
+
+.circuitBanner {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .circuitLogo {
@@ -345,21 +406,20 @@ $paper-focus: #1d4ed8;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   // A mint marker stroke under the name.
-  background: linear-gradient(transparent 62%, var(--gambit-mint) 62% 88%, transparent 88%);
+  background: linear-gradient(transparent 62%, rgb(255 80 124 / 0.75) 62% 88%, transparent 88%);
 }
 
 .fightHeadline {
   grid-area: headline;
-  margin: 0.25em 0 0.45em;
-  padding-block: 0.15em;
-  border-top: 3px solid var(--gambit-ink);
-  border-bottom: 1px solid var(--gambit-ink);
+  margin: 0.35em 0 0;
+  padding-block: 0.1em 0.2em;
   font:
     italic 2.1em/1.05 var(--font-headline),
     Impact,
     sans-serif;
   letter-spacing: 0.03em;
   text-align: center;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.9);
   text-transform: uppercase;
 }
 
@@ -397,10 +457,11 @@ $paper-focus: #1d4ed8;
   }
 }
 
-.fighterPortrait {
-  width: 100%;
-  aspect-ratio: 3 / 1;
-  font-size: 2.4em;
+// Doubled, to outrank the portrait's own size.
+.fighterCard .fighterPortrait {
+  width: min(100%, 8.5em);
+  outline: 2px solid var(--gambit-ink);
+  outline-offset: -2px;
 }
 
 .fighterName {
@@ -429,7 +490,14 @@ $paper-focus: #1d4ed8;
   width: 100%;
 }
 
+.betChips {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}
+
 .betButton {
+  gap: 0.25em;
   min-height: 2.5rem;
   padding: 0 0.3em;
   border: 0;
@@ -541,19 +609,37 @@ $paper-focus: #1d4ed8;
   font-weight: 700;
 }
 
-// A small screen: one line of heading, and no pictures, so the fighters and bets fit.
+// A small screen: one line of heading, and each fighter's face beside their name, so the fighters
+// and bets fit.
 @container monitor (max-width: 30rem) {
-  // Doubled, to outrank the portrait's own display.
-  .browserBar,
-  .fighterCard .fighterPortrait {
+  .browserBar {
     display: none;
+  }
+
+  .fighterCard {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 0.35em 0.5em;
+  }
+
+  .fighterCard .fighterPortrait {
+    width: 3rem;
+  }
+
+  .betButtons {
+    grid-column: 1 / -1;
+  }
+
+  .betButton {
+    font-size: 1.25em;
   }
 
   .circuitMasthead {
     grid-template-areas: "logo headline link";
     grid-template-columns: auto 1fr auto;
-    border-bottom: 2px solid var(--gambit-ink);
-    margin-bottom: 0.4em;
+    margin-bottom: 0.5em;
+    padding-block: 0.15em;
   }
 
   .circuitLogo {
@@ -562,7 +648,7 @@ $paper-focus: #1d4ed8;
 
   .fightHeadline {
     margin: 0;
-    border: 0;
+    padding: 0;
     font-size: 1.25em;
   }
 
@@ -575,11 +661,24 @@ $paper-focus: #1d4ed8;
   }
 
   .stakeGuide {
+    margin-top: 0.4em;
+    padding-block: 0.15em;
     font-size: 0.95em;
+  }
+
+  .betBar {
+    margin-top: 0.4em;
   }
 
   .betStatus {
     font-size: 1.1em;
+  }
+}
+
+// The smallest phones: the letters matter more than the chips.
+@container monitor (max-width: 19rem) {
+  .betChips {
+    display: none;
   }
 }
 
@@ -593,216 +692,152 @@ $paper-focus: #1d4ed8;
   grid-template-columns: repeat(3, 1fr);
   grid-template-areas:
     "news team intel"
-    "phone phone shark"
-    "phone phone evidence";
-  align-items: start;
-  gap: 3cqw 4cqw;
-  min-height: on-art(510);
-  margin: on-art(1130) 0 on-art(87);
-  padding: 3cqw 4cqw 2cqw;
-  font-size: clamp(0.75rem, 2cqw, 1.1rem);
+    "loan evidence phone"
+    "messages messages messages";
+  align-items: end;
+  gap: 3.5cqw 3cqw;
+  // Stays clear of the desk's front edge.
+  padding: 1cqw 4cqw 11cqw;
+  font-size: clamp(0.8rem, 2cqw, 1.05rem);
 }
 
+// A thing on the desk: only its outline catches the light, because the pictures are cut out.
 .deskItem {
-  --focus-colour: #ffd36e;
-
   position: relative;
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 0.25em;
-  min-height: 2.75rem;
-  padding: 0.6em 0.7em;
+  justify-items: center;
+  width: min(100%, 12.5rem);
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0;
   border: 0;
-  color: var(--gambit-ink);
-  font-weight: 400;
-  text-align: left;
-  box-shadow: 0 1.2cqw 2.4cqw rgb(0 0 0 / 0.6);
-  transition: transform 0.15s;
+  transition: transform 0.18s;
 
-  &:is(button):hover:not(:disabled) {
-    filter: brightness(1.08);
-    transform: translateY(-0.2em) rotate(var(--tilt, 0deg));
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-0.3em) rotate(var(--tilt, 1deg));
   }
+}
+
+.deskArt {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.5em 0.5em rgb(0 0 0 / 0.65));
+}
+
+.blankCard {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(#e4dac4, #cfc2a4);
+}
+
+// A strip of masking tape with the name on it, the same on everything, so the desk can be read at a
+// glance.
+.tapeLabel {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+  margin-top: -1.35em;
+  padding: 0.2em 0.65em;
+  background: linear-gradient(95deg, #d9c89f, #ebdfbd 40%, #d5c397);
+  color: var(--gambit-ink);
+  font:
+    700 1em/1.15 var(--font-print),
+    Georgia,
+    serif;
+  text-align: center;
+  transform: rotate(-2deg);
+  clip-path: polygon(
+    0 0,
+    100% 4%,
+    calc(100% - 0.2em) 30%,
+    100% 60%,
+    calc(100% - 0.15em) 100%,
+    0.1em 97%,
+    0.25em 65%,
+    0 35%
+  );
 }
 
 .newspaper {
-  --tilt: -5deg;
+  --tilt: -2deg;
 
   grid-area: news;
-  justify-self: stretch;
-  min-height: 7em;
-  transform: rotate(var(--tilt));
-  background:
-    repeating-linear-gradient(90deg, transparent 0 0.55em, rgb(23 18 13 / 0.18) 0.55em 0.6em) 0
-      100% / 100% 40% no-repeat,
-    linear-gradient(#e4dac4, #cfc2a4);
-}
-
-.newspaperMasthead {
-  font:
-    1.55em/0.95 var(--font-headline),
-    Impact,
-    sans-serif;
-  text-transform: uppercase;
-}
-
-.newspaperDeck {
-  padding-top: 0.2em;
-  border-top: 2px solid var(--gambit-ink);
-  font:
-    italic 500 0.85em/1.2 var(--font-print),
-    Georgia,
-    serif;
 }
 
 .clipboard {
-  --tilt: 2deg;
-
   grid-area: team;
-  justify-self: stretch;
-  min-height: 8em;
-  padding-top: 1.3em;
-  transform: rotate(var(--tilt));
-  border: 0.45em solid #714a2c;
-  background: linear-gradient(#efe4c9, #e0d1ac);
-
-  // The metal clip.
-  &::before {
-    content: "";
-    position: absolute;
-    top: -0.75em;
-    left: 30%;
-    width: 40%;
-    height: 1.3em;
-    background: linear-gradient(#c8c6bd, #6d6b64);
-    box-shadow: 0 0.15em 0.3em rgb(0 0 0 / 0.5);
-  }
 }
 
-.clipboardTitle {
-  width: 100%;
-  border-bottom: 2px solid var(--gambit-ink);
+// The first names on the payroll, written on a slip over the clipboard's list.
+.clipboardNote {
+  position: absolute;
+  top: 25%;
+  left: 20%;
+  display: grid;
+  width: 56%;
+  padding: 0.3em 0.4em;
+  background: #d8b78f;
+  color: var(--gambit-ink);
   font:
-    700 1.1em/1.1 var(--font-print),
-    Georgia,
-    serif;
-  text-transform: uppercase;
+    700 clamp(0.68rem, 1.8cqw, 0.95rem) / 1.35 var(--font-typewriter),
+    "Courier New",
+    monospace;
+  text-align: left;
+  transform: rotate(-9deg);
 }
 
 .clipboardLine {
-  max-width: 100%;
   overflow: hidden;
-  font:
-    0.8em/1.35 var(--font-typewriter),
-    "Courier New",
-    monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .binder {
-  --tilt: -2deg;
+  --tilt: -1deg;
 
   grid-area: intel;
-  justify-self: stretch;
-  place-items: center;
-  min-height: 8em;
-  transform: rotate(var(--tilt));
-  border-left: 0.6em solid #170d09;
-  background:
-    linear-gradient(90deg, transparent calc(100% - 0.5em), #b98b3d calc(100% - 0.5em)) 0 20% / 100%
-      12% no-repeat,
-    linear-gradient(90deg, transparent calc(100% - 0.5em), #8e3b2f calc(100% - 0.5em)) 0 40% / 100%
-      12% no-repeat,
-    radial-gradient(ellipse at 30% 30%, #4a2d22, #22130d);
 }
 
-.binderLabel {
-  padding: 0.15em 0.5em;
-  border: 2px solid #c27d45;
-  color: #d08a4f;
-  font:
-    700 1.3em/1.1 var(--font-print),
-    Georgia,
-    serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.evidenceEnvelope {
-  --tilt: 4deg;
-
-  grid-area: evidence;
-  justify-self: stretch;
-  transform: rotate(var(--tilt));
-  background: linear-gradient(160deg, #d8b46f, #b68f4c);
-  color: var(--gambit-stamp-red);
-  font:
-    700 1em var(--font-print),
-    Georgia,
-    serif;
-  text-transform: uppercase;
-}
-
-.businessCard {
-  --tilt: -7deg;
-
-  grid-area: shark;
-  justify-self: stretch;
-  min-height: 4.5em;
-  transform: rotate(var(--tilt));
-  background: linear-gradient(#ede2c9, #d7c8a6);
-}
-
-.businessCardFin {
-  width: 1.6em;
-  height: 0.9em;
-  background: var(--gambit-ink);
-  clip-path: polygon(0 100%, 55% 0, 100% 100%, 60% 70%);
-}
-
-.businessCardName {
-  font:
-    700 1em/1 var(--font-print),
-    Georgia,
-    serif;
-  text-transform: uppercase;
+.loan {
+  grid-area: loan;
 }
 
 .debt {
   color: var(--gambit-stamp-red);
-  font-weight: 700;
-  font-size: 0.85em;
+  font-size: 0.9em;
 }
 
-// A phone face up on the desk. Rounded, because phones are.
+.evidenceEnvelope {
+  --tilt: -2deg;
+
+  grid-area: evidence;
+}
+
+// Holds the envelope's place until there is some evidence.
+.ashtray {
+  grid-area: evidence;
+  width: min(62%, 8rem);
+  margin-inline: auto;
+}
+
 .phone {
   --tilt: -2deg;
+
+  grid-area: phone;
+}
+
+// What the phone is showing, lit up beside it where it can be read.
+.phoneMessages {
   --accent: var(--gambit-mint);
   --focus-colour: var(--gambit-mint);
 
-  grid-area: phone;
-  justify-self: stretch;
-  padding: 0.5em 0.7em 0.7em;
-  transform: rotate(var(--tilt));
-  border: 0.4em solid #1f1d1e;
-  border-radius: 1.2em;
-  background: var(--gambit-phone-glass);
+  grid-area: messages;
+  padding: 0.6rem 0.7rem 0.7rem;
+  border: 1px solid rgb(147 230 196 / 0.35);
+  border-radius: 1rem;
+  background: rgb(8 14 15 / 0.93);
   color: var(--gambit-cream);
-  font: 0.95em/1.3 var(--font-body);
-}
-
-@container office-scene (min-width: 36rem) {
-  .desk {
-    grid-template-areas:
-      "news team intel"
-      "shark phone evidence";
-    gap: 3cqw 5cqw;
-    padding-inline: 6cqw;
-  }
-
-  .phone {
-    align-self: end;
-  }
+  font: 0.9rem/1.3 var(--font-body);
+  box-shadow: 0 0 1.5rem rgb(90 210 190 / 0.18);
 }

@@ -6,6 +6,7 @@ import { createPlayerGameView } from "./create-player-game-view";
 import { findManager } from "./find-in-game";
 import { setUpGame } from "./game-setup/set-up-game";
 import { carryOutCommand } from "./manager-decisions/carry-out-command";
+import { waitForManagersToArrive } from "./wait-for-managers-to-arrive";
 import { runWeekLoop } from "./week-loop/run-week-loop";
 
 export type SendGameView = (playerId: string, gameView: PlayerGameView) => void;
@@ -14,6 +15,7 @@ export type Game = {
   hasPlayer(playerId: string): boolean;
   readGameView(playerId: string): PlayerGameView;
   runUntilGameOver(): Promise<void>;
+  arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
   stop(playerId: string): void;
@@ -42,12 +44,21 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
 
   async function runUntilGameOver(): Promise<void> {
     try {
-      await runWeekLoop(gameState, { wait, announceGameState });
+      const stageTools = { wait, announceGameState };
+      await waitForManagersToArrive(gameState, stageTools);
+      await runWeekLoop(gameState, stageTools);
     } catch (error) {
       // Stopping a game rejects its current wait, which is how the week loop ends early.
       if (!signal.aborted) console.error("A game ended because its week loop failed.", error);
     }
     gameState.weekStage = "game-over";
+    announceGameState();
+  }
+
+  function arrive(playerId: string): void {
+    const manager = findManager(gameState, playerId);
+    if (manager === undefined || manager.hasArrived) return;
+    manager.hasArrived = true;
     announceGameState();
   }
 
@@ -74,6 +85,7 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
     hasPlayer,
     readGameView,
     runUntilGameOver,
+    arrive,
     setReady,
     carryOutCommand: carryOutPlayerCommand,
     stop,

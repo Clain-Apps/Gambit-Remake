@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { FormEvent } from "react";
+import { GamePicture } from "@/client/ui/game-picture";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
+import { steelDoorPicture } from "./landing-page-pictures";
 import styles from "./landing-page.module.scss";
-import steelDoor from "./steel-door.webp";
 
 // The street door. The player gives a name, and is let in to the lobby.
 export function LandingPage({
@@ -22,14 +22,7 @@ export function LandingPage({
   return (
     <section className={styles.landingPage} aria-labelledby="landing-title">
       <div className={styles.doorScene} aria-hidden="true">
-        <Image
-          src={steelDoor}
-          alt=""
-          fill
-          preload
-          sizes="(max-width: 760px) 100vw, 60vw"
-          className={styles.doorArt}
-        />
+        <GamePicture image={steelDoorPicture} className={styles.doorArt} />
       </div>
       <div className={styles.rain} aria-hidden="true" />
 

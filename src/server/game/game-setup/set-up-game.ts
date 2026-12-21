@@ -1,4 +1,5 @@
 import type { Player } from "@/shared-types/player";
+import { dealManagerPortraits } from "../deal-portraits";
 import type { GameState } from "../game-state";
 import { gameSettings } from "../game-settings";
 import { shuffle } from "../shuffle";
@@ -15,10 +16,11 @@ export function setUpGame(hostId: string, players: Player[]): GameState {
   );
   const fighters = availableNames.slice(0, fighterCount).map(createFighter);
   createFightingRecords(fighters, fightsOfHistoryPerFighter);
+  const portraits = dealManagerPortraits(players.length);
 
   return {
     hostId,
-    managers: players.map((player) => createManager(player, players)),
+    managers: players.map((player, index) => createManager(player, players, portraits[index])),
     fighters,
     professionals: createProfessionals(
       availableNames.slice(fighterCount, fighterCount + professionalCount),

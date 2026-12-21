@@ -22,6 +22,7 @@ export function createProfessionals(names: string[]): Professional[] {
   return names.map((name, index) => ({
     id: crypto.randomUUID(),
     name,
+    portrait: null,
     profession: guaranteedProfessions[index] ?? pickProfession(),
     skill: pickWholeNumber(1, 3),
   }));

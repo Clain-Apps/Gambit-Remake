@@ -2,7 +2,7 @@
 
 A multiplayer game about managing fighters, placing bets, and outwitting rival managers. This is a remake; the original game is described in [docs/original-game](docs/original-game/README.md).
 
-The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. The fight is still a placeholder that picks a living fighter at random, so strength, training and doping do not affect it. A match ends after 30 weeks. The victories open in week 15.
+The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. The fight is still a placeholder that picks a living fighter at random, so strength, training and doping do not affect it. The first week starts once every player's browser has the pictures it needs, or after 20 seconds. A match ends after 30 weeks. The victories open in week 15.
 
 It is a Next.js application started from App-Template. Do not rebuild the shared framework or the deploy pipeline.
 
@@ -12,6 +12,7 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 | ---------------------------------- | ---------------------------------------------------------- |
 | `src/app`                          | Thin Next.js pages and layouts                             |
 | `src/client/ui`                    | Screens: landing page, matchmaking lobby, in game          |
+| `src/client/asset-preloading`      | Downloading pictures before they are needed                |
 | `src/client/server-communications` | The browser's connection to the server                     |
 | `src/server/server.ts`             | Where the back end starts: puts the parts below together   |
 | `src/server/client-communications` | What any client needs: who they are, and whether they left |

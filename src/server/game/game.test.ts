@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGame } from "./game";
+import { createGame, type Game } from "./game";
 
 const alice = { id: "alice-id", name: "Alice" };
 const bob = { id: "bob-id", name: "Bob" };
+
+function runWithEveryoneArrived(game: Game): Promise<void> {
+  for (const { id } of [alice, bob]) game.arrive(id);
+  return game.runUntilGameOver();
+}
 
 describe("game", () => {
   it("sends each player their own view", async () => {
@@ -20,7 +25,7 @@ describe("game", () => {
     game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
 
-    const gameOver = game.runUntilGameOver();
+    const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
     game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(true);
@@ -31,7 +36,7 @@ describe("game", () => {
 
   it("ignores a ready message meant for another week", async () => {
     const game = createGame(alice.id, [alice, bob], vi.fn());
-    const gameOver = game.runUntilGameOver();
+    const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
     game.setReady(bob.id, true, 0);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
@@ -43,7 +48,8 @@ describe("game", () => {
   it("lets only the host stop the game", async () => {
     const sendGameView = vi.fn();
     const game = createGame(alice.id, [alice, bob], sendGameView);
-    const gameOver = game.runUntilGameOver();
+    const gameOver = runWithEveryoneArrived(game);
+    await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
 
     game.stop(bob.id);
     // A wrongly accepted stop would end the game well before this short pause is over.

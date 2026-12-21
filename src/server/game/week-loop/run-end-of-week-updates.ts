@@ -21,8 +21,8 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     ({ contract }) => contract.weeksRemaining === 0,
   );
   manager.employees = manager.employees.filter((employee) => !leavingEmployees.includes(employee));
-  for (const { id, name, profession, skill } of leavingEmployees) {
-    gameState.professionals.push({ id, name, profession, skill });
+  for (const { id, name, portrait, profession, skill } of leavingEmployees) {
+    gameState.professionals.push({ id, name, portrait, profession, skill });
     recordActivity(gameState, manager, {
       kind: "result",
       message: `${profession} ${name}'s contract ended and they have left.`,

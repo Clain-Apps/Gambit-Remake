@@ -3,6 +3,8 @@ import { loadGameTimingConfig } from "@/configuration";
 // Placeholder values. The week cap and the stage lengths are shorter than the original game's.
 export const gameSettings = {
   maximumWeekNumber: 30,
+  // How long the first week waits for a manager whose browser is still downloading pictures.
+  maximumArrivalSeconds: 20,
   lastWeekReportSeconds: 5,
   // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,

@@ -1,3 +1,4 @@
+import { dealFighterPortrait } from "../deal-portraits";
 import { hearOfFighter } from "../fighter-knowledge";
 import { gameSettings } from "../game-settings";
 import { createFreshCondition } from "../game-setup/create-fighter";
@@ -14,6 +15,7 @@ export function setUpNewWeek(gameState: GameState): void {
 
   // Placeholder matchup: any two living fighters, with no schedule.
   gameState.weekFighters = shuffle(gameState.fighters.filter(({ isDead }) => !isDead)).slice(0, 2);
+  for (const fighter of gameState.weekFighters) dealFighterPortrait(gameState, fighter);
   findJobSeekers(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);

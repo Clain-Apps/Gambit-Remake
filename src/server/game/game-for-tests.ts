@@ -47,6 +47,7 @@ export function hireForTest(
   manager.employees.push({
     id,
     name,
+    portrait: null,
     profession,
     skill,
     actionPoints: 1,

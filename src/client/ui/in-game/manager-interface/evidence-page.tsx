@@ -21,7 +21,12 @@ export function EvidencePage() {
       {accusedRivals.map((rival) => (
         <section key={rival.id}>
           <h3>
-            <PersonButton kind="manager" id={rival.id} name={rival.name} />
+            <PersonButton
+              kind="manager"
+              id={rival.id}
+              name={rival.name}
+              portrait={rival.portrait}
+            />
           </h3>
           <ul className={styles.plainList}>
             {evidence

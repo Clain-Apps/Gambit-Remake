@@ -15,8 +15,8 @@ it("shows fighters' names, and hides their facts until they are learned", () => 
   const { gameState } = createTestGame();
   const view = createPlayerGameView(gameState, aliceId);
   expect(view.weekFighters).toEqual([
-    { id: "robert-id", name: "Robert" },
-    { id: "seth-id", name: "Seth" },
+    { id: "robert-id", name: "Robert", portrait: null },
+    { id: "seth-id", name: "Seth", portrait: null },
   ]);
   for (const fighter of view.office.fighters) expect(fighter.facts).toEqual({});
 });

@@ -11,31 +11,12 @@ import { MyActionsPage } from "./my-actions-page";
 import { MyTeamPage } from "./my-team-page";
 import { useOffice } from "./office-context";
 import type { OfficePage } from "./office-page";
+import { OfficeSheet } from "./office-sheet";
 import { OrderPage } from "./order-page";
 import { ProfessionalPage } from "./professional-page";
 import { RivalPage } from "./rival-page";
 import { SchedulePage } from "./schedule-page";
 import type { OfficePages } from "./use-office-pages";
-
-// What each page is printed on, matching the thing on the desk or wall that opened it.
-type PageLook = "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
-
-const pageLooks: Record<OfficePage["name"], PageLook> = {
-  activity: "phone",
-  contacts: "phone",
-  intel: "case-file",
-  fighter: "case-file",
-  rival: "case-file",
-  professional: "case-file",
-  evidence: "case-file",
-  "my-team": "clipboard",
-  "job-seekers": "newspaper",
-  "how-to-win": "plaque",
-  schedule: "paperwork",
-  "my-actions": "paperwork",
-  "loan-shark": "paperwork",
-  order: "paperwork",
-};
 
 export function OfficeDialog({
   officePages,
@@ -47,16 +28,18 @@ export function OfficeDialog({
   onBack(): void;
 }) {
   const { managerOptionsSecondsRemaining, office } = useOffice().gameView;
-  const { dialogReference, openPages, closeAll } = officePages;
+  const { dialogReference, scrollReference, openPages, closeAll } = officePages;
   const currentPage = openPages.at(-1)?.page;
 
   return (
     <dialog
       ref={dialogReference}
       className={styles.officeDialog}
-      data-look={currentPage === undefined ? undefined : pageLooks[currentPage.name]}
       aria-label="Office"
-      onClose={closeAll}
+      // The browser reports a close a moment late, when another page may already be open.
+      onClose={(event) => {
+        if (!event.currentTarget.open) closeAll();
+      }}
     >
       <div className={styles.dialogHeader}>
         {openPages.length > 1 ? (
@@ -73,7 +56,7 @@ export function OfficeDialog({
           Close ×
         </button>
       </div>
-      <div className={styles.dialogPage}>
+      <OfficeSheet pageName={currentPage?.name} scrollReference={scrollReference}>
         <p role="status" className={styles.notice}>
           {openPages.length > 0 && notice}
         </p>
@@ -85,7 +68,7 @@ export function OfficeDialog({
             </div>
           );
         })}
-      </div>
+      </OfficeSheet>
     </dialog>
   );
 }

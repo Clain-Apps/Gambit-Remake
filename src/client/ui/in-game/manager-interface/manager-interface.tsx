@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -7,6 +6,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import { GamePicture } from "@/client/ui/game-picture";
 import type {
   CommandAnswer,
   ManagerCommand,
@@ -17,15 +17,11 @@ import { HowToWinPlaque } from "./how-to-win-plaque";
 import { OfficeContext } from "./office-context";
 import { OfficeDialog } from "./office-dialog";
 import { OfficeLinks } from "./office-links";
-import officeBackground from "./office-background.webp";
 import styles from "./office-scene.module.scss";
 import { OfficeStatus } from "./office-status";
+import { officeBackgroundPicture } from "./pictures/office-pictures";
 import { ThisWeeksFight } from "./this-weeks-fight";
 import { useOfficePages } from "./use-office-pages";
-
-// The office art is one picture, and everything on it is placed by its width, so the plaque, the
-// monitor and the desk stay on their spots at every screen size.
-const officeSceneSizes = "(max-width: 46rem) 100vw, 46rem";
 
 // The manager options stage. This week's fight, on the monitor, is always the home view, and
 // everything else opens over it in one dialog. The whole interface goes away when the stage ends,
@@ -92,26 +88,21 @@ export function ManagerInterface({
           </div>
         </div>
 
-        <Image
-          src={officeBackground}
-          alt=""
-          sizes={officeSceneSizes}
-          className={styles.ambientLight}
-          aria-hidden="true"
-        />
+        <GamePicture image={officeBackgroundPicture} className={styles.ambientLight} />
+        {/* The office art is one picture, and everything on it is placed by its width, so the plaque,
+            the monitor and the desk stay on their spots at every screen size. */}
         <div className={styles.officeScene}>
-          <Image
-            src={officeBackground}
-            alt=""
-            preload
-            sizes={officeSceneSizes}
-            className={styles.officeArt}
-          />
-          <HowToWinPlaque />
-          <div className={styles.monitorScreen}>
-            <ThisWeeksFight />
+          <div className={styles.officeWall}>
+            <GamePicture image={officeBackgroundPicture} className={styles.officeArt} />
+            <HowToWinPlaque />
+            <div className={styles.monitorScreen}>
+              <ThisWeeksFight />
+            </div>
           </div>
-          <OfficeLinks />
+          <div className={styles.deskSurface}>
+            <GamePicture image={officeBackgroundPicture} className={styles.deskSurfaceArt} />
+            <OfficeLinks />
+          </div>
         </div>
 
         <OfficeDialog officePages={officePages} notice={notice} onBack={() => goBack()} />

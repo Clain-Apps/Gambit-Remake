@@ -1,8 +1,9 @@
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
-import { PageTitle } from "./page-title";
+import { PageBanner } from "./page-banner";
 import { PersonButton } from "./person-button";
 import { PhoneTabs } from "./phone-tabs";
+import { bannerPictures } from "./pictures/office-pictures";
 
 export function ContactsPage() {
   const { gameView, openPage } = useOffice();
@@ -12,20 +13,20 @@ export function ContactsPage() {
   return (
     <>
       <PhoneTabs currentRoute="contacts" />
-      <PageTitle>Contacts</PageTitle>
+      <PageBanner image={bannerPictures.contacts} title="Contacts" />
 
       <h3>Your people</h3>
       {employees.length + yourFighters.length === 0 && <p>Nobody works for you yet.</p>}
       <ul className={styles.contactList}>
-        {employees.map(({ id, name, profession }) => (
+        {employees.map(({ id, name, portrait, profession }) => (
           <li key={id}>
-            <PersonButton kind="professional" id={id} name={name} />
+            <PersonButton kind="professional" id={id} name={name} portrait={portrait} />
             <span className={styles.contactRole}>{profession}</span>
           </li>
         ))}
-        {yourFighters.map(({ id, name }) => (
+        {yourFighters.map(({ id, name, portrait }) => (
           <li key={id}>
-            <PersonButton kind="fighter" id={id} name={name} />
+            <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />
             <span className={styles.contactRole}>Your fighter</span>
           </li>
         ))}
@@ -33,9 +34,9 @@ export function ContactsPage() {
 
       <h3>Managers</h3>
       <ul className={styles.contactList}>
-        {rivals.map(({ id, name }) => (
+        {rivals.map(({ id, name, portrait }) => (
           <li key={id}>
-            <PersonButton kind="manager" id={id} name={name} />
+            <PersonButton kind="manager" id={id} name={name} portrait={portrait} />
           </li>
         ))}
       </ul>

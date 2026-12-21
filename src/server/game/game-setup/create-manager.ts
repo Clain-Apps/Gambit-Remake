@@ -1,12 +1,19 @@
+import type { PortraitName } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 import type { Manager } from "../game-state";
 import { gameSettings } from "../game-settings";
 
-export function createManager(player: Player, allPlayers: Player[]): Manager {
+export function createManager(
+  player: Player,
+  allPlayers: Player[],
+  portrait: PortraitName,
+): Manager {
   const rivals = allPlayers.filter(({ id }) => id !== player.id);
   return {
     id: player.id,
     name: player.name,
+    portrait,
+    hasArrived: false,
     isReady: false,
     hasGivenUp: false,
     money: gameSettings.startingMoney,
