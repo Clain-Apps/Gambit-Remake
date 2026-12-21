@@ -1,0 +1,29 @@
+.avatar {
+  --neon: var(--gambit-neon-blue);
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size, 2rem);
+  height: var(--avatar-size, 2rem);
+  border: 1px solid var(--neon);
+  background: color-mix(in srgb, var(--neon) 18%, var(--gambit-night));
+  color: var(--neon);
+  font:
+    calc(var(--avatar-size, 2rem) * 0.5) / 1 var(--font-headline),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+
+  &[data-neon="pink"] {
+    --neon: var(--gambit-neon-pink-soft);
+  }
+
+  &[data-neon="green"] {
+    --neon: var(--gambit-neon-green);
+  }
+
+  &[data-neon="violet"] {
+    --neon: var(--gambit-neon-violet);
+  }
+}

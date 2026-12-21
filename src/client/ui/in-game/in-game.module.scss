@@ -4,7 +4,8 @@
 
   min-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom);
-  background: radial-gradient(ellipse at 50% 0%, rgb(120 40 50 / 0.25), transparent 60%), #0d0807;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
 }
 
 .weekHeader {
@@ -17,7 +18,7 @@
   gap: 1rem;
   height: var(--week-bar-height);
   padding: 0 max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
-  background: #050304;
+  background: #05070f;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 
@@ -56,7 +57,7 @@
   padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
   background: var(--gambit-neon-pink-deep);
-  color: var(--gambit-cream);
+  color: var(--gambit-moonlight);
   font-weight: 700;
   text-align: center;
 }

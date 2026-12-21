@@ -44,7 +44,12 @@ export function LandingPage({
               autoFocus
             />
           </label>
-          <button type="submit" className={styles.enterButton} disabled={!isConnected}>
+          <button
+            type="submit"
+            data-emphasis="neon"
+            className={styles.enterButton}
+            disabled={!isConnected}
+          >
             Enter
           </button>
         </form>

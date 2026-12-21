@@ -47,8 +47,8 @@ $paper-focus: #1d4ed8;
   gap: 0.25rem 0;
   padding: 0.35rem max(0.75rem, env(safe-area-inset-right)) 0.35rem
     max(0.75rem, env(safe-area-inset-left));
-  background: linear-gradient(#141010, #0a0808);
-  border-bottom: 1px solid rgb(217 169 75 / 0.35);
+  background: linear-gradient(#0d1326, #070a16);
+  border-bottom: 1px solid rgb(79 220 255 / 0.35);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.6);
   font:
     600 1.15rem/1.1 var(--font-print),
@@ -254,7 +254,7 @@ $paper-focus: #1d4ed8;
   height: on-art(218);
   padding: 0.4em;
   border: 0;
-  color: var(--gambit-gold);
+  color: var(--gambit-neon-blue);
   font-size: clamp(0.6rem, 1.75cqw, 1rem);
   font-weight: 400;
 }
@@ -262,8 +262,8 @@ $paper-focus: #1d4ed8;
 .plaqueTitle {
   width: 100%;
   padding-bottom: 0.3em;
-  border-bottom: 1px solid rgb(217 169 75 / 0.5);
-  color: #f0d9a3;
+  border-bottom: 1px solid rgb(79 220 255 / 0.5);
+  color: var(--gambit-moonlight);
   font:
     700 1.25em/1 var(--font-print),
     Georgia,
@@ -281,7 +281,7 @@ $paper-focus: #1d4ed8;
     600 1em/1 var(--font-print),
     Georgia,
     serif;
-  color: #f0d9a3;
+  color: var(--gambit-moonlight);
 }
 
 .plaqueIcon {
@@ -685,7 +685,7 @@ $paper-focus: #1d4ed8;
 // ---------------------------------------------------------------- The desk
 
 .desk {
-  --focus-colour: #ffd36e;
+  --focus-colour: var(--gambit-neon-blue);
 
   position: relative;
   display: grid;
@@ -837,7 +837,7 @@ $paper-focus: #1d4ed8;
   border: 1px solid rgb(147 230 196 / 0.35);
   border-radius: 1rem;
   background: rgb(8 14 15 / 0.93);
-  color: var(--gambit-cream);
+  color: var(--gambit-moonlight);
   font: 0.9rem/1.3 var(--font-body);
   box-shadow: 0 0 1.5rem rgb(90 210 190 / 0.18);
 }

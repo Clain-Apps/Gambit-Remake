@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import type { GameBeingCreated } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { JoinedGame } from "./joined-game";
 import styles from "./matchmaking-lobby.module.scss";
+import { PlayerAvatar } from "./player-avatar";
 
 type GamesBeingCreatedProperties = {
   gamesBeingCreated: GameBeingCreated[];
+  joinedGame: GameBeingCreated | undefined;
   playerId: string;
   isConnected: boolean;
   onCreateGame(): void;
@@ -13,9 +15,11 @@ type GamesBeingCreatedProperties = {
   onStartGame(): void;
 };
 
-// The open games to join, or once the player is in one, that game's roster in their place.
+// The middle of the lobby, which always offers one main thing to do: create a game when there are
+// none, join one when there are, or once the player is in a game, get it started.
 export function GamesBeingCreated({
   gamesBeingCreated,
+  joinedGame,
   playerId,
   isConnected,
   onCreateGame,
@@ -23,9 +27,6 @@ export function GamesBeingCreated({
   onLeaveGame,
   onStartGame,
 }: GamesBeingCreatedProperties) {
-  const joinedGame = gamesBeingCreated.find((game) =>
-    game.players.some((player) => player.id === playerId),
-  );
   const headingReference = useRef<HTMLHeadingElement>(null);
   const isInGame = joinedGame !== undefined;
   const wasInGame = useRef(isInGame);
@@ -50,51 +51,61 @@ export function GamesBeingCreated({
     );
   }
 
-  return (
-    <div className={styles.games}>
-      <div className={styles.sectionHeading}>
-        <h2 ref={headingReference} tabIndex={-1}>
-          Open games
+  if (gamesBeingCreated.length === 0) {
+    return (
+      <div className={styles.noGames}>
+        <h2 ref={headingReference} tabIndex={-1} className={styles.stageTitle}>
+          Start a game
         </h2>
+        <p className={styles.stageText}>
+          Nobody has a game open. Create one and other players can join you.
+        </p>
         <button
           type="button"
-          data-emphasis="primary"
-          className={styles.primaryButton}
+          data-emphasis="neon"
+          className={styles.mainButton}
           disabled={!isConnected}
           onClick={onCreateGame}
         >
-          + Create game
+          Create game
         </button>
       </div>
+    );
+  }
 
-      {gamesBeingCreated.length === 0 ? (
-        <p className={styles.emptyMessage}>No open games yet. Create one to get started.</p>
-      ) : (
-        <ul className={styles.openGames}>
-          {gamesBeingCreated.map((game) => {
-            const gameName = `${game.creator.name}’s game`;
-            return (
-              <li key={game.id} className={styles.openGame}>
-                <p className={styles.openGameName}>
-                  <strong>{gameName}</strong>
-                  <span className={styles.playerCount}>
-                    {game.players.length} {game.players.length === 1 ? "player" : "players"}
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  className={styles.joinButton}
-                  aria-label={`Join ${gameName}`}
-                  disabled={!isConnected}
-                  onClick={() => onJoinGame(game.id)}
-                >
-                  Join →
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+  return (
+    <>
+      <h2 ref={headingReference} tabIndex={-1} className={styles.stageTitle}>
+        Join a game
+      </h2>
+      <ul className={styles.openGames}>
+        {gamesBeingCreated.map((game) => {
+          const gameName = `${game.creator.name}’s game`;
+          return (
+            <li key={game.id} className={styles.openGame}>
+              <h3 className={styles.openGameName}>{gameName}</h3>
+              <div className={styles.openGamePlayers}>
+                {game.players.slice(0, 6).map((player) => (
+                  <PlayerAvatar key={player.id} playerName={player.name} />
+                ))}
+                <span>
+                  {game.players.length} {game.players.length === 1 ? "player" : "players"} waiting
+                </span>
+              </div>
+              <button
+                type="button"
+                data-emphasis="neon"
+                className={styles.mainButton}
+                aria-label={`Join ${gameName}`}
+                disabled={!isConnected}
+                onClick={() => onJoinGame(game.id)}
+              >
+                Join game
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

@@ -22,11 +22,11 @@
   appearance: none;
   width: min(100%, 22rem);
   height: 0.9rem;
-  border: 1px solid var(--gambit-gold);
-  background: #050304;
+  border: 1px solid var(--gambit-neon-blue);
+  background: #05070f;
 
   &::-webkit-progress-bar {
-    background: #050304;
+    background: #05070f;
   }
 
   &::-webkit-progress-value {
