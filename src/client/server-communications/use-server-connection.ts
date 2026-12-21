@@ -6,6 +6,7 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { forgetPlayerName, readRememberedClient, rememberPlayerName } from "./remembered-client";
+import { createServerRestartCheck } from "./server-restart-check";
 
 const answerTimeoutMilliseconds = 5000;
 
@@ -39,9 +40,15 @@ export function useServerConnection(): ServerConnection {
       auth: (sendIdentity) => sendIdentity(readRememberedClient()),
     });
     socketReference.current = socket;
+    const hasServerRestarted = createServerRestartCheck();
 
     socket.on("connect", () => setIsConnected(true));
     socket.on("disconnect", () => setIsConnected(false));
+    // A restarted server may be a newer version, which this page's older code would not understand.
+    // Games do not survive a restart, so refreshing loses nothing.
+    socket.on("serverIdentified", (serverStartId) => {
+      if (hasServerRestarted(serverStartId)) window.location.reload();
+    });
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("gameViewUpdated", setGameView);
     socket.on("playerUpdated", (updatedPlayer) => {

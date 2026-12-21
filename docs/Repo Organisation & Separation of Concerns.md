@@ -54,7 +54,8 @@ src/
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
 │   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
-│   │                                         # receiving broadcasts, updating client state, syncing fight start time
+│   │                                         # receiving broadcasts, updating client state, syncing fight start time,
+│   │                                         # refreshing the page when the server has restarted
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
