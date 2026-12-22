@@ -28,7 +28,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
 }
 
 .gameName {
-  font-size: scaled(23.5);
+  font-size: scaled(19);
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -41,7 +41,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
 .rosterHeading {
   margin: scaled(6) 0 scaled(9);
   color: rgb(255 255 255 / 0.72);
-  font-size: scaled(14.5);
+  font-size: scaled(11.75);
   font-weight: 400;
 }
 
@@ -54,7 +54,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   padding: 0;
   overflow-y: auto;
   background: $separator top / 100% 1px no-repeat;
-  font-size: scaled(16.5);
+  font-size: scaled(13.25);
   font-weight: 500;
   list-style: none;
   text-align: left;
@@ -64,7 +64,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
     align-items: center;
     justify-content: space-between;
     gap: scaled(8);
-    min-height: scaled(32);
+    min-height: scaled(29);
     padding: scaled(4) scaled(8);
     background: $separator bottom / 100% 1px no-repeat;
     line-height: 1.25;
@@ -78,11 +78,11 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
 
 .hostBadge {
   flex: none;
-  padding: scaled(2.5) scaled(9);
+  padding: scaled(2) scaled(8);
   border: scaled(1.25) solid #2ba9ea;
   border-radius: 999px;
   color: #62cbff;
-  font-size: scaled(11.5);
+  font-size: scaled(9.5);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -92,14 +92,14 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   display: flex;
   justify-content: center;
   gap: scaled(13);
-  margin-top: scaled(20);
+  margin-top: scaled(16);
 
   button {
     flex: 0 1 scaled(178);
     min-width: 0;
-    min-height: scaled(35);
+    min-height: scaled(32);
     padding: 0;
-    font-size: scaled(16.5);
+    font-size: scaled(13.25);
   }
 
   .leaveButton {

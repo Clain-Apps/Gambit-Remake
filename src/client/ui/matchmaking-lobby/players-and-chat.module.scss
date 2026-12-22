@@ -13,7 +13,7 @@
   border-radius: scaled(18);
 
   h2 {
-    font-size: scaled(18.5);
+    font-size: scaled(15);
     font-weight: 600;
   }
 }
@@ -45,7 +45,7 @@
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  font-size: scaled(16);
+  font-size: scaled(13);
   line-height: 1.3;
   list-style: none;
   overflow-wrap: anywhere;
@@ -92,10 +92,15 @@
     min-height: scaled(36);
     padding: 0 0 0 scaled(13);
     border: 0;
+    font-size: scaled(13);
+
     // Any smaller, and an iPhone zooms in when it is tapped.
-    font-size: max(16px, #{scaled(15.5)});
+    @supports (-webkit-touch-callout: none) {
+      font-size: 16px;
+    }
 
     &::placeholder {
+      font-size: scaled(13);
       color: rgb(255 255 255 / 0.62);
     }
 
@@ -113,6 +118,6 @@
   }
 
   svg {
-    width: scaled(21);
+    width: scaled(18);
   }
 }
