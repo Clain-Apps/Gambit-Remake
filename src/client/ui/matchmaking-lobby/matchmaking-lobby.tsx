@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
-import { GamePicture } from "@/client/ui/game-picture";
+import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
+import { NeonSignButton } from "@/client/ui/pre-game-look/neon-sign-button";
+import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { AlleyScene } from "./alley-scene";
 import { GamePanel } from "./game-panel";
-import { createGameSignPicture, gambitLogoPicture } from "./lobby-pictures";
+import { createGameSignPicture } from "./lobby-pictures";
 import styles from "./matchmaking-lobby.module.scss";
 import { PlayersAndChat } from "./players-and-chat";
 import { useLobbyMusic } from "./use-lobby-music";
-import { useVisibleScreenArea } from "./use-visible-screen-area";
 
 export function MatchmakingLobby({
   player,
@@ -39,14 +40,7 @@ export function MatchmakingLobby({
 
       <div className={`${styles.interface} ${canCreateGame ? "" : styles.withoutCreateGame}`}>
         <header className={styles.header}>
-          <h1>
-            <GamePicture
-              image={gambitLogoPicture}
-              alt="Gambit"
-              className={styles.logo}
-              fallback="Gambit"
-            />
-          </h1>
+          <GambitLogo />
           <div className={styles.navigation}>
             <button
               type="button"
@@ -66,20 +60,15 @@ export function MatchmakingLobby({
         </header>
 
         {canCreateGame && (
-          <button
-            ref={createGameButtonReference}
-            type="button"
-            className={styles.createGameButton}
-            disabled={!isConnected}
-            onClick={() => sendToServer("createGame")}
-          >
-            <GamePicture
-              image={createGameSignPicture}
-              alt="Create Game"
-              className={styles.createGameSign}
-              fallback="Create Game"
+          <div className={styles.createGame}>
+            <NeonSignButton
+              ref={createGameButtonReference}
+              sign={createGameSignPicture}
+              words="Create Game"
+              disabled={!isConnected}
+              onClick={() => sendToServer("createGame")}
             />
-          </button>
+          </div>
         )}
 
         <section className={styles.games} aria-label="Games">

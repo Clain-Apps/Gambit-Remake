@@ -12,6 +12,8 @@
 | Has a name, not in a game | Matchmaking lobby                |
 | No name yet               | Landing page, which asks for one |
 
+The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
+
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
 ---
@@ -53,7 +55,8 @@ src/
 ├── client/                                   # Everything that runs in the browser
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
 │   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
-│   ├── install-on-phone/                     # Installing Gambit as an app: the browser's offer, the service worker
+│   ├── install-on-phone/                     # Installing Gambit as an app: whether to ask for it, the browser's offer, the
+│   │                                         # service worker
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time,
 │   │                                         # refreshing the page when the server has restarted
@@ -62,11 +65,14 @@ src/
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
-│       ├── gambit-logo/                      # The neon fist and the name
+│       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the neon sign button,
+│       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
+│       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
+│       │                                     # …-rain-scene.ts file
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
-│       ├── landing-page/                     # Set your name at the street door; door art co-located here
+│       ├── landing-page/                     # Install Gambit or set your name at the street door; door and sign art here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
-│       │                                     # name; alley, bouncer and logo art, and the music, co-located here
+│       │                                     # name; alley, bouncer and sign art, and the music, co-located here
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for

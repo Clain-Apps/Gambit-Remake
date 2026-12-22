@@ -57,6 +57,16 @@ export function registerImage({
   return image;
 }
 
+// For drawing a picture on a canvas. Rejects when it cannot be downloaded.
+export async function decodeImage({ attributes }: GameImage): Promise<HTMLImageElement> {
+  const element = new Image();
+  if (attributes.sizes !== undefined) element.sizes = attributes.sizes;
+  if (attributes.srcSet !== undefined) element.srcset = attributes.srcSet;
+  element.src = attributes.src;
+  await element.decode();
+  return element;
+}
+
 // Leaves the file in the browser's cache. The element is let go as soon as it has loaded, without
 // decoding it, so preloading does not fill a phone's memory with pictures nobody is looking at.
 function downloadImage({ attributes }: GameImage, neededFor: AssetStage): Promise<void> {

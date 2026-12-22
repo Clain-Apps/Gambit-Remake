@@ -1,11 +1,12 @@
+import { chooseWayToPlay, type WayToPlay } from "./choose-way-to-play";
+
 // Installing Gambit as an app. Android browsers offer it through an event, which can arrive before
 // any screen is ready for it, so it is kept here. iPhones have no such event: their owners add the
 // app from the share menu, and can only be told how.
 type InstallPromptEvent = Event & { prompt(): Promise<unknown> };
 
-export type InstallOption = "not-available" | "ask-the-browser" | "use-the-share-menu";
-
 let promptEvent: InstallPromptEvent | null = null;
+let wasJustInstalled = false;
 const listeners = new Set<() => void>();
 
 function setPromptEvent(event: InstallPromptEvent | null): void {
@@ -19,26 +20,33 @@ if (typeof window !== "undefined") {
     event.preventDefault();
     setPromptEvent(event as InstallPromptEvent);
   });
-  window.addEventListener("appinstalled", () => setPromptEvent(null));
+  window.addEventListener("appinstalled", () => {
+    wasJustInstalled = true;
+    setPromptEvent(null);
+  });
 }
 
-export function subscribeToInstallOption(listener: () => void): () => void {
+export function subscribeToWayToPlay(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function readInstallOption(): InstallOption {
-  if (window.matchMedia("(display-mode: standalone)").matches) return "not-available";
-  if (promptEvent !== null) return "ask-the-browser";
-  const isAppleTouchScreen =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  return isAppleTouchScreen ? "use-the-share-menu" : "not-available";
+export function readWayToPlay(): WayToPlay {
+  return chooseWayToPlay({
+    isOpenAsApp:
+      window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ||
+      ("standalone" in navigator && navigator.standalone === true),
+    wasJustInstalled,
+    hasBrowserOffer: promptEvent !== null,
+    isSecure: window.isSecureContext,
+    userAgent: navigator.userAgent,
+    touchPoints: navigator.maxTouchPoints,
+  });
 }
 
 export async function askBrowserToInstall(): Promise<void> {
   const event = promptEvent;
-  // The browser accepts each event only once.
-  setPromptEvent(null);
   await event?.prompt();
+  // The player has answered, and the browser accepts each offer only once. It may have made another.
+  if (promptEvent === event) setPromptEvent(null);
 }

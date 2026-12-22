@@ -1,4 +1,4 @@
-@use "./lobby-measurements" as *;
+@use "../pre-game-look/pre-game-styles" as *;
 
 .playersAndChat {
   @include smoked-glass(0.62);
@@ -75,38 +75,16 @@
 }
 
 .messageForm {
+  @include text-box;
+
   flex: none;
   display: flex;
   margin-top: scaled(8);
-  border: 1px solid rgb(255 255 255 / 0.4);
-  border-radius: scaled(10);
-  background: rgb(255 255 255 / 0.04);
-
-  &:focus-within {
-    border-color: white;
-  }
 
   input {
     flex: 1;
-    min-width: 0;
     min-height: scaled(36);
     padding: 0 0 0 scaled(13);
-    border: 0;
-    font-size: scaled(13);
-
-    // Any smaller, and an iPhone zooms in when it is tapped.
-    @supports (-webkit-touch-callout: none) {
-      font-size: 16px;
-    }
-
-    &::placeholder {
-      font-size: scaled(13);
-      color: rgb(255 255 255 / 0.62);
-    }
-
-    &:focus {
-      outline: none;
-    }
   }
 
   button {

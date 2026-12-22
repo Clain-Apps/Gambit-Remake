@@ -1,35 +1,19 @@
-@use "./lobby-measurements" as *;
+@use "../pre-game-look/pre-game-styles" as *;
 
-// Follows the part of the screen that can be seen, so the chat stays above a phone's keyboard.
 .matchmakingLobby {
-  position: fixed;
-  top: var(--visible-top, 0);
-  left: 0;
-  right: 0;
-  height: var(--visible-height, 100dvh);
-  overflow: hidden;
-  isolation: isolate;
-  container-type: size;
-  color: white;
-  font-family: var(--font-lobby), sans-serif;
+  @include pre-game-screen;
 }
 
 // Heights are the approved design's, as a share of the screen. The middle takes what is left.
 .interface {
-  --lobby-unit: clamp(0.9px, 100cqw / 390, 1.15px);
+  @include pre-game-interface;
 
-  display: grid;
   grid-template:
     "header" max(15.4cqh, #{scaled(76)})
     "create" #{scaled(54)}
     "games" minmax(0, 1fr)
     "social" max(24.8cqh, #{scaled(176)})
     / 100%;
-  width: 100%;
-  height: 100%;
-  margin-inline: auto;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    max(2.8cqh, env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
 
 // Once in a game, its panel takes the button's place, a little lower.
@@ -40,16 +24,9 @@
 }
 
 .header {
-  grid-area: header;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: max(1.9cqh, #{scaled(8)}) scaled(16) 0 scaled(20);
-}
+  @include pre-game-header;
 
-.logo {
-  width: scaled(168);
-  height: auto;
+  grid-area: header;
 }
 
 .navigation {
@@ -79,45 +56,9 @@
   text-shadow: 0 1px 5px black;
 }
 
-// As large as the sign itself. Its glow reaches past the edges of the button.
-.createGameButton {
+.createGame {
   grid-area: create;
-  position: relative;
   place-self: center;
-  width: scaled(250);
-  height: scaled(53);
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  font-size: scaled(20);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.12);
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  &:disabled {
-    opacity: 0.45;
-  }
-
-  &:focus-visible {
-    outline: 2px solid white;
-    outline-offset: scaled(5);
-  }
-}
-
-.createGameSign {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 104.3%;
-  height: auto;
-  max-width: none;
-  transform: translate(-50%, -50%);
 }
 
 // Any more games than fit scroll here, between the button and the chat.
@@ -139,31 +80,14 @@
   text-shadow: 0 1px 5px black;
 }
 
-// Keeps the portrait design, as large as the artwork behind it.
-@media #{$wide-screen} {
-  .interface {
-    --lobby-unit: calc(100cqh * 898 / 1752 / 390);
-
-    width: scaled(390);
-  }
-}
-
 // A phone on its side: the games on the left, and the players and chat on the right.
 @media #{$sideways-phone} {
   .interface {
-    --lobby-unit: 0.95px;
-
     grid-template:
       "header social" scaled(66)
       "create social" scaled(48)
       "games social" minmax(0, 1fr)
       / minmax(0, 1fr) minmax(0, 0.9fr);
-    padding-top: max(10px, env(safe-area-inset-top));
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
-  }
-
-  .header {
-    padding-top: 0;
   }
 
   .withoutCreateGame {

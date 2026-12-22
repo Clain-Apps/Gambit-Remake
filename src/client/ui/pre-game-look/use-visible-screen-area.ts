@@ -10,7 +10,7 @@ export function useVisibleScreenArea(): CSSProperties {
     if (visibleScreen === null) return;
 
     function measure(): void {
-      // Zooming in also shrinks what is in view, and must not rearrange the lobby.
+      // Zooming in also shrinks what is in view, and must not rearrange the screen.
       const { scale, offsetTop, height } = visibleScreen!;
       if (scale > 1.01) return;
       const area = { "--visible-top": `${offsetTop}px`, "--visible-height": `${height}px` };

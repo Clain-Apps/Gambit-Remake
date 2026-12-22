@@ -1,0 +1,109 @@
+@use "./pre-game-styles" as *;
+
+// As large as the sign itself. Its glow reaches past the edges of the button.
+.neonSignButton {
+  position: relative;
+  isolation: isolate;
+  width: scaled(250);
+  height: scaled(53);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  font-size: scaled(20);
+
+  // The light it throws on the air around it, which swells and fades.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: scaled(2);
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(255 45 150 / 0.3);
+    box-shadow:
+      0 0 scaled(14) scaled(2) rgb(255 45 150 / 0.6),
+      0 0 scaled(38) scaled(8) rgb(255 45 150 / 0.4);
+    animation: glow-swells 3.6s ease-in-out infinite;
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: scaled(5);
+  }
+}
+
+@keyframes glow-swells {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104.3%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+
+// A band of light that crosses the sign, then waits before it comes round again.
+.shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 32%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 150 205 / 0.35) 35%,
+      rgb(255 240 250 / 0.75) 50%,
+      rgb(255 150 205 / 0.35) 65%,
+      transparent
+    );
+    transform: translateX(-160%) skewX(-22deg);
+    animation: light-crosses 4.2s ease-in-out infinite;
+  }
+
+  :disabled > &::before {
+    animation: none;
+  }
+}
+
+@keyframes light-crosses {
+  0%,
+  45% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+
+  85%,
+  100% {
+    transform: translateX(370%) skewX(-22deg);
+  }
+}

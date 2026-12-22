@@ -1,23 +1,35 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
 .landingPage {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  height: 100%;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 20% 40%, #0b1020, var(--gambit-night) 70%);
+  @include pre-game-screen;
 }
 
+// Fills the whole screen, even when a keyboard covers part of it.
+.street {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  background: #050708;
+  pointer-events: none;
+}
+
+// The artwork is wider than an upright phone, with the door in the middle of the screen. The space
+// above it is also in street-rain-scene.ts.
 .doorScene {
+  --art-width: 130cqw;
+  --art-left: calc(50cqw - var(--art-width) * 0.605);
+
   position: absolute;
-  inset: 0 0 0 auto;
-  z-index: -2;
-  width: min(62vw, calc(100dvh * 731 / 620));
-  // Melts the art's left edge into the night.
-  mask-image: linear-gradient(90deg, transparent, black 22%);
+  top: 0;
+  left: var(--art-left);
+  width: var(--art-width);
+  height: 100cqh;
+  padding-top: 9cqh;
+  overflow: hidden;
   // Leaving for the lobby goes in through the slot in the door, where the player was looked over.
-  --slot-to-middle: -44%, 12%;
-  transform-origin: 65.5% 38%;
+  transform-origin: 61.3% calc(9cqh + var(--art-width) * 0.324);
 
   [data-leaving-for="lobby"] & {
     animation: through-the-door-slot var(--leaving-time) cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
@@ -26,19 +38,27 @@
 
 @keyframes through-the-door-slot {
   to {
-    transform: translate(var(--slot-to-middle)) scale(9);
+    transform: translateY(20cqh) scale(9);
   }
 }
 
-.doorArt {
-  position: absolute;
-  inset: 0;
+.door {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
+  height: auto;
+  mask-image: linear-gradient(180deg, transparent, black 5%);
   // The old lamp over the door.
   animation: lamp-flickers 7s linear infinite;
+}
+
+// The wet street carries on below the artwork, with the door mirrored in it.
+.reflection {
+  width: 100%;
+  height: auto;
+  // Laps over the end of the floor, so that no edge shows.
+  margin-top: -6px;
+  filter: blur(4px);
+  transform: scaleY(-1);
+  mask-image: linear-gradient(0deg, transparent, black 2%, rgb(0 0 0 / 0.4) 14%, transparent 62%);
 }
 
 @keyframes lamp-flickers {
@@ -62,35 +82,19 @@
   }
 }
 
-// Light rain over the whole street.
+// Covers the part of the scene that is on the screen.
 .rain {
   position: absolute;
-  inset: -20% 0 0;
-  z-index: -1;
-  background-image: repeating-linear-gradient(
-    104deg,
-    transparent 0 46px,
-    rgb(255 255 255 / 0.07) 46px 47px,
-    transparent 47px 91px
-  );
-  background-size: 91px 180px;
-  pointer-events: none;
-  animation: rain-falls 0.9s linear infinite;
+  top: 0;
+  left: calc(var(--art-left) * -1);
+  width: 100cqw;
+  height: 100cqh;
 }
 
-@keyframes rain-falls {
-  to {
-    background-position: -40px 180px;
-  }
-}
+.interface {
+  @include pre-game-interface;
 
-.entrance {
-  --logo-size: clamp(4rem, 8vw, 7rem);
-
-  display: grid;
-  gap: 1.5rem;
-  width: min(24rem, 38vw);
-  margin-left: 8vw;
+  grid-template: "header" auto "way-in" minmax(0, 1fr) / 100%;
 
   [data-leaving-for] & {
     opacity: 0;
@@ -98,115 +102,89 @@
   }
 }
 
-.tagline {
-  margin: 0;
-  color: var(--gambit-street-grey);
-  font-size: 1.125rem;
-  text-wrap: balance;
+.header {
+  @include pre-game-header;
+
+  grid-area: header;
+}
+
+// On the street in front of the door. The room below is where messages go, so nothing moves.
+.wayIn {
+  grid-area: way-in;
+  align-self: end;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: max(27cqh, #{scaled(180)});
 }
 
 .nameForm {
   display: grid;
-  gap: 0.5rem;
+  justify-items: center;
 }
 
-.nameField {
-  margin: 0;
+.nameBox {
+  @include text-box;
+
+  display: block;
+  width: scaled(250);
+  margin: 0 0 scaled(18);
+  background: rgba(18, 18, 23, 0.7);
 
   input {
     width: 100%;
-    min-height: 3.5rem;
-    padding-inline: 1rem;
-    border: 0;
-    background: rgb(20 27 54 / 0.92);
-    font-size: 1.125rem;
+    min-height: scaled(40);
+    padding: 0 scaled(13);
     font-weight: 500;
-
-    &::placeholder {
-      color: var(--gambit-street-grey);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--gambit-neon-blue);
-      outline-offset: 0;
-    }
   }
 }
 
-.connection {
-  margin: 0;
-  color: var(--gambit-neon-pink-soft);
-  font-weight: 700;
-
-  &:empty {
-    display: none;
-  }
-}
-
-.installButton {
-  justify-self: center;
-  padding: 0;
-  border: 0;
-  color: var(--gambit-street-grey);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.installHelp {
-  margin: 0;
-  color: var(--gambit-street-grey);
+.message {
+  max-width: scaled(270);
+  margin: scaled(20) 0 0;
+  color: rgb(255 255 255 / 0.85);
+  font-size: scaled(14);
   text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 5px black;
 
   strong {
-    color: var(--gambit-moonlight);
+    color: white;
   }
 }
 
-// Phones: the door stands over the form, which is within reach of a thumb.
-@media (max-width: 760px) {
-  .landingPage {
-    align-items: end;
-  }
-
+// The whole artwork, standing in the middle, fading into the night on either side.
+@media #{$wide-screen} {
   .doorScene {
-    inset: 0 0 auto;
+    --art-width: 72cqh;
+
+    mask-image: linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
+  }
+
+  .rain {
+    left: 0;
     width: 100%;
-    height: 68%;
-    mask-image: linear-gradient(180deg, black 55%, transparent);
-    --slot-to-middle: -8%, 35%;
-    transform-origin: 59% 38%;
-  }
-
-  .doorArt {
-    object-position: 62% top;
-  }
-
-  .entrance {
-    --logo-size: clamp(3.5rem, 17vw, 5rem);
-
-    gap: 1rem;
-    width: 100%;
-    margin: 0;
-    padding: 1rem max(1rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
-      max(1rem, env(safe-area-inset-left));
-  }
-
-  .tagline {
-    font-size: 1.0625rem;
   }
 }
 
-// A phone on its side, or with its keyboard up: the name and the way in are what matter.
-@media (max-height: 26rem) {
-  .entrance {
-    --logo-size: 2.75rem;
+// A phone on its side: the door on the left, and the way in on the right.
+@media #{$sideways-phone} {
+  .doorScene {
+    --art-width: 104cqh;
+    --art-left: 6cqw;
 
-    gap: 0.75rem;
+    mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
   }
 
-  .tagline,
-  .installButton {
-    display: none;
+  .rain {
+    left: 0;
+    width: 100%;
+  }
+
+  .wayIn {
+    align-self: center;
+    justify-self: end;
+    width: 50%;
+    height: auto;
   }
 }

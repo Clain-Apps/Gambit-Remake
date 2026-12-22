@@ -1,4 +1,4 @@
-@use "./lobby-measurements" as *;
+@use "../pre-game-look/pre-game-styles" as *;
 
 $alley-shape: calc(898 / 1752);
 
@@ -17,9 +17,12 @@ $alley-shape: calc(898 / 1752);
 .artwork {
   --artwork-width: max(100cqw, 100cqh * #{$alley-shape});
 
+  --artwork-left: calc((100cqw - var(--artwork-width)) * 0.8);
+  --artwork-top: 0px;
+
   position: absolute;
-  top: 0;
-  left: calc((100cqw - var(--artwork-width)) * 0.8);
+  top: var(--artwork-top);
+  left: var(--artwork-left);
   width: var(--artwork-width);
   aspect-ratio: $alley-shape;
 }
@@ -37,6 +40,16 @@ $alley-shape: calc(898 / 1752);
   height: 21.8%;
   max-width: none;
   filter: brightness(0.82) drop-shadow(3px 2px 5px rgb(0 0 0 / 0.7));
+}
+
+// Covers the part of the artwork that is on the screen.
+.rain {
+  position: absolute;
+  top: calc(var(--artwork-top) * -1);
+  left: calc(var(--artwork-left) * -1);
+  width: 100cqw;
+  height: 100cqh;
+  pointer-events: none;
 }
 
 // Only seen on wide screens, on either side of the artwork.
@@ -58,14 +71,20 @@ $alley-shape: calc(898 / 1752);
   .artwork {
     --artwork-width: calc(100cqh * #{$alley-shape});
 
-    left: calc((100cqw - var(--artwork-width)) / 2);
+    --artwork-left: calc((100cqw - var(--artwork-width)) / 2);
+
     mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+  }
+
+  .rain {
+    left: 0;
+    width: 100%;
   }
 }
 
 // A phone on its side sees the middle of the alley, from the lamp down to the bouncer's boots.
 @media #{$sideways-phone} {
   .artwork {
-    top: calc((100cqh - var(--artwork-width) / #{$alley-shape}) * 0.45);
+    --artwork-top: calc((100cqh - var(--artwork-width) / #{$alley-shape}) * 0.45);
   }
 }

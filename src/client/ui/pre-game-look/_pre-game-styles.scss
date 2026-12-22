@@ -1,0 +1,119 @@
+// Shared by the landing page and the lobby, so that they look and measure the same.
+
+// These screens are drawn for a phone 390 pixels wide, and everything on them grows with the screen.
+// The interface mixin below sets the unit.
+@function scaled($pixels) {
+  @return calc(#{$pixels} * var(--screen-unit));
+}
+
+// The widths keep an upright phone upright when its keyboard makes the screen shorter.
+$sideways-phone: "(orientation: landscape) and (min-width: 500px) and (max-height: 520px)";
+$wide-screen: "(min-aspect-ratio: 5 / 8) and (min-width: 500px) and (min-height: 520.02px)";
+
+// Follows the part of the screen that can be seen, so it stays above a phone's keyboard.
+@mixin pre-game-screen {
+  position: fixed;
+  top: var(--visible-top, 0);
+  left: 0;
+  right: 0;
+  height: var(--visible-height, 100dvh);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  color: white;
+  font-family: var(--font-lobby), sans-serif;
+}
+
+// What lies over the scene.
+@mixin pre-game-interface {
+  --screen-unit: clamp(0.9px, 100cqw / 390, 1.15px);
+
+  display: grid;
+  width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    max(2.8cqh, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+
+  // Keeps the portrait design, as large as the artwork behind it.
+  @media #{$wide-screen} {
+    --screen-unit: calc(100cqh * 898 / 1752 / 390);
+
+    width: scaled(390);
+  }
+
+  @media #{$sideways-phone} {
+    --screen-unit: 0.95px;
+
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+// Puts the logo in the same place on both screens.
+@mixin pre-game-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: max(1.9cqh, #{scaled(8)}) scaled(16) 0 scaled(20);
+
+  @media #{$sideways-phone} {
+    padding-top: 0;
+  }
+}
+
+@mixin text-box {
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: scaled(10);
+  background: rgb(255 255 255 / 0.04);
+
+  &:focus-within {
+    border-color: white;
+  }
+
+  input {
+    min-width: 0;
+    border: 0;
+    font-size: scaled(13);
+
+    // Any smaller, and an iPhone zooms in when it is tapped.
+    @supports (-webkit-touch-callout: none) {
+      font-size: 16px;
+    }
+
+    &::placeholder {
+      font-size: scaled(13);
+      color: rgb(255 255 255 / 0.62);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+@mixin smoked-glass($opacity) {
+  background: rgba(18, 18, 23, $opacity);
+  backdrop-filter: blur(6px);
+}
+
+@mixin thin-scrollbar {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.6);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.6) transparent;
+  }
+}

@@ -1,12 +1,18 @@
-import type { FormEvent } from "react";
-import { GambitLogo } from "@/client/ui/gambit-logo/gambit-logo";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
 import { GamePicture } from "@/client/ui/game-picture";
+import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
+import { NeonSignButton } from "@/client/ui/pre-game-look/neon-sign-button";
+import { useRain } from "@/client/ui/pre-game-look/rain/use-rain";
+import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
-import { InstallButton } from "./install-button";
-import { steelDoorPicture } from "./landing-page-pictures";
+import { InstallGambit } from "./install-gambit";
+import { enterSignPicture, steelDoorPicture } from "./landing-page-pictures";
 import styles from "./landing-page.module.scss";
+import { describeStreetRain } from "./street-rain-scene";
 
-// The street door. The player gives a name, and is let in to the lobby.
+// The street door. The player gives a name, and is let in to the lobby. In a browser that can
+// install Gambit, they are asked to do that instead.
 export function LandingPage({
   isConnected,
   onEnterLobby,
@@ -14,6 +20,16 @@ export function LandingPage({
   isConnected: boolean;
   onEnterLobby(playerName: string): void;
 }) {
+  const visibleScreenArea = useVisibleScreenArea();
+  const { canvasReference } = useRain(describeStreetRain);
+  const wayToPlay = useSyncExternalStore(
+    subscribeToWayToPlay,
+    readWayToPlay,
+    () => "enter" as const,
+  );
+  // A browser's offer to install can come late, and must not take the form from somebody using it.
+  const [hasStartedTyping, setHasStartedTyping] = useState(false);
+
   function submitName(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (!isConnected) return;
@@ -22,42 +38,50 @@ export function LandingPage({
   }
 
   return (
-    <section className={styles.landingPage} aria-labelledby="landing-title">
-      <div className={styles.doorScene} aria-hidden="true">
-        <GamePicture image={steelDoorPicture} className={styles.doorArt} />
+    <div className={styles.landingPage} style={visibleScreenArea}>
+      <div className={styles.street} aria-hidden="true">
+        <div className={styles.doorScene}>
+          <GamePicture image={steelDoorPicture} className={styles.door} />
+          <GamePicture image={steelDoorPicture} className={styles.reflection} />
+          <canvas ref={canvasReference} className={styles.rain} />
+        </div>
       </div>
-      <div className={styles.rain} aria-hidden="true" />
 
-      <div className={styles.entrance}>
-        <GambitLogo titleId="landing-title" />
-        <p className={styles.tagline}>Manage fighters, place bets, and outwit rival managers.</p>
-        <form className={styles.nameForm} onSubmit={submitName}>
-          <label className={styles.nameField}>
-            <span className="visually-hidden">Your name</span>
-            <input
-              name="playerName"
-              type="text"
-              placeholder="Your name"
-              maxLength={textLengthLimits.playerName}
-              autoComplete="nickname"
-              required
-              autoFocus
-            />
-          </label>
-          <button
-            type="submit"
-            data-emphasis="main"
-            className={styles.enterButton}
-            disabled={!isConnected}
-          >
-            Enter
-          </button>
-        </form>
-        <p role="status" className={styles.connection}>
-          {isConnected ? "" : "Lost the connection. Reconnecting…"}
-        </p>
-        <InstallButton />
+      <div className={styles.interface}>
+        <header className={styles.header}>
+          <GambitLogo />
+        </header>
+
+        <div className={styles.wayIn}>
+          {wayToPlay === "enter" || hasStartedTyping ? (
+            <form className={styles.nameForm} onSubmit={submitName}>
+              <label className={styles.nameBox}>
+                <span className="visually-hidden">Your name</span>
+                <input
+                  name="playerName"
+                  type="text"
+                  placeholder="Your name"
+                  maxLength={textLengthLimits.playerName}
+                  autoComplete="nickname"
+                  required
+                  onChange={() => setHasStartedTyping(true)}
+                />
+              </label>
+              <NeonSignButton
+                type="submit"
+                sign={enterSignPicture}
+                words="Enter"
+                disabled={!isConnected}
+              />
+              <p role="status" className={styles.message}>
+                {isConnected ? "" : "Reconnecting…"}
+              </p>
+            </form>
+          ) : (
+            <InstallGambit wayToPlay={wayToPlay} />
+          )}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }
