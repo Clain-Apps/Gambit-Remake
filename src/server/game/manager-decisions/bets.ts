@@ -18,6 +18,7 @@ export function placeBet(
   manager.bet = { fighterId, size };
   recordActivity(gameState, manager, {
     kind: "order",
+    subject: `${betSizeLabels[size]} on ${fighter.name}`,
     message: `${verb} a ${betSizeLabels[size].toLowerCase()} bet on ${fighter.name}. The stake is taken when the fight ends.`,
     people: [referToFighter(fighter)],
   });
@@ -30,6 +31,7 @@ export function removeBet(gameState: GameState, manager: Manager): string | null
   manager.bet = null;
   recordActivity(gameState, manager, {
     kind: "order",
+    subject: `${fighter.name} bet off`,
     message: `Removed your bet on ${fighter.name}.`,
     people: [referToFighter(fighter)],
   });

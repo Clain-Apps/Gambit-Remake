@@ -6,7 +6,7 @@ import type { OfficePage } from "./office-page";
 export type Office = {
   gameView: PlayerGameView;
   openPage(page: OfficePage): void;
-  // Returns to the previous page, or to this week's fight, and says what happened there.
+  // Returns to the previous page, or to the office, and says what happened there.
   goBack(notice?: string): void;
   // Use the same request id when sending the same decision again.
   sendDecision(decision: ManagerDecision, requestId: string): Promise<CommandAnswer>;

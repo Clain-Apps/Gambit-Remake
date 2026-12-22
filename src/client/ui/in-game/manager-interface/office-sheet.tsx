@@ -6,17 +6,18 @@ import type { OfficePage } from "./office-page";
 import { sheetPictures } from "./pictures/office-pictures";
 
 // What each page is printed on, matching the thing on the desk or wall that opened it.
-type SheetLook = "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
+type SheetLook =
+  "monitor" | "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
 
 const pageLooks: Record<OfficePage["name"], SheetLook> = {
-  activity: "phone",
-  contacts: "phone",
+  "next-fight": "monitor",
+  "phone-history": "phone",
   intel: "case-file",
   fighter: "case-file",
   rival: "case-file",
   professional: "case-file",
   evidence: "case-file",
-  "my-team": "clipboard",
+  staff: "clipboard",
   "job-seekers": "newspaper",
   "how-to-win": "plaque",
   schedule: "paperwork",
@@ -25,7 +26,8 @@ const pageLooks: Record<OfficePage["name"], SheetLook> = {
   order: "paperwork",
 };
 
-const lookPictures: Record<SheetLook, GameImage> = {
+// The monitor needs no picture: its page is all there is to see.
+const lookPictures: Record<Exclude<SheetLook, "monitor">, GameImage> = {
   phone: sheetPictures.phone,
   "case-file": sheetPictures.caseFile,
   clipboard: sheetPictures.clipboard,
@@ -50,7 +52,7 @@ export function OfficeSheet({
   return (
     <div className={styles.sheetStage} data-look={look}>
       <div className={styles.sheet}>
-        {look !== undefined && (
+        {look !== undefined && look !== "monitor" && (
           <GamePicture key={look} image={lookPictures[look]} className={styles.sheetArt} />
         )}
         <div ref={scrollReference} className={styles.dialogPage}>

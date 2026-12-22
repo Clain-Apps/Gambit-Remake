@@ -13,17 +13,17 @@ import type {
   ManagerDecision,
 } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { Desk } from "./desk/desk";
 import { HowToWinPlaque } from "./how-to-win-plaque";
+import { NextFight } from "./next-fight";
 import { OfficeContext } from "./office-context";
 import { OfficeDialog } from "./office-dialog";
-import { OfficeLinks } from "./office-links";
 import styles from "./office-scene.module.scss";
 import { OfficeStatus } from "./office-status";
-import { officeBackgroundPicture } from "./pictures/office-pictures";
-import { ThisWeeksFight } from "./this-weeks-fight";
+import { officePicture } from "./pictures/office-pictures";
 import { useOfficePages } from "./use-office-pages";
 
-// The manager options stage. This week's fight, on the monitor, is always the home view, and
+// The manager options stage. The office, with the next fight on its monitor, is always the home view, and
 // everything else opens over it in one dialog. The whole interface goes away when the stage ends,
 // taking any unfinished choice with it.
 export function ManagerInterface({
@@ -72,9 +72,6 @@ export function ManagerInterface({
         <div ref={statusReference} className={styles.statusDock}>
           <OfficeStatus onSetReady={onSetReady} />
           <div className={styles.notices}>
-            <p role="status" className={styles.notice}>
-              {officePages.openPages.length === 0 && notice}
-            </p>
             {office.hasGivenUp && (
               <p className={styles.notice}>You have given up. You can look around, but not act.</p>
             )}
@@ -88,25 +85,25 @@ export function ManagerInterface({
           </div>
         </div>
 
-        <GamePicture image={officeBackgroundPicture} className={styles.ambientLight} />
-        {/* The office art is one picture, and everything on it is placed by its width, so the plaque,
-            the monitor and the desk stay on their spots at every screen size. The scene always fits
-            the space below the status strip: a short screen loses the top of the wall first. */}
+        <GamePicture image={officePicture} className={styles.ambientLight} />
+        {/* The office is one picture, and everything on it is placed in that picture's own pixels, so it
+            all stays on its spot at every size. */}
         <div className={styles.sceneSpace}>
           <div className={styles.officeScene} data-first-week={weekNumber === 1}>
-            <div className={styles.officeWall}>
-              <div className={styles.wallScene}>
-                <GamePicture image={officeBackgroundPicture} className={styles.officeArt} />
-                <HowToWinPlaque />
-                <div className={styles.monitorScreen}>
-                  <ThisWeeksFight />
-                </div>
+            <div className={styles.wall}>
+              <GamePicture image={officePicture} className={styles.officeArt} />
+              <HowToWinPlaque />
+              <div className={styles.monitorPage}>
+                <NextFight />
               </div>
             </div>
-            <div className={styles.deskSurface}>
-              <GamePicture image={officeBackgroundPicture} className={styles.deskSurfaceArt} />
-              <OfficeLinks />
+            <div className={styles.desk}>
+              <GamePicture image={officePicture} className={styles.deskArt} />
+              <Desk />
             </div>
+            <p role="status" className={styles.passingNotice}>
+              {officePages.openPages.length === 0 && notice}
+            </p>
           </div>
         </div>
 

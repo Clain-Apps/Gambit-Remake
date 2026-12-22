@@ -11,7 +11,7 @@ import { PageTitle } from "./page-title";
 
 const factNames = Object.keys(fighterFactLabels) as FighterFactName[];
 
-// The one record for a fighter, whether reached from the fight, Intel, My Team or Activity.
+// The one record for a fighter, whether reached from the monitor, Intel or the phone.
 export function FighterPage({ fighterId }: { fighterId: string }) {
   const { weekNumber, weekFighters, pastFights, office } = useOffice().gameView;
   const fighter = office.fighters.find(({ id }) => id === fighterId);

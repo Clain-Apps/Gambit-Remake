@@ -20,6 +20,8 @@ export function sellDrugs(gameState: GameState, order: ManagerOrder): void {
   manager.money += income;
   recordActivity(gameState, manager, {
     kind: "money",
+    subject: "Drug sales",
+    moneyChange: income,
     message: `${order.performerName} made $${income} selling drugs.`,
   });
 }

@@ -29,6 +29,7 @@ function startWeekForManager(gameState: GameState, manager: Manager): void {
     manager.furtherWeeksInJail -= 1;
     recordActivity(gameState, manager, {
       kind: "warning",
+      subject: "In jail",
       message: "You are in jail this week, so you have no time of your own.",
     });
   }

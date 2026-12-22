@@ -22,7 +22,7 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
   const jobSeeker = gameState.jobSeekers.find(({ id }) => id === candidateId);
   const requestedContract = jobSeeker?.requestedContract ?? fighter?.requestedContract;
 
-  function report(order: ManagerOrder, answer: string): void {
+  function report(order: ManagerOrder, outcome: string, answer: string): void {
     const person = {
       id: String(candidateId),
       name: String(order.targetName),
@@ -30,13 +30,14 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
     };
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
+      subject: `${order.targetName} ${outcome}`,
       message: `${order.targetName} ${answer}`,
       people: [fighter === undefined ? referToProfessional(person) : referToFighter(person)],
     });
   }
 
   if (fighter?.isDead || !requestedContract) {
-    for (const order of offers) report(order, "can no longer accept your offer.");
+    for (const order of offers) report(order, "unavailable", "can no longer accept your offer.");
     return;
   }
 
@@ -45,7 +46,11 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
     // Between 50% and 100% of what they asked for, decided separately for each offer.
     const lowestAcceptableShare = pickWholeNumber(5, 10) / 10;
     if (readWeeklyPay(order) < requestedContract.weeklyPay * lowestAcceptableShare) {
-      report(order, `declined your offer of $${readWeeklyPay(order)} a week as too low.`);
+      report(
+        order,
+        "declined",
+        `declined your offer of $${readWeeklyPay(order)} a week as too low.`,
+      );
     } else {
       acceptableOffers.push(order);
     }
@@ -60,11 +65,16 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
   signContract(gameState, acceptedOffer, requestedContract.numberOfWeeks);
   report(
     acceptedOffer,
+    "signed",
     `accepted your offer: $${highestPay} a week for ${requestedContract.numberOfWeeks} weeks.`,
   );
   for (const order of acceptableOffers) {
     if (order !== acceptedOffer) {
-      report(order, `turned down your offer of $${readWeeklyPay(order)} for another manager's.`);
+      report(
+        order,
+        "declined",
+        `turned down your offer of $${readWeeklyPay(order)} for another manager's.`,
+      );
     }
   }
 }

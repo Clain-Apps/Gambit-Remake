@@ -13,7 +13,7 @@ import type { ManagerOffice } from "@/shared-types/game/manager-office";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
-import { deskPictures, sharkPicture } from "./pictures/office-pictures";
+import { loanAgreementPicture, sharkPicture } from "./pictures/office-pictures";
 
 const { maximumDebt, weeklyInterestPercentage, minimumWeeklyPayment, missedWeeksUntilViolence } =
   loanRules;
@@ -51,7 +51,7 @@ export function LoanSharkPage() {
       {loan !== null && (
         <>
           <h3 className={styles.emblemHeading}>
-            <GamePicture image={deskPictures.loanAgreement} className={styles.emblem} />
+            <GamePicture image={loanAgreementPicture} className={styles.emblem} />
             Your agreement
           </h3>
           <p>

@@ -1,5 +1,3 @@
-import { ActivityPage } from "./activity-list";
-import { ContactsPage } from "./contacts-page";
 import { EvidencePage } from "./evidence-page";
 import { FighterPage } from "./fighter-page";
 import { HowToWinPage } from "./how-to-win-page";
@@ -8,14 +6,16 @@ import { JobSeekersPage } from "./job-seekers-page";
 import { LoanSharkPage } from "./loan-shark-page";
 import styles from "./manager-interface.module.scss";
 import { MyActionsPage } from "./my-actions-page";
-import { MyTeamPage } from "./my-team-page";
+import { NextFightPage } from "./next-fight-page";
 import { useOffice } from "./office-context";
 import type { OfficePage } from "./office-page";
 import { OfficeSheet } from "./office-sheet";
 import { OrderPage } from "./order-page";
+import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
 import { RivalPage } from "./rival-page";
 import { SchedulePage } from "./schedule-page";
+import { StaffPage } from "./staff-page";
 import type { OfficePages } from "./use-office-pages";
 
 export function OfficeDialog({
@@ -75,20 +75,20 @@ export function OfficeDialog({
 
 function PageContent({ page }: { page: OfficePage }) {
   switch (page.name) {
+    case "next-fight":
+      return <NextFightPage />;
     case "schedule":
       return <SchedulePage />;
     case "my-actions":
       return <MyActionsPage />;
-    case "activity":
-      return <ActivityPage />;
-    case "contacts":
-      return <ContactsPage />;
+    case "phone-history":
+      return <PhoneHistoryPage />;
     case "job-seekers":
       return <JobSeekersPage />;
-    case "my-team":
-      return <MyTeamPage />;
+    case "staff":
+      return <StaffPage />;
     case "intel":
-      return <IntelPage />;
+      return <IntelPage initialSection={page.section} />;
     case "evidence":
       return <EvidencePage />;
     case "loan-shark":

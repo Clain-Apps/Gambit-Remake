@@ -26,6 +26,7 @@ export function trainFighter(gameState: GameState, order: ManagerOrder): void {
 
   recordActivity(gameState, manager, {
     kind: "result",
+    subject: `${fighter.name} trained`,
     message:
       gains.length > 0
         ? `Training paid off: ${fighter.name}'s ${gains.join(" and ")}.`

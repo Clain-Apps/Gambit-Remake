@@ -17,6 +17,7 @@ export function updateLoan(gameState: GameState, manager: Manager): void {
   loan.debt += interest;
   recordActivity(gameState, manager, {
     kind: "money",
+    subject: `Loan interest $${interest}`,
     message: `The loan shark added $${interest} interest. You now owe $${loan.debt}.`,
   });
 
@@ -30,6 +31,8 @@ export function updateLoan(gameState: GameState, manager: Manager): void {
   } else if (loan.weeksOverdue > 0) {
     recordActivity(gameState, manager, {
       kind: "warning",
+      subject: "Missed payment",
+      alert: "lender-threat",
       message: `You missed the loan shark's minimum payment of $${loanRules.minimumWeeklyPayment}. He is becoming impatient.`,
     });
   }
@@ -48,6 +51,8 @@ function hurtOneFighter(gameState: GameState, manager: Manager): void {
   if (fighter === undefined || stat === undefined) {
     recordActivity(gameState, manager, {
       kind: "warning",
+      subject: "Missed payment",
+      alert: "lender-threat",
       message: "You missed the loan shark's minimum payment again. He found no fighter to hurt.",
     });
     return;
@@ -55,6 +60,8 @@ function hurtOneFighter(gameState: GameState, manager: Manager): void {
   fighter[stat] -= statLostToViolence;
   recordActivity(gameState, manager, {
     kind: "warning",
+    subject: `Lender hurt ${fighter.name}`,
+    alert: "lender-threat",
     message: `You did not pay the loan shark, so he hurt ${fighter.name}, who lost ${statLostToViolence} ${stat} for good.`,
     people: [referToFighter(fighter)],
   });

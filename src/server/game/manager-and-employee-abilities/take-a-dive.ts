@@ -7,6 +7,7 @@ export function takeADive(gameState: GameState, order: ManagerOrder): void {
   fighter.condition.isTakingADive = true;
   recordActivity(gameState, findOrderingManager(gameState, order), {
     kind: "result",
+    subject: `${fighter.name} will dive`,
     message: `${fighter.name} has agreed to take a dive in this week's fight.`,
     people: [referToFighter(fighter)],
   });

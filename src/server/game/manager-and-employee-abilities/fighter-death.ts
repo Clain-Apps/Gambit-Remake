@@ -10,6 +10,7 @@ export function killFighter(gameState: GameState, fighter: Fighter, howHeDied: s
     rememberFormerFighter(gameState, owner, fighter);
     recordActivity(gameState, owner, {
       kind: "warning",
+      subject: `${fighter.name} died`,
       message: `Your fighter ${fighter.name} ${howHeDied}.`,
       people: [referToFighter(fighter)],
     });

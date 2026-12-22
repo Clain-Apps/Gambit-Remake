@@ -2,15 +2,17 @@ import type { PersonReference } from "@/shared-types/game/activity";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 
-// A view that opens over this week's fight.
+export type IntelSection = "fighters" | "managers";
+
+// A view that opens over the office.
 export type OfficePage =
+  | { name: "next-fight" }
   | { name: "schedule" }
   | { name: "my-actions" }
-  | { name: "activity" }
-  | { name: "contacts" }
+  | { name: "phone-history" }
   | { name: "job-seekers" }
-  | { name: "my-team" }
-  | { name: "intel" }
+  | { name: "staff" }
+  | { name: "intel"; section: IntelSection }
   | { name: "evidence" }
   | { name: "loan-shark" }
   | { name: "how-to-win" }

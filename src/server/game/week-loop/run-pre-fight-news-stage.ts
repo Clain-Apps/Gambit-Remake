@@ -11,7 +11,11 @@ export async function runPreFightNewsStage(
 
   for (const manager of gameState.managers) {
     for (const { headline, message } of gameState.preFightNews) {
-      recordActivity(gameState, manager, { kind: "news", message: `${headline} ${message}` });
+      recordActivity(gameState, manager, {
+        kind: "news",
+        subject: headline,
+        message: `${headline} ${message}`,
+      });
     }
   }
   gameState.weekStage = "pre-fight-news";

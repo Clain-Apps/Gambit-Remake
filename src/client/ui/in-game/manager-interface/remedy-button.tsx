@@ -4,7 +4,7 @@ import { useOffice } from "./office-context";
 const remedyLabels: Record<Remedy, string> = {
   "job-seekers": "See job seekers",
   "loan-shark": "See the loan shark",
-  "my-team": "See your team",
+  staff: "See your staff",
 };
 
 // Opens somewhere that may help with what is blocked.

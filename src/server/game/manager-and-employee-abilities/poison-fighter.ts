@@ -19,9 +19,10 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
 
-  function report(message: string): void {
+  function report(subject: string, message: string): void {
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
+      subject,
       message,
       people: [referToFighter(fighter)],
     });
@@ -32,7 +33,10 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
   const outcome = attemptAttack(fighter, skill, baseChance);
 
   if (outcome === "stopped-by-guards") {
-    report(`${performerName} failed to poison ${fighter.name}, who was guarded.`);
+    report(
+      `${fighter.name} was guarded`,
+      `${performerName} failed to poison ${fighter.name}, who was guarded.`,
+    );
     publishNews(
       gameState,
       `${fighter.name} guarded from assailant!`,
@@ -41,23 +45,29 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
     return;
   }
   if (outcome === "failure") {
-    report(`${performerName} failed to poison ${fighter.name}.`);
+    report("Poisoning failed", `${performerName} failed to poison ${fighter.name}.`);
     return;
   }
 
   const effect = pickPoisonEffect();
   if (effect === "death") {
-    report(`${performerName} poisoned ${fighter.name}, who died.`);
+    report(`${fighter.name} died`, `${performerName} poisoned ${fighter.name}, who died.`);
     killFighter(gameState, fighter, "died from poison");
     publishNews(gameState, `${fighter.name} dead!`, `${fighter.name} died from poisoning.`);
     return;
   }
   if (!applyPoison(fighter, effect)) {
-    report(`${performerName} poisoned ${fighter.name}, who already had the same symptoms.`);
+    report(
+      `${fighter.name} already ill`,
+      `${performerName} poisoned ${fighter.name}, who already had the same symptoms.`,
+    );
     return;
   }
   const symptom = effect === "sickness" ? "sick" : "hallucinating";
-  report(`${performerName} poisoned ${fighter.name}, who is now ${symptom}.`);
+  report(
+    `${fighter.name} is ${symptom}`,
+    `${performerName} poisoned ${fighter.name}, who is now ${symptom}.`,
+  );
   publishNews(
     gameState,
     `${fighter.name} ${symptom}!`,

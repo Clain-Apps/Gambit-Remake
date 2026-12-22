@@ -40,8 +40,8 @@ export function MyActionsPage() {
       </ul>
 
       <div className={styles.buttonRow}>
-        <button type="button" onClick={() => openPage({ name: "my-team" })}>
-          My Team
+        <button type="button" onClick={() => openPage({ name: "staff" })}>
+          Staff
         </button>
         <button type="button" onClick={() => openPage({ name: "how-to-win" })}>
           How to Win

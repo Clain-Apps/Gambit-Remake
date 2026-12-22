@@ -1,15 +1,8 @@
-import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
-import { abilityPictures } from "./pictures/ability-pictures";
 
-const routes = [
-  { name: "Wealth", picture: abilityPictures["wealth-victory"] },
-  { name: "Sinister", picture: abilityPictures["sinister-victory"] },
-  { name: "Domination", picture: abilityPictures["domination-victory"] },
-];
-
-// The sign on the office wall. The whole sign opens How to Win.
+// The sign is part of the office picture, and this is the place to press on it. Where the wall is cut
+// off above the monitor, the words show instead.
 export function HowToWinPlaque() {
   const { openPage } = useOffice();
 
@@ -19,13 +12,7 @@ export function HowToWinPlaque() {
       className={styles.howToWinPlaque}
       onClick={() => openPage({ name: "how-to-win" })}
     >
-      <span className={styles.plaqueTitle}>How to Win</span>
-      {routes.map(({ name, picture }) => (
-        <span key={name} className={styles.plaqueRoute}>
-          <GamePicture image={picture} className={styles.plaqueIcon} />
-          <span className={styles.plaqueRouteName}>{name}</span>
-        </span>
-      ))}
+      <span className={styles.plaqueWords}>How to Win</span>
     </button>
   );
 }

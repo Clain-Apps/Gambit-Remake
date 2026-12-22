@@ -81,13 +81,18 @@ src/
 │           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/
 │           ├── manager-interface/            # The manager options stage
-│           │   ├── manager-interface.tsx     # The office scene: this week's fight on the monitor as home, the desk
-│           │   │                             # and the wall sign, with one dialog over it. office-scene.module.scss
-│           │   │                             # places everything on it
+│           │   ├── manager-interface.tsx     # The office scene, which is home: the status bar, the wall sign, the next
+│           │   │                             # fight on the monitor and the desk, with one dialog over it
+│           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
+│           │   │                             # office.webp; office-scene.module.scss places the room
+│           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, Ready and Give Up
+│           │   ├── next-fight.tsx            # The fighters and your bet; use-betting.ts places, switches and cancels it
+│           │   ├── desk/                     # The six objects on the desk, one file each, placed by desk.module.scss.
+│           │   │                             # phone-subjects.ts sums up the week's activity for the phone
+│           │   ├── paper-pages.tsx           # A list on paper that turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
-│           │   ├── this-weeks-fight.tsx      # The fighters and your bet
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
-│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file,
+│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file, monitor,
 │           │   │                             # clipboard, newspaper, sign, paperwork)
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open

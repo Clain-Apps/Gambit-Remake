@@ -11,6 +11,7 @@ export function guardFighter(gameState: GameState, order: ManagerOrder): void {
   fighter.condition.totalGuardSkill += findPerformingEmployee(gameState, order)?.skill ?? 0;
   recordActivity(gameState, findOrderingManager(gameState, order), {
     kind: "result",
+    subject: `${fighter.name} guarded`,
     message: `${order.performerName} is guarding ${fighter.name} this week.`,
     people: [referToFighter(fighter)],
   });

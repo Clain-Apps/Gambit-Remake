@@ -25,6 +25,7 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     gameState.professionals.push({ id, name, portrait, profession, skill });
     recordActivity(gameState, manager, {
       kind: "result",
+      subject: `${name} left`,
       message: `${profession} ${name}'s contract ended and they have left.`,
     });
   }
@@ -37,6 +38,7 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     fighter.requestedContract = null;
     recordActivity(gameState, manager, {
       kind: "result",
+      subject: `${fighter.name} left`,
       message: `Your fighter ${fighter.name}'s contract ended and they have left.`,
       people: [referToFighter(fighter)],
     });
@@ -49,6 +51,8 @@ function countDownContracts(gameState: GameState, manager: Manager): void {
     if (employee.contract.weeksRemaining > 0) continue;
     recordActivity(gameState, manager, {
       kind: "warning",
+      subject: `${employee.name}: final week`,
+      alert: "contract-ending",
       message: `Next week is the last for ${employee.profession} ${employee.name}.`,
       people: [referToProfessional(employee)],
     });
@@ -60,6 +64,8 @@ function countDownContracts(gameState: GameState, manager: Manager): void {
     fighter.requestedContract = decideFighterTerms(fighter);
     recordActivity(gameState, manager, {
       kind: "warning",
+      subject: `${fighter.name}: final week`,
+      alert: "contract-ending",
       message: `Next week is the last for your fighter ${fighter.name}. Offer a new contract then to keep them.`,
       people: [referToFighter(fighter)],
     });
@@ -73,6 +79,8 @@ function payWages(gameState: GameState, manager: Manager): void {
   manager.money -= wages;
   recordActivity(gameState, manager, {
     kind: "money",
+    subject: "Wages",
+    moneyChange: -wages,
     message: `Paid $${wages} in wages: ${people.map(({ name, contract }) => `${name} $${contract?.weeklyPay}`).join(", ")}. You have $${manager.money}.`,
   });
 }

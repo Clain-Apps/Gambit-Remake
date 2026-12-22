@@ -15,16 +15,20 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
 
-  function report(message: string): void {
+  function report(subject: string, message: string): void {
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
+      subject,
       message,
       people: [referToFighter(fighter)],
     });
   }
 
   if (fighter.condition.isInjured) {
-    report(`${fighter.name} was already injured when ${performerName} got there.`);
+    report(
+      `${fighter.name} already hurt`,
+      `${fighter.name} was already injured when ${performerName} got there.`,
+    );
     return;
   }
 
@@ -34,11 +38,17 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
   switch (attemptAttack(fighter, skill, baseChance)) {
     case "success":
       fighter.condition.isInjured = true;
-      report(`${performerName} assaulted ${fighter.name}, who goes into the fight injured.`);
+      report(
+        `${fighter.name} injured`,
+        `${performerName} assaulted ${fighter.name}, who goes into the fight injured.`,
+      );
       publishNews(gameState, `${fighter.name} assaulted!`, `${fighter.name} has been injured.`);
       break;
     case "stopped-by-guards":
-      report(`${performerName} failed to assault ${fighter.name}, who was guarded.`);
+      report(
+        `${fighter.name} was guarded`,
+        `${performerName} failed to assault ${fighter.name}, who was guarded.`,
+      );
       publishNews(
         gameState,
         `${fighter.name} guarded from assailant!`,
@@ -46,6 +56,6 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
       );
       break;
     case "failure":
-      report(`${performerName} failed to assault ${fighter.name}.`);
+      report("Assault failed", `${performerName} failed to assault ${fighter.name}.`);
   }
 }

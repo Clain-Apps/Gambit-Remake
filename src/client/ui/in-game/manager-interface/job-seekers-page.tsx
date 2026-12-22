@@ -4,49 +4,46 @@ import { describeRequest } from "./contract-text";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
+import { PaperPages } from "./paper-pages";
 import { PersonButton } from "./person-button";
+import { readRole, RoleSymbol } from "./role-symbol";
 
 export function JobSeekersPage() {
   const { jobSeekers } = useOffice().gameView.office;
-  const professionals = jobSeekers.filter(({ kind }) => kind === "professional");
-  const fighters = jobSeekers.filter(({ kind }) => kind === "fighter");
 
   return (
     <>
       <PageTitle>Job Seekers</PageTitle>
-      <p>
-        These people are looking for work this week only. Every manager sees them, but offers are
-        private. They answer at the end of the week.
+      <p className={styles.paperIntroduction}>
+        Every manager sees these. Offers are private, and answered when the week ends.
       </p>
-      <h3>Professionals</h3>
-      <JobSeekerList jobSeekers={professionals} />
-      <h3>Fighters</h3>
-      <JobSeekerList jobSeekers={fighters} />
+      {jobSeekers.length === 0 && <p>Nobody this week.</p>}
+      <PaperPages items={jobSeekers} label="Job seekers" rowHeightInRem={6.75}>
+        {(jobSeeker) => <Listing jobSeeker={jobSeeker} />}
+      </PaperPages>
     </>
   );
 }
 
-function JobSeekerList({ jobSeekers }: { jobSeekers: JobSeeker[] }) {
-  if (jobSeekers.length === 0) return <p>Nobody this week.</p>;
+function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
+  const { kind, id, name, portrait, requestedContract } = jobSeeker;
+  const role = readRole(jobSeeker);
+
   return (
-    <ul className={`${styles.plainList} ${styles.jobSeekerList}`}>
-      {jobSeekers.map((jobSeeker) => (
-        <li key={jobSeeker.id}>
-          <Portrait
-            portrait={jobSeeker.portrait}
-            name={jobSeeker.name}
-            className={styles.jobSeekerPhoto}
-          />
-          <p>
-            <PersonButton kind={jobSeeker.kind} id={jobSeeker.id} name={jobSeeker.name} />{" "}
-            {jobSeeker.kind === "professional" &&
-              `${jobSeeker.profession}, skill ${jobSeeker.skill}, `}
-            {describeRequest(jobSeeker.requestedContract)}.
-          </p>
-          <OfferButton candidateId={jobSeeker.id} />
-        </li>
-      ))}
-    </ul>
+    <div className={styles.jobSeeker}>
+      <Portrait portrait={portrait} name={name} className={styles.jobSeekerPhoto} />
+      <div>
+        <div className={styles.jobSeekerHeading}>
+          <PersonButton kind={kind} id={id} name={name} />
+          <OfferButton candidateId={id} />
+        </div>
+        <p>
+          <RoleSymbol role={role} className={styles.roleSymbol} /> {role}
+          {jobSeeker.kind === "professional" && `, skill ${jobSeeker.skill}`},{" "}
+          {describeRequest(requestedContract)}.
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -57,7 +54,7 @@ export function OfferButton({ candidateId }: { candidateId: string }) {
     ({ abilityName, targetId }) => abilityName === "offer-contract" && targetId === candidateId,
   );
   if (offer !== undefined) {
-    return <strong>Your offer of ${offer.weeklyPay} a week is waiting for an answer.</strong>;
+    return <strong>Offered ${offer.weeklyPay} a week</strong>;
   }
   return (
     <button

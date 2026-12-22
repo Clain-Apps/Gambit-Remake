@@ -12,6 +12,7 @@ export function promoteFighter(gameState: GameState, order: ManagerOrder): void 
   fighter.publicity += gain;
   recordActivity(gameState, findOrderingManager(gameState, order), {
     kind: "result",
+    subject: `${fighter.name} promoted`,
     message: `${fighter.name}'s publicity went up by ${gain}.`,
     people: [referToFighter(fighter)],
   });

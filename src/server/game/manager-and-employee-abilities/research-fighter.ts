@@ -21,6 +21,7 @@ export function researchFighter(gameState: GameState, order: ManagerOrder): void
   const learnedNames = learnFighterFacts(gameState, manager, fighter, countLearnedFacts(employee));
   recordActivity(gameState, manager, {
     kind: "result",
+    subject: `Learned: ${fighter.name}`,
     message: `Learned about ${fighter.name}: ${learnedNames.map((name) => fighterFactLabels[name].toLowerCase()).join(", ")}.`,
     people: [referToFighter(fighter)],
   });

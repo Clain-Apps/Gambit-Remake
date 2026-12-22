@@ -36,6 +36,7 @@ export function investigateManager(gameState: GameState, order: ManagerOrder): v
 
   recordActivity(gameState, manager, {
     kind: "result",
+    subject: `Learned: ${rival.name}`,
     message: `${order.performerName} found out about ${rival.name}: ${learnedNames.map((name) => rivalFactLabels[name].toLowerCase()).join(", ")}.`,
     people: [referToManager(rival)],
   });

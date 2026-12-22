@@ -18,6 +18,8 @@ export function borrowMoney(gameState: GameState, manager: Manager, amount: numb
         };
   recordActivity(gameState, manager, {
     kind: "money",
+    subject: "Loan taken",
+    moneyChange: amount,
     message: `Borrowed $${amount} from the loan shark. You now owe $${manager.loan.debt}.`,
   });
   return null;
@@ -35,6 +37,8 @@ export function repayLoan(gameState: GameState, manager: Manager, amount: number
   };
   recordActivity(gameState, manager, {
     kind: "money",
+    subject: "Loan repaid",
+    moneyChange: -amount,
     message: `Paid the loan shark $${amount}. You now owe $${manager.loan.debt}.`,
   });
   return null;

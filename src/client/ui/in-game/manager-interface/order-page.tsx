@@ -93,7 +93,7 @@ export function OrderPage({
     setIsSending(false);
     if (answer.isAccepted) {
       goBack(
-        `Accepted: ${confirmText}. ${ability.timing === "immediately" ? "The result is in your activity." : `${timingDescriptions[ability.timing]}.`}`,
+        `Accepted: ${confirmText}. ${ability.timing === "immediately" ? "The result is on your phone." : `${timingDescriptions[ability.timing]}.`}`,
       );
     } else {
       setRefusal(answer.reason);

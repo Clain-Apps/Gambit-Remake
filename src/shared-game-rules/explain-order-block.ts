@@ -12,7 +12,7 @@ import {
 } from "./find-people";
 
 // Where a blocked manager can do something about it.
-export type Remedy = "job-seekers" | "loan-shark" | "my-team";
+export type Remedy = "job-seekers" | "loan-shark" | "staff";
 
 export type Block = { reason: string; remedy?: Remedy };
 
@@ -80,7 +80,7 @@ export function explainAbilityBlock(
   if (abilityName === "prosecute-manager" && office.evidence.length === 0) {
     return {
       reason: "You have no evidence. A Private Agent's surveillance can gather it.",
-      remedy: "my-team",
+      remedy: "staff",
     };
   }
 

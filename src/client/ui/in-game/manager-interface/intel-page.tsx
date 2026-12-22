@@ -1,12 +1,24 @@
 import { useState } from "react";
+import type { FighterRecord } from "@/shared-types/game/fighter";
+import { describeContract } from "./contract-text";
+import { FinalWeekStamp } from "./final-week-stamp";
+import { OfferButton } from "./job-seekers-page";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
+import type { IntelSection } from "./office-page";
 import { PageBanner } from "./page-banner";
 import { PersonButton } from "./person-button";
 import { bannerPictures } from "./pictures/office-pictures";
 
-export function IntelPage() {
-  const { weekNumber, weekFighters, office } = useOffice().gameView;
+const sections: { name: IntelSection; label: string }[] = [
+  { name: "fighters", label: "Fighters" },
+  { name: "managers", label: "Managers" },
+];
+
+// The binder, open at one of its two tabs.
+export function IntelPage({ initialSection }: { initialSection: IntelSection }) {
+  const { weekNumber, office } = useOffice().gameView;
+  const [section, setSection] = useState(initialSection);
   const [nameFilter, setNameFilter] = useState("");
 
   function matchesFilter({ name }: { name: string }): boolean {
@@ -16,7 +28,20 @@ export function IntelPage() {
   return (
     <>
       <PageBanner image={bannerPictures.surveillance} title="Intel" />
-      <p>What you know about others. Nobody else can see this. It is week {weekNumber}.</p>
+      <div className={styles.sectionTabs} role="group" aria-label="Intel sections">
+        {sections.map(({ name, label }) => (
+          <button
+            key={name}
+            type="button"
+            className={styles.sectionTab}
+            aria-pressed={name === section}
+            onClick={() => setSection(name)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p>What you know. Nobody else can see this. It is week {weekNumber}.</p>
       <label>
         Find by name
         <input
@@ -26,26 +51,53 @@ export function IntelPage() {
         />
       </label>
 
-      <h3>Fighters</h3>
-      <ul className={styles.plainList}>
-        {office.fighters
-          .filter(matchesFilter)
-          .map(({ id, name, portrait, isYours, isDead, facts }) => (
+      {section === "fighters" ? (
+        <FighterLists fighters={office.fighters.filter(matchesFilter)} />
+      ) : (
+        <ul className={styles.plainList}>
+          {office.rivals.filter(matchesFilter).map(({ id, name, portrait, hasGivenUp, facts }) => (
             <li key={id}>
-              <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
-              {isYours ? "Your fighter. " : `${Object.keys(facts).length} of 8 facts learned. `}
-              {isDead && "Dead. "}
-              {weekFighters.some((fighter) => fighter.id === id) && "Fights this week."}
+              <PersonButton kind="manager" id={id} name={name} portrait={portrait} />{" "}
+              {Object.keys(facts).length} of 6 facts learned.{hasGivenUp && " Has given up."}
             </li>
           ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function FighterLists({ fighters }: { fighters: FighterRecord[] }) {
+  const { weekFighters } = useOffice().gameView;
+  const yourFighters = fighters.filter(({ isYours }) => isYours);
+  const otherFighters = fighters.filter(({ isYours }) => !isYours);
+
+  function describeFight(fighterId: string): string {
+    return weekFighters.some(({ id }) => id === fighterId) ? " Fights this week." : "";
+  }
+
+  return (
+    <>
+      <h3>Your fighters</h3>
+      {yourFighters.length === 0 && <p>None under contract.</p>}
+      <ul className={styles.plainList}>
+        {yourFighters.map(({ id, name, portrait, contract, requestedContract }) => (
+          <li key={id}>
+            <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
+            {contract && `${describeContract(contract)}.`}
+            {describeFight(id)} <FinalWeekStamp contract={contract} />{" "}
+            {requestedContract !== null && <OfferButton candidateId={id} />}
+          </li>
+        ))}
       </ul>
 
-      <h3>Managers</h3>
+      <h3>Other fighters</h3>
       <ul className={styles.plainList}>
-        {office.rivals.filter(matchesFilter).map(({ id, name, portrait, hasGivenUp, facts }) => (
+        {otherFighters.map(({ id, name, portrait, isDead, facts }) => (
           <li key={id}>
-            <PersonButton kind="manager" id={id} name={name} portrait={portrait} />{" "}
-            {Object.keys(facts).length} of 6 facts learned.{hasGivenUp && " Has given up."}
+            <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
+            {Object.keys(facts).length} of 8 facts learned.{isDead && " Dead."}
+            {describeFight(id)}
           </li>
         ))}
       </ul>

@@ -20,6 +20,7 @@ export function dopeFighter(gameState: GameState, order: ManagerOrder): void {
   if (isOverdose) {
     recordActivity(gameState, manager, {
       kind: "result",
+      subject: `${fighter.name} overdosed`,
       message: `${fighter.name} died of an overdose after you doped them.`,
       people: [referToFighter(fighter)],
     });
@@ -32,6 +33,7 @@ export function dopeFighter(gameState: GameState, order: ManagerOrder): void {
   fighter.aggression += 1;
   recordActivity(gameState, manager, {
     kind: "result",
+    subject: `${fighter.name} doped`,
     message: `${fighter.name} is doped for this week's fight, and is more aggressive for good.`,
     people: [referToFighter(fighter)],
   });

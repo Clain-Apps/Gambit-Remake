@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import styles from "./manager-interface.module.scss";
+import { MoneyChange } from "./money-change";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
-import { PhoneTabs } from "./phone-tabs";
 
 // How close to the end still counts as reading the latest entry.
 const endTolerancePixels = 24;
 
-export function ActivityPage() {
+// Everything that ever came in on the phone, oldest first.
+export function PhoneHistoryPage() {
   const { activity } = useOffice().gameView.office;
   const listReference = useRef<HTMLOListElement>(null);
   const isReadingLatest = useRef(true);
@@ -42,18 +43,14 @@ export function ActivityPage() {
 
   return (
     <>
-      <PhoneTabs currentRoute="activity" />
-      <PageTitle>Activity</PageTitle>
-      <p className={styles.quietLine}>
-        Everything that happened to you, oldest first. Only you can see this.
-      </p>
+      <PageTitle isHidden>Phone</PageTitle>
       {activity.length === 0 && <p>Nothing has happened yet.</p>}
       <ol
         ref={listReference}
         className={styles.activityList}
         onScroll={handleScroll}
         tabIndex={0}
-        aria-label="Activity"
+        aria-label="Everything that happened to you, oldest first"
       >
         {activity.map((entry, index) => (
           <ActivityLine
@@ -64,7 +61,7 @@ export function ActivityPage() {
         ))}
       </ol>
       <button type="button" className={styles.jumpToLatest} onClick={jumpToLatest}>
-        {hasUnseenEntries ? "Jump to latest (new activity) ↓" : "Jump to latest ↓"}
+        {hasUnseenEntries ? "Jump to latest (new) ↓" : "Jump to latest ↓"}
       </button>
     </>
   );
@@ -77,14 +74,30 @@ function ActivityLine({
   entry: ActivityEntry;
   isFirstOfWeek?: boolean;
 }) {
+  const { openPage } = useOffice();
+  const { subject, moneyChange, message, people, alert } = entry;
+
   return (
     <li className={styles.activityLine} data-kind={entry.kind}>
       {isFirstOfWeek && <strong className={styles.weekDivider}>Week {entry.weekNumber}</strong>}
       <span className={styles.activityText}>
-        {entry.message}
-        {entry.people.length > 0 && (
+        <strong className={styles.activitySubject}>
+          {subject}
+          {moneyChange !== undefined && <MoneyChange amount={moneyChange} />}
+        </strong>
+        {message}
+        {alert === "lender-threat" && (
+          <button
+            type="button"
+            className={styles.personButton}
+            onClick={() => openPage({ name: "loan-shark" })}
+          >
+            Loan Shark
+          </button>
+        )}
+        {people.length > 0 && (
           <span className={styles.peopleButtons}>
-            {entry.people.map((person) => (
+            {people.map((person) => (
               <PersonButton key={person.id} {...person} />
             ))}
           </span>

@@ -22,6 +22,7 @@ export function doSurveillance(gameState: GameState, order: ManagerOrder): void 
   };
   recordActivity(gameState, findOrderingManager(gameState, order), {
     kind: "result",
+    subject: `Watching ${order.targetName}`,
     message: `${order.performerName} is watching ${order.targetName} this week. Any evidence will be reported here.`,
   });
 }
@@ -63,6 +64,7 @@ function collectEvidence(
   watchingManager.evidence.push(evidence);
   recordActivity(gameState, watchingManager, {
     kind: "result",
+    subject: `Evidence: ${accused.name}`,
     message: `${watcher.agentName} caught a crime. ${evidence.description} This is now in your evidence file.`,
     people: [referToManager(accused)],
   });

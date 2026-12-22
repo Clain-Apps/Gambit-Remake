@@ -16,9 +16,10 @@ export function murderFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
 
-  function report(message: string): void {
+  function report(subject: string, message: string): void {
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
+      subject,
       message,
       people: [referToFighter(fighter)],
     });
@@ -29,12 +30,15 @@ export function murderFighter(gameState: GameState, order: ManagerOrder): void {
 
   switch (attemptAttack(fighter, skill, baseChance)) {
     case "success":
-      report(`${performerName} murdered ${fighter.name}.`);
+      report(`${fighter.name} murdered`, `${performerName} murdered ${fighter.name}.`);
       killFighter(gameState, fighter, "was murdered");
       publishNews(gameState, `${fighter.name} found dead!`, `${fighter.name} was murdered.`);
       break;
     case "stopped-by-guards":
-      report(`${performerName} failed to murder ${fighter.name}, who was guarded.`);
+      report(
+        `${fighter.name} was guarded`,
+        `${performerName} failed to murder ${fighter.name}, who was guarded.`,
+      );
       publishNews(
         gameState,
         `${fighter.name} guarded from assailant!`,
@@ -42,6 +46,6 @@ export function murderFighter(gameState: GameState, order: ManagerOrder): void {
       );
       break;
     case "failure":
-      report(`${performerName} failed to murder ${fighter.name}.`);
+      report("Murder failed", `${performerName} failed to murder ${fighter.name}.`);
   }
 }

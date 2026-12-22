@@ -44,6 +44,7 @@ function finishAttempt(
   const attempt = kind === "wealth" ? "Wealth Victory" : "Sinister Victory";
   recordActivity(gameState, manager, {
     kind: isVictory ? "result" : "warning",
+    subject: isVictory ? "You won the game" : `${attempt} failed`,
     message: isVictory
       ? `Your ${attempt} succeeded. You have won the game.`
       : `Your ${attempt} failed. The money is gone.`,

@@ -69,6 +69,30 @@ describe("home view", () => {
     expect(readText(drawHome(game))).toContain("Evidence (1)");
     expect(readText(drawPage(game, createElement(EvidencePage)))).toContain("Seen in the act.");
   });
+
+  it("offers to cancel only the bet you have", () => {
+    const game = createTestGame();
+    expect(readText(drawHome(game))).not.toContain("Cancel bet");
+    const [, seth] = game.gameState.weekFighters;
+    game.alice.bet = { fighterId: seth.id, size: "medium" };
+    expect(readText(drawHome(game)).match(/Cancel bet/g)).toHaveLength(1);
+  });
+
+  it("lists job seekers by role, without their names", () => {
+    const game = createTestGame();
+    const { jobSeekers } = createPlayerGameView(game.gameState, game.alice.id).office;
+    const classifieds = drawHome(game).match(/aria-label="Classifieds".*?<\/ul>/)?.[0] ?? "";
+    expect(classifieds).toContain('aria-label="Listing 1: ');
+    for (const { name } of jobSeekers) {
+      expect(classifieds).not.toContain(name);
+    }
+  });
+
+  it("shows your staff on the clipboard, with the actions they have left", () => {
+    const game = createTestGame();
+    hireForTest(game.alice, "Jake", "Trainer");
+    expect(drawHome(game)).toContain("Jake, Trainer, 1 action left");
+  });
 });
 
 describe("fighter record", () => {

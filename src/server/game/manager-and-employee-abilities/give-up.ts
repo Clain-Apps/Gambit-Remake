@@ -8,6 +8,7 @@ export function giveUp(gameState: GameState, order: ManagerOrder): void {
   manager.hasGivenUp = true;
   recordActivity(gameState, manager, {
     kind: "warning",
+    subject: "You gave up",
     message: "You have given up. You can keep watching.",
   });
   publishNews(
