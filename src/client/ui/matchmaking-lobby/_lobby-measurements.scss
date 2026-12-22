@@ -1,0 +1,36 @@
+// Shared by the lobby's stylesheets.
+
+// The lobby is drawn for a phone 390 pixels wide, and everything on it grows with the screen.
+// matchmaking-lobby.module.scss sets the unit.
+@function scaled($pixels) {
+  @return calc(#{$pixels} * var(--lobby-unit));
+}
+
+$sideways-phone: "(orientation: landscape) and (max-height: 520px)";
+$wide-screen: "(min-aspect-ratio: 5 / 8) and (min-height: 520.02px)";
+
+@mixin smoked-glass($opacity) {
+  background: rgba(18, 18, 23, $opacity);
+  backdrop-filter: blur(6px);
+}
+
+@mixin thin-scrollbar {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.6);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.6) transparent;
+  }
+}

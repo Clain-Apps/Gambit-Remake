@@ -1,0 +1,109 @@
+@use "./lobby-measurements" as *;
+
+$separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%, transparent);
+
+.gamePanel {
+  @include smoked-glass(0.76);
+
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  width: scaled(240);
+  // A long roster scrolls, and leaves the name and the buttons in view.
+  max-height: max(100%, #{scaled(210)});
+  padding: scaled(12) scaled(17) scaled(17);
+  border: scaled(1.5) solid #f0508f;
+  border-radius: scaled(18);
+  box-shadow:
+    inset 0 0 scaled(34) rgb(255 50 130 / 0.24),
+    0 0 scaled(4) rgb(255 50 130 / 0.5),
+    0 0 scaled(16) rgb(255 34 125 / 0.28);
+  text-align: center;
+
+  // Leaves the top of the next game in view.
+  &:not(:only-child) {
+    max-height: max(74%, #{scaled(210)});
+  }
+}
+
+.gameName {
+  font-size: scaled(23.5);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.rosterHeading {
+  margin: scaled(6) 0 scaled(9);
+  color: rgb(255 255 255 / 0.72);
+  font-size: scaled(14.5);
+  font-weight: 400;
+}
+
+.roster {
+  @include thin-scrollbar;
+
+  flex: 0 1 auto;
+  min-height: scaled(34);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  background: $separator top / 100% 1px no-repeat;
+  font-size: scaled(16.5);
+  font-weight: 500;
+  list-style: none;
+  text-align: left;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: scaled(8);
+    min-height: scaled(32);
+    padding: scaled(4) scaled(8);
+    background: $separator bottom / 100% 1px no-repeat;
+    line-height: 1.25;
+  }
+}
+
+.playerName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hostBadge {
+  flex: none;
+  padding: scaled(2.5) scaled(9);
+  border: scaled(1.25) solid #ff2f7e;
+  border-radius: 999px;
+  color: #ff4a90;
+  font-size: scaled(11.5);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: scaled(13);
+  margin-top: scaled(20);
+
+  button {
+    flex: 0 1 scaled(178);
+    min-width: 0;
+    min-height: scaled(35);
+    padding: 0;
+    font-size: scaled(16.5);
+  }
+
+  .leaveButton {
+    flex-basis: scaled(136);
+    border-color: #f0508f;
+  }
+}

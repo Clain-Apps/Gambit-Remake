@@ -1,0 +1,118 @@
+@use "./lobby-measurements" as *;
+
+.playersAndChat {
+  @include smoked-glass(0.62);
+
+  grid-area: social;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 38fr 62fr;
+  width: 91.5%;
+  margin-inline: auto;
+  padding-block: scaled(15) scaled(13);
+  border: scaled(1.25) solid rgb(255 255 255 / 0.36);
+  border-radius: scaled(18);
+
+  h2 {
+    font-size: scaled(18.5);
+    font-weight: 600;
+  }
+}
+
+.onlinePlayers,
+.globalChat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.onlinePlayers {
+  padding: 0 scaled(10) 0 scaled(19);
+  border-right: 1px solid rgb(255 255 255 / 0.17);
+}
+
+.onlineCount {
+  margin-left: scaled(3);
+  color: #43dd74;
+}
+
+.playerNames,
+.chatMessages {
+  @include thin-scrollbar;
+
+  flex: 1;
+  min-height: 0;
+  margin: scaled(9) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: scaled(16);
+  line-height: 1.3;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.playerNames li {
+  padding: scaled(5) scaled(6) scaled(5) 0;
+}
+
+.globalChat {
+  padding: 0 scaled(11);
+
+  h2 {
+    padding-left: scaled(10);
+  }
+}
+
+.chatMessages {
+  li {
+    padding: scaled(4) scaled(8) scaled(4) scaled(10);
+  }
+}
+
+.senderName {
+  color: #29e6ea;
+  font-weight: 500;
+}
+
+.messageForm {
+  flex: none;
+  display: flex;
+  margin-top: scaled(8);
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: scaled(10);
+  background: rgb(255 255 255 / 0.04);
+
+  &:focus-within {
+    border-color: white;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: scaled(36);
+    padding: 0 0 0 scaled(13);
+    border: 0;
+    // Any smaller, and an iPhone zooms in when it is tapped.
+    font-size: max(16px, #{scaled(15.5)});
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.62);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  button {
+    flex: none;
+    width: 44px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  svg {
+    width: scaled(21);
+  }
+}

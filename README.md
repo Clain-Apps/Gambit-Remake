@@ -36,7 +36,7 @@ Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%2
 | `realtime`         | on       | Socket.IO connections     |
 | `ui`               | off      | Shared interface elements |
 
-`ui` is off because Gambit has its own look: rain and neon outside, nicotine-stained paperwork in the office, sharp corners throughout. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
+`ui` is off because Gambit has its own look: rain and neon outside, nicotine-stained paperwork in the office. The landing page and the office have sharp corners; the lobby has rounded smoked glass and pink neon. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
 

@@ -1,28 +1,23 @@
 import { registerImage } from "@/client/asset-preloading/game-image";
-import alleyEntrance from "./alley-entrance.webp";
-import bouncerAtTheDoor from "./bouncer-at-the-door.webp";
-import neonFist from "./neon-fist.webp";
+import alley from "./alley.webp";
+import bouncer from "./bouncer.webp";
+import gambitLogo from "./gambit-logo.webp";
 
-// Wide screens see the whole alley, with the club entrance on the right. Phones see the bouncer up
-// close, with the lobby below his face.
-export const phoneScreen = "(max-width: 760px)";
-
-export const phoneScenePicture = registerImage({
-  source: bouncerAtTheDoor,
+export const alleyPicture = registerImage({
+  source: alley,
   neededFor: "entrance",
-  sizes: "100vw",
-  onlyWhen: phoneScreen,
+  // The alley is about half as wide as it is tall, and always covers a portrait screen.
+  sizes: "max(100vw, 52vh)",
 });
 
-export const wideScenePicture = registerImage({
-  source: alleyEntrance,
+export const bouncerPicture = registerImage({
+  source: bouncer,
   neededFor: "entrance",
-  sizes: "100vw",
-  onlyWhen: `not all and ${phoneScreen}`,
+  width: 128,
 });
 
-export const neonFistPicture = registerImage({
-  source: neonFist,
+export const gambitLogoPicture = registerImage({
+  source: gambitLogo,
   neededFor: "entrance",
-  width: 54,
+  width: 256,
 });
