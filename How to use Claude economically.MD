@@ -1,6 +1,7 @@
 ## Summary: keep these in mind every session
 
 **Before any task, ask:**
+
 - Is this a small question or change? Use a small model (Haiku) at low effort.
 - Is this a design decision or a hard bug? Use Opus at higher effort, and only then.
 - Is this big work? Plan it first, approve the plan, then build one piece per fresh conversation.
@@ -9,6 +10,7 @@
 - Can I point to a file path instead of pasting it or reading the whole codebase?
 
 **Cost traps to avoid:**
+
 - Long conversations: every message re-reads everything before it.
 - Reading a whole old codebase in one session: its size is re-sent on every later turn. Summarise it once and reuse the summary.
 - Whole-app builds in one session: highest cost and hardest to fix.
@@ -43,26 +45,26 @@ I'm running on Haiku now because you set it. That's fine for small questions, bu
 Model question: Claude Opus 4.6 vs newer
 You're running on Opus 4.6 right now. Here's the picture from the current model lineup:
 
-Model	Price (in/out per MTok)	Key difference
-Opus 5.5 (current default)	$4 / $20	Latest Opus — cheaper than 4.6, more capable, adaptive thinking always on
-Opus 4.6 (this session)	$5 / $25	Older, more expensive, still good but superseded
-Sonnet 5.5	$2 / $10	Very capable at everyday coding, much cheaper
-Haiku 5.5	$0.10 / $0.50	Fast and cheap for simple tasks
+Model Price (in/out per MTok) Key difference
+Opus 5.5 (current default) $4 / $20 Latest Opus — cheaper than 4.6, more capable, adaptive thinking always on
+Opus 4.6 (this session) $5 / $25 Older, more expensive, still good but superseded
+Sonnet 5.5 $2 / $10 Very capable at everyday coding, much cheaper
+Haiku 5.5 $0.10 / $0.50 Fast and cheap for simple tasks
 Short answer: There's no advantage to staying on 4.6 for coding. Opus 5.5 is both cheaper and more capable. If you're using Claude Code, you can toggle with /model or /fast. For API use, claude-opus-5-5 is the recommended default.
 
 As a rough guide, 1,000 lines of code is about 10,000–12,000 tokens.
 
 Relative cost, with a quick Haiku chat = 1
 
-Task	Rough relative cost	Notes
-Chit-chat or a general question	1	Your current baseline
-Count files or lines, list folders	1–2	Very cheap; good way to size a job first
-Explain one small file (under ~200 lines)	3–5	Affordable
-Read one module (~500–1,000 lines) and summarise it	10–30	Noticeable but reasonable
-Read the whole old codebase, say 10k+ lines	50–200+	Expensive. Its size stays in context and is re-sent every turn
-Write one small module, with tests and iteration	50–150	Cost depends on how many fix-and-retry loops happen
-Build a whole app in one session	300+	Highest risk. Context grows huge and gets compressed, and mistakes cost the most to unpick
-Any of the above on Opus at high effort	Multiply by several	Only use it where the judgement matters
+Task Rough relative cost Notes
+Chit-chat or a general question 1 Your current baseline
+Count files or lines, list folders 1–2 Very cheap; good way to size a job first
+Explain one small file (under ~200 lines) 3–5 Affordable
+Read one module (~500–1,000 lines) and summarise it 10–30 Noticeable but reasonable
+Read the whole old codebase, say 10k+ lines 50–200+ Expensive. Its size stays in context and is re-sent every turn
+Write one small module, with tests and iteration 50–150 Cost depends on how many fix-and-retry loops happen
+Build a whole app in one session 300+ Highest risk. Context grows huge and gets compressed, and mistakes cost the most to unpick
+Any of the above on Opus at high effort Multiply by several Only use it where the judgement matters
 These are order-of-magnitude estimates, not exact figures. Use them to compare tasks, not to predict your meter.
 
 Practical rules to stay safe
