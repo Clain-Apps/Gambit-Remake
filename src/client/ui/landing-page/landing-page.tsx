@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from "react";
 import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
+import { readCouldBeGameDisplay } from "./could-be-game-display";
 import { InstallGambit } from "./install-gambit";
 import styles from "./landing-page.module.scss";
 import { NameForm } from "./name-form";
@@ -24,6 +25,7 @@ export function LandingPage({
   );
   // A browser's offer to install can come late, and must not take the form from somebody using it.
   const [hasStartedTyping, setHasStartedTyping] = useState(false);
+  const [offersGameDisplay] = useState(readCouldBeGameDisplay);
   const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
   const isEntering = progress === "entering";
 
@@ -55,12 +57,16 @@ export function LandingPage({
             )}
           </div>
 
-          <p className={styles.or}>or</p>
+          {offersGameDisplay && (
+            <>
+              <p className={styles.or}>or</p>
 
-          {/* Does nothing yet: game displays are still to be built. */}
-          <button type="button" className={`${styles.displayButton} ${styles.wideButton}`}>
-            This is a game display
-          </button>
+              {/* Does nothing yet: game displays are still to be built. */}
+              <button type="button" className={`${styles.displayButton} ${styles.wideButton}`}>
+                This is a game display
+              </button>
+            </>
+          )}
 
           <p role="status" className={styles.problem}>
             {progress === "failed" && "Gambit did not answer. Try again."}

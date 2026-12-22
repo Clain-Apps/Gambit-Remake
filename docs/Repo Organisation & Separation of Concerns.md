@@ -14,7 +14,7 @@
 
 The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
 
-The landing page's “This is a game display” button does nothing yet.
+The landing page's “This is a game display” button does nothing yet. Phones do not show it; `landing-page/could-be-game-display.ts` decides.
 
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
