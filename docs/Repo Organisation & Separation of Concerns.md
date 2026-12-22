@@ -89,13 +89,13 @@ src/
 │           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
 │           │   │                             # office.webp; office-scene.module.scss places the room
 │           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, Ready and Give Up
-│           │   ├── next-fight.tsx            # The fighters and your bet; use-betting.ts places, switches and cancels it
+│           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The six objects on the desk, one file each, placed by desk.module.scss.
 │           │   │                             # phone-subjects.ts sums up the week's activity for the phone
 │           │   ├── paper-pages.tsx           # A list on paper that turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
-│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file, monitor,
+│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file,
 │           │   │                             # clipboard, newspaper, sign, paperwork)
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open

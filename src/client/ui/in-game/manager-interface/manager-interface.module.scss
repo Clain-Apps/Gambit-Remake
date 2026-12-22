@@ -85,6 +85,15 @@ $paper-focus: #1d4ed8;
   }
 }
 
+// Taller than its line, without pushing the lines apart.
+.jobSeekerPicture {
+  display: inline-block;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: -0.7rem 0.1rem 0 0;
+  vertical-align: -0.3rem;
+}
+
 .jobSeekerHeading {
   display: flex;
   align-items: center;
@@ -872,24 +881,6 @@ button.personButton {
   --room-above: 1.25rem;
   --room-below: 1.25rem;
   --room-beside: 1.6rem;
-}
-
-// ---------------------------------------------------------------- Monitor (the next fight, enlarged)
-
-.sheetStage[data-look="monitor"] {
-  --page-background: #0b1216;
-  --page-ink: var(--gambit-moonlight);
-  --page-rule: #24424a;
-  --accent: #6fc8ff;
-  --on-accent: #06140d;
-  --focus-colour: var(--gambit-neon-pink-soft);
-  --title-font: italic 700 1.5rem/1.1 var(--font-body);
-  --art-ratio: 1;
-  --maximum-stretch: 3;
-
-  .dialogPage {
-    color: var(--page-ink);
-  }
 }
 
 // ---------------------------------------------------------------- Phone (everything that came in)

@@ -6,7 +6,6 @@ import { JobSeekersPage } from "./job-seekers-page";
 import { LoanSharkPage } from "./loan-shark-page";
 import styles from "./manager-interface.module.scss";
 import { MyActionsPage } from "./my-actions-page";
-import { NextFightPage } from "./next-fight-page";
 import { useOffice } from "./office-context";
 import type { OfficePage } from "./office-page";
 import { OfficeSheet } from "./office-sheet";
@@ -75,8 +74,6 @@ export function OfficeDialog({
 
 function PageContent({ page }: { page: OfficePage }) {
   switch (page.name) {
-    case "next-fight":
-      return <NextFightPage />;
     case "schedule":
       return <SchedulePage />;
     case "my-actions":

@@ -1,142 +1,171 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { betSizeLabels, betSizes, calculateStake } from "@/shared-game-rules/betting-rules";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
-import type { Bet } from "@/shared-types/game/manager-command";
+import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
-import { useBetting } from "./use-betting";
+import { isSameBet, useBetting, type Betting } from "./use-betting";
 
-// The page on the office monitor: who fights next, and your one bet. A name or a face opens that
-// fighter. A size places the bet, or moves it, in one press.
-export function NextFight({ isEnlarged = false }: { isEnlarged?: boolean }) {
+const rowsInSight = 4;
+
+// The website on the office monitor: who fights next, and your one bet. A name or a face opens that
+// fighter. A size places the bet or moves it in one press, and pressing your bet again cancels it.
+export function NextFight() {
   const { gameView, openPage } = useOffice();
-  const { weekFighters } = gameView;
-  const { pendingBet, statusText, refusal, placeBet, cancelBet } = useBetting();
-  const cardListReference = useRef<HTMLUListElement>(null);
-
-  // A bet further down a long list is in sight when the office comes back.
-  useEffect(() => {
-    const list = cardListReference.current;
-    const backedCard = list?.querySelector<HTMLElement>("[data-backed]");
-    if (!list || !backedCard) return;
-    const isBelow = backedCard.offsetTop + backedCard.offsetHeight > list.clientHeight;
-    if (isBelow) list.scrollTop = backedCard.offsetTop;
-  }, []);
+  const { weekFighters, office } = gameView;
+  const betting = useBetting();
+  const layout = chooseLayout(weekFighters.length);
 
   return (
-    <section
-      className={styles.nextFight}
-      data-enlarged={isEnlarged || undefined}
-      aria-label="Next fight"
-    >
+    <section className={styles.nextFight} data-layout={layout} aria-label="Next fight">
       <header className={styles.siteHeader}>
-        <p role="status" className={styles.siteTitle}>
-          {statusText || (!isEnlarged && "Next Fight Fighters")}
-        </p>
-        {!isEnlarged && (
-          <button
-            type="button"
-            className={styles.siteLink}
-            onClick={() => openPage({ name: "next-fight" })}
-          >
-            Enlarge
-          </button>
-        )}
+        <h2 className={styles.siteTitle}>Next Fight Fighters</h2>
         <button
           type="button"
-          className={styles.siteLink}
+          className={styles.scheduleLink}
           onClick={() => openPage({ name: "schedule" })}
         >
           Schedule ›
         </button>
       </header>
 
-      <ul
-        ref={cardListReference}
-        className={styles.fighterCards}
-        data-few-fighters={weekFighters.length <= 2 || undefined}
-        data-more-to-scroll={weekFighters.length > 3 || undefined}
-      >
-        {weekFighters.map((fighter) => (
-          <FighterCard
-            key={fighter.id}
-            fighter={fighter}
-            pendingBet={pendingBet}
-            onPlaceBet={placeBet}
-            onCancelBet={cancelBet}
-          />
+      <p className={styles.stakeKey}>
+        {betSizes.map((size) => (
+          <span key={size}>
+            {betSizeLabels[size]} ~${calculateStake(office.money, size)}
+          </span>
         ))}
-      </ul>
+      </p>
 
-      {refusal !== "" && (
+      {layout === "list" ? (
+        <ScrollingFighters fighters={weekFighters} betting={betting} />
+      ) : (
+        <ul className={styles.fighters}>
+          {weekFighters.map((fighter) => (
+            <FighterToBackOrInspect key={fighter.id} fighter={fighter} betting={betting} />
+          ))}
+        </ul>
+      )}
+
+      <p role="status" className="visually-hidden">
+        {betting.statusText}
+      </p>
+      {betting.refusal !== "" && (
         <p role="alert" className={styles.refusal}>
-          {refusal}
+          {betting.refusal}
         </p>
       )}
     </section>
   );
 }
 
-function FighterCard({
+function chooseLayout(fighterCount: number): "cards" | "grid" | "list" {
+  if (fighterCount <= 3) return "cards";
+  return fighterCount === 4 ? "grid" : "list";
+}
+
+// Phones hide their own scrollbars, so this one is drawn, and the range says how many there are.
+function ScrollingFighters({
+  fighters,
+  betting,
+}: {
+  fighters: FighterIdentity[];
+  betting: Betting;
+}) {
+  const listReference = useRef<HTMLUListElement>(null);
+  const [rowsScrolledPast, setRowsScrolledPast] = useState(0);
+  const firstInSight = Math.round(rowsScrolledPast) + 1;
+  const lastInSight = Math.min(firstInSight + rowsInSight - 1, fighters.length);
+
+  // A bet further down is in sight when the office comes back.
+  useEffect(() => {
+    const list = listReference.current;
+    const backedRow = list?.querySelector<HTMLElement>("[data-backed]");
+    if (!list || !backedRow) return;
+    const isBelow = backedRow.offsetTop + backedRow.offsetHeight > list.clientHeight;
+    if (isBelow) list.scrollTop = backedRow.offsetTop;
+  }, []);
+
+  return (
+    <>
+      <p className={styles.range}>
+        {firstInSight}–{lastInSight} of {fighters.length}
+      </p>
+      <ul
+        ref={listReference}
+        className={styles.fighters}
+        onScroll={({ currentTarget: { scrollTop, scrollHeight } }) =>
+          setRowsScrolledPast((scrollTop / scrollHeight) * fighters.length)
+        }
+      >
+        {fighters.map((fighter) => (
+          <FighterToBackOrInspect key={fighter.id} fighter={fighter} betting={betting} />
+        ))}
+      </ul>
+      <div className={styles.scrollTrack} aria-hidden="true">
+        <div
+          className={styles.scrollThumb}
+          style={{
+            top: `${(rowsScrolledPast / fighters.length) * 100}%`,
+            height: `${(rowsInSight / fighters.length) * 100}%`,
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
+function FighterToBackOrInspect({
   fighter: { id, name, portrait },
-  pendingBet,
-  onPlaceBet,
-  onCancelBet,
+  betting,
 }: {
   fighter: FighterIdentity;
-  pendingBet: Bet | null;
-  onPlaceBet(bet: Bet): void;
-  onCancelBet(): void;
+  betting: Betting;
 }) {
   const { gameView, openPage } = useOffice();
   const { bet, money, hasGivenUp } = gameView.office;
-  const isBacked = bet?.fighterId === id;
 
   return (
-    <li className={styles.fighterCard} data-backed={isBacked || undefined}>
+    <li className={styles.fighter} data-backed={bet?.fighterId === id || undefined}>
       <button
         type="button"
-        className={styles.fighter}
+        className={styles.fighterRecord}
         onClick={() => openPage({ name: "fighter", fighterId: id })}
       >
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
       </button>
 
-      <div className={styles.betStrip}>
-        {isBacked && !hasGivenUp ? (
-          <button
-            type="button"
-            className={styles.cancelBet}
-            aria-label={`Cancel bet on ${name}`}
-            onClick={onCancelBet}
-          >
-            Cancel bet
-          </button>
-        ) : (
-          <span className={styles.placeBet}>Place Bet</span>
-        )}
+      <div className={styles.betSizes}>
         {betSizes.map((size) => {
-          const stake = calculateStake(money, size);
-          const label = betSizeLabels[size];
+          const thisBet: Bet = { fighterId: id, size };
           return (
             <button
               key={size}
               type="button"
               className={styles.betSize}
-              aria-pressed={isBacked && bet.size === size}
-              data-pending={(pendingBet?.fighterId === id && pendingBet.size === size) || undefined}
+              aria-pressed={isSameBet(bet, thisBet)}
+              data-pending={isSameBet(betting.changingBet, thisBet) || undefined}
               disabled={hasGivenUp}
-              aria-label={`${label} bet on ${name}, about $${stake}`}
-              onClick={() => onPlaceBet({ fighterId: id, size })}
+              aria-label={`${describePress(bet, thisBet)} on ${name}, about $${calculateStake(money, size)}`}
+              onClick={() => betting.pressBet(thisBet)}
             >
-              <span className={styles.sizeName}>{label}</span>
-              <span className={styles.stake}>~${stake}</span>
+              {betSizeLabels[size][0]}
             </button>
           );
         })}
       </div>
     </li>
   );
+}
+
+function describePress(acceptedBet: Bet | null, pressedBet: Bet): string {
+  const betName = `${nameSize(pressedBet.size)} bet`;
+  if (acceptedBet === null) return `Place ${betName}`;
+  return isSameBet(acceptedBet, pressedBet) ? `Cancel ${betName}` : `Change to ${betName}`;
+}
+
+function nameSize(size: BetSize): string {
+  return betSizeLabels[size].toLowerCase();
 }

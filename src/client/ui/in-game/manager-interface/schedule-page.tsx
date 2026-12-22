@@ -1,3 +1,4 @@
+import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageBanner } from "./page-banner";
@@ -18,6 +19,7 @@ export function SchedulePage() {
           </li>
         ))}
       </ul>
+      <HowBetsPay fighterCount={weekFighters.length} />
 
       <h3>Coming weeks</h3>
       <p>
@@ -37,5 +39,26 @@ export function SchedulePage() {
         ))}
       </ul>
     </>
+  );
+}
+
+function HowBetsPay({ fighterCount }: { fighterCount: number }) {
+  return (
+    <details>
+      <summary>How bets pay</summary>
+      <p>
+        Nothing is taken now. When the fight ends, the stake is taken from whatever money you have
+        then. A win pays ${winningsRules.baseAmount} plus {winningsRules.stakeMultiplier} times the
+        stake plus ${winningsRules.amountPerPublicity} per point of the fighters&rsquo; total
+        publicity, all multiplied by {Number(calculateFighterMultiplier(fighterCount).toFixed(2))}{" "}
+        for this week&rsquo;s {fighterCount} fighters. Managing the winner earns at least $
+        {winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you backed and the
+        size on fight day, but never the amount.
+      </p>
+      <p>
+        The fight is still a placeholder that picks a living fighter at random, so nobody is a
+        favourite.
+      </p>
+    </details>
   );
 }

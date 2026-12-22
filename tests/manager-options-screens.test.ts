@@ -59,7 +59,7 @@ describe("home view", () => {
     }
     const markup = drawHome(game);
     expect(markup.match(/ bet on /g)).toHaveLength(fighterCount * 3);
-    expect(markup).toContain('aria-label="Medium bet on Seth, about $225"');
+    expect(markup).toContain('aria-label="Place medium bet on Seth, about $225"');
   });
 
   it("shows the way to evidence only when there is some", () => {
@@ -72,10 +72,13 @@ describe("home view", () => {
 
   it("offers to cancel only the bet you have", () => {
     const game = createTestGame();
-    expect(readText(drawHome(game))).not.toContain("Cancel bet");
+    expect(drawHome(game)).not.toContain('aria-label="Cancel');
     const [, seth] = game.gameState.weekFighters;
     game.alice.bet = { fighterId: seth.id, size: "medium" };
-    expect(readText(drawHome(game)).match(/Cancel bet/g)).toHaveLength(1);
+    const markup = drawHome(game);
+    expect(markup.match(/aria-label="Cancel/g)).toHaveLength(1);
+    expect(markup).toContain('aria-label="Cancel medium bet on Seth, about $225"');
+    expect(markup).toContain('aria-label="Change to large bet on Seth, about $375"');
   });
 
   it("lists job seekers by role, without their names", () => {

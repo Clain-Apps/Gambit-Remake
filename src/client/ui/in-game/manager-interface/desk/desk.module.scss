@@ -126,18 +126,22 @@ $ink: #1c130b;
   grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
   align-items: center;
-  gap: 0 0.25em;
+  gap: 0 0.15em;
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 0 0.2em;
+  padding: 0 0 0 0.1em;
   border: 0;
   font: 700 1em/1.1 var(--font-body);
   text-align: left;
+}
 
-  .roleSymbol {
-    grid-row: span 2;
-  }
+// Stands on the rule below it.
+.listingPicture {
+  grid-row: span 2;
+  align-self: end;
+  width: 2.7em;
+  height: 2.7em;
 }
 
 .listingRole {

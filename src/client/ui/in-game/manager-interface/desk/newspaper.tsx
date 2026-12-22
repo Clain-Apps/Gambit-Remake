@@ -1,7 +1,9 @@
+import { GamePicture } from "@/client/ui/game-picture";
+import { readJobSeekerRole, shortenRoleName } from "../job-seeker-role";
 import { useOffice } from "../office-context";
 import { findPageForPerson } from "../office-page";
+import { jobSeekerPictures } from "../pictures/job-seeker-pictures";
 import { deskPictures } from "../pictures/office-pictures";
-import { readRole, readShortRoleName, RoleSymbol } from "../role-symbol";
 import { usePageTurns } from "../use-page-turns";
 import { DeskObject } from "./desk-object";
 import styles from "./desk.module.scss";
@@ -29,7 +31,7 @@ export function Newspaper() {
     >
       <ul className={styles.classifieds} aria-label="Classifieds">
         {shownItems.map((jobSeeker, index) => {
-          const role = readRole(jobSeeker);
+          const role = readJobSeekerRole(jobSeeker);
           const listingNumber = firstItemIndex + index + 1;
           const { weeklyPay } = jobSeeker.requestedContract;
           return (
@@ -43,8 +45,8 @@ export function Newspaper() {
                   if (page !== undefined) openPage(page);
                 }}
               >
-                <RoleSymbol role={role} className={styles.roleSymbol} />
-                <span className={styles.listingRole}>{readShortRoleName(role)}</span>
+                <GamePicture image={jobSeekerPictures[role]} className={styles.listingPicture} />
+                <span className={styles.listingRole}>{shortenRoleName(role)}</span>
                 <span className={styles.listingTerms}>
                   #{listingNumber} ${weeklyPay}
                 </span>

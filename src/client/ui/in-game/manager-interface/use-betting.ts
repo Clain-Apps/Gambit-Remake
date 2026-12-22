@@ -6,10 +6,24 @@ import { useOffice } from "./office-context";
 
 type BetRequest = { bet: Bet | null; description: string };
 
+export type Betting = {
+  // The size being placed or cancelled, until the server answers.
+  changingBet: Bet | null;
+  statusText: string;
+  refusal: string;
+  pressBet(bet: Bet): void;
+};
+
+export function isSameBet(first: Bet | null, second: Bet | null): boolean {
+  if (first === null || second === null) return false;
+  return first.fighterId === second.fighterId && first.size === second.size;
+}
+
 // Sends bets without ever holding up the next press. The accepted bet is always the one in the game
 // view: what is on its way, or was refused, is only ever described.
-export function useBetting() {
+export function useBetting(): Betting {
   const { gameView, sendDecision } = useOffice();
+  const acceptedBet = gameView.office.bet;
   const [pendingRequest, setPendingRequest] = useState<BetRequest | null>(null);
   const [refusal, setRefusal] = useState("");
   // Known at once, unlike the state, so a second press in the same instant is noticed.
@@ -34,17 +48,26 @@ export function useBetting() {
   }
 
   function cancelBet(): void {
-    const isAlreadyCancelling =
-      latestRequest.current !== null && latestRequest.current.bet === null;
-    if (isAlreadyCancelling) return;
     void send({ kind: "remove-bet" }, { bet: null, description: "Cancelling your bet" });
   }
 
+  // Pressing the accepted bet cancels it, unless a change is on its way: then it means "go back".
+  function pressBet(bet: Bet): void {
+    const request = latestRequest.current;
+    const isAccepted = isSameBet(bet, acceptedBet);
+    if (request === null) {
+      if (isAccepted) cancelBet();
+      else placeBet(bet);
+      return;
+    }
+    const isAlreadyOnItsWay = request.bet === null ? isAccepted : isSameBet(bet, request.bet);
+    if (!isAlreadyOnItsWay) placeBet(bet);
+  }
+
   return {
-    pendingBet: pendingRequest?.bet ?? null,
+    changingBet: pendingRequest === null ? null : (pendingRequest.bet ?? acceptedBet),
     statusText: pendingRequest === null ? "" : `${pendingRequest.description}…`,
     refusal,
-    placeBet,
-    cancelBet,
+    pressBet,
   };
 }

@@ -6,7 +6,6 @@ export type IntelSection = "fighters" | "managers";
 
 // A view that opens over the office.
 export type OfficePage =
-  | { name: "next-fight" }
   | { name: "schedule" }
   | { name: "my-actions" }
   | { name: "phone-history" }

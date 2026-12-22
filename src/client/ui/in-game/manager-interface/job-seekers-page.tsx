@@ -1,12 +1,14 @@
+import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { JobSeeker } from "@/shared-types/game/employee";
 import { describeRequest } from "./contract-text";
+import { readJobSeekerRole } from "./job-seeker-role";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { PaperPages } from "./paper-pages";
 import { PersonButton } from "./person-button";
-import { readRole, RoleSymbol } from "./role-symbol";
+import { jobSeekerPictures } from "./pictures/job-seeker-pictures";
 
 export function JobSeekersPage() {
   const { jobSeekers } = useOffice().gameView.office;
@@ -27,7 +29,7 @@ export function JobSeekersPage() {
 
 function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
   const { kind, id, name, portrait, requestedContract } = jobSeeker;
-  const role = readRole(jobSeeker);
+  const role = readJobSeekerRole(jobSeeker);
 
   return (
     <div className={styles.jobSeeker}>
@@ -38,7 +40,7 @@ function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
           <OfferButton candidateId={id} />
         </div>
         <p>
-          <RoleSymbol role={role} className={styles.roleSymbol} /> {role}
+          <GamePicture image={jobSeekerPictures[role]} className={styles.jobSeekerPicture} /> {role}
           {jobSeeker.kind === "professional" && `, skill ${jobSeeker.skill}`},{" "}
           {describeRequest(requestedContract)}.
         </p>
