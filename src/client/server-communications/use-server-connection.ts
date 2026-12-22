@@ -22,6 +22,8 @@ export type ServerConnection = {
   lobbyState: LobbyState | undefined;
   gameView: PlayerGameView | null;
   sendToServer: SendToServer;
+  // Waits a while for a lost connection, and then answers false.
+  enterLobby(playerName: string): Promise<boolean>;
   sendManagerCommand(command: ManagerCommand): Promise<CommandAnswer>;
   closeGame(): void;
 };
@@ -67,6 +69,15 @@ export function useServerConnection(): ServerConnection {
     socketReference.current?.emit(messageName, ...details);
   }, []);
 
+  async function enterLobby(playerName: string): Promise<boolean> {
+    try {
+      const socket = socketReference.current?.timeout(answerTimeoutMilliseconds);
+      return (await socket?.emitWithAck("enterLobby", playerName)) ?? false;
+    } catch {
+      return false;
+    }
+  }
+
   // Always answers. A command that got no answer can be sent again with the same request id.
   const sendManagerCommand = useCallback(
     async (command: ManagerCommand): Promise<CommandAnswer> => {
@@ -87,5 +98,14 @@ export function useServerConnection(): ServerConnection {
     setGameView(null);
   }
 
-  return { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame };
+  return {
+    isConnected,
+    player,
+    lobbyState,
+    gameView,
+    sendToServer,
+    enterLobby,
+    sendManagerCommand,
+    closeGame,
+  };
 }

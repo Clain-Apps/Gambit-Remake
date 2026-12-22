@@ -1,190 +1,170 @@
 @use "../pre-game-look/pre-game-styles" as *;
 
+// Sizes are the approved design's, in pixels on a phone. A television draws all of it larger.
+@function drawn($pixels) {
+  @return calc(#{$pixels} * var(--setup-unit));
+}
+
 .landingPage {
   @include pre-game-screen;
 }
 
-// Fills the whole screen, even when a keyboard covers part of it.
-.street {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  container-type: size;
-  background: #050708;
-  pointer-events: none;
-}
-
-// The artwork is wider than an upright phone, with the door in the middle of the screen. The space
-// above it is also in street-rain-scene.ts.
-.doorScene {
-  --art-width: 130cqw;
-  --art-left: calc(50cqw - var(--art-width) * 0.605);
-
-  position: absolute;
-  top: 0;
-  left: var(--art-left);
-  width: var(--art-width);
-  height: 100cqh;
-  padding-top: 9cqh;
-  overflow: hidden;
-  // Leaving for the lobby goes in through the slot in the door, where the player was looked over.
-  transform-origin: 61.3% calc(9cqh + var(--art-width) * 0.324);
-
-  [data-leaving-for="lobby"] & {
-    animation: through-the-door-slot var(--leaving-time) cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
-  }
-}
-
-@keyframes through-the-door-slot {
-  to {
-    transform: translateY(20cqh) scale(9);
-  }
-}
-
-.door {
-  width: 100%;
-  height: auto;
-  mask-image: linear-gradient(180deg, transparent, black 5%);
-  // The old lamp over the door.
-  animation: lamp-flickers 7s linear infinite;
-}
-
-// The wet street carries on below the artwork, with the door mirrored in it.
-.reflection {
-  width: 100%;
-  height: auto;
-  // Laps over the end of the floor, so that no edge shows.
-  margin-top: -6px;
-  filter: blur(4px);
-  transform: scaleY(-1);
-  mask-image: linear-gradient(0deg, transparent, black 2%, rgb(0 0 0 / 0.4) 14%, transparent 62%);
-}
-
-@keyframes lamp-flickers {
-  0%,
-  61%,
-  64%,
-  67%,
-  90%,
-  93%,
-  100% {
-    opacity: 1;
-  }
-
-  62%,
-  65% {
-    opacity: 0.45;
-  }
-
-  91% {
-    opacity: 0.65;
-  }
-}
-
-// Covers the part of the scene that is on the screen.
-.rain {
-  position: absolute;
-  top: 0;
-  left: calc(var(--art-left) * -1);
-  width: 100cqw;
-  height: 100cqh;
-}
-
+// Scrolls when a phone's keyboard leaves too little room.
 .interface {
-  @include pre-game-interface;
+  --setup-unit: 1px;
+  --setup-left: 20px;
+  --setup-top: 40px;
+  --setup-width: 224px;
 
-  grid-template: "header" auto "way-in" minmax(0, 1fr) / 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(var(--setup-top), env(safe-area-inset-top) + 8px) 0
+    max(16px, env(safe-area-inset-bottom)) max(var(--setup-left), env(safe-area-inset-left) + 12px);
+  scrollbar-width: none;
 
   [data-leaving-for] & {
     opacity: 0;
     transition: opacity calc(var(--leaving-time) * 0.35);
   }
-}
 
-.header {
-  @include pre-game-header;
+  // Grows evenly from the phone's design to the desktop's, and beyond it only on larger screens.
+  @media #{$wide-screen} {
+    --setup-unit: max(1px, min(100cqw / 1080, 100cqh / 760));
+    --setup-left: 8cqw;
+    --setup-top: 25cqh;
+    --phone-to-desktop-width: min(224px + (100cqw - 390px) * 0.161, 335px);
+    --setup-width: calc(var(--phone-to-desktop-width) + 335 * (var(--setup-unit) - 1px));
+  }
 
-  grid-area: header;
-}
-
-// On the street in front of the door. The room below is where messages go, so nothing moves.
-.wayIn {
-  grid-area: way-in;
-  align-self: end;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  height: max(27cqh, #{scaled(180)});
-}
-
-.nameForm {
-  display: grid;
-  justify-items: center;
-}
-
-.nameBox {
-  @include text-box;
-
-  display: block;
-  width: scaled(250);
-  margin: 0 0 scaled(18);
-  background: rgba(18, 18, 23, 0.7);
-
-  input {
-    width: 100%;
-    min-height: scaled(40);
-    padding: 0 scaled(13);
-    font-weight: 500;
+  @media #{$sideways-phone} {
+    --setup-left: 6cqw;
+    --setup-top: max(12px, (100cqh - 300px) / 2);
+    --setup-width: 260px;
   }
 }
 
-.message {
-  max-width: scaled(270);
-  margin: scaled(20) 0 0;
-  color: rgb(255 255 255 / 0.85);
-  font-size: scaled(14);
-  text-align: center;
-  text-wrap: balance;
+.setup {
+  --logo-width: 92%;
+
+  width: var(--setup-width);
+  font-size: drawn(16);
+
+  button,
+  input {
+    min-height: drawn(46);
+    border-radius: drawn(9);
+    font-size: drawn(16);
+  }
+
+  button {
+    padding: 0 drawn(14);
+    font-weight: 700;
+
+    &[aria-disabled="true"] {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+}
+
+.wayIn {
+  margin-top: drawn(14);
+}
+
+.nameLabel {
+  display: block;
+  margin: 0 0 drawn(8);
+}
+
+.nameRow {
+  display: flex;
+  gap: drawn(9);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 drawn(12);
+    border: 1px solid rgb(255 255 255 / 0.42);
+    background: rgb(16 23 26 / 0.88);
+    font-weight: 500;
+
+    &[aria-invalid="true"] {
+      border-color: var(--gambit-neon-pink-soft);
+    }
+  }
+}
+
+.mainButton {
+  border-color: #eef3f5;
+  background: #eef3f5;
+  color: #101417;
+}
+
+.displayButton {
+  border-color: rgb(255 255 255 / 0.36);
+  background: rgb(16 20 25 / 0.88);
+}
+
+.wideButton {
+  width: 100%;
+}
+
+.setup .displayButton {
+  font-size: drawn(15);
+}
+
+// A fine line on either side of the word.
+.or {
+  display: flex;
+  align-items: center;
+  gap: drawn(12);
+  margin: drawn(17) 0;
+  color: rgb(255 255 255 / 0.72);
+  font-size: drawn(14);
+  line-height: drawn(22);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgb(255 255 255 / 0.3);
+  }
+}
+
+// Takes no room until there is something to say.
+.problem {
+  margin: drawn(8) 0 0;
+  color: rgb(255 255 255 / 0.9);
+  font-size: drawn(14);
   text-shadow: 0 1px 5px black;
+
+  &:empty {
+    margin: 0;
+  }
+
+  &[role="alert"] {
+    color: var(--gambit-neon-pink-soft);
+  }
+}
+
+.installTitle {
+  margin-bottom: drawn(8);
+  font-size: drawn(18);
+}
+
+.installSteps {
+  margin: 0;
+  color: rgb(255 255 255 / 0.85);
+  font-size: drawn(14);
 
   strong {
     color: white;
-  }
-}
-
-// The whole artwork, standing in the middle, fading into the night on either side.
-@media #{$wide-screen} {
-  .doorScene {
-    --art-width: 72cqh;
-
-    mask-image: linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
-  }
-
-  .rain {
-    left: 0;
-    width: 100%;
-  }
-}
-
-// A phone on its side: the door on the left, and the way in on the right.
-@media #{$sideways-phone} {
-  .doorScene {
-    --art-width: 104cqh;
-    --art-left: 6cqw;
-
-    mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
-  }
-
-  .rain {
-    left: 0;
-    width: 100%;
-  }
-
-  .wayIn {
-    align-self: center;
-    justify-self: end;
-    width: 50%;
-    height: auto;
   }
 }

@@ -14,6 +14,8 @@
 
 The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
 
+The landing page's “This is a game display” button does nothing yet.
+
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
 ---
@@ -65,15 +67,16 @@ src/
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
-│       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the neon sign button,
+│       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the flickering lamp,
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
 │       │                                     # …-rain-scene.ts file
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
-│       ├── landing-page/                     # Install Gambit or set your name at the street door; door and sign art here
+│       ├── landing-page/                     # Install Gambit or set your name, outside
+│       │                                     # the open passage into the club; its art and rain scene are here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, and the music, co-located here
-│       │                                     # use-lamp-and-bouncer.ts flickers the lamp and moves the bouncer
+│       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for

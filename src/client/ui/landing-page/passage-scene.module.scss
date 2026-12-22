@@ -1,0 +1,73 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+// Fills the whole screen, even when a keyboard covers part of it.
+.passageScene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  background: #020607;
+  pointer-events: none;
+}
+
+// Always against the right of the screen. The lamp and the foot of the passage are placed as shares
+// of the artwork's width, measured on passage-on.webp.
+.artwork {
+  --lamp-top: calc(var(--art-width) * 385 / 941);
+  --passage-foot: calc(var(--art-width) * 1240 / 941);
+  --art-height: calc(var(--art-width) * 1672 / 941);
+  --art-left: calc(100cqw - var(--art-width));
+
+  // On a phone the lamp hangs below the controls, which end about 300 pixels down. A short phone gets
+  // smaller artwork, so that the foot of the passage still shows.
+  --art-width: min(100cqw, (100cqh - 325px) * 941 / 855);
+  --art-top: max(100cqh - var(--art-height), 305px - var(--lamp-top));
+
+  position: absolute;
+  top: var(--art-top);
+  left: var(--art-left);
+  width: var(--art-width);
+  height: var(--art-height);
+
+  // So short that a keyboard must be open. The artwork stays as large as it was.
+  @media (max-height: 540px) {
+    --art-width: 100cqw;
+  }
+
+  // Beside the controls, with the foot of the passage at the same height on every screen.
+  @media #{$wide-screen}, #{$sideways-phone} {
+    --art-width: min(100cqw, 81.6cqh);
+    --art-top: calc(87cqh - var(--passage-foot));
+  }
+}
+
+// The top and left of the artwork fade into the night. The rain does not, so it is not in here.
+.pictures {
+  position: absolute;
+  inset: 0;
+  mask-image:
+    linear-gradient(180deg, transparent, black 16%), linear-gradient(90deg, transparent, black 24%);
+  mask-composite: intersect;
+}
+
+.passage {
+  width: 100%;
+  height: 100%;
+}
+
+// The lamp gone dark, over the lit passage. How much it shows is set as the lamp flickers.
+.unlitPassage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+// Covers the screen, not just the artwork.
+.rain {
+  position: absolute;
+  top: calc(var(--art-top) * -1);
+  left: calc(var(--art-left) * -1);
+  width: 100cqw;
+  height: 100cqh;
+}

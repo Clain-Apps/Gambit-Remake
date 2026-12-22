@@ -1,6 +1,7 @@
 @use "./pre-game-styles" as *;
 
 .logo {
-  width: scaled(168);
+  // A screen can set its own width.
+  width: var(--logo-width, #{scaled(168)});
   height: auto;
 }

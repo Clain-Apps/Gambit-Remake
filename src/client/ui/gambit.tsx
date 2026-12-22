@@ -11,8 +11,16 @@ import { SceneProgression } from "./scene-progression";
 // The root of the interface. A connected client is always in one of three states: in a game, without
 // a name yet, or in the matchmaking lobby.
 export function Gambit() {
-  const { isConnected, player, lobbyState, gameView, sendToServer, sendManagerCommand, closeGame } =
-    useServerConnection();
+  const {
+    isConnected,
+    player,
+    lobbyState,
+    gameView,
+    sendToServer,
+    enterLobby,
+    sendManagerCommand,
+    closeGame,
+  } = useServerConnection();
   useAssetPreloading();
 
   if (player === undefined) {
@@ -42,10 +50,7 @@ export function Gambit() {
   if (player === null) {
     return (
       <SceneProgression place="street">
-        <LandingPage
-          isConnected={isConnected}
-          onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)}
-        />
+        <LandingPage isConnected={isConnected} onEnterLobby={enterLobby} />
       </SceneProgression>
     );
   }

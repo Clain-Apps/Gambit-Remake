@@ -6,7 +6,7 @@ import styles from "./gambit-logo.module.scss";
 const gambitLogoPicture = registerImage({
   source: gambitLogo,
   neededFor: "entrance",
-  width: 256,
+  width: 448,
 });
 
 export function GambitLogo() {

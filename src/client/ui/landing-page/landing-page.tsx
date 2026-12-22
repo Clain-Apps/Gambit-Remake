@@ -1,27 +1,22 @@
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
-import { GamePicture } from "@/client/ui/game-picture";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
-import { NeonSignButton } from "@/client/ui/pre-game-look/neon-sign-button";
-import { useRain } from "@/client/ui/pre-game-look/rain/use-rain";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
-import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import { InstallGambit } from "./install-gambit";
-import { enterSignPicture, steelDoorPicture } from "./landing-page-pictures";
 import styles from "./landing-page.module.scss";
-import { describeStreetRain } from "./street-rain-scene";
+import { NameForm } from "./name-form";
+import { PassageScene } from "./passage-scene";
 
-// The street door. The player gives a name, and is let in to the lobby. In a browser that can
+// Outside the club. The player gives a name, and is let in to the lobby. In a browser that can
 // install Gambit, they are asked to do that instead.
 export function LandingPage({
   isConnected,
   onEnterLobby,
 }: {
   isConnected: boolean;
-  onEnterLobby(playerName: string): void;
+  onEnterLobby(playerName: string): Promise<boolean>;
 }) {
   const visibleScreenArea = useVisibleScreenArea();
-  const { canvasReference } = useRain(describeStreetRain);
   const wayToPlay = useSyncExternalStore(
     subscribeToWayToPlay,
     readWayToPlay,
@@ -29,57 +24,49 @@ export function LandingPage({
   );
   // A browser's offer to install can come late, and must not take the form from somebody using it.
   const [hasStartedTyping, setHasStartedTyping] = useState(false);
+  const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
+  const isEntering = progress === "entering";
 
-  function submitName(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (!isConnected) return;
-    const name = String(new FormData(event.currentTarget).get("playerName") ?? "").trim();
-    if (name !== "") onEnterLobby(name);
+  // One try at a time. Once let in, this screen is replaced by the lobby.
+  async function tryToEnter(playerName: string): Promise<void> {
+    if (isEntering) return;
+    setProgress("entering");
+    const hasEntered = await onEnterLobby(playerName);
+    setProgress(hasEntered ? "waiting" : "failed");
   }
 
   return (
     <div className={styles.landingPage} style={visibleScreenArea}>
-      <div className={styles.street} aria-hidden="true">
-        <div className={styles.doorScene}>
-          <GamePicture image={steelDoorPicture} className={styles.door} />
-          <GamePicture image={steelDoorPicture} className={styles.reflection} />
-          <canvas ref={canvasReference} className={styles.rain} />
-        </div>
-      </div>
+      <PassageScene />
 
       <div className={styles.interface}>
-        <header className={styles.header}>
+        <div className={styles.setup}>
           <GambitLogo />
-        </header>
 
-        <div className={styles.wayIn}>
-          {wayToPlay === "enter" || hasStartedTyping ? (
-            <form className={styles.nameForm} onSubmit={submitName}>
-              <label className={styles.nameBox}>
-                <span className="visually-hidden">Your name</span>
-                <input
-                  name="playerName"
-                  type="text"
-                  placeholder="Your name"
-                  maxLength={textLengthLimits.playerName}
-                  autoComplete="nickname"
-                  required
-                  onChange={() => setHasStartedTyping(true)}
-                />
-              </label>
-              <NeonSignButton
-                type="submit"
-                sign={enterSignPicture}
-                words="Enter"
-                disabled={!isConnected}
+          <div className={styles.wayIn}>
+            {wayToPlay === "enter" || hasStartedTyping ? (
+              <NameForm
+                isEntering={isEntering}
+                onStartTyping={() => setHasStartedTyping(true)}
+                onEnter={(playerName) => void tryToEnter(playerName)}
               />
-              <p role="status" className={styles.message}>
-                {isConnected ? "" : "Reconnecting…"}
-              </p>
-            </form>
-          ) : (
-            <InstallGambit wayToPlay={wayToPlay} />
-          )}
+            ) : (
+              <InstallGambit wayToPlay={wayToPlay} />
+            )}
+          </div>
+
+          <p className={styles.or}>or</p>
+
+          {/* Does nothing yet: game displays are still to be built. */}
+          <button type="button" className={`${styles.displayButton} ${styles.wideButton}`}>
+            This is a game display
+          </button>
+
+          <p role="status" className={styles.problem}>
+            {progress === "failed" && "Gambit did not answer. Try again."}
+            {progress !== "failed" && !isConnected && "Reconnecting…"}
+            {isEntering && isConnected && "Entering…"}
+          </p>
         </div>
       </div>
     </div>

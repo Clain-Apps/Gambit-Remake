@@ -24,11 +24,12 @@ export function handleLobbyMessages(
     clientSockets.to(clientId).emit("playerUpdated", player);
   }
 
-  function enterLobby(playerName: unknown): void {
+  function enterLobby(playerName: unknown, onAnswer?: unknown): void {
     const name = readText(playerName, textLengthLimits.playerName);
     if (name !== undefined) matchmakingLobby.enter({ id: clientId, name });
     announcePlayer();
     announceLobbyState();
+    if (typeof onAnswer === "function") onAnswer(name !== undefined);
   }
 
   // A returning client already has a name, so they go straight into the lobby.

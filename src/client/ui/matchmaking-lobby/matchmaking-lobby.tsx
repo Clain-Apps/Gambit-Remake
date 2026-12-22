@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
-import { NeonSignButton } from "@/client/ui/pre-game-look/neon-sign-button";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
@@ -9,6 +8,7 @@ import { AlleyScene } from "./alley-scene";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
 import styles from "./matchmaking-lobby.module.scss";
+import { NeonSignButton } from "./neon-sign-button";
 import { PlayersAndChat } from "./players-and-chat";
 import { useLobbyMusic } from "./use-lobby-music";
 

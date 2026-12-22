@@ -1,32 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { decodeImage } from "@/client/asset-preloading/game-image";
+import { createFlickeringLamp } from "@/client/ui/pre-game-look/flickering-lamp";
+import { playNowAndThen, type Sequence } from "@/client/ui/pre-game-look/play-now-and-then";
 import { bouncerPosesPicture } from "./lobby-pictures";
-import { playNowAndThen, type Sequence } from "./play-now-and-then";
-
-// How bright the teal lamp is, from 0 to 1, as its tube fails and catches again.
-const lampFlickers: Sequence[] = [
-  [
-    [0, 0.44],
-    [80, 0.98],
-    [159, 0.06],
-    [283, 0.86],
-    [410, 0.59],
-    [493, 1],
-  ],
-  [
-    [0, 0.18],
-    [126, 0.7],
-    [199, 0.12],
-    [280, 0.96],
-    [470, 0.8],
-    [610, 1],
-  ],
-  [
-    [0, 0.62],
-    [130, 0.31],
-    [230, 1],
-  ],
-];
 
 // Poses in bouncer-poses.webp, counted from the left. He stands in the first.
 const nod: Sequence = [
@@ -76,34 +52,19 @@ export function useLampAndBouncer() {
 }
 
 function createLampAndBouncer() {
-  const lamp = playNowAndThen({
-    sequences: lampFlickers,
-    restingValue: 1,
-    shortestRest: 2400,
-    longestRest: 6000,
-  });
+  const lamp = createFlickeringLamp();
   const bouncer = playNowAndThen({
     sequences: [nod, glance],
     restingValue: 0,
     shortestRest: 4200,
     longestRest: 9300,
   });
-  let shownBrightness = 1;
   let shownPose = 0;
-  let showBrightness: (brightness: number) => void = () => undefined;
   let showPose: (pose: number) => void = () => undefined;
 
-  function show(brightness: number, pose: number): void {
-    if (brightness !== shownBrightness) showBrightness(brightness);
+  function changePose(pose: number): void {
     if (pose !== shownPose) showPose(pose);
-    shownBrightness = brightness;
     shownPose = pose;
-  }
-
-  function showLampOn(unlitAlley: HTMLElement): void {
-    showBrightness = (brightness) => {
-      unlitAlley.style.opacity = String(1 - brightness);
-    };
   }
 
   function showBouncerOn(canvas: HTMLCanvasElement, poses: HTMLImageElement): void {
@@ -112,18 +73,17 @@ function createLampAndBouncer() {
   }
 
   function move(milliseconds: number): number {
-    const brightness = lamp.advance(milliseconds);
-    show(brightness, bouncer.advance(milliseconds));
-    return brightness;
+    changePose(bouncer.advance(milliseconds));
+    return lamp.move(milliseconds);
   }
 
   function rest(): void {
     lamp.rest();
     bouncer.rest();
-    show(1, 0);
+    changePose(0);
   }
 
-  return { move, rest, showLampOn, showBouncerOn };
+  return { move, rest, showLampOn: lamp.showOn, showBouncerOn };
 }
 
 function drawPose(canvas: HTMLCanvasElement, poses: HTMLImageElement, pose: number): void {

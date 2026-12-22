@@ -46,7 +46,7 @@ Gambit is played on a phone, and can be installed as an app with the neon fist a
 | `realtime`         | on       | Socket.IO connections     |
 | `ui`               | off      | Shared interface elements |
 
-`ui` is off because Gambit has its own look: rain and neon outside, paperwork in the office, sharp corners everywhere but the landing page and the lobby. The interface is lit in neon pink and blue, with a little green, taken from the alley behind the lobby; it has no yellow. The landing page and the lobby share one look, kept in `src/client/ui/pre-game-look`: the logo, falling rain, rounded smoked glass, a pink neon sign for the one main button, and blue for the games. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
+`ui` is off because Gambit has its own look: rain and neon outside, paperwork in the office, sharp corners everywhere but the landing page and the lobby. The interface is lit in neon pink and blue, with a little green, taken from the alley behind the lobby; it has no yellow. The landing page and the lobby share one look, kept in `src/client/ui/pre-game-look`: the logo, a flickering lamp, falling rain and rounded smoked glass. The landing page keeps its controls plain, and the lobby has a pink neon sign for its one main button, and blue for the games. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
 

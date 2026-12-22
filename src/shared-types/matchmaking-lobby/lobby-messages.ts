@@ -2,7 +2,8 @@ import type { Player } from "../player";
 import type { LobbyState } from "./lobby-state";
 
 export type MessagesToLobby = {
-  enterLobby: (playerName: string) => void;
+  // Answers whether the player was let in.
+  enterLobby: (playerName: string, onAnswer: (hasEntered: boolean) => void) => void;
   leaveLobby: () => void;
   createGame: () => void;
   joinGame: (gameId: string) => void;
