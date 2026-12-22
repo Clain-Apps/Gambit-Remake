@@ -1,98 +1,124 @@
-import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import type { ReactNode } from "react";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
-import type { FighterFactName } from "@/shared-types/game/fighter";
+import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
+import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
-import { describeContract, describeRequest } from "./contract-text";
-import { FactLine } from "./fact-line";
-import { OfferButton } from "./job-seekers-page";
-import styles from "./manager-interface.module.scss";
+import { ContractRows } from "./contract-rows";
+import { FactLine, FactValue } from "./fact-line";
 import { useOffice } from "./office-context";
+import { OrdersForPerson } from "./orders-for-person";
 import { PageTitle } from "./page-title";
+import { PersonButton } from "./person-button";
+import { PersonCard } from "./person-card";
+import styles from "./person-card.module.scss";
 
-const factNames = Object.keys(fighterFactLabels) as FighterFactName[];
+// Their record of fights and wins stands under the name instead.
+const listedFactNames = [
+  "strength",
+  "fitness",
+  "intelligence",
+  "aggression",
+  "publicity",
+  "managerName",
+] as const satisfies readonly FighterFactName[];
 
-// The one record for a fighter, whether reached from the monitor, Intel or the phone.
+// The one card for a fighter, whether reached from the monitor, the Herald, Intel or the phone.
 export function FighterPage({ fighterId }: { fighterId: string }) {
-  const { weekNumber, weekFighters, pastFights, office } = useOffice().gameView;
+  const { gameView } = useOffice();
+  const { weekFighters, pastFights, office } = gameView;
   const fighter = office.fighters.find(({ id }) => id === fighterId);
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
 
-  const { name, portrait, isYours, isDead, facts, contract, requestedContract } = fighter;
+  const { isYours, isDead, facts, contract, requestedContract } = fighter;
   const isFighting = weekFighters.some(({ id }) => id === fighterId);
   const fightsSeen = pastFights.filter(({ fighters }) =>
     fighters.some(({ id }) => id === fighterId),
   );
-  const ordersThisWeek = office.orders.filter(({ targetId }) => targetId === fighterId);
 
   return (
-    <>
-      <div className={styles.caseFileHeader}>
-        <span className={styles.caseFilePhoto}>
-          <Portrait portrait={portrait} name={name} />
-        </span>
-        <div>
-          <PageTitle>{name}</PageTitle>
-          <p className={styles.caseFileSummary}>
-            {isDead ? "Dead. " : isYours ? "Your fighter. " : "Not your fighter. "}
-            {isFighting && "Fights this week. "}
-            {contract && `${describeContract(contract)}. `}
-            {requestedContract && `${describeRequest(requestedContract)}. `.replace(/^a/, "A")}
-          </p>
-          {requestedContract !== null && <OfferButton candidateId={fighterId} />}
-        </div>
-      </div>
-
-      <h3 className={styles.knowledgeBand}>
-        What you know <span>it is week {weekNumber}</span>
-      </h3>
-      <dl className={styles.factTable}>
-        {factNames.map((factName) => {
-          const fact = facts[factName];
-          return (
-            <FactLine
-              key={factName}
-              label={fighterFactLabels[factName]}
-              observedInWeek={fact?.observedInWeek}
-            >
-              {fact && (fact.value ?? "No manager")}
-            </FactLine>
-          );
-        })}
-      </dl>
-
-      {fightsSeen.length > 0 && (
+    <PersonCard
+      person={fighter}
+      isNameAbove
+      summary={
         <>
+          <span>{isDead ? "Dead" : isYours ? "Your fighter" : "Fighter"}</span>
+          <span className={styles.record}>
+            <GloveSymbol /> Fights{" "}
+            <FactValue fact={facts.numberOfFights}>{facts.numberOfFights?.value}</FactValue>
+          </span>
+          <span className={styles.record}>
+            <TrophySymbol /> Wins{" "}
+            <FactValue fact={facts.numberOfWins}>{facts.numberOfWins?.value}</FactValue>
+          </span>
+          {isFighting && <span>Fights this week</span>}
+        </>
+      }
+      facts={
+        <dl className={styles.factTable}>
+          {listedFactNames.map((factName) => (
+            <FactLine key={factName} label={fighterFactLabels[factName]} fact={facts[factName]}>
+              {factName === "managerName"
+                ? describeManager(gameView, facts)
+                : facts[factName]?.value}
+            </FactLine>
+          ))}
+        </dl>
+      }
+    >
+      <ContractRows
+        personId={fighterId}
+        contract={contract}
+        requestedContract={requestedContract}
+      />
+      {!isDead && <AbilityList names={listAbilitiesForFighter(isYours)} targetId={fighterId} />}
+      <OrdersForPerson
+        orders={office.orders.filter(({ targetId }) => targetId === fighterId)}
+        describeOther={({ performerName }) => ` by ${performerName}`}
+      />
+      {fightsSeen.length > 0 && (
+        <section className={styles.details}>
           <h3>Fights in this match</h3>
-          <ul className={styles.plainList}>
-            {fightsSeen.map((fight) => (
-              <li key={fight.weekNumber}>
-                Week {fight.weekNumber}:{" "}
-                {fight.winner === null ? "draw" : fight.winner.id === fighterId ? "won" : "lost"}
+          <ul className={styles.detailList}>
+            {fightsSeen.map(({ weekNumber, winner }) => (
+              <li key={weekNumber}>
+                Week {weekNumber}:{" "}
+                {winner === null ? "draw" : winner.id === fighterId ? "won" : "lost"}
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
+    </PersonCard>
+  );
+}
 
-      {ordersThisWeek.length > 0 && (
-        <p>
-          Your orders this week:{" "}
-          {ordersThisWeek
-            .map(
-              ({ performerName, abilityName, isResolved }) =>
-                `${abilityName.replaceAll("-", " ")} by ${performerName} (${isResolved ? "done" : "waiting"})`,
-            )
-            .join(", ")}
-          .
-        </p>
-      )}
+// The fact is only a name. It opens a card when it can mean nobody else.
+function describeManager(
+  { players }: PlayerGameView,
+  { managerName }: FighterRecord["facts"],
+): ReactNode {
+  if (managerName === undefined) return null;
+  if (managerName.value === null) return "None";
+  const [manager, ...namesakes] = players.filter(({ name }) => name === managerName.value);
+  if (manager === undefined || namesakes.length > 0) return managerName.value;
+  return <PersonButton kind="manager" id={manager.id} name={manager.name} />;
+}
 
-      {!isDead && (
-        <>
-          <h3 className={styles.actionsBand}>Actions</h3>
-          <AbilityList names={listAbilitiesForFighter(isYours)} targetId={fighterId} />
-        </>
-      )}
-    </>
+function GloveSymbol() {
+  return (
+    <svg className={styles.symbol} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 2h6a6 6 0 0 1 6 6v3a5 5 0 0 1-2 4v2H7v-3.2A6 6 0 0 1 3 8.5C3 6.5 4.4 5.5 6 6.2V4a2 2 0 0 1 2-2ZM7 19h11v3H7z" />
+    </svg>
+  );
+}
+
+function TrophySymbol() {
+  return (
+    <svg className={styles.symbol} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M6 2h12v2h4v3a5 5 0 0 1-4.6 5A6 6 0 0 1 13 14.9V18h4v4H7v-4h4v-3.1A6 6 0 0 1 6.6 12 5 5 0 0 1 2 7V4h4V2Zm0 4H4v1a3 3 0 0 0 2 2.8V6Zm12 0v3.8A3 3 0 0 0 20 7V6h-2Z"
+      />
+    </svg>
   );
 }

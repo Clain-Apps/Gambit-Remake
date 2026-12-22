@@ -95,8 +95,11 @@ src/
 │           │   ├── paper-pages.tsx           # A list on paper that turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
-│           │   ├── office-sheet.tsx          # What the page is printed on, matching what opened it (phone, case file,
+│           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person, or what opened it (phone, case file,
 │           │   │                             # clipboard, newspaper, sign, paperwork)
+│           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
+│           │   │                             # fill it in, however the person was reached
+│           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here

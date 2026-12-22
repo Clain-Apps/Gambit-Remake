@@ -7,8 +7,8 @@ import { LoanSharkPage } from "./loan-shark-page";
 import styles from "./manager-interface.module.scss";
 import { MyActionsPage } from "./my-actions-page";
 import { useOffice } from "./office-context";
-import type { OfficePage } from "./office-page";
-import { OfficeSheet } from "./office-sheet";
+import { readPageTitle, type OfficePage } from "./office-page";
+import { isShownOnCard, OfficeSheet } from "./office-sheet";
 import { OrderPage } from "./order-page";
 import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
@@ -26,9 +26,12 @@ export function OfficeDialog({
   notice: string;
   onBack(): void;
 }) {
-  const { managerOptionsSecondsRemaining, office } = useOffice().gameView;
+  const { gameView } = useOffice();
+  const { managerOptionsSecondsRemaining, office } = gameView;
   const { dialogReference, scrollReference, openPages, closeAll } = officePages;
   const currentPage = openPages.at(-1)?.page;
+  const previousPage = openPages.at(-2)?.page;
+  const isOnCard = currentPage !== undefined && isShownOnCard(currentPage);
 
   return (
     <dialog
@@ -40,22 +43,46 @@ export function OfficeDialog({
         if (!event.currentTarget.open) closeAll();
       }}
     >
-      <div className={styles.dialogHeader}>
-        {openPages.length > 1 ? (
-          <button type="button" className={styles.dialogHeaderButton} onClick={onBack}>
-            ‹ Back
+      {!isOnCard && (
+        <div className={styles.dialogHeader}>
+          {previousPage !== undefined ? (
+            <button type="button" className={styles.dialogHeaderButton} onClick={onBack}>
+              ‹ Back
+            </button>
+          ) : (
+            <span />
+          )}
+          <span className={styles.dialogHeaderInfo}>
+            {managerOptionsSecondsRemaining} seconds left, ${office.money}
+          </span>
+          <button type="button" className={styles.dialogHeaderButton} onClick={closeAll}>
+            Close ×
           </button>
-        ) : (
-          <span />
-        )}
-        <span className={styles.dialogHeaderInfo}>
-          {managerOptionsSecondsRemaining} seconds left, ${office.money}
-        </span>
-        <button type="button" className={styles.dialogHeaderButton} onClick={closeAll}>
-          Close ×
-        </button>
-      </div>
-      <OfficeSheet pageName={currentPage?.name} scrollReference={scrollReference}>
+        </div>
+      )}
+      <OfficeSheet
+        pageName={currentPage?.name}
+        scrollReference={scrollReference}
+        onPressOutside={closeAll}
+        cardHeader={
+          isOnCard && (
+            <div className={styles.cardHeader}>
+              <button type="button" className={styles.cardBack} onClick={onBack}>
+                ‹ <span className="visually-hidden">Back to </span>
+                {previousPage === undefined ? "Office" : readPageTitle(gameView, previousPage)}
+              </button>
+              <button
+                type="button"
+                className={styles.cardClose}
+                aria-label="Close"
+                onClick={closeAll}
+              >
+                ×
+              </button>
+            </div>
+          )
+        }
+      >
         <p role="status" className={styles.notice}>
           {openPages.length > 0 && notice}
         </p>

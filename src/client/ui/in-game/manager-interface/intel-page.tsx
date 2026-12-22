@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { FighterRecord } from "@/shared-types/game/fighter";
 import { describeContract } from "./contract-text";
 import { FinalWeekStamp } from "./final-week-stamp";
-import { OfferButton } from "./job-seekers-page";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import type { IntelSection } from "./office-page";
@@ -86,7 +85,7 @@ function FighterLists({ fighters }: { fighters: FighterRecord[] }) {
             <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
             {contract && `${describeContract(contract)}.`}
             {describeFight(id)} <FinalWeekStamp contract={contract} />{" "}
-            {requestedContract !== null && <OfferButton candidateId={id} />}
+            {requestedContract !== null && "Wants a new contract."}
           </li>
         ))}
       </ul>

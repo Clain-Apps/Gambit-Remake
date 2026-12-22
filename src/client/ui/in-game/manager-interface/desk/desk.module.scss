@@ -114,6 +114,11 @@ $ink: #1c130b;
   background: #b69b80;
   font-size: frame.on-art(20);
   list-style: none;
+  pointer-events: none;
+
+  button {
+    pointer-events: auto;
+  }
 
   > li {
     border-right: 1px solid $ink;
@@ -121,36 +126,35 @@ $ink: #1c130b;
   }
 }
 
+// A press goes through to the paper underneath.
 .listing {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
   align-items: center;
   gap: 0 0.15em;
-  width: 100%;
-  height: 100%;
   min-height: 0;
   padding: 0 0 0 0.1em;
-  border: 0;
   font: 700 1em/1.1 var(--font-body);
-  text-align: left;
 }
 
 // Stands on the rule below it.
 .listingPicture {
   grid-row: span 2;
   align-self: end;
-  width: 2.7em;
-  height: 2.7em;
+  width: 2em;
+  height: 2em;
+}
+
+.listingName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .listingRole {
+  font-weight: 500;
   letter-spacing: -0.01em;
-}
-
-.listingTerms {
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 // ---------------------------------------------------------------- Clipboard

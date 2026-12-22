@@ -1,7 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { readJobSeekerRole, shortenRoleName } from "../job-seeker-role";
 import { useOffice } from "../office-context";
-import { findPageForPerson } from "../office-page";
 import { jobSeekerPictures } from "../pictures/job-seeker-pictures";
 import { deskPictures } from "../pictures/office-pictures";
 import { usePageTurns } from "../use-page-turns";
@@ -10,17 +9,14 @@ import styles from "./desk.module.scss";
 
 const spacesInPaper = 8;
 
-// The Herald's classifieds: who is looking for work, by trade. Their number and what they ask for
-// tell two of the same trade apart. Names are inside.
+// The Herald's classifieds: who is looking for work. They are too small to press one by one, so the
+// whole paper is picked up to be read, and its listings open from there.
 export function Newspaper() {
   const { gameView, openPage } = useOffice();
   const { jobSeekers } = gameView.office;
   // Turning the page takes up a space of its own.
   const listingsPerPage = jobSeekers.length > spacesInPaper ? spacesInPaper - 1 : spacesInPaper;
-  const { shownItems, firstItemIndex, pageNumber, pageCount, turnPage } = usePageTurns(
-    jobSeekers,
-    listingsPerPage,
-  );
+  const { shownItems, pageNumber, pageCount, turnPage } = usePageTurns(jobSeekers, listingsPerPage);
 
   return (
     <DeskObject
@@ -30,27 +26,13 @@ export function Newspaper() {
       onOpen={() => openPage({ name: "job-seekers" })}
     >
       <ul className={styles.classifieds} aria-label="Classifieds">
-        {shownItems.map((jobSeeker, index) => {
+        {shownItems.map((jobSeeker) => {
           const role = readJobSeekerRole(jobSeeker);
-          const listingNumber = firstItemIndex + index + 1;
-          const { weeklyPay } = jobSeeker.requestedContract;
           return (
-            <li key={jobSeeker.id}>
-              <button
-                type="button"
-                className={styles.listing}
-                aria-label={`Listing ${listingNumber}: ${role}, asks for $${weeklyPay} a week`}
-                onClick={() => {
-                  const page = findPageForPerson(gameView, jobSeeker);
-                  if (page !== undefined) openPage(page);
-                }}
-              >
-                <GamePicture image={jobSeekerPictures[role]} className={styles.listingPicture} />
-                <span className={styles.listingRole}>{shortenRoleName(role)}</span>
-                <span className={styles.listingTerms}>
-                  #{listingNumber} ${weeklyPay}
-                </span>
-              </button>
+            <li key={jobSeeker.id} className={styles.listing}>
+              <GamePicture image={jobSeekerPictures[role]} className={styles.listingPicture} />
+              <span className={styles.listingName}>{jobSeeker.name}</span>
+              <span className={styles.listingRole}>{shortenRoleName(role)}</span>
             </li>
           );
         })}

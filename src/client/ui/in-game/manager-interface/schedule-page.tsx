@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -33,8 +34,14 @@ export function SchedulePage() {
       <ul className={styles.plainList}>
         {pastFights.toReversed().map((fight) => (
           <li key={fight.weekNumber}>
-            Week {fight.weekNumber}: {fight.fighters.map(({ name }) => name).join(" vs ")}.{" "}
-            {fight.winner === null ? "Draw." : `${fight.winner.name} won.`}
+            Week {fight.weekNumber}:{" "}
+            {fight.fighters.map((fighter, index) => (
+              <Fragment key={fighter.id}>
+                {index > 0 && " vs "}
+                <PersonButton kind="fighter" id={fighter.id} name={fighter.name} />
+              </Fragment>
+            ))}
+            . {fight.winner === null ? "Draw." : `${fight.winner.name} won.`}
           </li>
         ))}
       </ul>

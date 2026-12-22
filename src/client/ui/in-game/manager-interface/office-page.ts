@@ -1,3 +1,5 @@
+import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import { findTarget } from "@/shared-game-rules/find-people";
 import type { PersonReference } from "@/shared-types/game/activity";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
@@ -37,4 +39,36 @@ export function findPageForPerson(
     (professional) => professional.id === id,
   );
   return isReachable ? { name: "professional", professionalId: id } : undefined;
+}
+
+const pageTitles = {
+  schedule: "Schedule",
+  "my-actions": "My Actions",
+  "phone-history": "Phone",
+  "job-seekers": "Job Seekers",
+  staff: "Staff",
+  intel: "Intel",
+  evidence: "Evidence",
+  "loan-shark": "Loan Shark",
+  "how-to-win": "How to Win",
+} as const;
+
+// What the way back to a page is called.
+export function readPageTitle(gameView: PlayerGameView, page: OfficePage): string {
+  switch (page.name) {
+    case "fighter":
+      return findTarget(gameView, page.fighterId)?.name ?? "Fighter";
+    case "rival":
+      return findTarget(gameView, page.rivalId)?.name ?? "Manager";
+    case "professional": {
+      const { employees, jobSeekers } = gameView.office;
+      return (
+        [...employees, ...jobSeekers].find(({ id }) => id === page.professionalId)?.name ?? "Staff"
+      );
+    }
+    case "order":
+      return abilityDefinitions[page.abilityName].label;
+    default:
+      return pageTitles[page.name];
+  }
 }

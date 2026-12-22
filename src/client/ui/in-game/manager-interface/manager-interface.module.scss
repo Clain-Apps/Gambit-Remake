@@ -68,11 +68,13 @@ $paper-focus: #1d4ed8;
   }
 }
 
-// Their terms, then the way to make them an offer.
+// Who they are, then their terms.
 .jobSeeker {
+  position: relative;
   display: flex;
-  gap: 0.75rem;
-  padding-top: 0.4rem;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
 
   > div {
     flex: 1;
@@ -80,42 +82,46 @@ $paper-focus: #1d4ed8;
   }
 
   p {
-    margin: 0.2rem 0 0;
+    margin: 0;
+    font-size: 0.9rem;
     line-height: 1.2;
   }
 }
 
-// Taller than its line, without pushing the lines apart.
+// Stands on the rule below it.
 .jobSeekerPicture {
-  display: inline-block;
-  width: 2.1rem;
-  height: 2.1rem;
-  margin: -0.7rem 0.1rem 0 0;
-  vertical-align: -0.3rem;
+  flex: none;
+  align-self: end;
+  width: 3.25rem;
+  height: 3.25rem;
 }
 
-.jobSeekerHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
-
-  .dialogPage & > button {
-    min-height: 2.25rem;
-  }
-
-  .dialogPage & > button:last-child {
-    padding: 0 0.5rem;
-    font-size: 0.9rem;
-    white-space: nowrap;
-  }
+.jobSeekerTerms {
+  display: grid;
+  flex: none;
+  text-align: right;
 }
 
-// Doubled, to outrank the portrait's own size.
-.jobSeeker .jobSeekerPhoto {
-  width: 4rem;
-  border: 1px solid var(--page-ink);
-  filter: sepia(0.35);
+// A name in a list that opens from anywhere on its row.
+button.wholeRowButton {
+  position: static;
+  min-height: 0;
+  padding: 0;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--focus-colour);
+      outline-offset: -3px;
+    }
+  }
 }
 
 .buttonRow {
@@ -227,50 +233,6 @@ button.personButton {
   transform: rotate(-2deg);
 }
 
-.abilityList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-
-  > li > button {
-    width: 100%;
-    min-height: 4.25rem;
-    padding: 0 0.75rem 0 0;
-    gap: 0.75rem;
-    border-width: 2px;
-    font-family: var(--font-print), Georgia, serif;
-    font-size: 1.05rem;
-    text-align: left;
-    justify-content: flex-start;
-  }
-
-  > li[data-blocked] {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: 0.5rem 0.65rem;
-    border: 1px dashed var(--page-rule, currentColor);
-    font-size: 0.9rem;
-  }
-}
-
-.abilityPicture {
-  flex: none;
-  width: 4.25rem;
-  height: 4.25rem;
-  object-fit: cover;
-
-  [data-blocked] > & {
-    width: 3rem;
-    height: 3rem;
-    filter: grayscale(1);
-    opacity: 0.6;
-  }
-}
-
 .emblemHeading {
   display: flex;
   align-items: center;
@@ -287,14 +249,6 @@ button.personButton {
 .sharkEmblem {
   width: 6rem;
   height: auto;
-}
-
-.rivalEmployee {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.35rem;
-  margin-right: 0.75rem;
 }
 
 // ---------------------------------------------------------------- The dialog
@@ -382,6 +336,8 @@ button.personButton {
   --room-below: 1rem;
   --room-beside: 1rem;
 
+  // Also when there is no header above it.
+  grid-row: 2;
   container: sheet-stage / size;
   position: relative;
   overflow: hidden;
@@ -534,6 +490,100 @@ button.personButton {
   height: 100%;
 }
 
+// ---------------------------------------------------------------- Card (one person)
+
+// The office stays in sight behind it, out of focus. The same goes for the Herald.
+.officeDialog:has(> :is([data-look="card"], [data-look="newspaper"]))::backdrop {
+  background: rgb(4 8 10 / 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.sheetStage[data-look="card"] {
+  --page-background: #0a0e11;
+  --page-ink: #efe6d3;
+  --page-rule: rgb(239 230 211 / 0.4);
+  --accent: #19e0bd;
+  --on-accent: #06140d;
+  --link-colour: var(--accent);
+  --focus-colour: var(--gambit-neon-pink-soft);
+  --title-font: 400 2.1rem/1.1 var(--font-headline), Impact, sans-serif;
+  --heading-font: 400 0.95rem/1.2 var(--font-headline), Impact, sans-serif;
+
+  display: grid;
+  place-items: center;
+  color: var(--page-ink);
+
+  // As tall as what is on it, until the screen runs out and the page scrolls inside.
+  .sheet {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    width: min(90%, 28.75rem);
+    height: auto;
+    max-height: min(90dvh, 100cqh - 1.5rem);
+    border: 1px solid var(--page-ink);
+    border-radius: 0.9rem;
+    animation-name: lay-down-card;
+  }
+
+  .dialogPage {
+    position: static;
+    min-height: 0;
+    padding: 0.6rem 0.9rem 1rem;
+    line-height: 1.35;
+
+    h3 {
+      margin: 0 0 0.25rem;
+      padding: 0;
+      border: 0;
+    }
+  }
+}
+
+@keyframes lay-down-card {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0.9rem;
+  border-bottom: 1px solid var(--page-ink);
+
+  button {
+    border: 0;
+  }
+
+  .cardBack {
+    min-width: 0;
+    padding: 0 0.5rem 0 0;
+    font:
+      400 1.1rem/1.2 var(--font-headline),
+      Impact,
+      sans-serif;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .cardClose {
+    flex: none;
+    justify-content: flex-end;
+    width: var(--control-height);
+    padding: 0;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+}
+
 // ---------------------------------------------------------------- Case file (Intel and records)
 
 .sheetStage[data-look="case-file"] {
@@ -590,98 +640,6 @@ button.personButton {
   }
 }
 
-.caseFileSummary {
-  font:
-    italic 500 1.2rem/1.35 var(--font-print),
-    Georgia,
-    serif;
-}
-
-// The dark band over what you know, with the week on the right.
-.knowledgeBand,
-.actionsBand {
-  .dialogPage & {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.25rem;
-    padding: 0.4rem 0.75rem;
-    border: 0;
-    background: var(--gambit-pine);
-    color: var(--gambit-paper);
-    clip-path: polygon(0.4rem 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
-  }
-
-  span {
-    font-size: 0.85em;
-  }
-}
-
-.factTable {
-  margin: 0 0 1rem;
-  border: 1px solid var(--page-ink);
-  font:
-    1rem/1.3 var(--font-typewriter),
-    "Courier New",
-    monospace;
-}
-
-.factLine {
-  display: grid;
-  grid-template-columns: minmax(8rem, 2fr) 3fr auto;
-  align-items: baseline;
-
-  & + & {
-    border-top: 1px solid var(--page-rule);
-  }
-
-  dt,
-  dd {
-    margin: 0;
-    padding: 0.5rem 0.6rem;
-  }
-
-  dt {
-    border-right: 1px solid var(--page-rule);
-    font-weight: 700;
-  }
-}
-
-.factValue {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.factWeek {
-  color: var(--gambit-ink-faded);
-  font-size: 0.85rem;
-  text-transform: capitalize;
-}
-
-.unknownFact {
-  grid-column: span 2;
-  color: var(--gambit-ink-faded);
-  font-style: italic;
-  text-align: center;
-}
-
-@media (max-width: 30rem) {
-  .factLine {
-    grid-template-columns: 1fr auto;
-
-    dt {
-      grid-column: 1 / -1;
-      border-right: 0;
-      padding-bottom: 0;
-    }
-  }
-
-  .unknownFact {
-    grid-column: 1 / -1;
-    text-align: left;
-  }
-}
-
 // The binder's two tabs.
 .sectionTabs {
   display: grid;
@@ -726,6 +684,7 @@ button.personButton {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
+  height: 100%;
   padding-top: 0.5rem;
 
   p {
@@ -801,10 +760,29 @@ button.personButton {
   --blank-right: 0.925;
   --blank-top: 0.105;
   --blank-bottom: 0.765;
-  // Shows some of the photo under the listings.
-  --room-above: 1.9rem;
-  --room-below: 7cqh;
-  --room-beside: 1rem;
+  // Leaves the office in sight all round, to press for putting the paper down.
+  --room-above: 3.75rem;
+  --room-below: 19cqh;
+  --room-beside: 2.5rem;
+
+  // Pressing the edge of the paper is not pressing outside it.
+  .sheetArt {
+    pointer-events: auto;
+    // Cuts the paper out of the table it was drawn on.
+    clip-path: polygon(
+      6.4% 6.9%,
+      95.5% 7.3%,
+      97% 9.4%,
+      98% 55%,
+      99.6% 96%,
+      97.5% 97.4%,
+      3% 97.4%,
+      0.7% 96%,
+      1.4% 60%,
+      2% 10.6%,
+      4% 8.2%
+    );
+  }
 
   .dialogPage {
     padding: 0 0.4rem;

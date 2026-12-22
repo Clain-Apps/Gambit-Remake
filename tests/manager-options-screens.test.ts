@@ -6,12 +6,19 @@ import { FighterPage } from "@/client/ui/in-game/manager-interface/fighter-page"
 import { HowToWinPage } from "@/client/ui/in-game/manager-interface/how-to-win-page";
 import { ManagerInterface } from "@/client/ui/in-game/manager-interface/manager-interface";
 import { OfficeContext } from "@/client/ui/in-game/manager-interface/office-context";
+import {
+  findPageForPerson,
+  readPageTitle,
+} from "@/client/ui/in-game/manager-interface/office-page";
 import { OrderPage } from "@/client/ui/in-game/manager-interface/order-page";
+import { ProfessionalPage } from "@/client/ui/in-game/manager-interface/professional-page";
+import { RivalPage } from "@/client/ui/in-game/manager-interface/rival-page";
 import { createPlayerGameView } from "@/server/game/create-player-game-view";
 import {
   addFighterToFight,
   createTestGame,
   giveEvidenceForTest,
+  giveOrder,
   hireForTest,
   type TestGame,
 } from "@/server/game/game-for-tests";
@@ -45,6 +52,19 @@ function drawHome({ gameState, alice }: TestGame): string {
       onSendCommand: async () => ({ isAccepted: true }) as const,
     }),
   );
+}
+
+// The tile's button, up to its caption.
+function findTile(markup: string, caption: string): string {
+  const tiles = markup.match(/<button[^>]*aria-disabled[^>]*>.*?<\/button>/g) ?? [];
+  return tiles.find((tile) => readText(tile).startsWith(`${caption} , costs`)) ?? "";
+}
+
+function findProfessionalJobSeeker({ gameState, alice }: TestGame) {
+  const { jobSeekers } = createPlayerGameView(gameState, alice.id).office;
+  const candidate = jobSeekers.find(({ kind }) => kind === "professional");
+  if (candidate === undefined) throw new Error("Nobody is looking for work.");
+  return candidate;
 }
 
 function findSubmitButton(markup: string): string {
@@ -81,14 +101,14 @@ describe("home view", () => {
     expect(markup).toContain('aria-label="Change to large bet on Seth, about $375"');
   });
 
-  it("lists job seekers by role, without their names", () => {
+  it("shows job seekers by name on the desk, and opens the paper rather than a person", () => {
     const game = createTestGame();
     const { jobSeekers } = createPlayerGameView(game.gameState, game.alice.id).office;
     const classifieds = drawHome(game).match(/aria-label="Classifieds".*?<\/ul>/)?.[0] ?? "";
-    expect(classifieds).toContain('aria-label="Listing 1: ');
-    for (const { name } of jobSeekers) {
-      expect(classifieds).not.toContain(name);
+    for (const { name } of jobSeekers.slice(0, 7)) {
+      expect(classifieds).toContain(name);
     }
+    expect(classifieds.replace(/<button[^>]*>Turn page/, "")).not.toContain("<button");
   });
 
   it("shows your staff on the clipboard, with the actions they have left", () => {
@@ -105,8 +125,105 @@ describe("fighter record", () => {
     game.gameState.weekNumber = 3;
     game.alice.fighterFacts.set(seth.id, { publicity: { value: 0, observedInWeek: 1 } });
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
-    expect(readText(markup)).toMatch(/Publicity 0.*week 1/);
-    expect(readText(markup)).toContain("Strength Unknown");
+    expect(readText(markup)).toMatch(/Publicity 0 seen in wk 1/);
+    expect(readText(markup)).toContain("Strength ? unknown");
+  });
+});
+
+describe("person cards", () => {
+  it("keeps every action on a fighter in sight, and marks the ones that are blocked", () => {
+    const game = createTestGame();
+    const sethId = game.gameState.weekFighters[1].id;
+    const markup = drawPage(game, createElement(FighterPage, { fighterId: sethId }));
+    expect(findTile(markup, "Research")).toContain('aria-disabled="false"');
+    expect(findTile(markup, "Murder")).toContain('aria-disabled="true"');
+    expect(readText(markup)).not.toContain("Victory");
+  });
+
+  it("blocks what costs money when there is none, and nothing else", () => {
+    const game = createTestGame();
+    game.alice.money = 0;
+    const candidate = findProfessionalJobSeeker(game);
+    const sethId = game.gameState.weekFighters[1].id;
+    const fighterCard = drawPage(game, createElement(FighterPage, { fighterId: sethId }));
+    expect(findTile(fighterCard, "Research")).toContain('aria-disabled="true"');
+    const candidateCard = drawPage(
+      game,
+      createElement(ProfessionalPage, { professionalId: candidate.id }),
+    );
+    expect(findTile(candidateCard, "Offer Contract")).toContain('aria-disabled="false"');
+  });
+
+  it("previews a candidate's abilities without offering them, and shows a pending offer", () => {
+    const game = createTestGame();
+    const candidate = findProfessionalJobSeeker(game);
+    const card = createElement(ProfessionalPage, { professionalId: candidate.id });
+    const before = drawPage(game, card);
+    expect(before.match(/<button/g)).toHaveLength(1);
+    expect(readText(before)).toContain("Contract goal");
+    expect(readText(before)).not.toContain("Offer pending");
+
+    giveOrder(game.gameState, game.alice, "offer-contract", {
+      targetId: candidate.id,
+      weeklyPay: 33,
+    });
+    const after = drawPage(game, card);
+    expect(readText(after)).toContain("Offer pending $33/wk");
+    expect(findTile(after, "Offer Contract")).toContain('aria-disabled="true"');
+  });
+
+  it("shows an employee's contract and their own abilities", () => {
+    const game = createTestGame();
+    const leeId = hireForTest(game.alice, "Lee", "Lawyer");
+    const markup = drawPage(game, createElement(ProfessionalPage, { professionalId: leeId }));
+    expect(readText(markup)).toContain("Active contract $10/wk · 3 weeks left");
+    expect(readText(markup)).toContain("1 action point");
+    expect(markup.match(/<button/g)).toHaveLength(1);
+    expect(findTile(markup, "Prosecute Manager")).toContain('aria-disabled="true"');
+  });
+
+  it("shows only what was learned about a rival, and links the people in it", () => {
+    const game = createTestGame();
+    const [, seth] = game.gameState.weekFighters;
+    game.bob.money = 4321;
+    const card = createElement(RivalPage, { rivalId: game.bob.id });
+    const unknown = readText(drawPage(game, card));
+    expect(unknown).toContain("Money ? unknown");
+    expect(unknown).not.toContain("4321");
+
+    game.alice.rivalFacts.set(game.bob.id, {
+      fighters: {
+        value: [{ id: seth.id, name: seth.name, portrait: null }],
+        observedInWeek: 1,
+      },
+    });
+    const markup = drawPage(game, card);
+    expect(readText(markup)).toContain("Fighters 1 seen in wk 1");
+    expect(markup).toMatch(/<button[^>]*>.*?Seth<\/button>/);
+  });
+
+  it("takes no actions against a rival who has given up", () => {
+    const game = createTestGame();
+    game.bob.hasGivenUp = true;
+    const markup = drawPage(game, createElement(RivalPage, { rivalId: game.bob.id }));
+    expect(readText(markup)).toContain("Has given up");
+    expect(markup).not.toContain("<button");
+  });
+
+  it("opens the same card for a person from every list", () => {
+    const game = createTestGame();
+    const leeId = hireForTest(game.alice, "Lee", "Lawyer");
+    const gameView = createPlayerGameView(game.gameState, game.alice.id);
+    const sethId = game.gameState.weekFighters[1].id;
+    expect(findPageForPerson(gameView, { kind: "fighter", id: sethId })).toEqual({
+      name: "fighter",
+      fighterId: sethId,
+    });
+    expect(findPageForPerson(gameView, { kind: "professional", id: leeId })).toEqual({
+      name: "professional",
+      professionalId: leeId,
+    });
+    expect(readPageTitle(gameView, { name: "professional", professionalId: leeId })).toBe("Lee");
   });
 });
 

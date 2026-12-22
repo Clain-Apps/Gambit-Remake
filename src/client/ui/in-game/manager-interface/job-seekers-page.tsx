@@ -1,7 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
-import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { JobSeeker } from "@/shared-types/game/employee";
-import { describeRequest } from "./contract-text";
+import { countWeeks, describeOffer } from "./contract-text";
 import { readJobSeekerRole } from "./job-seeker-role";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -10,6 +9,8 @@ import { PaperPages } from "./paper-pages";
 import { PersonButton } from "./person-button";
 import { jobSeekerPictures } from "./pictures/job-seeker-pictures";
 
+// The Herald held up to read: the same people as on the desk, with what they ask for. An offer is
+// made from their card.
 export function JobSeekersPage() {
   const { jobSeekers } = useOffice().gameView.office;
 
@@ -17,10 +18,10 @@ export function JobSeekersPage() {
     <>
       <PageTitle>Job Seekers</PageTitle>
       <p className={styles.paperIntroduction}>
-        Every manager sees these. Offers are private, and answered when the week ends.
+        Offers are private, and answered when the week ends.
       </p>
       {jobSeekers.length === 0 && <p>Nobody this week.</p>}
-      <PaperPages items={jobSeekers} label="Job seekers" rowHeightInRem={6.75}>
+      <PaperPages items={jobSeekers} label="Job seekers" rowHeightInRem={3.75}>
         {(jobSeeker) => <Listing jobSeeker={jobSeeker} />}
       </PaperPages>
     </>
@@ -28,44 +29,28 @@ export function JobSeekersPage() {
 }
 
 function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
-  const { kind, id, name, portrait, requestedContract } = jobSeeker;
+  const { kind, id, name, requestedContract } = jobSeeker;
   const role = readJobSeekerRole(jobSeeker);
+  const offer = describeOffer(useOffice().gameView.office.orders, id);
 
   return (
     <div className={styles.jobSeeker}>
-      <Portrait portrait={portrait} name={name} className={styles.jobSeekerPhoto} />
+      <GamePicture image={jobSeekerPictures[role]} className={styles.jobSeekerPicture} />
       <div>
-        <div className={styles.jobSeekerHeading}>
-          <PersonButton kind={kind} id={id} name={name} />
-          <OfferButton candidateId={id} />
-        </div>
+        <PersonButton kind={kind} id={id} name={name} className={styles.wholeRowButton} />
         <p>
-          <GamePicture image={jobSeekerPictures[role]} className={styles.jobSeekerPicture} /> {role}
-          {jobSeeker.kind === "professional" && `, skill ${jobSeeker.skill}`},{" "}
-          {describeRequest(requestedContract)}.
+          {role}
+          {jobSeeker.kind === "professional" && `, skill ${jobSeeker.skill}`}
         </p>
       </div>
+      <p className={styles.jobSeekerTerms}>
+        <span>${requestedContract.weeklyPay}/wk</span>
+        {offer === undefined ? (
+          <span>{countWeeks(requestedContract.numberOfWeeks)}</span>
+        ) : (
+          <strong>Offered {offer}</strong>
+        )}
+      </p>
     </div>
-  );
-}
-
-// Shows the offer already made this week, or the way to make one.
-export function OfferButton({ candidateId }: { candidateId: string }) {
-  const { gameView, openPage } = useOffice();
-  const offer = gameView.office.orders.find(
-    ({ abilityName, targetId }) => abilityName === "offer-contract" && targetId === candidateId,
-  );
-  if (offer !== undefined) {
-    return <strong>Offered ${offer.weeklyPay} a week</strong>;
-  }
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        openPage({ name: "order", abilityName: "offer-contract", targetId: candidateId })
-      }
-    >
-      Offer a contract
-    </button>
   );
 }

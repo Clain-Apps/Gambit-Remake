@@ -1,0 +1,143 @@
+// What the cards for fighters, professionals and rivals are made of. The card itself, with its
+// colours, is the "card" look in manager-interface.module.scss.
+
+.heading {
+  min-width: 0;
+
+  &:not(:last-child) {
+    margin-bottom: 0.6rem;
+  }
+
+  h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  margin-top: 0.3rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+
+  .besidePortrait & {
+    display: grid;
+  }
+}
+
+.record {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.symbol {
+  align-self: center;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+// Wraps below the portrait when large text needs the whole width.
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0.75rem;
+}
+
+// Doubled, to outrank the portrait's own size.
+.identity .portrait {
+  flex: 0 1 38%;
+  min-width: 6.5rem;
+  max-width: 10rem;
+  border: 1px solid var(--page-ink);
+}
+
+.besidePortrait {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.factTable {
+  margin: 0;
+  border: 1px solid var(--page-ink);
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.factLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.6rem;
+
+  & + & {
+    border-top: 1px solid var(--page-rule);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0 0 0 auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.factValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.factWeek {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.contractRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--page-rule);
+
+  strong {
+    font: var(--heading-font);
+    text-transform: uppercase;
+  }
+
+  // The last one closes the block.
+  &:not(:has(+ &)) {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--page-rule);
+  }
+}
+
+.details {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.detailList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 0.2rem 0;
+    overflow-wrap: anywhere;
+  }
+}

@@ -46,7 +46,12 @@ function EmployeeRow({ employee }: { employee: Employee }) {
     <div className={styles.payrollRow}>
       <Portrait portrait={portrait} name={name} className={styles.payrollPortrait} />
       <div className={styles.payrollDetails}>
-        <PersonButton kind="professional" id={id} name={name} className={styles.payrollName} />
+        <PersonButton
+          kind="professional"
+          id={id}
+          name={name}
+          className={`${styles.payrollName} ${styles.wholeRowButton}`}
+        />
         <p>
           <RoleSymbol role={profession} className={styles.roleSymbol} /> {profession}, skill {skill}
           .{" "}
