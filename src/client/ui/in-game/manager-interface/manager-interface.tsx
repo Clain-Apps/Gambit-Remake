@@ -90,18 +90,23 @@ export function ManagerInterface({
 
         <GamePicture image={officeBackgroundPicture} className={styles.ambientLight} />
         {/* The office art is one picture, and everything on it is placed by its width, so the plaque,
-            the monitor and the desk stay on their spots at every screen size. */}
-        <div className={styles.officeScene}>
-          <div className={styles.officeWall}>
-            <GamePicture image={officeBackgroundPicture} className={styles.officeArt} />
-            <HowToWinPlaque />
-            <div className={styles.monitorScreen}>
-              <ThisWeeksFight />
+            the monitor and the desk stay on their spots at every screen size. The scene always fits
+            the space below the status strip: a short screen loses the top of the wall first. */}
+        <div className={styles.sceneSpace}>
+          <div className={styles.officeScene} data-first-week={weekNumber === 1}>
+            <div className={styles.officeWall}>
+              <div className={styles.wallScene}>
+                <GamePicture image={officeBackgroundPicture} className={styles.officeArt} />
+                <HowToWinPlaque />
+                <div className={styles.monitorScreen}>
+                  <ThisWeeksFight />
+                </div>
+              </div>
             </div>
-          </div>
-          <div className={styles.deskSurface}>
-            <GamePicture image={officeBackgroundPicture} className={styles.deskSurfaceArt} />
-            <OfficeLinks />
+            <div className={styles.deskSurface}>
+              <GamePicture image={officeBackgroundPicture} className={styles.deskSurfaceArt} />
+              <OfficeLinks />
+            </div>
           </div>
         </div>
 

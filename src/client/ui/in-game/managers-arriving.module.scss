@@ -1,10 +1,11 @@
 // A dark corridor, lit from above by one lamp for each manager.
 .managersArriving {
   display: grid;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   gap: 1rem;
-  min-height: calc(100dvh - var(--week-bar-height));
+  min-height: 0;
+  overflow-y: auto;
   padding: 1.5rem;
   background: radial-gradient(ellipse at 50% 60%, rgb(148 36 72 / 0.35), transparent 60%);
   text-align: center;
@@ -22,11 +23,11 @@
   appearance: none;
   width: min(100%, 22rem);
   height: 0.9rem;
-  border: 1px solid var(--gambit-gold);
-  background: #050304;
+  border: 1px solid var(--gambit-neon-blue);
+  background: #05070f;
 
   &::-webkit-progress-bar {
-    background: #050304;
+    background: #05070f;
   }
 
   &::-webkit-progress-value {

@@ -88,7 +88,7 @@ button.personButton {
   margin-bottom: 0.9rem;
   padding: 0.6rem 0.8rem;
   background: #0d0a0b;
-  color: var(--gambit-cream);
+  color: var(--gambit-moonlight);
 
   .dialogPage & h2 {
     margin: 0;
@@ -227,7 +227,9 @@ button.personButton {
 
 .officeDialog {
   // Opens below the week bar and the office status strip, which stay in view.
-  --dialog-top: calc(var(--week-bar-height, 0px) + var(--office-status-height, 0px));
+  --dialog-top: calc(
+    env(safe-area-inset-top) + var(--week-bar-height, 0px) + var(--office-status-height, 0px)
+  );
   --page-background: var(--gambit-paper);
   --page-ink: var(--gambit-ink);
   --page-rule: rgb(23 18 13 / 0.35);
@@ -271,9 +273,9 @@ button.personButton {
   gap: 0.5rem;
   padding: 0 0.5rem;
   background: #120f0d;
-  color: var(--gambit-cream);
+  color: var(--gambit-moonlight);
   box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.4);
-  --focus-colour: #ffd36e;
+  --focus-colour: var(--gambit-neon-blue);
 }
 
 .dialogHeaderButton {
@@ -788,12 +790,12 @@ button.personButton {
 
 .sheetStage[data-look="plaque"] {
   --page-background: #1d2124;
-  --page-ink: #f0d9a3;
-  --page-rule: rgb(217 169 75 / 0.45);
-  --accent: var(--gambit-gold);
+  --page-ink: var(--gambit-moonlight);
+  --page-rule: rgb(79 220 255 / 0.45);
+  --accent: var(--gambit-neon-blue);
   --on-accent: #120f0d;
-  --link-colour: var(--gambit-gold);
-  --focus-colour: #8af5ed;
+  --link-colour: var(--gambit-neon-blue);
+  --focus-colour: var(--gambit-neon-pink-soft);
   --title-font: 700 2.4rem/1 var(--font-print), Georgia, serif;
   --art-ratio: 1;
   --maximum-stretch: 3;
@@ -815,7 +817,7 @@ button.personButton {
 
     h3 {
       border-bottom-color: var(--page-rule);
-      color: var(--gambit-gold);
+      color: var(--gambit-neon-blue);
     }
   }
 }
@@ -840,12 +842,12 @@ button.personButton {
 
 .sheetStage[data-look="phone"] {
   --page-background: #000;
-  --page-ink: var(--gambit-cream);
+  --page-ink: var(--gambit-moonlight);
   --page-rule: rgb(147 230 196 / 0.3);
   --accent: var(--gambit-mint);
   --on-accent: var(--gambit-ink);
   --link-colour: var(--gambit-mint);
-  --focus-colour: #ffd36e;
+  --focus-colour: var(--gambit-neon-blue);
   --title-font: 700 1.6rem/1.1 var(--font-body);
   --heading-font: 700 1.1rem/1.2 var(--font-body);
 
@@ -899,7 +901,7 @@ button.personButton {
     padding: 0 0.5rem;
     border: 1px solid rgb(255 247 236 / 0.5);
     border-radius: 0.75rem;
-    color: var(--gambit-cream);
+    color: var(--gambit-moonlight);
     font: 700 0.95rem var(--font-body);
   }
 
@@ -912,38 +914,6 @@ button.personButton {
 .phoneTabIcon {
   width: 1.1rem;
   color: var(--gambit-mint);
-}
-
-.latestActivity {
-  border-top: 1px solid rgb(147 230 196 / 0.25);
-  padding-top: 0.4em;
-}
-
-.latestActivityList {
-  display: grid;
-  gap: 0.35em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  > li {
-    padding: 0.3em 0.5em;
-    border-radius: 0.5em;
-    background: rgb(147 230 196 / 0.1);
-    font-size: 0.9em;
-    overflow-wrap: anywhere;
-  }
-
-  button {
-    --link-colour: var(--gambit-mint);
-    min-height: 1.75rem;
-  }
-
-  // The line down the side belongs to the full history.
-  .activityLine::before,
-  .activityText::before {
-    display: none;
-  }
 }
 
 // Oldest first, a dot for each entry on a line down the left.
@@ -1042,7 +1012,7 @@ button.personButton {
     min-height: 3rem;
     border: 2px solid var(--gambit-mint);
     border-radius: 0.9rem;
-    color: var(--gambit-cream);
+    color: var(--gambit-moonlight);
   }
 }
 

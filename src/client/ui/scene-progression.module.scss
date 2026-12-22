@@ -1,0 +1,35 @@
+.place {
+  height: 100%;
+}
+
+// Lifts when a place appears, and falls when the player leaves it.
+.darkness {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #020308;
+  opacity: 0;
+  pointer-events: none;
+  animation: darkness-lifts 0.9s ease-out;
+
+  [data-leaving-for] > & {
+    animation: darkness-falls var(--leaving-time) ease-in forwards;
+  }
+}
+
+@keyframes darkness-lifts {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes darkness-falls {
+  35% {
+    opacity: 0;
+  }
+
+  95%,
+  to {
+    opacity: 1;
+  }
+}

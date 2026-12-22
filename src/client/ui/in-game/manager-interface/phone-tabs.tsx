@@ -8,8 +8,8 @@ const phoneRoutes: { name: PhoneRoute; label: string }[] = [
   { name: "contacts", label: "Contacts" },
 ];
 
-// The phone's two routes. On the desk neither is open yet; on the phone itself one is.
-export function PhoneTabs({ currentRoute }: { currentRoute?: PhoneRoute }) {
+// The phone's two routes.
+export function PhoneTabs({ currentRoute }: { currentRoute: PhoneRoute }) {
   const { openPage } = useOffice();
 
   return (

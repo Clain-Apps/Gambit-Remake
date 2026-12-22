@@ -1,10 +1,8 @@
 .connecting {
   display: grid;
   place-items: center;
-  min-height: 100dvh;
+  height: 100%;
   margin: 0;
-  color: var(--gambit-neon-mint);
-  font: bold 0.85rem var(--font-label);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  color: var(--gambit-neon-blue);
+  font-weight: 600;
 }

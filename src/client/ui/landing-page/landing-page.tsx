@@ -1,6 +1,8 @@
 import type { FormEvent } from "react";
+import { GambitLogo } from "@/client/ui/gambit-logo/gambit-logo";
 import { GamePicture } from "@/client/ui/game-picture";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
+import { InstallButton } from "./install-button";
 import { steelDoorPicture } from "./landing-page-pictures";
 import styles from "./landing-page.module.scss";
 
@@ -27,9 +29,7 @@ export function LandingPage({
       <div className={styles.rain} aria-hidden="true" />
 
       <div className={styles.entrance}>
-        <h1 id="landing-title" className={styles.title}>
-          Gambit
-        </h1>
+        <GambitLogo titleId="landing-title" />
         <p className={styles.tagline}>Manage fighters, place bets, and outwit rival managers.</p>
         <form className={styles.nameForm} onSubmit={submitName}>
           <label className={styles.nameField}>
@@ -44,13 +44,19 @@ export function LandingPage({
               autoFocus
             />
           </label>
-          <button type="submit" className={styles.enterButton} disabled={!isConnected}>
+          <button
+            type="submit"
+            data-emphasis="main"
+            className={styles.enterButton}
+            disabled={!isConnected}
+          >
             Enter
           </button>
         </form>
         <p role="status" className={styles.connection}>
           {isConnected ? "" : "Lost the connection. Reconnecting…"}
         </p>
+        <InstallButton />
       </div>
     </section>
   );

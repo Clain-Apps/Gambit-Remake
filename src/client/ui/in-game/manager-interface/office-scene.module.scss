@@ -16,6 +16,9 @@ $paper-focus: #1d4ed8;
 .office {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
 }
 
 // The same office, blurred, fills the space beside the scene on wide screens.
@@ -34,8 +37,6 @@ $paper-focus: #1d4ed8;
 // ---------------------------------------------------------------- Status strip
 
 .statusDock {
-  position: sticky;
-  top: var(--week-bar-height, 0px);
   z-index: 2;
 }
 
@@ -47,8 +48,8 @@ $paper-focus: #1d4ed8;
   gap: 0.25rem 0;
   padding: 0.35rem max(0.75rem, env(safe-area-inset-right)) 0.35rem
     max(0.75rem, env(safe-area-inset-left));
-  background: linear-gradient(#141010, #0a0808);
-  border-bottom: 1px solid rgb(217 169 75 / 0.35);
+  background: linear-gradient(#0d1326, #070a16);
+  border-bottom: 1px solid rgb(79 220 255 / 0.35);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.6);
   font:
     600 1.15rem/1.1 var(--font-print),
@@ -95,23 +96,38 @@ $paper-focus: #1d4ed8;
   text-underline-offset: 0.25em;
 }
 
-// On a phone, your own money, time and choice share one line, which leaves more of the office in view.
+// On a phone, your own money, time and choice share one line, and the rivals share another.
 @media (max-width: 30rem) {
   .officeStatus {
-    padding-inline: 0.25rem;
+    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    padding: 0.125rem 0.25rem;
     font-size: 1rem;
   }
 
   .statusItem,
   .statusButton,
   .readyButton {
+    justify-content: center;
     gap: 0.3rem;
     padding: 0 0.35rem;
+    white-space: nowrap;
   }
 
   .statusIcon {
     width: 1.4rem;
     height: 1.4rem;
+  }
+}
+
+@media (max-width: 21.5rem) {
+  .officeStatus {
+    font-size: 0.875rem;
+  }
+
+  .statusIcon {
+    display: none;
   }
 }
 
@@ -184,6 +200,44 @@ $paper-focus: #1d4ed8;
   }
 }
 
+// The lamp already shows who is ready; the words stay for screen readers.
+@media (max-width: 30rem) {
+  .rivalLamps {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+
+    .officeStatus > .howToWinButton + & {
+      border: 0;
+    }
+  }
+
+  .rivalLamp {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .lamp {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .lampState {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .notices {
   display: grid;
 }
@@ -203,13 +257,60 @@ $paper-focus: #1d4ed8;
 
 // ---------------------------------------------------------------- The scene
 
+.sceneSpace {
+  container: scene-space / size;
+  display: grid;
+  justify-content: center;
+  min-height: 0;
+}
+
+// Upright: the wall above the desk. The desk keeps enough height to press everything on it, and the
+// wall takes the rest, showing its lower part, where the monitor is.
 .officeScene {
-  container: office-scene / inline-size;
+  --desk-height: clamp(11rem, 33cqh, 17rem);
+  --scene-width: max(min(100cqw, 26rem), min(100cqw, 46rem, (100cqh - var(--desk-height)) * 0.884));
+  // Where in the art the wall is cut off, below the keyboard.
+  --wall-bottom: #{$desk-top};
+
   position: relative;
-  width: min(100%, 46rem);
-  margin-inline: auto;
+  display: grid;
+  grid-template-rows:
+    minmax(0, calc(var(--scene-width) * var(--wall-bottom) / #{$art-width}))
+    minmax(var(--desk-height), 1fr);
+  width: var(--scene-width);
+  height: 100cqh;
   background: #140b07;
   box-shadow: 0 0 4rem rgb(0 0 0 / 0.7);
+
+  // The first week starts with the desk lamp being switched on.
+  &[data-first-week="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle at 16% 20%, rgb(5 5 12 / 0.75), #05050c 45%);
+    opacity: 0;
+    pointer-events: none;
+    animation: lamp-comes-on 1.5s linear;
+  }
+}
+
+@keyframes lamp-comes-on {
+  0%,
+  25%,
+  34%,
+  50% {
+    opacity: 1;
+  }
+
+  28%,
+  31% {
+    opacity: 0.4;
+  }
+
+  53% {
+    opacity: 0.55;
+  }
 }
 
 .officeArt {
@@ -219,15 +320,52 @@ $paper-focus: #1d4ed8;
 
 // The wall, down to the front of the keyboard, at its true proportions.
 .officeWall {
+  container: office-wall / inline-size;
   position: relative;
-  height: on-art($desk-top);
+  min-height: 0;
   overflow: hidden;
+}
+
+.wallScene {
+  position: absolute;
+  bottom: calc((var(--wall-bottom) - #{$desk-top}) / #{$art-width} * 100cqw);
+  width: 100%;
+  height: on-art($desk-top);
+}
+
+// Too short for the keyboard: the desk starts at the foot of the monitor.
+@container scene-space (max-height: 37rem) {
+  .officeScene {
+    --wall-bottom: 985;
+  }
+}
+
+// Wider than it is tall: the desk moves beside the wall.
+@container scene-space (min-aspect-ratio: 1) and (min-width: 44rem) {
+  .officeScene {
+    --wall-bottom: #{$desk-top};
+    --wall-width: clamp(22rem, 100cqh * #{math.div($art-width, $desk-top)}, 54cqw);
+
+    grid-template: minmax(0, 1fr) / var(--wall-width) minmax(0, 1fr);
+    width: min(100cqw, var(--wall-width) + 30rem);
+  }
+}
+
+// A phone on its side.
+@container scene-space (min-aspect-ratio: 1) and (min-width: 44rem) and (max-height: 24rem) {
+  .officeScene {
+    --wall-bottom: 985;
+  }
 }
 
 // The rest of the same picture. The bare wood stretches to fit whatever is on it, so nothing hangs
 // over the edge of the desk on a narrow screen.
 .deskSurface {
+  container: desk / size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
   position: relative;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -254,7 +392,7 @@ $paper-focus: #1d4ed8;
   height: on-art(218);
   padding: 0.4em;
   border: 0;
-  color: var(--gambit-gold);
+  color: var(--gambit-neon-blue);
   font-size: clamp(0.6rem, 1.75cqw, 1rem);
   font-weight: 400;
 }
@@ -262,8 +400,8 @@ $paper-focus: #1d4ed8;
 .plaqueTitle {
   width: 100%;
   padding-bottom: 0.3em;
-  border-bottom: 1px solid rgb(217 169 75 / 0.5);
-  color: #f0d9a3;
+  border-bottom: 1px solid rgb(79 220 255 / 0.5);
+  color: var(--gambit-moonlight);
   font:
     700 1.25em/1 var(--font-print),
     Georgia,
@@ -281,7 +419,7 @@ $paper-focus: #1d4ed8;
     600 1em/1 var(--font-print),
     Georgia,
     serif;
-  color: #f0d9a3;
+  color: var(--gambit-moonlight);
 }
 
 .plaqueIcon {
@@ -314,7 +452,7 @@ $paper-focus: #1d4ed8;
 // ---------------------------------------------------------------- The monitor
 
 .monitorScreen {
-  container: monitor / inline-size;
+  container: monitor / size;
   position: absolute;
   top: on-art(428);
   left: on-art(38);
@@ -425,7 +563,7 @@ $paper-focus: #1d4ed8;
 
 .circuitLink {
   grid-area: link;
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   padding: 0 0.3em;
   border: 0;
   font:
@@ -481,6 +619,11 @@ $paper-focus: #1d4ed8;
     font: 400 0.7em var(--font-body);
     vertical-align: 0.25em;
   }
+}
+
+// Doubled, to outrank the size of a name in running text.
+.fighterCard .fighterName {
+  min-height: 2.5rem;
 }
 
 .betButtons {
@@ -610,8 +753,12 @@ $paper-focus: #1d4ed8;
 }
 
 // A small screen: one line of heading, and each fighter's face beside their name, so the fighters
-// and bets fit.
-@container monitor (max-width: 30rem) {
+// and bets fit without scrolling.
+@container monitor (max-width: 30rem) or (max-height: 26rem) {
+  .circuit {
+    padding-bottom: 0;
+  }
+
   .browserBar {
     display: none;
   }
@@ -623,8 +770,9 @@ $paper-focus: #1d4ed8;
     gap: 0.35em 0.5em;
   }
 
+  // The faces take whatever height the rest leaves over.
   .fighterCard .fighterPortrait {
-    width: 3rem;
+    width: clamp(2.5rem, 100cqh - 10.5rem, 8.5em);
   }
 
   .betButtons {
@@ -638,8 +786,8 @@ $paper-focus: #1d4ed8;
   .circuitMasthead {
     grid-template-areas: "logo headline link";
     grid-template-columns: auto 1fr auto;
-    margin-bottom: 0.5em;
-    padding-block: 0.15em;
+    margin-bottom: 0.35em;
+    padding-block: 0;
   }
 
   .circuitLogo {
@@ -657,20 +805,24 @@ $paper-focus: #1d4ed8;
   }
 
   .fighterName {
-    font-size: 1.4em;
+    font-size: 1.2em;
   }
 
   .stakeGuide {
-    margin-top: 0.4em;
-    padding-block: 0.15em;
+    flex-wrap: nowrap;
+    margin-top: 0.35em;
+    padding-block: 0.1em;
+    white-space: nowrap;
     font-size: 0.95em;
   }
 
   .betBar {
-    margin-top: 0.4em;
+    margin-top: 0.35em;
+    padding-block: 0;
   }
 
   .betStatus {
+    padding-block: 0.2em;
     font-size: 1.1em;
   }
 }
@@ -680,35 +832,59 @@ $paper-focus: #1d4ed8;
   .betChips {
     display: none;
   }
+
+  .circuit {
+    font-size: 0.6875rem;
+  }
+
+  .circuitLink {
+    min-height: 2rem;
+  }
+
+  .fighterCard .fighterName,
+  .fighterCard .fighterPortrait,
+  .betBarButton,
+  .howBetsPay summary {
+    min-height: 2.25rem;
+  }
+
+  .fighterCard .fighterPortrait {
+    width: 2.25rem;
+  }
+
+  .fighterCard {
+    padding-inline: 0.35em;
+  }
 }
 
 // ---------------------------------------------------------------- The desk
 
 .desk {
-  --focus-colour: #ffd36e;
+  --focus-colour: var(--gambit-neon-blue);
 
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-areas:
-    "news team intel"
-    "loan evidence phone"
-    "messages messages messages";
-  align-items: end;
-  gap: 3.5cqw 3cqw;
-  // Stays clear of the desk's front edge.
-  padding: 1cqw 4cqw 11cqw;
-  font-size: clamp(0.8rem, 2cqw, 1.05rem);
+  grid-template:
+    "news team intel" minmax(0, 1fr)
+    "loan evidence phone" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  width: min(100%, 38rem);
+  height: 100%;
+  // Keeps each strip of tape on the thing that it names.
+  max-height: 84cqw;
+  margin: auto;
+  padding: 0.25rem 0.75rem max(0.5rem, env(safe-area-inset-bottom));
+  font-size: clamp(0.8rem, 3.4cqw, 1.05rem);
 }
 
 // A thing on the desk: only its outline catches the light, because the pictures are cut out.
 .deskItem {
   position: relative;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
-  width: min(100%, 12.5rem);
+  width: 100%;
   min-height: 0;
-  margin-inline: auto;
   padding: 0;
   border: 0;
   transition: transform 0.18s;
@@ -721,7 +897,10 @@ $paper-focus: #1d4ed8;
 
 .deskArt {
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: bottom;
   filter: drop-shadow(0 0.5em 0.5em rgb(0 0 0 / 0.65));
 }
 
@@ -769,30 +948,6 @@ $paper-focus: #1d4ed8;
   grid-area: team;
 }
 
-// The first names on the payroll, written on a slip over the clipboard's list.
-.clipboardNote {
-  position: absolute;
-  top: 25%;
-  left: 20%;
-  display: grid;
-  width: 56%;
-  padding: 0.3em 0.4em;
-  background: #d8b78f;
-  color: var(--gambit-ink);
-  font:
-    700 clamp(0.68rem, 1.8cqw, 0.95rem) / 1.35 var(--font-typewriter),
-    "Courier New",
-    monospace;
-  text-align: left;
-  transform: rotate(-9deg);
-}
-
-.clipboardLine {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .binder {
   --tilt: -1deg;
 
@@ -817,27 +972,14 @@ $paper-focus: #1d4ed8;
 // Holds the envelope's place until there is some evidence.
 .ashtray {
   grid-area: evidence;
-  width: min(62%, 8rem);
-  margin-inline: auto;
+  align-self: center;
+  justify-self: center;
+  width: 62%;
+  height: 70%;
 }
 
 .phone {
   --tilt: -2deg;
 
   grid-area: phone;
-}
-
-// What the phone is showing, lit up beside it where it can be read.
-.phoneMessages {
-  --accent: var(--gambit-mint);
-  --focus-colour: var(--gambit-mint);
-
-  grid-area: messages;
-  padding: 0.6rem 0.7rem 0.7rem;
-  border: 1px solid rgb(147 230 196 / 0.35);
-  border-radius: 1rem;
-  background: rgb(8 14 15 / 0.93);
-  color: var(--gambit-cream);
-  font: 0.9rem/1.3 var(--font-body);
-  box-shadow: 0 0 1.5rem rgb(90 210 190 / 0.18);
 }

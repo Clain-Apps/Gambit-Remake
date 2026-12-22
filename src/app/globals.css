@@ -1,19 +1,19 @@
 /*
-  Gambit's look: rain-soaked neon outside, nicotine-stained paperwork inside. Sharp corners
-  everywhere but the lobby. Screens set --accent, --on-accent and --focus-colour for the surface they draw on,
+  Gambit's look: rain-soaked neon outside, paperwork inside, and neon for everything that is lit.
+  Sharp corners everywhere but the lobby. Screens set --accent, --on-accent and --focus-colour for the surface they draw on,
   and every control below follows.
 */
 :root {
-  /* The street at night */
-  --gambit-night: #080c11;
-  --gambit-night-panel: #090f15eb;
-  --gambit-cream: #fff7ec;
-  --gambit-street-grey: #bcc7cd;
-  --gambit-neon-pink: #ff507c;
-  --gambit-neon-pink-soft: #ff7498;
-  --gambit-neon-pink-deep: #942448;
-  --gambit-neon-mint: #81e2d9;
-  --gambit-neon-mint-bright: #8af5ed;
+  /* The street at night: the neon of the alley outside the club, pink and blue with a little green */
+  --gambit-night: #070a16;
+  --gambit-night-panel: #0a1024e0;
+  --gambit-moonlight: #eef4ff;
+  --gambit-street-grey: #aebcd8;
+  --gambit-neon-pink: #ff4a94;
+  --gambit-neon-pink-soft: #ff7fb4;
+  --gambit-neon-pink-deep: #8f1d63;
+  --gambit-neon-blue: #4fdcff;
+  --gambit-neon-green: #6dffa2;
 
   /* The office */
   --gambit-paper: #eee0c0;
@@ -24,19 +24,18 @@
   --gambit-pine: #163a31;
   --gambit-pine-bright: #24604f;
   --gambit-mint: #93e6c4;
-  --gambit-gold: #d9a94b;
   --gambit-stamp-red: #b3262d;
   --gambit-phone-glass: #0c1315;
   --gambit-wood: #2a1710;
 
   /* Type */
-  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-body: var(--font-interface), system-ui, sans-serif;
   --font-label: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 
   /* Defaults for the night-time screens */
   --accent: var(--gambit-neon-pink);
   --on-accent: #180c14;
-  --focus-colour: #ffd36e;
+  --focus-colour: var(--gambit-neon-blue);
   --control-height: 2.75rem;
 }
 
@@ -53,10 +52,24 @@ html {
 
 body {
   margin: 0;
-  min-height: 100dvh;
   background: var(--gambit-night);
-  color: var(--gambit-cream);
-  font: 1rem/1.45 var(--font-body);
+  color: var(--gambit-moonlight);
+  font: 1rem/1.4 var(--font-body);
+}
+
+/* Gambit is an app, not a page: the screen itself never scrolls or bounces. Every screen fits this
+   frame, and a list that can grow without limit scrolls inside itself. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
 }
 
 h1,
@@ -97,6 +110,9 @@ button {
   font-weight: 700;
   text-align: center;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:hover:not(:disabled) {
@@ -112,6 +128,51 @@ button[data-emphasis="primary"] {
   border-color: transparent;
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* The two buttons of the screens at night. Both have the notched corners of a fight ticket. There is
+   one main button on a screen: the thing the player came to do. */
+button:is([data-emphasis="main"], [data-emphasis="secondary"]) {
+  position: relative;
+  isolation: isolate;
+  min-height: 3.5rem;
+  padding-inline: 1.5rem;
+  border: 0;
+  color: var(--gambit-moonlight);
+  font:
+    400 1.25rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+  transition: transform 0.12s ease-out;
+}
+
+button:is([data-emphasis="main"], [data-emphasis="secondary"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #222c50;
+  clip-path: polygon(
+    0.625rem 0,
+    100% 0,
+    100% calc(100% - 0.625rem),
+    calc(100% - 0.625rem) 100%,
+    0 100%,
+    0 0.625rem
+  );
+}
+
+button[data-emphasis="main"] {
+  color: #1c0411;
+}
+
+button[data-emphasis="main"]::before {
+  background: var(--gambit-neon-pink);
+}
+
+button:is([data-emphasis="main"], [data-emphasis="secondary"]):active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 button[data-emphasis="quiet"] {
@@ -178,7 +239,7 @@ a {
   left: 0.75rem;
   z-index: 10;
   padding: 0.5rem 0.75rem;
-  background: var(--gambit-cream);
+  background: var(--gambit-moonlight);
   color: var(--gambit-night);
   font-weight: 700;
   transform: translateY(-200%);
@@ -189,9 +250,10 @@ a {
 }
 
 /* The fallback screens: errors and pages that do not exist. */
-.plain-page {
+#main.plain-page {
   max-width: 36rem;
   margin: 0 auto;
+  overflow-y: auto;
   padding: max(3rem, env(safe-area-inset-top)) 1.25rem 3rem;
 }
 
@@ -208,6 +270,7 @@ a {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

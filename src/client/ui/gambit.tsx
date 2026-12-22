@@ -6,6 +6,7 @@ import styles from "./gambit.module.scss";
 import { InGame } from "./in-game/in-game";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
+import { SceneProgression } from "./scene-progression";
 
 // The root of the interface. A connected client is always in one of three states: in a game, without
 // a name yet, or in the matchmaking lobby.
@@ -24,33 +25,39 @@ export function Gambit() {
 
   if (gameView !== null) {
     return (
-      <InGame
-        gameView={gameView}
-        isConnected={isConnected}
-        onArrive={() => sendToServer("arriveInGame")}
-        onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
-        onSendCommand={sendManagerCommand}
-        onStopGame={() => sendToServer("stopGame")}
-        onReturnToLobby={closeGame}
-      />
+      <SceneProgression place="office">
+        <InGame
+          gameView={gameView}
+          isConnected={isConnected}
+          onArrive={() => sendToServer("arriveInGame")}
+          onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
+          onSendCommand={sendManagerCommand}
+          onStopGame={() => sendToServer("stopGame")}
+          onReturnToLobby={closeGame}
+        />
+      </SceneProgression>
     );
   }
 
   if (player === null) {
     return (
-      <LandingPage
-        isConnected={isConnected}
-        onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)}
-      />
+      <SceneProgression place="street">
+        <LandingPage
+          isConnected={isConnected}
+          onEnterLobby={(playerName) => sendToServer("enterLobby", playerName)}
+        />
+      </SceneProgression>
     );
   }
 
   return (
-    <MatchmakingLobby
-      player={player}
-      lobbyState={lobbyState}
-      isConnected={isConnected}
-      sendToServer={sendToServer}
-    />
+    <SceneProgression place="lobby">
+      <MatchmakingLobby
+        player={player}
+        lobbyState={lobbyState}
+        isConnected={isConnected}
+        sendToServer={sendToServer}
+      />
+    </SceneProgression>
   );
 }

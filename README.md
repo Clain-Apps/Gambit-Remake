@@ -13,6 +13,7 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 | `src/app`                          | Thin Next.js pages and layouts                             |
 | `src/client/ui`                    | Screens: landing page, matchmaking lobby, in game          |
 | `src/client/asset-preloading`      | Downloading pictures before they are needed                |
+| `src/client/install-on-phone`      | Installing Gambit as an app                                |
 | `src/client/server-communications` | The browser's connection to the server                     |
 | `src/server/server.ts`             | Where the back end starts: puts the parts below together   |
 | `src/server/client-communications` | What any client needs: who they are, and whether they left |
@@ -22,6 +23,15 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 | `src/shared-game-rules`            | Rules the client explains and the server enforces          |
 
 Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%20Separation%20of%20Concerns.md) before adding a module. ESLint enforces the import boundaries it describes.
+
+## Made for phones first
+
+Gambit is played on a phone, and can be installed as an app with the neon fist as its icon.
+
+- The screen itself never scrolls, in either direction, at any size. `src/app/globals.css` fixes the frame, and every screen has to fit it. Only a list that can grow without limit, such as the chat, scrolls inside itself.
+- Check new screens from 320 x 568 up, upright and on their side.
+- Keep what players press near the bottom, within reach of a thumb, and give each screen one main button.
+- `src/app/manifest.ts` describes the installed app, `public/app-icons` holds its icons, and `public/service-worker.js` shows a page when there is no connection.
 
 ## Framework modules
 
@@ -36,7 +46,7 @@ Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%2
 | `realtime`         | on       | Socket.IO connections     |
 | `ui`               | off      | Shared interface elements |
 
-`ui` is off because Gambit has its own look: rain and neon outside, nicotine-stained paperwork in the office. The landing page and the office have sharp corners; the lobby has rounded smoked glass and pink neon. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
+`ui` is off because Gambit has its own look: rain and neon outside, paperwork in the office, sharp corners everywhere but the lobby. The interface is lit in neon pink and blue, with a little green, taken from the alley behind the lobby; it has no yellow. Buttons share the notched corners of a fight ticket, except in the lobby, which has rounded smoked glass and pink neon tubes. Each screen has one main button. Its colours and base styles are in `src/app/globals.css`, its typefaces in `src/client/ui/gambit-fonts.ts`, and each screen's art and styles sit with that screen.
 
 A module that is not in that file does not exist yet. Payments, login, and other catalogue ideas stay in App-Framework until they have an implementation. Do not copy them into the app.
 
