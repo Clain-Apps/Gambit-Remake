@@ -12,7 +12,9 @@ import {
   type RainDepth,
 } from "./falling-drops";
 import { rainPictures } from "./rain-pictures";
-import { measureLight, type RainScene } from "./rain-scene";
+import { measureLight, type MovingScenery, type RainScene } from "./rain-scene";
+
+type DescribeScene = (artworkWidth: number, artworkHeight: number) => RainScene;
 
 type RainLayer = {
   depth: RainDepth;
@@ -31,8 +33,8 @@ const windDegrees = 6;
 // the artwork is the element they stand in. The near rain is drawn on the second canvas, so that
 // something can stand between the two; without one, all the rain is on the first.
 //
-// describeScene must be the same function every time.
-export function useRain(describeScene: (artworkWidth: number, artworkHeight: number) => RainScene) {
+// describeScene and scenery must be the same ones every time.
+export function useRain(describeScene: DescribeScene, scenery?: MovingScenery) {
   const canvasReference = useRef<HTMLCanvasElement>(null);
   const nearCanvasReference = useRef<HTMLCanvasElement>(null);
 
@@ -45,7 +47,7 @@ export function useRain(describeScene: (artworkWidth: number, artworkHeight: num
     Promise.all(rainDepths.map((depth) => decodeImage(rainPictures[depth])))
       .then((pictures) => {
         if (hasLeft) return;
-        stopRain = startRain(canvas, nearCanvasReference.current, pictures, describeScene);
+        stopRain = startRain(canvas, nearCanvasReference.current, pictures, describeScene, scenery);
       })
       // The scene is whole without its rain.
       .catch(() => undefined);
@@ -54,7 +56,7 @@ export function useRain(describeScene: (artworkWidth: number, artworkHeight: num
       hasLeft = true;
       stopRain?.();
     };
-  }, [describeScene]);
+  }, [describeScene, scenery]);
 
   return { canvasReference, nearCanvasReference };
 }
@@ -63,7 +65,8 @@ function startRain(
   canvas: HTMLCanvasElement,
   nearCanvas: HTMLCanvasElement | null,
   pictures: HTMLImageElement[],
-  describeScene: (artworkWidth: number, artworkHeight: number) => RainScene,
+  describeScene: DescribeScene,
+  scenery: MovingScenery | undefined,
 ): () => void {
   const canvases = nearCanvas === null ? [canvas] : [canvas, nearCanvas];
   const context = canvas.getContext("2d");
@@ -81,6 +84,7 @@ function startRain(
   let scene = describeScene(1, 1);
   let pixelRatio = 1;
   let secondsOfRain = 0;
+  let lampBrightness = 1;
   let lastFrameTime: number | undefined;
   let frameRequest = 0;
 
@@ -127,7 +131,9 @@ function startRain(
     for (const { depth, context: layerContext, picture, drops } of layers) {
       for (const { x, y, width, length, opacity } of drops) {
         const showing = depth === "far" ? scene.showFarRain(x, y) : 1;
-        const alpha = opacity * measureLight(scene.lights, x, y) * showing;
+        const flickeringLight = scene.measureFlickeringLight?.(x, y) ?? 0;
+        const light = measureLight(scene.lights, x, y) + flickeringLight * lampBrightness;
+        const alpha = Math.min(opacity * light * showing, 1);
         if (alpha < 0.01) continue;
         layerContext.globalAlpha = alpha;
         // Leans each drop along the way it is falling.
@@ -148,6 +154,7 @@ function startRain(
     const seconds = Math.min((time - (lastFrameTime ?? time)) / 1000, longestStepSeconds);
     lastFrameTime = time;
     secondsOfRain += seconds;
+    lampBrightness = scenery?.move(seconds * 1000) ?? 1;
     const windSlope = Math.tan(readWindAngle());
     for (const { depth, area, drops } of layers) {
       for (const drop of drops) moveDrop(drop, depth, area, seconds, windSlope);
@@ -160,7 +167,11 @@ function startRain(
   function fallOrStop(): void {
     cancelAnimationFrame(frameRequest);
     lastFrameTime = undefined;
-    if (!document.hidden && !prefersNoMotion.matches) {
+    if (prefersNoMotion.matches) {
+      scenery?.rest();
+      lampBrightness = 1;
+      draw();
+    } else if (!document.hidden) {
       frameRequest = requestAnimationFrame(showNextFrame);
     }
   }

@@ -32,6 +32,13 @@ $alley-shape: calc(898 / 1752);
   height: 100%;
 }
 
+// The teal lamp gone dark, over the lit alley. How much it shows is set as the lamp flickers.
+.unlitAlley {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
 .bouncer {
   position: absolute;
   top: 39%;

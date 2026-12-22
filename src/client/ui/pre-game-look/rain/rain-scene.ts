@@ -12,10 +12,20 @@ export type Light = {
 
 export type RainScene = {
   lights: Light[];
+  // Light from a lamp that flickers, when it is at its brightest.
+  measureFlickeringLight?(x: number, y: number): number;
   // The part of the artwork where the far rain falls.
   farRainArea: Area;
   // How much of the far rain shows at a point, from 0 to 1. Solid walls hide it.
   showFarRain(x: number, y: number): number;
+};
+
+// Anything else that moves in the scene. It shares the rain's frames.
+export type MovingScenery = {
+  // Returns how bright the flickering lamp is now, from 0 to 1.
+  move(milliseconds: number): number;
+  // For players who would rather nothing moved: the lamp lit, and everybody still.
+  rest(): void;
 };
 
 const lightInShadow = 0.75;

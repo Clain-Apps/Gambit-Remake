@@ -3,8 +3,6 @@ import { fadeBetween, type RainScene } from "@/client/ui/pre-game-look/rain/rain
 // Measured on alley.webp, which is 898 pixels wide.
 const drawnWidth = 898;
 const lights = [
-  // The teal lamp on the left, and what it throws down the wall
-  { x: 150, y: 610, radiusX: 140, radiusY: 200, strength: 1 },
   // The row of small lamps leading away
   { x: 415, y: 640, radiusX: 48, radiusY: 75, strength: 0.6 },
   { x: 392, y: 785, radiusX: 55, radiusY: 90, strength: 0.7 },
@@ -15,6 +13,13 @@ const lights = [
   // The open door on the right
   { x: 845, y: 830, radiusX: 110, radiusY: 210, strength: 0.8 },
 ];
+
+// The beam of the teal lamp on the left, which widens as it falls. It starts under the shade.
+function measureLampBeam(x: number, y: number): number {
+  const across = (x - 148) / (52 + Math.max(0, y - 560) * 0.32);
+  const down = (y - 666) / 172;
+  return 1.7 * Math.exp(-(across * across + down * down)) * fadeBetween(522, 568, y);
+}
 
 // The gap between the buildings, from the sky down to the far end of the alley.
 const openAir = [
@@ -37,6 +42,7 @@ export function describeAlleyRain(artworkWidth: number): RainScene {
       radiusY: radiusY * scale,
       strength,
     })),
+    measureFlickeringLight: (x, y) => measureLampBeam(x / scale, y / scale),
     farRainArea: { left: 350 * scale, top: 0, right: 770 * scale, bottom: groundFade.end * scale },
     showFarRain: (x, y) => showInOpenAir(x / scale, y / scale),
   };

@@ -73,6 +73,7 @@ src/
 │       ├── landing-page/                     # Install Gambit or set your name at the street door; door and sign art here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, and the music, co-located here
+│       │                                     # use-lamp-and-bouncer.ts flickers the lamp and moves the bouncer
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
