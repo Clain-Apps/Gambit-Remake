@@ -79,23 +79,45 @@
   text-shadow: 0 1px 5px black;
 }
 
+// As large as the sign itself. Its glow reaches past the edges of the button.
 .createGameButton {
-  --tube-gap: 3%;
-
   grid-area: create;
   position: relative;
-  justify-self: center;
-  align-self: center;
-  width: scaled(226);
-  min-height: scaled(46);
-  font-size: scaled(20.5);
-  letter-spacing: 0.01em;
+  place-self: center;
+  width: scaled(250);
+  height: scaled(53);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  font-size: scaled(20);
 
-  svg {
-    position: absolute;
-    right: scaled(24);
-    width: scaled(8);
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
   }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: scaled(5);
+  }
+}
+
+.createGameSign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104.3%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
 }
 
 // Any more games than fit scroll here, between the button and the chat.

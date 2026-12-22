@@ -52,8 +52,7 @@
   }
 }
 
-// A thin glass tube, white-hot in the middle, that lights the air around it. Like a real sign, it
-// can be bent from two lengths, with a small gap where they end.
+// A thin glass tube, white-hot in the middle, that lights the air around it.
 .neonTube {
   position: absolute;
   inset: 0;
@@ -68,11 +67,6 @@
     inset: 0;
     border: scaled(2) solid var(--tube);
     border-radius: inherit;
-    mask:
-      linear-gradient(90deg, black 20%, transparent 0 calc(20% + var(--tube-gap, 0%)), black 0)
-        top / 100% 51% no-repeat,
-      linear-gradient(270deg, black 20%, transparent 0 calc(20% + var(--tube-gap, 0%)), black 0)
-        bottom / 100% 51% no-repeat;
   }
 }
 
