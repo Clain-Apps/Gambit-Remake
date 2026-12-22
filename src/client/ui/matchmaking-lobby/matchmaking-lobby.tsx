@@ -5,9 +5,9 @@ import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { AlleyScene } from "./alley-scene";
 import { GamePanel } from "./game-panel";
-import buttonStyles from "./lobby-buttons.module.scss";
 import { gambitLogoPicture } from "./lobby-pictures";
 import styles from "./matchmaking-lobby.module.scss";
+import { NeonButton } from "./neon-button";
 import { PlayersAndChat } from "./players-and-chat";
 import { useLobbyMusic } from "./use-lobby-music";
 import { useVisibleScreenArea } from "./use-visible-screen-area";
@@ -67,10 +67,10 @@ export function MatchmakingLobby({
         </header>
 
         {canCreateGame && (
-          <button
+          <NeonButton
             ref={createGameButtonReference}
-            type="button"
-            className={`${buttonStyles.neonButton} ${styles.createGameButton}`}
+            colour="pink"
+            className={styles.createGameButton}
             disabled={!isConnected}
             onClick={() => sendToServer("createGame")}
           >
@@ -78,7 +78,7 @@ export function MatchmakingLobby({
             <svg viewBox="0 0 9 16" aria-hidden="true">
               <path d="m1 1 7 7-7 7" {...iconStroke} />
             </svg>
-          </button>
+          </NeonButton>
         )}
 
         <section className={styles.games} aria-label="Games">

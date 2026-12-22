@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import type { GameBeingCreated } from "@/shared-types/matchmaking-lobby/lobby-state";
 import styles from "./game-panel.module.scss";
 import buttonStyles from "./lobby-buttons.module.scss";
+import { NeonButton } from "./neon-button";
 
 // A game before it starts. Its host can start or cancel it, a player who has joined can leave it, and
 // anybody else can join it.
@@ -55,14 +56,9 @@ export function GamePanel({
             >
               Cancel
             </button>
-            <button
-              type="button"
-              className={buttonStyles.neonButton}
-              disabled={!isConnected}
-              onClick={onStartGame}
-            >
+            <NeonButton colour="pink" disabled={!isConnected} onClick={onStartGame}>
               Start
-            </button>
+            </NeonButton>
           </>
         )}
         {hasJoined && !isHost && (
@@ -76,15 +72,14 @@ export function GamePanel({
           </button>
         )}
         {!hasJoined && (
-          <button
-            type="button"
-            className={buttonStyles.neonButton}
+          <NeonButton
+            colour="blue"
             aria-label={`Join ${gameName}`}
             disabled={!isConnected}
             onClick={onJoinGame}
           >
             Join
-          </button>
+          </NeonButton>
         )}
       </div>
     </article>

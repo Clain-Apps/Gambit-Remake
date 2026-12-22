@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
 const musicAddress = new URL("./after-hours.mp3", import.meta.url).href;
-// Out of 1. The recording is already quiet, so this is a murmur that is easy to talk over.
-const musicVolume = 0.3;
+// Out of 1. Barely there, under the conversation.
+const musicVolume = 0.08;
 const fadeInSeconds = 2;
 const fadeOutSeconds = 0.5;
 

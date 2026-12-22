@@ -3,6 +3,7 @@
 .neonButton,
 .outlineButton {
   position: relative;
+  isolation: isolate;
   border-radius: 999px;
   color: white;
   font-weight: 700;
@@ -26,34 +27,52 @@
   }
 }
 
-// A lit glass tube around dark burgundy glass.
 .neonButton {
-  border: scaled(2.5) solid #ff3f93;
-  background: linear-gradient(rgb(84 18 52 / 0.74), rgb(48 13 34 / 0.74) 55%, rgb(94 17 56 / 0.74));
-  box-shadow:
-    inset 0 0 0 scaled(1) rgb(255 205 226 / 0.8),
-    inset 0 0 scaled(7) scaled(2.5) rgb(255 40 128 / 0.95),
-    inset 0 0 scaled(20) scaled(3) rgb(255 34 125 / 0.5),
-    0 0 scaled(3) scaled(0.5) rgb(255 60 145 / 0.95),
-    0 0 scaled(12) scaled(1) rgb(255 34 125 / 0.7),
-    0 0 scaled(30) scaled(2) rgb(255 34 125 / 0.36);
+  --tube: #ffd3e5;
+  --glow: #ff2f86;
 
-  &:hover:not(:disabled) {
-    background: linear-gradient(
-      rgb(98 20 60 / 0.78),
-      rgb(60 13 40 / 0.78) 55%,
-      rgb(104 17 61 / 0.78)
-    );
-    filter: none;
+  border: 0;
+  background: rgb(9 8 16 / 0.5);
+  font-weight: 600;
+  text-shadow:
+    0 0 scaled(2) rgb(0 0 0 / 0.6),
+    0 0 scaled(9) var(--glow);
+
+  &[data-colour="blue"] {
+    --tube: #d3f3ff;
+    --glow: #1fb2ff;
   }
 
-  &:active:not(:disabled) {
-    background: rgb(120 20 70 / 0.8);
+  &:hover:not(:disabled) {
+    filter: brightness(1.15);
   }
 
   &:disabled {
-    opacity: 0.55;
-    box-shadow: inset 0 0 0 scaled(0.75) rgb(255 196 220 / 0.4);
+    opacity: 0.45;
+  }
+}
+
+// A thin glass tube, white-hot in the middle, that lights the air around it. Like a real sign, it
+// can be bent from two lengths, with a small gap where they end.
+.neonTube {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  filter: drop-shadow(0 0 scaled(1) var(--glow)) drop-shadow(0 0 scaled(3) var(--glow))
+    drop-shadow(0 0 scaled(9) var(--glow));
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: scaled(2) solid var(--tube);
+    border-radius: inherit;
+    mask:
+      linear-gradient(90deg, black 20%, transparent 0 calc(20% + var(--tube-gap, 0%)), black 0)
+        top / 100% 51% no-repeat,
+      linear-gradient(270deg, black 20%, transparent 0 calc(20% + var(--tube-gap, 0%)), black 0)
+        bottom / 100% 51% no-repeat;
   }
 }
 
