@@ -16,9 +16,9 @@ export type OfficePages = {
   scrollReference: RefObject<HTMLDivElement | null>;
   openPages: OpenPage[];
   openPage(page: OfficePage): void;
-  goBack(): void;
-  // Puts whatever is in the hand back on the desk.
-  closeAll(): Promise<void>;
+  // Shows the page underneath, or puts whatever is in the hand back on the desk.
+  goBack(): Promise<void>;
+  closeAll(): void;
 };
 
 // The open pages, oldest first. Earlier pages stay in place but hidden, so going back finds every
@@ -47,15 +47,17 @@ export function useOfficePages(): OfficePages {
     ]);
   }
 
-  function goBack(): void {
+  async function goBack(): Promise<void> {
+    const dialog = dialogReference.current;
+    if (dialog?.dataset.puttingDown !== undefined) return;
+    if (dialog?.open && currentPage && openPages.length === 1) {
+      await putBackOnDesk(dialog, currentPage.page.name);
+    }
     isReturning.current = true;
     setOpenPages((pages) => pages.slice(0, -1));
   }
 
-  async function closeAll(): Promise<void> {
-    const dialog = dialogReference.current;
-    if (dialog?.dataset.puttingDown !== undefined) return;
-    if (dialog?.open && currentPage) await putBackOnDesk(dialog, currentPage.page.name);
+  function closeAll(): void {
     setOpenPages([]);
   }
 

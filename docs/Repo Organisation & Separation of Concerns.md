@@ -96,7 +96,7 @@ src/
 │           │   │                             # fight on the monitor and the desk, with one dialog over it
 │           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
 │           │   │                             # office.webp; office-scene.module.scss places the room
-│           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, Ready and Give Up
+│           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, and Ready
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The six objects on the desk, one file each, placed by desk.module.scss.
 │           │   │                             # The newspaper, clipboard and phone show the same contents on the desk and in

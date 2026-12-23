@@ -39,14 +39,6 @@ const lookPictures: Record<Exclude<SheetLook, "card">, GameImage> = {
 // The very things from the desk, picked up and held straight.
 const liftedLooks: SheetLook[] = ["phone", "clipboard", "newspaper"];
 
-// Looks with room around them, where pressing outside puts them down again. The others fill the screen,
-// so a near miss would lose what the player was doing.
-const dismissibleLooks: SheetLook[] = ["card", ...liftedLooks];
-
-export function isShownOnCard({ name }: OfficePage): boolean {
-  return pageLooks[name] === "card";
-}
-
 function readPageClass(look: SheetLook | undefined): string | undefined {
   if (look === "phone") return objectStyles.phoneScreen;
   return look !== undefined && liftedLooks.includes(look) ? undefined : styles.dialogPage;
@@ -57,34 +49,22 @@ function readPageClass(look: SheetLook | undefined): string | undefined {
 export function OfficeSheet({
   pageName,
   scrollReference,
-  cardHeader,
-  onPressOutside,
   children,
 }: {
   pageName: OfficePage["name"] | undefined;
   scrollReference: RefObject<HTMLDivElement | null>;
-  // Stays at the top of a card while the page scrolls.
-  cardHeader: ReactNode;
-  onPressOutside(): void;
   children: ReactNode;
 }) {
   const look = pageName && pageLooks[pageName];
   const isLifted = look !== undefined && liftedLooks.includes(look);
-  const isDismissible = look !== undefined && dismissibleLooks.includes(look);
 
   return (
-    <div
-      className={styles.sheetStage}
-      data-look={look}
-      onClick={(event) => {
-        if (isDismissible && event.target === event.currentTarget) onPressOutside();
-      }}
-    >
+    <div className={styles.sheetStage} data-look={look}>
       <div
         className={isLifted ? styles.liftedObject : styles.sheet}
+        data-sheet
         data-held-object={isLifted || undefined}
       >
-        {cardHeader}
         {look !== undefined && look !== "card" && (
           <GamePicture key={look} image={lookPictures[look]} className={styles.sheetArt} />
         )}

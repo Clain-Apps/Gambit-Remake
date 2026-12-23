@@ -8,7 +8,7 @@ import styles from "./manager-interface.module.scss";
 import { MyActionsPage } from "./my-actions-page";
 import { useOffice } from "./office-context";
 import { readPageTitle, type OfficePage } from "./office-page";
-import { isShownOnCard, OfficeSheet } from "./office-sheet";
+import { OfficeSheet } from "./office-sheet";
 import { OrderPage } from "./order-page";
 import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
@@ -17,6 +17,7 @@ import { SchedulePage } from "./schedule-page";
 import { StaffPage } from "./staff-page";
 import type { OfficePages } from "./use-office-pages";
 
+// Pressing anywhere outside a page leaves it, which shows whatever was open underneath.
 export function OfficeDialog({
   officePages,
   notice,
@@ -27,11 +28,9 @@ export function OfficeDialog({
   onBack(): void;
 }) {
   const { gameView } = useOffice();
-  const { managerOptionsSecondsRemaining, office } = gameView;
   const { dialogReference, scrollReference, openPages, closeAll } = officePages;
   const currentPage = openPages.at(-1)?.page;
   const previousPage = openPages.at(-2)?.page;
-  const isOnCard = currentPage !== undefined && isShownOnCard(currentPage);
 
   return (
     <dialog
@@ -42,57 +41,23 @@ export function OfficeDialog({
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        void closeAll();
+        onBack();
+      }}
+      onClick={({ target }) => {
+        const isOutside =
+          target instanceof Element && target.closest("[data-sheet], button") === null;
+        if (isOutside) onBack();
       }}
       // The browser reports a close a moment late, when another page may already be open.
       onClose={(event) => {
-        if (!event.currentTarget.open) void closeAll();
+        if (!event.currentTarget.open) closeAll();
       }}
     >
-      {!isOnCard && (
-        <div className={styles.dialogHeader}>
-          {previousPage !== undefined ? (
-            <button type="button" className={styles.dialogHeaderButton} onClick={onBack}>
-              ‹ Back
-            </button>
-          ) : (
-            <span />
-          )}
-          <span className={styles.dialogHeaderInfo}>
-            {managerOptionsSecondsRemaining} seconds left, ${office.money}
-          </span>
-          <button
-            type="button"
-            className={styles.dialogHeaderButton}
-            onClick={() => void closeAll()}
-          >
-            Close ×
-          </button>
-        </div>
-      )}
-      <OfficeSheet
-        pageName={currentPage?.name}
-        scrollReference={scrollReference}
-        onPressOutside={() => void closeAll()}
-        cardHeader={
-          isOnCard && (
-            <div className={styles.cardHeader}>
-              <button type="button" className={styles.cardBack} onClick={onBack}>
-                ‹ <span className="visually-hidden">Back to </span>
-                {previousPage === undefined ? "Office" : readPageTitle(gameView, previousPage)}
-              </button>
-              <button
-                type="button"
-                className={styles.cardClose}
-                aria-label="Close"
-                onClick={() => void closeAll()}
-              >
-                ×
-              </button>
-            </div>
-          )
-        }
-      >
+      {/* For a screen reader, which cannot press outside. */}
+      <button type="button" className="visually-hidden" onClick={onBack}>
+        {previousPage === undefined ? "Close" : `Back to ${readPageTitle(gameView, previousPage)}`}
+      </button>
+      <OfficeSheet pageName={currentPage?.name} scrollReference={scrollReference}>
         <p role="status" className={styles.notice}>
           {openPages.length > 0 && notice}
         </p>

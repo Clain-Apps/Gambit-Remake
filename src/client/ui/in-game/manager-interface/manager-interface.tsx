@@ -50,7 +50,7 @@ export function ManagerInterface({
 
   function goBack(newNotice = ""): void {
     setNotice(newNotice);
-    officePages.goBack();
+    void officePages.goBack();
   }
 
   return (

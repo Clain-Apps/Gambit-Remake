@@ -49,7 +49,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
         )}
       </div>
 
-      <div className={styles.othersLine}>
+      {otherManagers.length > 0 && (
         <ul className={styles.rivalLamps} aria-label="Other managers">
           {otherManagers.map((manager) => {
             const state = manager.hasGivenUp ? "gave up" : manager.isReady ? "ready" : "not ready";
@@ -65,16 +65,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
             );
           })}
         </ul>
-        {!office.hasGivenUp && (
-          <button
-            type="button"
-            className={styles.giveUpButton}
-            onClick={() => openPage({ name: "order", abilityName: "give-up" })}
-          >
-            Give Up
-          </button>
-        )}
-      </div>
+      )}
     </section>
   );
 }

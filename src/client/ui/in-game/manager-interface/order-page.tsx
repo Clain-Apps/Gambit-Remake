@@ -47,6 +47,7 @@ export function OrderPage({
   // Known at once, unlike the state, so a second press in the same instant does nothing.
   const isWaitingForAnswer = useRef(false);
   const [refusal, setRefusal] = useState("");
+  const formReference = useRef<HTMLFormElement>(null);
 
   const performers = listPerformers(gameView, abilityName);
   const freePerformers = performers.filter(
@@ -89,6 +90,8 @@ export function OrderPage({
     setIsSending(true);
     setRefusal("");
     const answer = await sendDecision({ kind: "give-order", order }, requestId);
+    // The player may have left this page in the meantime.
+    if (formReference.current === null) return;
     isWaitingForAnswer.current = false;
     setIsSending(false);
     if (answer.isAccepted) {
@@ -101,7 +104,11 @@ export function OrderPage({
   }
 
   return (
-    <form className={styles.orderForm} onSubmit={(event) => void confirm(event)}>
+    <form
+      ref={formReference}
+      className={styles.orderForm}
+      onSubmit={(event) => void confirm(event)}
+    >
       <div className={styles.orderHeader}>
         <GamePicture image={abilityPictures[abilityName]} className={styles.orderPicture} />
         <div>

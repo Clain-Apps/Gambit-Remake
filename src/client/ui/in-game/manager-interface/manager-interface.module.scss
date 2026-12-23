@@ -6,11 +6,6 @@
 
 $paper-focus: #1d4ed8;
 
-@mixin office-out-of-focus {
-  background: rgb(4 8 10 / 0.6);
-  backdrop-filter: blur(5px);
-}
-
 // ---------------------------------------------------------------- Shared pieces
 
 .plainList {
@@ -167,7 +162,7 @@ button.personButton {
 // ---------------------------------------------------------------- The dialog
 
 .officeDialog {
-  // Opens below the week bar and the office status strip, which stay in view.
+  // Pages open below the week bar and the office status strip, which stay in view.
   --dialog-top: calc(
     env(safe-area-inset-top) + var(--week-bar-height, 0px) + var(--office-status-height, 0px)
   );
@@ -181,14 +176,15 @@ button.personButton {
   --title-font: italic 2.4rem/1 var(--font-headline), Impact, sans-serif;
   --heading-font: 700 1.15rem/1.2 var(--font-print), Georgia, serif;
 
+  // Covers the whole screen, so that a press anywhere outside the page reaches it.
   position: fixed;
-  inset: var(--dialog-top) 0 0;
-  width: var(--game-width);
+  inset: 0;
+  width: 100%;
   max-width: none;
-  height: auto;
+  height: 100%;
   max-height: none;
-  margin: 0 auto;
-  padding: 0;
+  margin: 0;
+  padding: var(--dialog-top) 0 0;
   overflow: hidden;
   border: 0;
   background: transparent;
@@ -196,48 +192,24 @@ button.personButton {
 
   &[open] {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / var(--game-width);
+    justify-content: center;
   }
 
   &::backdrop {
     inset: var(--dialog-top, 0) 0 0;
     width: var(--game-width);
     margin-inline: auto;
-    background: rgb(5 3 3 / 0.78);
+    // The office stays in sight, out of focus.
+    background: rgb(4 8 10 / 0.6);
+    backdrop-filter: blur(5px);
+    transition: opacity 0.24s;
   }
 
   // Makes way for the request to turn the phone.
   @media #{screen.$sideways-phone} {
     visibility: hidden;
   }
-}
-
-.dialogHeader {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.5rem;
-  background: #120f0d;
-  color: var(--gambit-moonlight);
-  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.4);
-  --focus-colour: var(--gambit-neon-blue);
-}
-
-.dialogHeaderButton {
-  border: 0;
-  font:
-    700 1.1rem var(--font-print),
-    Georgia,
-    serif;
-}
-
-.dialogHeaderInfo {
-  font-size: 0.85rem;
-  text-align: center;
-  opacity: 0.8;
 }
 
 // Room for the object, which may hang over the edges: a hand or a sleeve is there to be cropped.
@@ -256,8 +228,6 @@ button.personButton {
   --room-below: 1rem;
   --room-beside: 1rem;
 
-  // Also when there is no header above it.
-  grid-row: 2;
   container: sheet-stage / size;
   position: relative;
   overflow: hidden;
@@ -318,6 +288,18 @@ button.personButton {
   .sheet > .sheetArt {
     display: none;
   }
+}
+
+// The object's edges around the page belong to it too, so a near miss there does not close it.
+.sheetStage:is([data-look="paperwork"], [data-look="plaque"]) .sheetArt {
+  pointer-events: auto;
+}
+
+// This picture has the desk around the file, which does count as outside.
+.sheetStage[data-look="case-file"] .sheet::before {
+  content: "";
+  position: absolute;
+  inset: -3% -6% -3% -16%;
 }
 
 // Leaves placing the page to the sheet.
@@ -409,12 +391,6 @@ button.personButton {
 
 // ---------------------------------------------------------------- Lifted from the desk
 
-.officeDialog:has([data-held-object])::backdrop {
-  @include office-out-of-focus;
-
-  transition: opacity 0.24s;
-}
-
 // On its way back to the desk.
 .officeDialog[data-putting-down] {
   pointer-events: none;
@@ -466,11 +442,6 @@ button.personButton {
 
 // ---------------------------------------------------------------- Card (one person)
 
-// The office stays in sight behind it, out of focus.
-.officeDialog:has(> [data-look="card"])::backdrop {
-  @include office-out-of-focus;
-}
-
 .sheetStage[data-look="card"] {
   --page-background: #0a0e11;
   --page-ink: #efe6d3;
@@ -521,42 +492,6 @@ button.personButton {
   }
 }
 
-.cardHeader {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0.9rem;
-  border-bottom: 1px solid var(--page-ink);
-
-  button {
-    border: 0;
-  }
-
-  .cardBack {
-    min-width: 0;
-    padding: 0 0.5rem 0 0;
-    font:
-      400 1.1rem/1.2 var(--font-headline),
-      Impact,
-      sans-serif;
-    letter-spacing: 0.02em;
-    text-align: left;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-
-  .cardClose {
-    flex: none;
-    justify-content: flex-end;
-    width: var(--control-height);
-    padding: 0;
-    font-size: 2rem;
-    font-weight: 400;
-    line-height: 1;
-  }
-}
-
 // ---------------------------------------------------------------- Case file (Intel and records)
 
 .sheetStage[data-look="case-file"] {
@@ -568,8 +503,9 @@ button.personButton {
   --blank-right: 0.885;
   --blank-top: 0.175;
   --blank-bottom: 0.865;
-  --room-above: 2.4rem;
-  --room-below: 1.75rem;
+  // The desk around it is where to press to put it down.
+  --room-above: 4rem;
+  --room-below: 3.5rem;
   --room-beside: 1.5rem;
 }
 
@@ -663,8 +599,8 @@ button.personButton {
   --blank-right: 0.96;
   --blank-top: 0.09;
   --blank-bottom: 0.91;
-  --room-above: 3.75rem;
-  --room-below: 3.75rem;
+  --room-above: 6.25rem;
+  --room-below: 6.25rem;
 
   .dialogPage {
     color: var(--page-ink);
@@ -692,7 +628,7 @@ button.personButton {
   --blank-right: 0.96;
   --blank-top: 0.025;
   --blank-bottom: 0.975;
-  --room-above: 1.25rem;
-  --room-below: 1.25rem;
+  --room-above: 3.5rem;
+  --room-below: 3.5rem;
   --room-beside: 1.6rem;
 }
