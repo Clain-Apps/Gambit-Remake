@@ -76,6 +76,9 @@ export function startAction(
       startStages(fighter, "watch", now, [{ pose: "standing", milliseconds }], true);
       return;
     }
+    case "do-nothing":
+      startStages(fighter, "watch", now, [{ pose: "standing", milliseconds: 800 }]);
+      return;
     case "rest": {
       const { milliseconds } = calculateRecovery(fighter, now);
       startStages(fighter, "recover", now, [{ pose: "recovering", milliseconds }]);

@@ -61,26 +61,20 @@ Countering works because of the original's timings. At average speed an attack t
 
 ## What aggression does
 
-Aggression is a trade, not simply a good stat. 3 is ordinary.
+3 is ordinary. More of it is a trade: strong one on one, and no help in a crowd. Less of it is only ever a weakness.
 
-|                      | Aggressive                                           | Passive                                                     |
-| -------------------- | ---------------------------------------------------- | ----------------------------------------------------------- |
-| Damage               | A quarter of what the same strength would add        | Less                                                        |
-| Speed                | Moves faster, and attacks 2% faster a point          | Slower                                                      |
-| Stamina and recovery | Nothing extra                                        | Nothing lost                                                |
-| Behaviour            | Attacks, and seldom guards, retreats or looks behind | Watches, lets chances go by, and is slow to react to danger |
-| Rampages             | Often                                                | Hardly ever                                                 |
-| Pays off             | One on one                                           | In a crowd, by staying out of it                            |
+- **Above 3**, a fighter hits harder (a quarter of what the same strength would add), moves faster and attacks 2% faster a point. They get no extra stamina or recovery. They attack more, go on more rampages, and seldom guard, retreat or look behind.
+- **Below 3**, a fighter hits less hard and is slower. When it is time to attack they often just stand there (`do-nothing`). Everything else they decide exactly as an ordinary fighter would. Weights are relative, so making them want to attack less would make them guard, look around and rest more, which looks clever and saves energy. That once won them 42% of four-way fights.
 
-Time spent in a four-way fight, with everything else ordinary:
+In a four-way fight, with everything else ordinary:
 
-| Aggression | Attacking | Watching | Looks behind | Rampages | Damage a hit |
-| ---------- | --------- | -------- | ------------ | -------- | ------------ |
-| 0          | 28%       | 49%      | 10.2         | 0.2      | 1.25         |
-| 3          | 56%       | 11%      | 8.0          | 0.6      | 1.38         |
-| 5          | 66%       | 6%       | 5.3          | 0.9      | 1.50         |
-| 8          | 77%       | 2%       | 2.9          | 1.1      | 1.68         |
-| 10         | 82%       | 1%       | 1.8          | 1.3      | 1.85         |
+| Aggression | Attacks a fight | Looks behind | Rampages | Damage a hit |
+| ---------- | --------------- | ------------ | -------- | ------------ |
+| 0          | 3.9             | 7.3          | 0.1      | 1.30         |
+| 1          | 6.7             | 8.2          | 0.3      | 1.35         |
+| 3          | 9.7             | 8.0          | 0.6      | 1.38         |
+| 8          | 10.0            | 2.9          | 1.1      | 1.68         |
+| 10         | 10.4            | 1.8          | 1.3      | 1.85         |
 
 ## Blocking and dodging
 
@@ -126,7 +120,7 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 | Somebody taking a dive stays down at about half stamina, and barely defends                                                                                   | The original made divers harder to hit                                    |
 | Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
 | Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                                | Fitness won too often, and rests dragged fights out                       |
-| Aggression adds damage and faster attacks, and no longer adds stamina or energy                                                                               | It should be a trade, not a weaker strength and fitness in one            |
+| Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking                             | It should be a trade, and lacking it should never help                    |
 | Moves vary in length by up to 10%                                                                                                                             | The slightest edge in speed decided fights                                |
 | Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
 | Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
@@ -149,8 +143,9 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 | Ordinary        | 51%             | 24%                |
 | Strength 5      | 76%             | 35%                |
 | Fitness 5       | 66%             | 35%                |
-| Aggression 0    | 27%             | 42%                |
-| Aggression 1    | 39%             | 38%                |
+| Aggression 0    | 3%              | 12%                |
+| Aggression 1    | 17%             | 14%                |
+| Aggression 2    | 34%             | 20%                |
 | Aggression 5    | 57%             | 23%                |
 | Aggression 8    | 58%             | 23%                |
 | Aggression 10   | 63%             | 25%                |
@@ -161,9 +156,9 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 | 5 / 5 / 3 / 8   | 95%             | 61%                |
 | Doped           | 81%             | -                  |
 | Hallucinating   | 25%             | -                  |
-| Sick            | 24%             | -                  |
+| Sick            | 20%             | -                  |
 | Injured         | 11%             | -                  |
-| Taking a dive   | 1%              | -                  |
+| Taking a dive   | 0%              | -                  |
 
 Half of the one-on-one fights end within 45 seconds, and half of the four-way fights within 72. Draws are rare.
 
@@ -172,3 +167,5 @@ Advantages multiply one on one, where a fighter two or three points ahead in sev
 With one stat at 8 and the rest at 3, strong wins about 42% of a four-way fight, fit 28%, smart 24% and aggressive 6%.
 
 A clever fighter with the lowest stats of four (3 / 3 / 3 / 10, against 7 / 7 / 4 / 4 and two ordinary ones) wins about 20%, where a stupid one wins 1%.
+
+Between random fighters with the game's starting stats, four at a time, these are the wins at the lowest and highest value of each: intelligence 8% and 38%, strength 12% and 37%, fitness 19% and 30%, aggression 19% and 29%.

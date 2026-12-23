@@ -45,15 +45,15 @@ it("does not let a hair's breadth of speed decide a fight", () => {
   expect(winRate).toBeLessThan(0.6);
 });
 
-describe("aggression is a trade", () => {
-  it("that helps one on one", () => {
-    const aggressive = measureAgainstOrdinary({ aggression: 9 });
-    const passive = measureAgainstOrdinary({ aggression: 0 });
-    expect(aggressive.winRate).toBeGreaterThan(passive.winRate + 0.1);
-  });
-
-  it("but gains nothing against three", () => {
+describe("aggression", () => {
+  it("helps one on one, but gains little against three", () => {
+    expect(measureAgainstOrdinary({ aggression: 9 }).winRate).toBeGreaterThan(0.5);
     const { winRate } = measureAgainstOrdinary({ aggression: 9 }, {}, 3);
     expect(winRate).toBeLessThan(0.35);
+  });
+
+  it("is never an advantage to lack, however many opponents there are", () => {
+    expect(measureAgainstOrdinary({ aggression: 0 }).winRate).toBeLessThan(0.15);
+    expect(measureAgainstOrdinary({ aggression: 0 }, {}, 3).winRate).toBeLessThan(0.2);
   });
 });

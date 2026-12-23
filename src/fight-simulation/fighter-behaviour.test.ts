@@ -13,12 +13,12 @@ describe("stats show in how a fighter behaves", () => {
 
   it("aggressive fighters attack more, look behind less, and go on more rampages", () => {
     const aggressive = measureAgainstOrdinary({ aggression: 9 }, {}, 3, fightCountForBehaviour);
-    const calm = measureAgainstOrdinary({ aggression: 1 }, {}, 3, fightCountForBehaviour);
+    const calm = measureAgainstOrdinary({}, {}, 3, fightCountForBehaviour);
     expect(aggressive.shareOfTimeByIntention.engage).toBeGreaterThan(
-      calm.shareOfTimeByIntention.engage + 0.2,
+      calm.shareOfTimeByIntention.engage + 0.15,
     );
     expect(calm.looksBehindPerFight).toBeGreaterThan(aggressive.looksBehindPerFight * 1.5);
-    expect(aggressive.rampagesPerFight).toBeGreaterThan(calm.rampagesPerFight * 2);
+    expect(aggressive.rampagesPerFight).toBeGreaterThan(calm.rampagesPerFight * 1.3);
   });
 
   it("aggressive fighters hit harder, and leave less time for guarding and retreating", () => {
@@ -31,21 +31,15 @@ describe("stats show in how a fighter behaves", () => {
     expect(cautiousTime).toBeLessThan(ordinaryCautiousTime);
   });
 
-  it("passive fighters would rather watch than attack", () => {
-    const { shareOfTimeByIntention: passive } = measureAgainstOrdinary(
-      { aggression: 0 },
-      {},
-      3,
-      fightCountForBehaviour,
-    );
-    const { shareOfTimeByIntention: ordinary } = measureAgainstOrdinary(
-      {},
-      {},
-      3,
-      fightCountForBehaviour,
-    );
-    expect(passive.observe).toBeGreaterThan(ordinary.observe * 2);
-    expect(passive.observe).toBeGreaterThan(passive.engage);
+  it("passive fighters attack less, and do nothing instead of something cleverer", () => {
+    const passive = measureAgainstOrdinary({ aggression: 0 }, {}, 1, fightCountForBehaviour);
+    const ordinary = measureAgainstOrdinary({}, {}, 1, fightCountForBehaviour);
+    expect(passive.attacksPerFight).toBeLessThan(ordinary.attacksPerFight * 0.75);
+    for (const intention of ["defend", "observe", "escape", "recover"] as const) {
+      expect(passive.shareOfTimeByIntention[intention]).toBeLessThan(
+        ordinary.shareOfTimeByIntention[intention] + 0.05,
+      );
+    }
   });
 
   it("strong fighters hit harder", () => {

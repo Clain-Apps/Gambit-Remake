@@ -87,16 +87,13 @@ function addCommitment(
 
 function weighEngaging(fighter: FightingFighter, situation: Situation): Option<Intention> {
   const { opponent, capabilities, surrounded, tiredness, hurt, discouraged } = situation;
-  const passiveness = readPassiveness(situation);
   const { isTrapped, othersAreFighting, justStoppedAttackBy, outmatched } = situation;
-  const { aggression, judgement, isRampaging } = capabilities;
+  const { eagerness, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
   const isEasyHit = canStrikeFromBehind(situation) || canGangUp(situation);
   return weighOption("engage", [
     ["Ready to fight", 10],
-    ["Aggression", aggression * 7],
-    ["Lets the chance go by", -passiveness * opponent.opening * 60],
-    ["Too passive to start anything", -passiveness * 25],
+    ["Aggression", eagerness * 7],
     ["Confidence", (fighter.spirit - steadySpirit) * 5],
     // Against somebody better, the clever use of an opening is to get away.
     [
@@ -116,7 +113,7 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
         : 0,
     ],
     ["Can strike from behind", canStrikeFromBehind(situation) ? 80 * judgement : 0],
-    ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * aggression)],
+    ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * eagerness)],
     ["Judges their own chances", canGangUp(situation) ? 0 : (opponent.odds - 0.5) * 100],
     ["Helps bring down the main threat", canGangUp(situation) ? 90 * judgement : 0],
     [
@@ -154,13 +151,13 @@ function isFacingMainThreatAlone({ opponent, mainThreat }: Situation): boolean {
 function weighDefending(situation: Situation): Option<Intention> {
   const { opponent, capabilities, incomingAttack, surrounded, tiredness, hurt } = situation;
   const { energyLead } = situation;
-  const { aggression, judgement, isRampaging } = capabilities;
+  const { eagerness, judgement, isRampaging } = capabilities;
   const isPossible = opponent !== null && opponent.gap < 70 && opponent.isInSight;
   if (!isPossible || isRampaging) return weighOption("defend", []);
   const isTheirTarget = opponent.isTargetingMe;
   return weighOption("defend", [
     ["Knows how to guard", 5 + 25 * judgement],
-    ["Aggression", (averageAggression - aggression) * 5],
+    ["Aggression", (averageAggression - eagerness) * 5],
     ["Waits to counter", isTheirTarget ? opponent.readiness * 55 * judgement : 0],
     ["Attack is coming", incomingAttack ? 5 + 45 * judgement : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? 35 * judgement : 0],
@@ -177,12 +174,11 @@ function weighDefending(situation: Situation): Option<Intention> {
 
 function weighObserving(fighter: FightingFighter, situation: Situation): Option<Intention> {
   const { capabilities, othersAreFighting, danger, opponent, opponentsLeft } = situation;
-  const { aggression, judgement, isRampaging } = capabilities;
+  const { eagerness, judgement, isRampaging } = capabilities;
   if (isRampaging) return weighOption("observe", []);
   return weighOption("observe", [
     ["Takes stock", 18],
-    ["Would rather watch", readPassiveness(situation) * 30],
-    ["Aggression", (averageAggression - aggression) * 8],
+    ["Aggression", (averageAggression - eagerness) * 8],
     [
       "Lets the others wear each other out",
       othersAreFighting && !canStrikeFromBehind(situation) && !canGangUp(situation)
@@ -190,7 +186,7 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
         : 0,
     ],
     ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 22 * judgement],
-    ["In danger", -danger * 35 * (1 - readPassiveness(situation))],
+    ["In danger", -danger * 35],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 50],
     ["Tired of waiting", -readImpatience(situation)],
     ["Taking a dive", fighter.condition.isTakingADive ? 60 : 0],
@@ -199,7 +195,7 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
 
 function weighRepositioning(situation: Situation): Option<Intention> {
   const { capabilities, surrounded, crowdedByEdge, danger, hurt, isTrapped } = situation;
-  const { aggression, judgement, isRampaging } = capabilities;
+  const { eagerness, judgement, isRampaging } = capabilities;
   if (situation.opponents.length === 0 || isTrapped || isRampaging) {
     return weighOption("reposition", []);
   }
@@ -208,7 +204,7 @@ function weighRepositioning(situation: Situation): Option<Intention> {
     ["Wants everybody on one side", situation.standingBetween * 320 * judgement ** 2],
     ["Back to the edge", crowdedByEdge * danger * 40 * judgement],
     ["Protects an injury", hurt * danger * 25 * judgement],
-    ["Aggression", -aggression * 3],
+    ["Aggression", -eagerness * 3],
     ["Opponent is wide open", -(situation.opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
@@ -221,7 +217,7 @@ function weighEscaping(
 ): Option<Intention> {
   const { capabilities, danger, hurt, tiredness, discouraged, isTrapped, opponent } = situation;
   const { justStoppedAttackBy, outmatched, energyLead } = situation;
-  const { aggression, judgement, isRampaging, isHallucinating } = capabilities;
+  const { eagerness, judgement, isRampaging, isHallucinating } = capabilities;
   if (opponent === null || isTrapped || isRampaging) return weighOption("escape", []);
   const urgency = limitToShare(danger * 1.4);
   const weakness = Math.max(tiredness, hurt * 0.8, discouraged);
@@ -251,7 +247,7 @@ function weighEscaping(
     ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],
     ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
     ["Seeing things", isHallucinating ? 25 : 0],
-    ["Aggression", (averageAggression - aggression) * 5 - 5],
+    ["Aggression", (averageAggression - eagerness) * 5 - 5],
     ["Opponent is wide open", -opponent.opening * 30 * (1 - outmatched)],
     ["Nobody else left to do the work", situation.opponents.length === 1 ? -10 : 0],
     ["Tired of waiting", -readImpatience(situation)],
@@ -263,15 +259,10 @@ function weighRecovering(situation: Situation): Option<Intention> {
   if (capabilities.isRampaging) return weighOption("recover", []);
   return weighOption("recover", [
     ["Needs a rest, and has the room", recoveryNeed * recoverySafety * 170],
-    ["Aggression", -capabilities.aggression * 3],
+    ["Aggression", -capabilities.eagerness * 3],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
-}
-
-// How reluctant they are to fight, from 0 for anybody ordinary or aggressive to 1.
-function readPassiveness({ capabilities }: Situation): number {
-  return limitToShare(1 - capabilities.aggression / averageAggression);
 }
 
 // Stops two careful fighters from circling each other until time runs out. While others are busy

@@ -21,6 +21,7 @@ export type ActionName =
   | "look-behind"
   | "turn-round"
   | "wander"
+  | "do-nothing"
   | "watch";
 
 export function chooseAction(
@@ -29,6 +30,12 @@ export function chooseAction(
   intention: Intention,
   chance: Chance,
 ): WeightedChoice<ActionName> {
+  const chanceOfDoingNothing =
+    intention === "engage" ? situation.capabilities.passiveness ** 2 * 0.45 : 0;
+  if (chanceOfDoingNothing > 0 && chance.happens(chanceOfDoingNothing)) {
+    const option = weighOption<ActionName>("do-nothing", [["Has no fight in them", 100]]);
+    return { chosen: option.name, options: [{ ...option, probability: chanceOfDoingNothing }] };
+  }
   const options = [
     ...listActionsFor(fighter, situation, intention).map((option) =>
       favourSamePace(option, fighter),
@@ -110,7 +117,7 @@ function weighKicking(situation: Situation): Option<ActionName> {
   const { opponent, capabilities, tiredness } = situation;
   return weighOption("kick", [
     ["Hits hard", 14],
-    ["Aggression", capabilities.aggression * 3],
+    ["Aggression", capabilities.eagerness * 3],
     ["Opponent is wide open", (opponent?.opening ?? 0) * 60],
     ["No time for a kick", situation.hasTimeToKick ? 0 : -50 * capabilities.judgement],
     ["Costs too much energy", -tiredness * 40 * capabilities.judgement],
@@ -120,17 +127,17 @@ function weighKicking(situation: Situation): Option<ActionName> {
 function weighApproaching({ capabilities, opponent }: Situation): Option<ActionName> {
   return weighOption("approach", [
     ["Closes in", 60],
-    ["Aggression", -capabilities.aggression * 2],
+    ["Aggression", -capabilities.eagerness * 2],
     ["Opponent is close already", (opponent?.gap ?? 0) < 40 ? 30 : 0],
   ]);
 }
 
 function weighCharging(situation: Situation): Option<ActionName> {
   const { capabilities, opponent, tiredness } = situation;
-  const { aggression, judgement, isRampaging } = capabilities;
+  const { eagerness, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("charge", []);
   return weighOption("charge", [
-    ["Aggression", aggression * 6 - 10],
+    ["Aggression", eagerness * 6 - 10],
     ["Opponent is wide open", opponent.opening * 40],
     ["Opponent is hurt", (1 - opponent.staminaShare) * 25],
     ["Gets there before they turn round", isEasyTarget(opponent) ? 200 * judgement : 0],
@@ -174,7 +181,7 @@ function weighBackingAway(situation: Situation): Option<ActionName> {
   return weighOption("back-away", [
     ["Keeps their distance", 10 + danger * 30],
     ["Hurt", hurt * 20],
-    ["Aggression", -capabilities.aggression * 4],
+    ["Aggression", -capabilities.eagerness * 4],
     ["Back to the edge", -crowdedByEdge * 40 * capabilities.judgement],
   ]);
 }
@@ -210,14 +217,14 @@ function weighWatching({ opponent }: Situation): Option<ActionName> {
 
 function weighLookingBehind(situation: Situation): Option<ActionName> {
   const { riskFromBehind, capabilities, opponents, incomingAttack, opponent } = situation;
-  const { judgement, aggression, isRampaging } = capabilities;
+  const { judgement, eagerness, isRampaging } = capabilities;
   const isAnybodyInSight = opponents.some(({ isInSight }) => isInSight);
   if (riskFromBehind === 0 || (isRampaging && isAnybodyInSight)) {
     return weighOption("look-behind", []);
   }
   return weighOption("look-behind", [
     ["Unsure who is behind", riskFromBehind ** 1.5 * (4 + 170 * judgement)],
-    ["Aggression", -aggression * 4],
+    ["Aggression", -eagerness * 4],
     ["Nobody in sight", isAnybodyInSight ? 0 : 60],
     ["Attack is coming", incomingAttack ? -40 : 0],
     ["Opponent within reach", opponent?.isInReach ? -15 : 0],

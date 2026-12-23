@@ -18,6 +18,11 @@ export const averageAggression = 3;
 
 export type Capabilities = FighterStats & {
   speed: number;
+  // How much aggression pushes them to attack rather than do something else. It is never less than
+  // ordinary, so that a passive fighter does not guard, look around or retreat any more than others.
+  eagerness: number;
+  // How often they do nothing when it is time to attack, from 0 to 1. Only for low aggression.
+  passiveness: number;
   // How well the fighter reads a situation, from 0 to 1.
   judgement: number;
   isRampaging: boolean;
@@ -60,6 +65,8 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     intelligence,
     aggression,
     speed,
+    eagerness: Math.max(averageAggression, aggression),
+    passiveness: isRampaging ? 0 : limitToShare(1 - aggression / averageAggression),
     judgement: 0.05 + 0.95 * (1 - Math.exp(-((intelligence / 8) ** 1.3))),
     isRampaging,
     isHallucinating,
