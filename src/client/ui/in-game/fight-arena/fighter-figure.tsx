@@ -1,5 +1,4 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
-import type { FighterBuild } from "@/shared-types/game/fight-recording";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
@@ -7,9 +6,8 @@ import { PaintedFighter } from "./painted-fighter";
 import { PlaceholderFighter } from "./placeholder-fighter";
 import type { FighterAtTime } from "./read-fight-at";
 
+// The same for everybody: strength and fitness show in the painted body, never in its size on screen.
 const standingHeight = 90;
-
-const heightShares: Record<FighterBuild, number> = { ordinary: 1, fast: 0.94, muscular: 1.07 };
 
 const fallenFrames: FighterFrame[] = ["fall-back", "lying-down"];
 
@@ -43,8 +41,6 @@ export function FighterFigure({
   frame?: FighterFrame;
 }) {
   const { fighter, pose, facing, mood, stamina, x, y } = fighterAtTime;
-  const heightShare = heightShares[fighter.build];
-  const height = standingHeight * heightShare;
   const isDown = pose === "knocked-out";
   const isLying = fallenFrames.includes(frame);
 
@@ -57,25 +53,27 @@ export function FighterFigure({
       className={styles.fighter}
     >
       <ellipse
-        rx={height * (isLying ? 0.55 : 0.29)}
-        ry={height * 0.069}
+        rx={standingHeight * (isLying ? 0.55 : 0.29)}
+        ry={standingHeight * 0.069}
         fill={`url(#${shadowId})`}
       />
-      {!isDown && <ellipse className={styles.ring} rx={height * 0.27} ry={height * 0.075} />}
+      {!isDown && (
+        <ellipse className={styles.ring} rx={standingHeight * 0.27} ry={standingHeight * 0.075} />
+      )}
       <g className={styles.figure}>
         {portrait === null ? (
-          <PlaceholderFighter fighterAtTime={fighterAtTime} heightShare={heightShare} />
+          <PlaceholderFighter fighterAtTime={fighterAtTime} />
         ) : (
           <PaintedFighter
             portrait={portrait}
             frame={frame}
             facing={facing}
-            standingHeight={height}
+            standingHeight={standingHeight}
           />
         )}
       </g>
       {!isDown && pose !== "victorious" && (
-        <g transform={`translate(0 ${-100 * heightShare})`}>
+        <g transform={"translate(0 -100)"}>
           <rect className={styles.staminaTrack} x={-20} y={-3} width={40} height={4} />
           <rect className={styles.stamina} x={-20} y={-3} width={40 * stamina} height={4} />
         </g>

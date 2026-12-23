@@ -129,7 +129,7 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 
 ## How a fighter looks
 
-In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it.
+In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it. Everybody is drawn at the same height, so only the body tells them apart. The five painted men are the first test faces, and more will follow.
 
 ## The fight lab
 

@@ -13,10 +13,8 @@ const shapes: Record<FighterBuild, { width: number; limb: number }> = {
 // from the middle of the feet, at the size the fight itself uses.
 export function PlaceholderFighter({
   fighterAtTime: { fighter, pose, previousPose, millisecondsInPose, facing },
-  heightShare,
 }: {
   fighterAtTime: FighterAtTime;
-  heightShare: number;
 }) {
   const { width, limb } = shapes[fighter.build];
   const joints = readJoints(pose, previousPose, millisecondsInPose);
@@ -29,7 +27,7 @@ export function PlaceholderFighter({
   return (
     <g
       className={styles.plainFigure}
-      transform={`scale(${direction * width} ${-heightShare})`}
+      transform={`scale(${direction * width} -1)`}
       strokeWidth={limb}
     >
       <g className={styles.farLimbs}>
