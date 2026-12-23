@@ -27,6 +27,13 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
     managerOptionsSecondsRemaining: gameState.managerOptionsSecondsRemaining,
     // Some news is known before it is published, such as a lawsuit that was just filed.
     preFightNews: weekStage === "pre-fight-news" ? gameState.preFightNews : [],
+    fight:
+      weekStage === "fight-day" && gameState.fight !== null
+        ? {
+            recording: gameState.fight.recording,
+            millisecondsSinceStart: Date.now() - gameState.fight.startsAt,
+          }
+        : null,
     // Rivals see who you backed and how heavily, but only once bets are closed.
     revealedBets:
       weekStage === "fight-day"

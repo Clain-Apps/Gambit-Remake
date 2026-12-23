@@ -9,7 +9,12 @@ export const gameSettings = {
   // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
   preFightNewsSeconds: 5,
-  fightDaySeconds: 2,
+  // Between everybody arriving at the arena and the first bell.
+  fightCountdownSeconds: 4,
+  // The original game's. A fight that lasts longer is a draw.
+  maximumFightSeconds: 120,
+  // How long the result stays up once the fight is over.
+  fightResultSeconds: 9,
 
   // The values below are the original game's.
   fighterCount: 30,

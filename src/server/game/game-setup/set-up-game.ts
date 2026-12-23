@@ -30,6 +30,7 @@ export function setUpGame(hostId: string, players: Player[]): GameState {
     weekNumber: 0,
     weekStage: "new-week-setup",
     weekFighters: [],
+    fight: null,
     managerOptionsSecondsRemaining: 0,
     orders: [],
     preFightNews: [],

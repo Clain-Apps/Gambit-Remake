@@ -24,7 +24,7 @@ A player who loses their connection has 5 seconds to come back before the lobby 
 
 - **Human-readable, specific names:** Avoid generic buckets like `utils/`, `helpers/`, `media/`, or vague names like `abilities/` on their own.
 - **Two main parts:** The game, and everything before entering a game. They stay apart on the client, on the server and in shared types.
-- **Top-level split:** Separate the codebase into `shared-types/`, `shared-game-rules/`, `client/`, and `server/`.
+- **Top-level split:** Separate the codebase into `shared-types/`, `shared-game-rules/`, `fight-simulation/`, `client/`, and `server/`.
 - **Thin Next.js routing layer:** Next.js App Router requires `src/app/` for pages, layouts, and API routes. Keep `src/app/` as thin entrypoints that render from `src/client/` and delegate to `src/server/`.
 - **Co-located assets:** Images, sprites, sound effects, videos, and styles live inside the specific feature/concern that owns them—not in a global media folder.
 - **Chronological week loop:** `week-loop/week-stages.ts` lists the stages in the order they run. File names carry no numbers, so adding a stage never means renaming others.
@@ -54,6 +54,10 @@ src/
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
 │                                             # timing, why an order is blocked, betting and loan terms
 │
+├── fight-simulation/                         # Decides a whole fight from its fighters and a seed. Pure code, so the server runs
+│                                             # it for real fights and the fight lab in the browser. "Fight Simulation.md"
+│                                             # explains it, file by file
+│
 ├── client/                                   # Everything that runs in the browser
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
 │   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
@@ -71,6 +75,8 @@ src/
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
 │       │                                     # …-rain-scene.ts file
+│       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
+│       │                                     # fighter's reasons, or run it 1,000 times
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Install Gambit or set your name, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
@@ -108,12 +114,13 @@ src/
 │           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here
-│           ├── fight-arena/                  # Arena layers, fighter skins/sprites & fight sounds co-located here
-│           │   ├── fighters/
-│           │   ├── bets/                     # Manager bets & money rain
-│           │   ├── fighter-stats/            # Health, stamina, active state icons
-│           │   ├── prize-money/
-│           │   └── fight-start-animation-and-overlays/
+│           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here
+│           │   ├── fight-arena.tsx           # The countdown, the fight, who backed whom, and your money afterwards
+│           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
+│           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
+│           │   ├── follow-fight.ts           # Where the camera points
+│           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
+│           │   └── placeholder-…             # Plain figures, until there is real artwork
 │           ├── win-conditions/               # End-game images & victory/fail videos co-located here
 │           │   ├── final-showdown-tournament/
 │           │   └── end-game-cinematics/
@@ -153,20 +160,12 @@ src/
         │                                     # - end of week updates: wages, contracts, loans, jail
         ├── manager-decisions/                # One manager's command: read it, check it, then change a bet, a loan
         │                                     # or accept an order
-        ├── manager-and-employee-abilities/   # resolve-orders.ts and individual ability files:
-        │                                     # train-fighter, offer-contract, dope-fighter, poison-fighter,
-        │                                     # assault-fighter, murder-fighter, guard-fighter, do-surveillance,
-        │                                     # investigate-manager, prosecute-manager, research-fighter,
-        │                                     # promote-fighter, sell-drugs, take-a-dive, wealth-victory,
-        │                                     # domination-victory, sinister-victory, give-up
-        ├── fighter-stats/                    # Base stats, state modifiers, effective stat calculation
-        └── fight/                            # Fight engine & tournament simulation
-            ├── fighting-ai/                  # Spatial awareness (proximity, flanking, threat),
-            │                                 # movement & retreat (repositioning, retreating, anti-stuck)
-            ├── collision-detection-and-physical-boundaries/   # Octagon geometry & arena edges
-            ├── weightings-and-probabilities/ # Action & attack-response probability resolvers
-            ├── action-interrupts/            # Action promises, timers, combat execution
-            └── final-showdown-tournament/    # Tournament bracket & elimination fights
+        └── manager-and-employee-abilities/   # resolve-orders.ts and individual ability files:
+                                              # train-fighter, offer-contract, dope-fighter, poison-fighter,
+                                              # assault-fighter, murder-fighter, guard-fighter, do-surveillance,
+                                              # investigate-manager, prosecute-manager, research-fighter,
+                                              # promote-fighter, sell-drugs, take-a-dive, wealth-victory,
+                                              # domination-victory, sinister-victory, give-up
 ```
 
 ---
@@ -185,13 +184,14 @@ Give `width` as the largest size it is ever shown at. Other media can join the s
 
 ```text
 app ──► client/ui ──► client/server-communications ──► shared-types
-           └──► shared-game-rules ──► shared-types
+           ├──► shared-game-rules ──► shared-types
+           └──► fight-simulation ──► shared-types
 instrumentation ──► server/server.ts ──► server/client-communications ──► shared-types
                                     ├──► server/matchmaking-lobby ──► server/game/active-games.ts
-                                    └──► server/game ──► shared-game-rules ──► shared-types
+                                    └──► server/game ──► shared-game-rules, fight-simulation ──► shared-types
 ```
 
-1. `shared-types/` imports nothing from `client/`, `server/`, or `app/`. `shared-game-rules/` imports only from `shared-types/`.
+1. `shared-types/` imports nothing from `client/`, `server/`, or `app/`. `shared-game-rules/` and `fight-simulation/` import only from `shared-types/`.
 2. `client/ui/` reads state and triggers actions through `client/server-communications/`; it never imports from `server/`.
 3. `server/client-communications/` serves the whole app, so it never imports from the lobby or the game.
 4. `server/matchmaking-lobby/` starts games only through `server/game/active-games.ts`.
@@ -200,6 +200,6 @@ instrumentation ──► server/server.ts ──► server/client-communication
 7. `app/` only wires Next.js routes to `client/` views and `server/` handlers.
 8. Use relative imports inside a module, and `@/` between modules.
 
-`eslint.config.mjs` enforces the import boundaries for `shared-types`, `shared-game-rules`, `client` and `server`, so `pnpm lint` fails when one is crossed.
+`eslint.config.mjs` enforces the import boundaries for `shared-types`, `shared-game-rules`, `fight-simulation`, `client` and `server`, so `pnpm lint` fails when one is crossed.
 
 Tests sit next to what they test. Tests that need both the client and the server live in `tests/`.

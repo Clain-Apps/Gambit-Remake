@@ -1,0 +1,157 @@
+import type { FighterBuild } from "@/shared-types/game/fight-recording";
+import type { AttackKind, FightEntrant, FighterStats, FightingFighter, Pace } from "./fight-state";
+import { blend, limitToShare } from "./number-ranges";
+
+// The one place that turns stats and conditions into what a fighter can do. Nothing is rounded, so
+// every point of a stat makes a difference.
+
+export const maximumEnergy = 10;
+export const maximumSpirit = 5;
+export const steadySpirit = 3;
+
+const lowEnergy = 2.5;
+
+export const bodyWidths: Record<FighterBuild, number> = { ordinary: 41, fast: 48, muscular: 57 };
+
+export type Capabilities = FighterStats & {
+  speed: number;
+  // How well the fighter reads a situation, from 0 to 1.
+  judgement: number;
+  isRampaging: boolean;
+  isHallucinating: boolean;
+};
+
+export function readCapabilities(fighter: FightingFighter, now: number): Capabilities {
+  const { stats, condition } = fighter;
+  const isRampaging = now < fighter.rampageEndsAt;
+  const isHallucinating = now < fighter.hallucinationEndsAt;
+
+  let { strength, fitness, intelligence, aggression } = stats;
+  if (condition.isSick) {
+    strength *= 0.9;
+    fitness *= 0.9;
+  }
+  if (condition.isInjured) {
+    strength *= 0.75;
+    fitness *= 0.75;
+  }
+  if (condition.isDoped) {
+    strength = strength * 1.3 + 1;
+    fitness = fitness * 1.2 + 0.8;
+    aggression += 3;
+  }
+  if (condition.isTakingADive && !isRampaging) aggression = 0;
+  if (isRampaging) aggression *= 1.6;
+  if (condition.isSick) aggression *= 0.7;
+  if (isHallucinating) intelligence = 1;
+
+  let speed = Math.max(1, 3 + aggression * 0.2 - strength * 0.2 + fitness * 0.5);
+  if (!isRampaging) {
+    speed *= blend(0.5, 1, limitToShare(fighter.energy / lowEnergy));
+    if (condition.isTakingADive) speed *= 0.5;
+  }
+
+  return {
+    strength,
+    fitness,
+    intelligence,
+    aggression,
+    speed,
+    judgement: 1 - Math.exp(-intelligence / 5),
+    isRampaging,
+    isHallucinating,
+  };
+}
+
+export function chooseBuild({ strength, fitness }: FighterStats): FighterBuild {
+  if (strength > 5 && strength >= fitness) return "muscular";
+  return fitness > 5 ? "fast" : "ordinary";
+}
+
+export function calculateMaximumStamina({ stats }: Pick<FightEntrant, "stats">): number {
+  return 2 + stats.strength * 0.8 + stats.fitness * 0.5 + stats.aggression * 0.2;
+}
+
+export function readStaminaShare(fighter: FightingFighter): number {
+  return limitToShare(fighter.stamina / calculateMaximumStamina(fighter));
+}
+
+export function readMaximumSpirit({ condition }: FightingFighter): number {
+  return condition.isSick ? 4 : maximumSpirit;
+}
+
+const attackCosts: Record<AttackKind, number> = { punch: 3, kick: 4 };
+
+export function readAttackCost(kind: AttackKind): number {
+  return attackCosts[kind];
+}
+
+// A fighter without the energy for an attack can still throw it, but with much less behind it.
+export function calculateDamage(
+  attacker: FightingFighter,
+  target: FightingFighter,
+  kind: AttackKind,
+  now: number,
+): number {
+  const { strength } = readCapabilities(attacker, now);
+  let damage = kind === "punch" ? 0.5 + strength * 0.3 : 1 + strength * 0.6;
+  damage *= blend(0.5, 1, limitToShare(attacker.energy / attackCosts[kind]));
+  if (attacker.condition.isSick) damage *= 0.9;
+  if (target.condition.isInjured) damage *= 1.2;
+  return damage;
+}
+
+// Speeds up or slows down the stages of an attack, and the time it takes to answer one.
+export function scaleActionTime(
+  fighter: FightingFighter,
+  milliseconds: number,
+  now: number,
+): number {
+  const { speed, isRampaging } = readCapabilities(fighter, now);
+  const scaled = milliseconds * 1.5 * Math.max(0.4, 1 - speed * 0.014);
+  if (isRampaging) return scaled * 0.8;
+  return scaled * blend(1.3, 1, limitToShare(fighter.energy / lowEnergy));
+}
+
+const paces: Record<Pace, { speedFactor: number; energyPerSecond: number }> = {
+  slow: { speedFactor: 0.5, energyPerSecond: 0 },
+  normal: { speedFactor: 0.6, energyPerSecond: 0 },
+  fast: { speedFactor: 0.8, energyPerSecond: 1.5 },
+  "very-fast": { speedFactor: 1.3, energyPerSecond: 4 },
+};
+
+const unitsPerSecondPerSpeed = 25;
+
+// How far a fighter gets in one second, and what it costs. Somebody with no energy left keeps
+// going, only slower. A rampage costs nothing.
+export function readPace(
+  fighter: FightingFighter,
+  pace: Pace,
+  now: number,
+): { unitsPerSecond: number; energyPerSecond: number } {
+  const { speed, isRampaging } = readCapabilities(fighter, now);
+  const isExhausted = !isRampaging && fighter.energy <= 0.1 && paces[pace].energyPerSecond > 0;
+  const { speedFactor, energyPerSecond } = paces[isExhausted ? "normal" : pace];
+  return {
+    unitsPerSecond: speed * speedFactor * unitsPerSecondPerSpeed,
+    energyPerSecond: isRampaging ? 0 : energyPerSecond,
+  };
+}
+
+export function calculateEnergyRegainedPerSecond(fighter: FightingFighter, now: number): number {
+  const { fitness, aggression, isRampaging } = readCapabilities(fighter, now);
+  const regained = (0.44 + fitness * 0.12 + aggression * 0.1 + (isRampaging ? 0.5 : 0)) / 2;
+  return fighter.condition.isSick ? regained * 0.85 : regained;
+}
+
+export type Recovery = { milliseconds: number; stamina: number; energy: number; spirit: number };
+
+export function calculateRecovery(fighter: FightingFighter, now: number): Recovery {
+  const { fitness } = readCapabilities(fighter, now);
+  return {
+    milliseconds: Math.max(800, 2500 - fitness * 150),
+    stamina: 1 + fitness / 10,
+    energy: 3,
+    spirit: fighter.spirit < steadySpirit ? 1 : 0,
+  };
+}

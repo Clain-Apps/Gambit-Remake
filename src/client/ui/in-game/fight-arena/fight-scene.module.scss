@@ -1,0 +1,97 @@
+.scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  background: radial-gradient(ellipse at 50% 35%, #1b2347, #05070f 75%);
+}
+
+.apron {
+  fill: #05070f;
+  stroke: var(--gambit-neon-pink);
+  stroke-width: 9;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.mat {
+  fill: #232a4d;
+}
+
+.matCentre {
+  fill: none;
+  stroke: var(--gambit-neon-blue);
+  stroke-width: 2;
+  opacity: 0.35;
+  transform: translate(392px, -177.5px) scale(0.45) translate(-392px, 177.5px);
+}
+
+.figure {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.farLimbs {
+  filter: brightness(0.62);
+}
+
+.head {
+  fill: currentColor;
+  stroke: none;
+}
+
+.shadow {
+  fill: rgb(0 0 0 / 0.45);
+}
+
+.fighter[data-down] {
+  opacity: 0.55;
+}
+
+.fighter[data-mood="rampaging"] .figure {
+  filter: drop-shadow(0 0 7px #ff2b2b) drop-shadow(0 0 3px #ff2b2b);
+}
+
+.fighter[data-mood="hallucinating"] .figure {
+  filter: drop-shadow(0 0 7px #b58cff);
+}
+
+.fighterName {
+  fill: var(--gambit-moonlight);
+  font: 700 11px var(--font-body);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #05070f;
+  stroke-width: 3px;
+}
+
+.face {
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+.staminaTrack {
+  fill: rgb(0 0 0 / 0.7);
+}
+
+.stamina {
+  fill: currentColor;
+}
+
+.callout {
+  fill: var(--gambit-moonlight);
+  font:
+    18px var(--font-headline),
+    Impact,
+    sans-serif;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #05070f;
+  stroke-width: 4px;
+
+  &[data-hit] {
+    fill: var(--gambit-neon-pink-soft);
+    font-size: 24px;
+  }
+}

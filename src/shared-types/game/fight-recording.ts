@@ -1,0 +1,77 @@
+// A finished fight, as the browser plays it back. It holds only what a spectator could see: never a
+// fighter's stats, or what was done to them before the fight.
+export type FighterPose =
+  | "standing"
+  | "walking"
+  | "running"
+  | "backing-away"
+  | "punch-wind-up"
+  | "punching"
+  | "kick-wind-up"
+  | "kicking"
+  | "off-balance"
+  | "defending"
+  | "blocking"
+  | "dodging"
+  | "taking-hit"
+  | "recovering"
+  | "being-sick"
+  | "flinching"
+  | "knocked-out"
+  | "victorious";
+
+export type Facing = "left" | "right";
+
+export type FighterMood = "normal" | "rampaging" | "hallucinating";
+
+// The shape of a fighter's body, which follows from their stats and sets their reach.
+export type FighterBuild = "ordinary" | "fast" | "muscular";
+
+// How a fighter looks from this time until their next moment.
+export type RecordedMoment = {
+  at: number;
+  pose: FighterPose;
+  facing: Facing;
+  mood: FighterMood;
+  // Shares of the most this fighter can have, from 0 to 1.
+  stamina: number;
+  energy: number;
+  // From 0 to 5.
+  spirit: number;
+};
+
+// [milliseconds, x, y], with y growing upwards. A fighter moves in a straight line between two.
+export type RecordedPosition = [number, number, number];
+
+export type RecordedFighter = {
+  id: string;
+  name: string;
+  build: FighterBuild;
+  moments: RecordedMoment[];
+  path: RecordedPosition[];
+};
+
+export type FightEvent = {
+  at: number;
+  kind:
+    | "punch-landed"
+    | "kick-landed"
+    | "attack-blocked"
+    | "attack-dodged"
+    | "attack-missed"
+    | "rampage-started"
+    | "knocked-out";
+  // Who did it, or who it happened to for a rampage or a knockout.
+  fighterId: string;
+  // Who it was done to, or who knocked them out.
+  otherFighterId: string | null;
+};
+
+export type FightRecording = {
+  // Every time is in milliseconds since the fight started.
+  durationMilliseconds: number;
+  fighters: RecordedFighter[];
+  events: FightEvent[];
+  // Null when the fight was a draw.
+  winnerId: string | null;
+};

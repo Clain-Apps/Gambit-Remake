@@ -1,4 +1,5 @@
 import type { Player } from "../player";
+import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
@@ -43,6 +44,13 @@ export type Victory = {
   playerName: string;
 };
 
+// The fight as it is being shown. Sent as time passed instead of a time of day, because the clocks of
+// phones disagree. Below zero is the countdown.
+export type FightPlayback = {
+  recording: FightRecording;
+  millisecondsSinceStart: number;
+};
+
 // Everything one player is allowed to see. The server's full game state never leaves the server.
 export type PlayerGameView = {
   playerId: string;
@@ -56,6 +64,8 @@ export type PlayerGameView = {
   managerOptionsSecondsRemaining: number;
   // Empty until the pre-fight news stage.
   preFightNews: NewsItem[];
+  // Null except on fight day.
+  fight: FightPlayback | null;
   // Empty until fight day.
   revealedBets: RevealedBet[];
   victory: Victory | null;

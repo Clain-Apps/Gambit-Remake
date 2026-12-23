@@ -1,6 +1,6 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
-import { FightArena } from "./fight-arena";
+import { FightArena } from "./fight-arena/fight-arena";
 import { GameOver } from "./game-over";
 import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
@@ -91,7 +91,7 @@ function CurrentStage({
     case "pre-fight-news":
       return <PreFightNews preFightNews={gameView.preFightNews} />;
     case "fight-day":
-      return latestFight && <FightArena fight={latestFight} gameView={gameView} />;
+      return gameView.fight && <FightArena fight={gameView.fight} gameView={gameView} />;
     default:
       return null;
   }

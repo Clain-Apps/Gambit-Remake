@@ -1,6 +1,7 @@
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import type { Contract, RequestedContract } from "@/shared-types/game/contract";
 import type { Employee, JobSeeker, Professional } from "@/shared-types/game/employee";
+import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
 import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
@@ -68,6 +69,9 @@ export type Manager = Player & {
 
 export type ManagerOrder = Order & { managerId: string };
 
+// startsAt is this server's clock, in milliseconds.
+export type FightOnShow = { recording: FightRecording; startsAt: number };
+
 // The full truth of one game, including anything players must not see.
 export type GameState = {
   hostId: string;
@@ -80,6 +84,8 @@ export type GameState = {
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: Fighter[];
+  // Only during fight day. It was decided in full before it started.
+  fight: FightOnShow | null;
   managerOptionsSecondsRemaining: number;
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];

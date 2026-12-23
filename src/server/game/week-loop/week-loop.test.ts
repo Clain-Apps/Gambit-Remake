@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createPlayerGameView } from "../create-player-game-view";
 import { gameSettings } from "../game-settings";
 import { setUpGame } from "../game-setup/set-up-game";
 import { runManagerOptionsStage } from "./run-manager-options-stage";
@@ -40,21 +41,46 @@ describe("week loop", () => {
     expect(stageTools.wait).toHaveBeenCalledOnce();
   });
 
-  it.each([
-    { randomValue: 0.1, winnerIndex: 0 },
-    { randomValue: 0.9, winnerIndex: 1 },
-  ])(
-    "can pick fighter $winnerIndex of the week as winner",
-    async ({ randomValue, winnerIndex }) => {
-      const gameState = createTestGame();
-      gameState.weekFighters = gameState.fighters.slice(0, 2);
-      const random = vi.spyOn(Math, "random").mockReturnValue(randomValue);
-      await runFightDayStage(gameState, createTestStageTools());
-      random.mockRestore();
+  it("shows the fight before anybody learns the result or is paid", async () => {
+    const gameState = createTestGame();
+    gameState.weekFighters = gameState.fighters.slice(0, 2);
+    const stageTools = createTestStageTools();
+    stageTools.wait.mockImplementationOnce(async () => {
+      const view = createPlayerGameView(gameState, "alice-id");
+      expect(view.fight?.recording.fighters).toHaveLength(2);
+      expect(view.fight?.millisecondsSinceStart).toBeLessThan(0);
+      expect(view.pastFights).toEqual([]);
+      expect(view.office.activity).toEqual([]);
+    });
+    await runFightDayStage(gameState, stageTools);
 
-      expect(gameState.pastFights[0].winner?.id).toBe(gameState.weekFighters[winnerIndex].id);
-    },
-  );
+    expect(stageTools.wait).toHaveBeenCalledTimes(2);
+    expect(gameState.pastFights).toHaveLength(1);
+    expect(createPlayerGameView(gameState, "alice-id").fight).toBeNull();
+  });
+
+  it("lets a fighter's strength and condition decide who usually wins", async () => {
+    let wins = 0;
+    for (let fight = 0; fight < 20; fight += 1) {
+      const gameState = createTestGame();
+      const [strong, weak] = gameState.fighters;
+      Object.assign(strong, { strength: 8, fitness: 6, intelligence: 8, aggression: 4 });
+      Object.assign(weak, { strength: 1, fitness: 1, intelligence: 1, aggression: 1 });
+      weak.condition.isInjured = true;
+      gameState.weekFighters = [weak, strong];
+      await runFightDayStage(gameState, createTestStageTools());
+      if (gameState.pastFights[0].winner?.id === strong.id) wins += 1;
+    }
+    expect(wins).toBeGreaterThan(14);
+  });
+
+  it("is a draw when every fighter has died", async () => {
+    const gameState = createTestGame();
+    gameState.weekFighters = gameState.fighters.slice(0, 2);
+    for (const fighter of gameState.weekFighters) fighter.isDead = true;
+    await runFightDayStage(gameState, createTestStageTools());
+    expect(gameState.pastFights[0].winner).toBeNull();
+  });
 
   it("ends the manager options stage once every player is ready", async () => {
     const gameState = createTestGame();

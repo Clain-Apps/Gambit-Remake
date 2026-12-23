@@ -2,7 +2,7 @@
 
 A multiplayer game about managing fighters, placing bets, and outwitting rival managers. This is a remake; the original game is described in [docs/original-game](docs/original-game/README.md).
 
-The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. The fight is still a placeholder that picks a living fighter at random, so strength, training and doping do not affect it. The first week starts once every player's browser has the pictures it needs, or after 20 seconds. A match ends after 30 weeks. The victories open in week 15.
+The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. Fights are simulated from the fighters' stats and condition, and everybody watches the same fight; the fighters are drawn as plain placeholder figures. Any fight can be tried out at `/fight-lab`. See [Fight Simulation](docs/Fight%20Simulation.md). The first week starts once every player's browser has the pictures it needs, or after 20 seconds. A match ends after 30 weeks. The victories open in week 15.
 
 It is a Next.js application started from App-Template. Do not rebuild the shared framework or the deploy pipeline.
 
@@ -15,6 +15,7 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 | `src/client/asset-preloading`      | Downloading pictures before they are needed                |
 | `src/client/install-on-phone`      | Installing Gambit as an app                                |
 | `src/client/server-communications` | The browser's connection to the server                     |
+| `src/fight-simulation`             | How a fight is decided, for the game and the fight lab     |
 | `src/server/server.ts`             | Where the back end starts: puts the parts below together   |
 | `src/server/client-communications` | What any client needs: who they are, and whether they left |
 | `src/server/matchmaking-lobby`     | Players online, games being created, global chat           |

@@ -6,7 +6,7 @@ import prettier from "eslint-config-prettier";
 // The module boundaries described in "docs/Repo Organisation & Separation of Concerns.md".
 const relativeImportAcrossModules = {
   regex:
-    "^(\\.\\./)+(app|client|server|shared-types|shared-game-rules|server-communications|client-communications|matchmaking-lobby|game)/",
+    "^(\\.\\./)+(app|client|server|shared-types|shared-game-rules|fight-simulation|server-communications|client-communications|matchmaking-lobby|game)/",
   message: "Use @/ to import from another module. Relative paths are for files in the same module.",
 };
 
@@ -23,9 +23,14 @@ const moduleBoundaries = [
     regex: "^@/(app|client|server)/",
     message: "Shared game rules may only import from shared-types.",
   }),
+  restrictImports(["src/fight-simulation/**"], relativeImportAcrossModules, {
+    regex: "^@/(app|client|server|shared-game-rules)/",
+    message: "The fight simulation may only import from shared-types.",
+  }),
   restrictImports(["src/client/**"], relativeImportAcrossModules, {
     regex: "^@/(app|server)/",
-    message: "The client may only import from client, shared-types and shared-game-rules.",
+    message:
+      "The client may only import from client, shared-types, shared-game-rules and fight-simulation.",
   }),
   restrictImports(["src/server/client-communications/**"], relativeImportAcrossModules, {
     regex: "^@/(app|client|server/(matchmaking-lobby|game))/",

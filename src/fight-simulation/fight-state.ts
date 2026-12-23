@@ -1,0 +1,170 @@
+import type {
+  Facing,
+  FightEvent,
+  FighterBuild,
+  FighterPose,
+} from "@/shared-types/game/fight-recording";
+import type { Point } from "./arena";
+import type { Chance } from "./seeded-chance";
+
+export type FighterStats = {
+  strength: number;
+  fitness: number;
+  intelligence: number;
+  aggression: number;
+};
+
+// What managers did to a fighter before the fight.
+export type FightCondition = {
+  isInjured: boolean;
+  isDoped: boolean;
+  isSick: boolean;
+  isHallucinating: boolean;
+  isTakingADive: boolean;
+};
+
+export type FightEntrant = {
+  id: string;
+  name: string;
+  stats: FighterStats;
+  condition: FightCondition;
+};
+
+// Everything that decides a fight. The same set-up always gives the same fight.
+export type FightSetup = {
+  seed: number;
+  entrants: FightEntrant[];
+  maximumSeconds: number;
+};
+
+export type AttackKind = "punch" | "kick";
+
+// What a fighter is trying to achieve. It outlasts the single actions that serve it.
+export type Intention = "engage" | "defend" | "observe" | "reposition" | "escape" | "recover";
+
+export type Plan = {
+  intention: Intention;
+  // The opponent on the fighter's mind.
+  opponentId: string | null;
+  startedAt: number;
+  // Until then the fighter sticks to the plan, unless something important happens.
+  reconsiderAt: number;
+};
+
+export type Pace = "slow" | "normal" | "fast" | "very-fast";
+
+export type MovementAction = "approach" | "charge" | "back-away" | "find-better-position" | "flee";
+
+export type Movement = {
+  action: MovementAction;
+  pace: Pace;
+  // Radians, with 0 to the right and a quarter turn upwards. An approach or a charge steers itself.
+  heading: number;
+  opponentId: string | null;
+};
+
+export type ActivityName =
+  | "deciding"
+  | "attack"
+  | "defend"
+  | "move"
+  | "recover"
+  | "look-behind"
+  | "watch"
+  | "take-hit"
+  | "block"
+  | "dodge"
+  | "be-sick"
+  | "flinch"
+  | "knocked-out"
+  | "celebrate";
+
+export type ActivityStage = {
+  pose: FighterPose;
+  milliseconds: number;
+  // The attack lands, or misses, when this stage ends.
+  strike?: AttackKind;
+  // Not yet able to fight back after an attack or a hit.
+  isExposed?: boolean;
+};
+
+// What a fighter's body is busy with, one stage after another.
+export type Activity = {
+  name: ActivityName;
+  stages: ActivityStage[];
+  stageEndsAt: number;
+  targetId: string | null;
+  movement: Movement | null;
+};
+
+// What a fighter last saw of an opponent. It may be out of date.
+export type RememberedOpponent = {
+  id: string;
+  seenAt: number;
+  isInSight: boolean;
+  position: Point;
+  facing: Facing;
+  bodyWidth: number;
+  activity: ActivityName;
+  isExposed: boolean;
+  isWindingUp: boolean;
+  targetId: string | null;
+  strength: number;
+  stamina: number;
+  staminaShare: number;
+  isRampaging: boolean;
+};
+
+// Totals for judging the simulation. They never influence the fight.
+export type FighterTally = {
+  punchesThrown: number;
+  kicksThrown: number;
+  attacksLanded: number;
+  attacksAvoided: number;
+  damageDealt: number;
+  looksBehind: number;
+  rampages: number;
+  knockouts: number;
+  millisecondsByIntention: Record<Intention, number>;
+};
+
+export type FightingFighter = FightEntrant & {
+  build: FighterBuild;
+  position: Point;
+  facing: Facing;
+  stamina: number;
+  energy: number;
+  spirit: number;
+  isKnockedOut: boolean;
+  activity: Activity;
+  plan: Plan;
+  memory: Map<string, RememberedOpponent>;
+  rampageEndsAt: number;
+  hallucinationEndsAt: number;
+  lastBeingSickAt: number;
+  // Times are before the fight started when it has not happened yet.
+  lastCombatAt: number;
+  lastTookHitAt: number;
+  lastLandedAttackAt: number;
+  lastLookedBehindAt: number;
+  tally: FighterTally;
+};
+
+export type FightState = {
+  // Milliseconds since the fight started.
+  now: number;
+  fighters: FightingFighter[];
+  chance: Chance;
+  events: FightEvent[];
+};
+
+export function listStandingFighters({ fighters }: FightState): FightingFighter[] {
+  return fighters.filter(({ isKnockedOut }) => !isKnockedOut);
+}
+
+export function findFighter(
+  { fighters }: FightState,
+  fighterId: string | null,
+): FightingFighter | undefined {
+  return fighters.find(({ id }) => id === fighterId);
+}
