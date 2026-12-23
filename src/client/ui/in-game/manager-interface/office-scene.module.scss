@@ -23,6 +23,11 @@
 
 .statusDock {
   z-index: 2;
+
+  // Hidden, not removed, so that the office behind an ability card does not move.
+  .office:has([data-look="ability"]) > & {
+    visibility: hidden;
+  }
 }
 
 .notices {

@@ -52,7 +52,8 @@ src/
 │   └── communications/                       # How a client identifies itself; the full list of messages
 │
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
-│                                             # timing, why an order is blocked, betting and loan terms
+│                                             # timing, why an order is blocked, betting and loan terms.
+│                                             # ability-outcomes.ts holds the chances and amounts of every ability
 │
 ├── fight-simulation/                         # Decides a whole fight from its fighters and a seed. Pure code, so the server runs
 │                                             # it for real fights and the fight lab in the browser. "Fight Simulation.md"
@@ -106,12 +107,18 @@ src/
 │           │   ├── use-page-turns.ts         # A list on paper turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
-│           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person, or what opened it (phone, case file,
+│           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person or an ability, or what opened it (phone, case file,
 │           │   │                             # clipboard, newspaper, sign, paperwork)
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not
-│           │   ├── order-page.tsx            # The one place where an order is filled in and confirmed
+│           │   ├── ability-card/             # The one place where an order is filled in and confirmed
+│           │   │   ├── ability-card.tsx      # The card: who does it and to whom, how it works, the price, and Confirm
+│           │   │   ├── resolve-participant.ts # Who fills Source and Target: filled in when there is one option, never
+│           │   │   │                         # chosen for the player when there are more
+│           │   │   ├── participant-…         # One side of the card, and the list that takes the card's place to choose
+│           │   │   ├── describe-mechanics.ts # What the card explains, with the real numbers
+│           │   │   └── weekly-offer, evidence-choice # What only some abilities ask for
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here
 │           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here

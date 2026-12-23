@@ -1,4 +1,3 @@
-import type { Professional, Profession } from "@/shared-types/game/employee";
 import type { Fighter, GameState, Manager } from "./game-state";
 
 export function findManager(
@@ -21,13 +20,4 @@ export function listFightersOfManager({ fighters }: GameState, managerId: string
 
 export function isInThisWeeksFight({ weekFighters }: GameState, fighterId: string): boolean {
   return weekFighters.some(({ id }) => id === fighterId);
-}
-
-export function calculateTotalSkill(
-  professionals: readonly Professional[],
-  wantedProfession: Profession,
-): number {
-  return professionals
-    .filter(({ profession }) => profession === wantedProfession)
-    .reduce((total, { skill }) => total + skill, 0);
 }

@@ -10,8 +10,6 @@ import {
   findTargetFighter,
 } from "./order-participants";
 
-const baseChance = 65;
-
 export function murderFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
@@ -28,7 +26,7 @@ export function murderFighter(gameState: GameState, order: ManagerOrder): void {
   exposeCrimeToWatchers(gameState, { ...order, abilityName: "murder-fighter" });
   const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
 
-  switch (attemptAttack(fighter, skill, baseChance)) {
+  switch (attemptAttack("murder-fighter", fighter, skill)) {
     case "success":
       report(`${fighter.name} murdered`, `${performerName} murdered ${fighter.name}.`);
       killFighter(gameState, fighter, "was murdered");

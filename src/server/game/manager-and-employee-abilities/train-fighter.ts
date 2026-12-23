@@ -1,3 +1,7 @@
+import {
+  calculateTrainingProgress,
+  trainingProgressPerGain,
+} from "@/shared-game-rules/ability-outcomes";
 import type { GameState, ManagerOrder } from "../game-state";
 import { pickWholeNumber } from "../chance";
 import { isInThisWeeksFight } from "../find-in-game";
@@ -9,16 +13,16 @@ import {
   findTargetFighter,
 } from "./order-participants";
 
-const progressPerGain = 2;
-
 export function trainFighter(gameState: GameState, order: ManagerOrder): void {
   const manager = findOrderingManager(gameState, order);
   const fighter = findTargetFighter(gameState, order);
-  fighter.trainingProgress += findPerformingEmployee(gameState, order)?.skill ?? 1;
+  fighter.trainingProgress += calculateTrainingProgress(
+    findPerformingEmployee(gameState, order)?.skill ?? null,
+  );
 
   const gains: string[] = [];
-  while (fighter.trainingProgress >= progressPerGain) {
-    fighter.trainingProgress -= progressPerGain;
+  while (fighter.trainingProgress >= trainingProgressPerGain) {
+    fighter.trainingProgress -= trainingProgressPerGain;
     const stat = pickWholeNumber(0, 1) === 0 ? "strength" : "fitness";
     fighter[stat] += 1;
     gains.push(`${stat} went up by 1`);

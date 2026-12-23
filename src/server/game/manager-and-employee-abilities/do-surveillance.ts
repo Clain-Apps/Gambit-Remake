@@ -1,13 +1,11 @@
 import type { Crime, Evidence } from "@/shared-types/game/manager-office";
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import { calculateChanceToNoticeCrime } from "@/shared-game-rules/ability-outcomes";
 import { happensWithPercentage } from "../chance";
 import { findFighter, findManager } from "../find-in-game";
 import type { GameState, ManagerOrder, Watcher } from "../game-state";
 import { recordActivity, referToManager } from "../record-activity";
 import { findOrderingManager, findPerformingEmployee } from "./order-participants";
-
-const baseChanceToNotice = 70;
-const chanceToNoticePerSkill = 10;
 
 // Like the original game, only the last agent sent to watch somebody counts.
 export function doSurveillance(gameState: GameState, order: ManagerOrder): void {
@@ -46,7 +44,7 @@ function collectEvidence(
 ): void {
   // Evidence against yourself is no use to anyone.
   if (watcher.managerId === order.managerId) return;
-  if (!happensWithPercentage(baseChanceToNotice + chanceToNoticePerSkill * watcher.agentSkill)) {
+  if (!happensWithPercentage(calculateChanceToNoticeCrime(watcher.agentSkill))) {
     return;
   }
   const watchingManager = findManager(gameState, watcher.managerId);

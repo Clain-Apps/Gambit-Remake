@@ -1,6 +1,8 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AbilityCard } from "@/client/ui/in-game/manager-interface/ability-card/ability-card";
+import type { ParticipantRole } from "@/client/ui/in-game/manager-interface/ability-card/resolve-participant";
 import { EvidencePage } from "@/client/ui/in-game/manager-interface/evidence-page";
 import { FighterPage } from "@/client/ui/in-game/manager-interface/fighter-page";
 import { JobSeekersPage } from "@/client/ui/in-game/manager-interface/job-seekers-page";
@@ -11,10 +13,11 @@ import {
   findPageForPerson,
   readPageTitle,
 } from "@/client/ui/in-game/manager-interface/office-page";
-import { OrderPage } from "@/client/ui/in-game/manager-interface/order-page";
 import { ProfessionalPage } from "@/client/ui/in-game/manager-interface/professional-page";
 import { RivalPage } from "@/client/ui/in-game/manager-interface/rival-page";
 import { StaffPage } from "@/client/ui/in-game/manager-interface/staff-page";
+import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
+import type { AbilityName } from "@/shared-types/game/order";
 import { createPlayerGameView } from "@/server/game/create-player-game-view";
 import {
   addFighterToFight,
@@ -22,6 +25,7 @@ import {
   giveEvidenceForTest,
   giveOrder,
   hireForTest,
+  signFighterForTest,
   type TestGame,
 } from "@/server/game/game-for-tests";
 
@@ -252,47 +256,175 @@ describe("person cards", () => {
   });
 });
 
-describe("giving an order", () => {
-  it("reads the same whether it was started from the fighter or from the trainer", () => {
+describe("ability card", () => {
+  function drawAbility(
+    game: TestGame,
+    abilityName: AbilityName,
+    details: {
+      initialPerformerId?: string;
+      initialTargetId?: string;
+      roleBeingChosen?: ParticipantRole;
+    } = {},
+  ): string {
+    return drawPage(
+      game,
+      createElement(AbilityCard, {
+        abilityName,
+        roleBeingChosen: null,
+        onChooseRole() {},
+        ...details,
+      }),
+    );
+  }
+
+  it("keeps both people who were already known, with nothing left to choose", () => {
     const game = createTestGame();
     const jakeId = hireForTest(game.alice, "Jake", "Trainer");
     const sethId = game.gameState.weekFighters[1].id;
-    const order = { abilityName: "train-fighter", initialTargetId: sethId } as const;
-    const markup = drawPage(
-      game,
-      createElement(OrderPage, { ...order, initialPerformerId: jakeId }),
-    );
-    expect(findSubmitButton(markup)).toContain("Train Seth with Jake");
+    const markup = drawAbility(game, "train-fighter", {
+      initialPerformerId: jakeId,
+      initialTargetId: sethId,
+    });
+    expect(findSubmitButton(markup)).toContain("Confirm: Train Seth with Jake");
     expect(findSubmitButton(markup)).not.toContain("disabled");
+    expect(markup).not.toContain("data-role");
+    expect(readText(markup)).toContain("Jake adds +2 points");
+    expect(readText(markup)).toContain("$5 · Jake spends 1 action · Before fight");
   });
 
-  it("never chooses between several people", () => {
+  it("never chooses between several people, and lists nobody on the card itself", () => {
     const game = createTestGame();
     hireForTest(game.alice, "Jake", "Trainer");
     const sethId = game.gameState.weekFighters[1].id;
-    const markup = drawPage(
-      game,
-      createElement(OrderPage, { abilityName: "train-fighter", initialTargetId: sethId }),
-    );
+    const markup = drawAbility(game, "train-fighter", { initialTargetId: sethId });
     expect(findSubmitButton(markup)).toContain("disabled");
-    expect(readText(markup)).toContain("Choose who does this.");
+    expect(readText(markup)).toContain("Select a source.");
+    expect(readText(markup)).not.toContain("Jake");
+    expect(markup).toMatch(/<button[^>]*data-role="source"/);
+    expect(markup).not.toMatch(/type="radio"|<select/);
   });
 
-  it("fills in the only person who can do it, and says so", () => {
+  it("fills in the manager when they are the only one who can do it", () => {
     const game = createTestGame();
-    hireForTest(game.alice, "Vic", "Thug");
     const sethId = game.gameState.weekFighters[1].id;
-    const markup = drawPage(
-      game,
-      createElement(OrderPage, { abilityName: "guard-fighter", initialTargetId: sethId }),
-    );
-    expect(readText(markup)).toContain("Only Vic can do this now.");
-    expect(findSubmitButton(markup)).toContain("Guard Seth with Vic");
+    const markup = drawAbility(game, "train-fighter", { initialTargetId: sethId });
+    expect(findSubmitButton(markup)).toContain("Train Seth yourself");
+    expect(findSubmitButton(markup)).not.toContain("disabled");
+    expect(readText(markup)).toContain("You add +1 point");
   });
 
-  it("admits when the placeholder fight ignores the result", () => {
-    const page = createElement(OrderPage, { abilityName: "train-fighter" });
-    expect(readText(drawPage(createTestGame(), page))).toContain("do not change the odds");
+  it("explains a source that nobody can fill", () => {
+    const game = createTestGame();
+    const sethId = game.gameState.weekFighters[1].id;
+    const text = readText(drawAbility(game, "guard-fighter", { initialTargetId: sethId }));
+    expect(text).toContain("Source Unavailable");
+    expect(text).toContain("You have no Thug.");
+  });
+
+  it("sends the only private agent to watch a rival opened from Intel", () => {
+    const game = createTestGame();
+    hireForTest(game.alice, "Adam", "Private Agent");
+    const markup = drawAbility(game, "do-surveillance", { initialTargetId: game.bob.id });
+    expect(findSubmitButton(markup)).toContain("Watch Bob with Adam");
+    expect(findSubmitButton(markup)).not.toContain("disabled");
+    expect(readText(markup)).toContain("Adam 90%");
+  });
+
+  it("skips people who are busy, and lists only those who are free", () => {
+    const game = createTestGame();
+    const sethId = game.gameState.weekFighters[1].id;
+    const vicId = hireForTest(game.alice, "Vic", "Thug", 1);
+    hireForTest(game.alice, "Tim", "Thug", 3);
+    const both = drawAbility(game, "guard-fighter", {
+      initialTargetId: sethId,
+      roleBeingChosen: "source",
+    });
+    expect(readText(both)).toBe(
+      "Select source Guard Fighter · Seth V Vic Thug · Skill 1 1 of 1 action free T Tim Thug · Skill 3 1 of 1 action free",
+    );
+    giveOrder(game.gameState, game.alice, "guard-fighter", {
+      performerId: vicId,
+      targetId: sethId,
+    });
+    const markup = drawAbility(game, "guard-fighter", { initialTargetId: sethId });
+    expect(findSubmitButton(markup)).toContain("Guard Seth with Tim");
+  });
+
+  it("counts targets the same way: none, one or several", () => {
+    const game = createTestGame();
+    const priyaId = hireForTest(game.alice, "Priya", "Promoter");
+    const details = { initialPerformerId: priyaId };
+    expect(readText(drawAbility(game, "promote-fighter", details))).toContain("Target Unavailable");
+
+    const [robert, seth] = game.gameState.weekFighters;
+    signFighterForTest(game.alice, seth);
+    expect(findSubmitButton(drawAbility(game, "promote-fighter", details))).toContain(
+      "Promote Seth with Priya",
+    );
+    signFighterForTest(game.alice, robert);
+    expect(readText(drawAbility(game, "promote-fighter", details))).toContain("Select a target.");
+  });
+
+  it("puts a missing target down to money when that is the real problem", () => {
+    const game = createTestGame();
+    game.alice.money = 0;
+    const text = readText(drawAbility(game, "train-fighter"));
+    expect(text).toContain("It costs $5 and you have $0.");
+    expect(text).toContain("Select target");
+  });
+
+  it("has no target for an order without one", () => {
+    const game = createTestGame();
+    hireForTest(game.alice, "Dave", "Drug Dealer", 1);
+    const markup = drawAbility(game, "sell-drugs");
+    expect(readText(markup)).not.toContain("Target");
+    expect(readText(markup)).toContain("If nobody else sells $401");
+    expect(findSubmitButton(markup)).not.toContain("disabled");
+  });
+
+  it("starts an offer at the asking pay", () => {
+    const game = createTestGame();
+    const candidate = findProfessionalJobSeeker(game);
+    const markup = drawAbility(game, "offer-contract", { initialTargetId: candidate.id });
+    expect(markup).toContain(`value="${candidate.requestedContract.weeklyPay}"`);
+    expect(markup).toMatch(/>Send offer</);
+    expect(readText(markup)).toContain("You meet 6 of 6 possible 100% chance");
+    expect(readText(markup)).toContain("$0 now");
+  });
+
+  it("asks for evidence before a lawsuit, and never chooses it", () => {
+    const game = createTestGame();
+    game.alice.money = 1000;
+    const leeId = hireForTest(game.alice, "Lee", "Lawyer");
+    giveEvidenceForTest(game.alice, game.bob);
+    const markup = drawAbility(game, "prosecute-manager", { initialPerformerId: leeId });
+    expect(readText(markup)).toContain("Seen in the act.");
+    expect(markup).not.toMatch(/checked/);
+    expect(readText(markup)).toContain("Choose at least one piece of evidence.");
+    expect(findSubmitButton(markup)).toContain("disabled");
+  });
+
+  it("looks the same whether or not a rival guards the fighter", () => {
+    const game = createTestGame();
+    hireForTest(game.alice, "Tim", "Thug");
+    const bruceId = hireForTest(game.bob, "Bruce", "Thug", 3);
+    const sethId = game.gameState.weekFighters[1].id;
+    const before = drawAbility(game, "assault-fighter", { initialTargetId: sethId });
+    const answer = giveOrder(game.gameState, game.bob, "guard-fighter", {
+      performerId: bruceId,
+      targetId: sethId,
+    });
+    expect(answer.isAccepted).toBe(true);
+    expect(drawAbility(game, "assault-fighter", { initialTargetId: sethId })).toBe(before);
+    expect(readText(before)).toContain(
+      "If unguarded 85% If total guard skill is 1 20% If total guard skill is 2 15%",
+    );
+  });
+
+  it.each(abilityNames)("can be drawn for %s before anybody is chosen", (abilityName) => {
+    const text = readText(drawAbility(createTestGame(), abilityName));
+    expect(text).toContain(abilityDefinitions[abilityName].summary);
+    expect(text).not.toMatch(/undefined|NaN|Infinity|placeholder/);
   });
 });
 

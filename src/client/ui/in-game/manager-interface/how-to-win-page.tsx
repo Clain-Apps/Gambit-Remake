@@ -1,11 +1,12 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import {
   abilityDefinitions,
+  gameEndingRules,
   tournamentFighterCount,
   victoryAbilityNames,
 } from "@/shared-game-rules/ability-definitions";
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
-import type { Profession } from "@/shared-types/game/employee";
+import { calculateTotalSkill } from "@/shared-game-rules/find-people";
 import type { ManagerOffice } from "@/shared-types/game/manager-office";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -41,8 +42,9 @@ export function HowToWinPage() {
 function VictoryRoute({ abilityName }: { abilityName: VictoryAbilityName }) {
   const { gameView, openPage } = useOffice();
   const { office, weekNumber } = gameView;
-  const { label, effect, risk, moneyCost, availableFromWeek, requiredProfession } =
+  const { label, moneyCost, availableFromWeek, requiredProfession } =
     abilityDefinitions[abilityName];
+  const { effect, risk } = gameEndingRules[abilityName];
   const block = explainAbilityBlock(gameView, abilityName);
   const isAttempting = office.orders.some((order) => order.abilityName === abilityName);
 
@@ -66,7 +68,7 @@ function VictoryRoute({ abilityName }: { abilityName: VictoryAbilityName }) {
         {requiredProfession !== undefined && (
           <li>
             At least one {requiredProfession} on your staff:{" "}
-            {sumSkill(office, requiredProfession) > 0 ? "met" : "not yet"}
+            {calculateTotalSkill(office.employees, requiredProfession) > 0 ? "met" : "not yet"}
           </li>
         )}
         <li>{describeProgress(abilityName, office)}</li>
@@ -93,23 +95,17 @@ function VictoryRoute({ abilityName }: { abilityName: VictoryAbilityName }) {
 function describeProgress(abilityName: VictoryAbilityName, office: ManagerOffice): string {
   switch (abilityName) {
     case "wealth-victory":
-      return `Your total lawyer skill: ${sumSkill(office, "Lawyer")}`;
+      return `Your total lawyer skill: ${calculateTotalSkill(office.employees, "Lawyer")}`;
     case "sinister-victory":
-      return `Your strength: ${sumSkill(office, "Thug") + 2 * sumSkill(office, "Hitman")}`;
+      return `Your strength: ${calculateTotalSkill(office.employees, "Thug") + 2 * calculateTotalSkill(office.employees, "Hitman")}`;
     case "domination-victory":
       return `At least ${tournamentFighterCount} fighters under contract across all managers: ${office.hasEnoughFightersForTournament ? "met" : "not yet"}. You have ${office.fighters.filter(({ isYours }) => isYours).length}`;
   }
 }
 
-function sumSkill({ employees }: ManagerOffice, wantedProfession: Profession): number {
-  return employees
-    .filter(({ profession }) => profession === wantedProfession)
-    .reduce((total, { skill }) => total + skill, 0);
-}
-
 function GiveUpSection() {
   const { gameView, openPage } = useOffice();
-  const { effect, risk } = abilityDefinitions["give-up"];
+  const { effect, risk } = gameEndingRules["give-up"];
   const block = explainAbilityBlock(gameView, "give-up");
 
   return (

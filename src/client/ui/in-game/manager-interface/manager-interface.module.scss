@@ -106,41 +106,6 @@ button.personButton {
   object-fit: cover;
 }
 
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: var(--control-height);
-  margin-bottom: 0;
-  font-weight: 400;
-
-  input {
-    flex: none;
-    width: 1.25rem;
-    min-height: 1.25rem;
-    accent-color: var(--accent);
-  }
-}
-
-.orderForm {
-  display: block;
-}
-
-.orderHeader {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-.orderPicture {
-  flex: none;
-  width: clamp(5.5rem, var(--game-width) * 0.26, 8rem);
-  height: auto;
-  border: 2px solid var(--page-ink);
-  transform: rotate(-2deg);
-}
-
 .emblemHeading {
   display: flex;
   align-items: center;
@@ -440,9 +405,9 @@ button.personButton {
   }
 }
 
-// ---------------------------------------------------------------- Card (one person)
+// ---------------------------------------------------------------- Card (one person, or one ability)
 
-.sheetStage[data-look="card"] {
+.sheetStage:is([data-look="card"], [data-look="ability"]) {
   --page-background: #0a0e11;
   --page-ink: #efe6d3;
   --page-rule: rgb(239 230 211 / 0.4);
@@ -489,6 +454,38 @@ button.personButton {
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+// An ability has the screen to itself: the bars above it go out of sight, and the office is dimmed.
+.sheetStage[data-look="ability"] {
+  --accent: #5cf2b0;
+  --title-font:
+    400 clamp(1.5rem, var(--game-width) * 0.075, 1.9rem) / 1.1 var(--font-headline), Impact,
+    sans-serif;
+
+  .sheet {
+    // Keeps the scroll bar inside the round corners.
+    overflow: hidden;
+    width: min(88%, 28.75rem);
+    max-height: min(
+      88dvh,
+      100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem
+    );
+  }
+
+  .dialogPage {
+    padding: 1rem 1rem 0;
+    // Clear of the button that stays at the bottom.
+    scroll-padding-bottom: 7rem;
+  }
+}
+
+.officeDialog:has([data-look="ability"]) {
+  --dialog-top: 0px;
+
+  &::backdrop {
+    background: rgb(4 8 10 / 0.72);
   }
 }
 
@@ -617,7 +614,7 @@ button.personButton {
   }
 }
 
-// ---------------------------------------------------------------- Paperwork (orders, loans, plans)
+// ---------------------------------------------------------------- Paperwork (loans, plans)
 
 .sheetStage[data-look="paperwork"] {
   --page-background: #dfae72;

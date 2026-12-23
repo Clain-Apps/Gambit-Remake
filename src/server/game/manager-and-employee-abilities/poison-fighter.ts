@@ -1,3 +1,4 @@
+import { poisonEffectChances } from "@/shared-game-rules/ability-outcomes";
 import { pickNumber } from "../chance";
 import type { Fighter, GameState, ManagerOrder } from "../game-state";
 import { publishNews } from "../publish-news";
@@ -10,8 +11,6 @@ import {
   findPerformingEmployee,
   findTargetFighter,
 } from "./order-participants";
-
-const baseChance = 85;
 
 type PoisonEffect = "death" | "hallucination" | "sickness";
 
@@ -30,7 +29,7 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
 
   exposeCrimeToWatchers(gameState, { ...order, abilityName: "poison-fighter" });
   const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
-  const outcome = attemptAttack(fighter, skill, baseChance);
+  const outcome = attemptAttack("poison-fighter", fighter, skill);
 
   if (outcome === "stopped-by-guards") {
     report(
@@ -77,8 +76,9 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
 
 function pickPoisonEffect(): PoisonEffect {
   const severity = pickNumber(0, 100);
-  if (severity < 5) return "death";
-  return severity < 40 ? "hallucination" : "sickness";
+  const { death, hallucination } = poisonEffectChances;
+  if (severity < death) return "death";
+  return severity < death + hallucination ? "hallucination" : "sickness";
 }
 
 // False when the fighter already had this effect, which wastes the attempt.

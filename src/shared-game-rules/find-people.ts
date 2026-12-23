@@ -1,4 +1,4 @@
-import type { Employee, JobSeeker } from "@/shared-types/game/employee";
+import type { Employee, JobSeeker, Profession, Professional } from "@/shared-types/game/employee";
 import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { RivalRecord } from "@/shared-types/game/manager-office";
 import type { AbilityName } from "@/shared-types/game/order";
@@ -61,6 +61,16 @@ function describeEmployeeAsPerformer(employee: Employee): Performer {
     timeRemaining: employee.actionPoints,
     timeCapacity: 1,
   };
+}
+
+// The skill of everybody with this profession, added together.
+export function calculateTotalSkill(
+  professionals: readonly Professional[],
+  wantedProfession: Profession,
+): number {
+  return professionals
+    .filter(({ profession }) => profession === wantedProfession)
+    .reduce((total, { skill }) => total + skill, 0);
 }
 
 export type Target = { id: string; name: string; portrait: PortraitName | null } & (

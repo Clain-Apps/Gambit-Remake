@@ -1,4 +1,4 @@
-import { calculateTotalSkill } from "../find-in-game";
+import { calculateTotalSkill } from "@/shared-game-rules/find-people";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
 import { publishNews } from "../publish-news";
 import { recordActivity } from "../record-activity";

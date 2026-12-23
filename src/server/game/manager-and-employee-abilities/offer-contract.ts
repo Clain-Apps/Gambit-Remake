@@ -1,3 +1,4 @@
+import { isOfferTooLow } from "@/shared-game-rules/ability-outcomes";
 import { pickOne, pickWholeNumber } from "../chance";
 import { findFighter } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
@@ -45,7 +46,7 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
   for (const order of offers) {
     // Between 50% and 100% of what they asked for, decided separately for each offer.
     const lowestAcceptableShare = pickWholeNumber(5, 10) / 10;
-    if (readWeeklyPay(order) < requestedContract.weeklyPay * lowestAcceptableShare) {
+    if (isOfferTooLow(readWeeklyPay(order), requestedContract.weeklyPay, lowestAcceptableShare)) {
       report(
         order,
         "declined",

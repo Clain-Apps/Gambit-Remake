@@ -8,7 +8,7 @@ import { deskPictures, sheetPictures } from "./pictures/office-pictures";
 
 // What each page is printed on, matching the thing on the desk or wall that opened it.
 type SheetLook =
-  "card" | "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
+  "card" | "ability" | "phone" | "case-file" | "clipboard" | "newspaper" | "plaque" | "paperwork";
 
 const pageLooks: Record<OfficePage["name"], SheetLook> = {
   "phone-history": "phone",
@@ -23,11 +23,11 @@ const pageLooks: Record<OfficePage["name"], SheetLook> = {
   schedule: "paperwork",
   "my-actions": "paperwork",
   "loan-shark": "paperwork",
-  order: "paperwork",
+  order: "ability",
 };
 
-// A person's card needs no picture: it is drawn by the styles.
-const lookPictures: Record<Exclude<SheetLook, "card">, GameImage> = {
+// The cards for people and abilities need no picture: they are drawn by the styles.
+const lookPictures: Record<Exclude<SheetLook, "card" | "ability">, GameImage> = {
   phone: deskPictures.phone,
   "case-file": sheetPictures.caseFile,
   clipboard: deskPictures.staffClipboard,
@@ -65,7 +65,7 @@ export function OfficeSheet({
         data-sheet
         data-held-object={isLifted || undefined}
       >
-        {look !== undefined && look !== "card" && (
+        {look !== undefined && look !== "card" && look !== "ability" && (
           <GamePicture key={look} image={lookPictures[look]} className={styles.sheetArt} />
         )}
         {/* The same elements for every look, or the pages underneath would start again. */}

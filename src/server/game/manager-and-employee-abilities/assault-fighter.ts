@@ -9,8 +9,6 @@ import {
   findTargetFighter,
 } from "./order-participants";
 
-const baseChance = 75;
-
 export function assaultFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
@@ -35,7 +33,7 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
   exposeCrimeToWatchers(gameState, { ...order, abilityName: "assault-fighter" });
   const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
 
-  switch (attemptAttack(fighter, skill, baseChance)) {
+  switch (attemptAttack("assault-fighter", fighter, skill)) {
     case "success":
       fighter.condition.isInjured = true;
       report(

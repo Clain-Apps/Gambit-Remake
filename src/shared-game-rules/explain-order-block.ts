@@ -183,16 +183,20 @@ export function explainTargetBlock(
   return null;
 }
 
-function explainNothingLeftToLearn({ weekNumber }: PlayerGameView, target: Target): Block | null {
-  if (target.kind === "job-seeker") return null;
+function explainNothingLeftToLearn(gameView: PlayerGameView, target: Target): Block | null {
+  if (target.kind === "job-seeker" || countFactsLeftToLearn(gameView, target) > 0) return null;
+  return { reason: `You already learned everything about ${target.name} this week.` };
+}
+
+// How many facts about them you have not learned this week.
+export function countFactsLeftToLearn({ weekNumber }: PlayerGameView, target: Target): number {
+  if (target.kind === "job-seeker") return 0;
   const facts = Object.values(
     target.kind === "fighter" ? target.fighter.facts : target.rival.facts,
   );
   const learnedThisWeek = facts.filter(({ observedInWeek }) => observedInWeek === weekNumber);
   const numberOfFacts = target.kind === "fighter" ? numberOfFighterFacts : numberOfRivalFacts;
-  return learnedThisWeek.length < numberOfFacts
-    ? null
-    : { reason: `You already learned everything about ${target.name} this week.` };
+  return numberOfFacts - learnedThisWeek.length;
 }
 
 function hasOrdered(

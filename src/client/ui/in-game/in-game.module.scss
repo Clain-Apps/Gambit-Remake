@@ -27,6 +27,11 @@
     max(0.75rem, env(safe-area-inset-left));
   background: #05070f;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
+
+  // An ability card has the screen to itself.
+  .inGame:has([data-look="ability"]) > & {
+    visibility: hidden;
+  }
 }
 
 .weekTitle {

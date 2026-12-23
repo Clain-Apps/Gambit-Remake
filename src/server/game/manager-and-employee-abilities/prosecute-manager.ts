@@ -1,25 +1,16 @@
 import type { Crime, Evidence } from "@/shared-types/game/manager-office";
-import type { Profession } from "@/shared-types/game/employee";
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import {
+  calculateChanceOfGuilt,
+  calculateSentence,
+  professionsLostToJail,
+} from "@/shared-game-rules/ability-outcomes";
+import { calculateTotalSkill } from "@/shared-game-rules/find-people";
 import { happensWithPercentage } from "../chance";
-import { calculateTotalSkill } from "../find-in-game";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
 import { publishNews } from "../publish-news";
 import { recordActivity, referToManager } from "../record-activity";
 import { findOrderingManager, findTargetManager } from "./order-participants";
-
-const crimeSeverity: Record<Crime, number> = {
-  "dope-fighter": 0.8,
-  "assault-fighter": 1,
-  "sell-drugs": 1,
-  "poison-fighter": 1.2,
-  "murder-fighter": 1.5,
-};
-const baseFineShare = 0.15;
-const baseWeeksInJail = 0.4;
-const baseChanceOfGuilt = 50;
-const chanceOfGuiltPerLawyerSkill = 30;
-const professionsLostToJail: Profession[] = ["Drug Dealer", "Hitman", "Thug"];
 
 // The lawsuit is public as soon as the week's news is out. The trial is at the end of the week.
 export function fileLawsuit(gameState: GameState, order: ManagerOrder): void {
@@ -78,25 +69,16 @@ export function prosecuteManager(gameState: GameState, order: ManagerOrder): voi
   });
 }
 
-// Each piece of evidence is tried separately, and each guilty verdict after the first counts for less.
+// Each piece of evidence is tried separately.
 function holdTrial(prosecutor: Manager, accused: Manager, evidence: Evidence[]) {
-  const chanceOfGuilt =
-    baseChanceOfGuilt +
-    chanceOfGuiltPerLawyerSkill *
-      (calculateTotalSkill(prosecutor.employees, "Lawyer") -
-        calculateTotalSkill(accused.employees, "Lawyer"));
-  const provenCrimes: Crime[] = [];
-  let fineShare = 0;
-  let sentence = 0;
-
-  for (const { crime } of evidence) {
-    if (!happensWithPercentage(chanceOfGuilt)) continue;
-    const earlierVerdicts = provenCrimes.length;
-    fineShare += (baseFineShare * crimeSeverity[crime]) / (1 + earlierVerdicts);
-    sentence += (baseWeeksInJail * crimeSeverity[crime]) / (1 + earlierVerdicts / 2);
-    provenCrimes.push(crime);
-  }
-  return { provenCrimes, fineShare, weeksInJail: Math.round(sentence) };
+  const chanceOfGuilt = calculateChanceOfGuilt(
+    calculateTotalSkill(prosecutor.employees, "Lawyer"),
+    calculateTotalSkill(accused.employees, "Lawyer"),
+  );
+  const provenCrimes = evidence
+    .map(({ crime }): Crime => crime)
+    .filter(() => happensWithPercentage(chanceOfGuilt));
+  return { provenCrimes, ...calculateSentence(provenCrimes) };
 }
 
 // The sentence starts next week. Returns the employees who left.

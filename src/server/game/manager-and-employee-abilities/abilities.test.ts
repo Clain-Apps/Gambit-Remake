@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { weighOffer } from "@/shared-game-rules/ability-outcomes";
 import { createPlayerGameView } from "../create-player-game-view";
 import {
   aliceId,
@@ -10,6 +11,7 @@ import {
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
+import { answerContractOffers } from "./offer-contract";
 import { resolveWaitingOrders } from "./resolve-orders";
 
 // Every chance in these tests is decided by this one value from 0 to 1. A low value succeeds.
@@ -336,6 +338,19 @@ describe("contract offers", () => {
     expect(alice.employees).toHaveLength(isHired ? 1 : 0);
     expect(bob.employees).toEqual([]);
     expect(readMessages(bob)).toContain("declined your offer of $1 a week as too low");
+  });
+
+  it("are refused exactly as often as the ability card says", () => {
+    const numberOfRolls = 1000;
+    let hired = 0;
+    for (let index = 0; index < numberOfRolls; index += 1) {
+      const { gameState, alice } = createGameWithOffers(80, 1);
+      rollEverything((index + 0.5) / numberOfRolls);
+      answerContractOffers(gameState, gameState.orders);
+      hired += alice.employees.length;
+      vi.restoreAllMocks();
+    }
+    expect((hired / numberOfRolls) * 100).toBeCloseTo(weighOffer(80, 100).percentage);
   });
 
   it("that tie are settled by chance, for exactly one manager", () => {

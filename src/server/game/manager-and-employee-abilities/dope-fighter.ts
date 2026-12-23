@@ -1,3 +1,4 @@
+import { overdoseChances } from "@/shared-game-rules/ability-outcomes";
 import type { GameState, ManagerOrder } from "../game-state";
 import { happensWithPercentage } from "../chance";
 import { publishNews } from "../publish-news";
@@ -6,16 +7,13 @@ import { exposeCrimeToWatchers } from "./do-surveillance";
 import { killFighter } from "./fighter-death";
 import { findOrderingManager, findTargetFighter } from "./order-participants";
 
-const chanceOfOverdose = 2;
-const chanceOfOverdoseWhenAlreadyDoped = 10;
-
 export function dopeFighter(gameState: GameState, order: ManagerOrder): void {
   const manager = findOrderingManager(gameState, order);
   const fighter = findTargetFighter(gameState, order);
   exposeCrimeToWatchers(gameState, { ...order, abilityName: "dope-fighter" });
 
   const isOverdose = happensWithPercentage(
-    fighter.condition.isDoped ? chanceOfOverdoseWhenAlreadyDoped : chanceOfOverdose,
+    fighter.condition.isDoped ? overdoseChances.whenAlreadyDoped : overdoseChances.ordinary,
   );
   if (isOverdose) {
     recordActivity(gameState, manager, {

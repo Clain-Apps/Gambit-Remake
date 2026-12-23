@@ -53,6 +53,11 @@ export function ManagerInterface({
     void officePages.goBack();
   }
 
+  function returnToDesk(): void {
+    setNotice("");
+    officePages.closeAll();
+  }
+
   return (
     <OfficeContext
       value={{
@@ -111,7 +116,12 @@ export function ManagerInterface({
           </div>
         </div>
 
-        <OfficeDialog officePages={officePages} notice={notice} onBack={() => goBack()} />
+        <OfficeDialog
+          officePages={officePages}
+          notice={notice}
+          onBack={() => goBack()}
+          onReturnToDesk={returnToDesk}
+        />
       </div>
     </OfficeContext>
   );

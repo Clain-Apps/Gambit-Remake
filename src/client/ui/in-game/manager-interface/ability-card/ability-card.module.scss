@@ -1,0 +1,361 @@
+// An ability, and the list that takes its place while somebody is chosen. The sheet they lie on, with
+// its colours, is the "ability" look in manager-interface.module.scss.
+
+.card,
+.picker {
+  h2 {
+    margin: 0;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.card {
+  margin: 0;
+
+  > :not(:first-child) {
+    margin-top: 0.7rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--page-rule);
+  }
+}
+
+// ---------------------------------------------------------------- What it is
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  p {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+}
+
+.abilityPicture {
+  --picture-size: clamp(4.5rem, var(--game-width) * 0.2, 6rem);
+
+  flex: none;
+  width: var(--picture-size);
+  height: var(--picture-size);
+  border: 1px solid var(--page-ink);
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+// ---------------------------------------------------------------- Who takes part
+
+.participants {
+  display: grid;
+  // Two equal sides, or one in the middle.
+  grid-template-columns: repeat(auto-fit, minmax(0, 9.5rem));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 9.5rem);
+  justify-content: space-evenly;
+  gap: 0.5rem;
+}
+
+.participant {
+  --frame-size: min(100%, clamp(5.5rem, var(--game-width) * 0.27, 7.5rem));
+
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: center;
+
+  strong {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+.face {
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  overflow: hidden;
+
+  .participant & {
+    width: var(--frame-size);
+  }
+}
+
+.participant .changeButton {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.changeHint {
+  position: absolute;
+  bottom: 2px;
+  width: calc(var(--frame-size) - 4px);
+  padding: 0.1rem;
+  border-radius: 0 0 0.45rem 0.45rem;
+  background: rgb(10 14 17 / 0.82);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.participant .emptyFrame {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.1rem;
+  width: var(--frame-size);
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border: 2px dashed var(--accent);
+  border-radius: 0.6rem;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  &[data-unavailable] {
+    border-color: var(--page-rule);
+    color: rgb(239 230 211 / 0.7);
+  }
+}
+
+.plus {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+// ---------------------------------------------------------------- What to fill in
+
+.offer {
+  display: grid;
+  gap: 0.6rem;
+  font-weight: 500;
+
+  > p {
+    text-align: center;
+  }
+}
+
+.offerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+
+  label {
+    flex: 1 1 5.5rem;
+    margin: 0;
+  }
+
+  button {
+    width: 2.75rem;
+    padding: 0;
+    border-color: var(--page-ink);
+    border-radius: 0.5rem;
+    color: var(--page-ink);
+    font-size: 1.4rem;
+  }
+}
+
+.offerControls {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.offerAmount {
+  position: relative;
+  font-weight: 700;
+
+  > span {
+    position: absolute;
+    top: 50%;
+    left: 0.6rem;
+    transform: translateY(-50%);
+  }
+
+  .offerRow & input {
+    width: 5.25rem;
+    padding: 0.5rem 0.25rem 0.5rem 1.4rem;
+    border-radius: 0.5rem;
+    background: transparent;
+    font-size: 1.1rem;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+}
+
+.card .evidence {
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--page-rule);
+  border-radius: 0.5rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--control-height);
+    margin: 0;
+    padding-block: 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  input {
+    flex: none;
+    width: 1.25rem;
+    min-height: 1.25rem;
+    accent-color: var(--accent);
+  }
+}
+
+// ---------------------------------------------------------------- How it works
+
+.mechanics {
+  font-size: 0.95rem;
+
+  p + p {
+    margin-top: 0.4rem;
+  }
+}
+
+.rows {
+  margin: 0 0 0.5rem;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--page-rule);
+  }
+
+  dd {
+    margin: 0 0 0 auto;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.risks {
+  font-size: 0.9rem;
+}
+
+// The price and the button stay in sight while a tall card scrolls underneath.
+.card .confirmation {
+  position: sticky;
+  bottom: 0;
+  margin-top: 0.7rem;
+  padding: 0.6rem 0 1rem;
+  background: var(--page-background);
+
+  p {
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .price {
+    font-weight: 700;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.6rem;
+    font:
+      400 1.35rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+
+    &:disabled {
+      border: 1px solid rgb(239 230 211 / 0.35);
+      background: #45494b;
+      color: #c9c5bb;
+      opacity: 1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Choosing somebody
+
+.picker {
+  padding-bottom: 1rem;
+
+  h2 {
+    text-align: center;
+  }
+
+  .pickerContext {
+    margin: 0.5rem 0 0.75rem;
+    padding: 0.5rem 0;
+    border-block: 1px solid var(--page-rule);
+    font-weight: 500;
+    text-align: center;
+  }
+}
+
+.options {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    justify-content: flex-start;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.5rem;
+    border-color: var(--page-rule);
+    border-radius: 0.6rem;
+    color: inherit;
+    text-align: left;
+
+    &[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+  }
+
+  .face {
+    width: 4.25rem;
+    border: 1px solid var(--page-ink);
+  }
+}
+
+.optionText {
+  display: grid;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  strong {
+    font-size: 1.1rem;
+  }
+}
