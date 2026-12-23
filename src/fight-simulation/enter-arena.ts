@@ -44,7 +44,7 @@ function createFightingFighter(
     build: chooseBuild(stats),
     position,
     facing: chance.happens(0.5) ? "left" : "right",
-    stamina: calculateMaximumStamina(entrant) * (condition.isInjured ? 0.5 : 1),
+    stamina: calculateMaximumStamina(entrant) * (condition.isInjured ? 0.65 : 1),
     energy: condition.isSick ? 5 : maximumEnergy,
     spirit: condition.isSick ? 2 : steadySpirit,
     isKnockedOut: false,
@@ -58,6 +58,7 @@ function createFightingFighter(
     lastTookHitAt: longAgo,
     lastLandedAttackAt: longAgo,
     lastAvoidedAttackAt: longAgo,
+    lastAvoidedAttackBy: null,
     lastLookedBehindAt: longAgo,
     tally: {
       punchesThrown: 0,

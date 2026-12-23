@@ -27,7 +27,7 @@ type JudgedStrike = Strike & {
 };
 
 // The chance of an attack getting past somebody who is ready for it.
-const weightOfTakingTheHit = 24;
+const weightOfTakingTheHit = 4;
 
 export function landStrikes(state: FightState, strikes: Strike[]): void {
   const judgedStrikes = strikes.map((strike) => judgeStrike(state, strike));
@@ -69,48 +69,44 @@ function chooseAnswer(
   target: FightingFighter,
   kind: AttackKind,
 ): Outcome {
-  const readiness = readReadiness(attacker, target);
-  if (readiness === 0) return "hit";
-  const mine = readCapabilities(target, now);
-  const theirs = readCapabilities(attacker, now);
-  const { activity, energy, spirit } = target;
-  const isGuarding = activity.name === "defend";
-  const isBackingAway = activity.movement?.action === "back-away";
-  const isTired = energy <= 2;
-  const isFresh = energy > 8;
-
-  const guard =
-    5 +
-    mine.intelligence * 0.6 +
-    mine.speed * 0.5 +
-    1.5 * (spirit - attacker.spirit) +
-    (isGuarding ? 6 + mine.intelligence * 0.6 : 0) +
-    (isBackingAway ? 4 + mine.intelligence * 0.6 : 0) +
-    (isTired ? -10 : 0) +
-    (isFresh ? 2 : 0);
-  const dodging =
-    guard +
-    (mine.speed - theirs.speed) +
-    (kind === "kick" ? 4 : 0) +
-    (isTired ? -6 : 0) +
-    (isFresh ? 4 : 0);
-  const blocking =
-    guard +
-    2 * (mine.strength - theirs.strength) +
-    (kind === "punch" ? 4 : 0) +
-    (isGuarding ? 10 : 0) +
-    (isBackingAway ? 6 : 0);
-  const willingness = target.condition.isTakingADive ? 0.2 : 1;
-  const dodge = Math.max(0, dodging) * readiness * willingness;
-  const block = Math.max(0, blocking) * readiness * willingness;
-
-  const pick = chance.pickFraction() * (weightOfTakingTheHit + dodge + block);
+  const { dodge, block, hit } = weighAnswers(attacker, target, kind, now);
+  const pick = chance.pickFraction() * (dodge + block + hit);
   if (pick < dodge) return "dodged";
   return pick < dodge + block ? "blocked" : "hit";
 }
 
-// How able the target is to answer, from 0 to 1. Nobody can answer an attack from behind, or while
-// they are throwing one themselves.
+// Being fitter than the attacker is what makes a dodge likely, and being stronger what makes a block
+// likely. Intelligence is about choosing to guard at the right time, so it only helps a little here.
+export function weighAnswers(
+  attacker: FightingFighter,
+  target: FightingFighter,
+  kind: AttackKind,
+  now: number,
+): { dodge: number; block: number; hit: number } {
+  const mine = readCapabilities(target, now);
+  const theirs = readCapabilities(attacker, now);
+  const { activity, energy, spirit, condition } = target;
+  const isGuarding = activity.name === "defend";
+
+  const either = 6 + mine.intelligence * 0.3 + (spirit - attacker.spirit) + (energy <= 2 ? -3 : 0);
+  const dodging = either + 2 * (mine.fitness - theirs.fitness) + (kind === "kick" ? 4 : 0);
+  const blocking =
+    either +
+    2 * (mine.strength - theirs.strength) +
+    (kind === "punch" ? 4 : 0) +
+    (isGuarding ? 4 : 0);
+
+  const willingness = condition.isTakingADive ? 0.2 : 1;
+  const ability = readReadiness(attacker, target) * willingness;
+  return {
+    dodge: Math.max(1, dodging) * ability,
+    block: Math.max(1, blocking) * ability,
+    hit: weightOfTakingTheHit,
+  };
+}
+
+// How able the target is to answer, from 0 to 1. Guarding is what makes the difference. Nobody can
+// answer an attack from behind, or while they are throwing one themselves.
 function readReadiness(attacker: FightingFighter, target: FightingFighter): number {
   if (!isFacing(target.position, target.facing, attacker.position)) return 0;
   const { name, movement, stages } = target.activity;
@@ -121,14 +117,14 @@ function readReadiness(attacker: FightingFighter, target: FightingFighter): numb
       return 1;
     case "deciding":
     case "watch":
-      return 0.8;
+      return 0.18;
     case "move":
-      return movement?.action === "back-away" ? 0.8 : 0.45;
+      return movement?.action === "back-away" ? 0.45 : 0.1;
     case "recover":
-      return 0.35;
+      return 0.08;
     case "take-hit":
       // Finding their feet again, though not at first.
-      return stages.length <= 1 ? 0.3 : 0;
+      return stages.length <= 1 ? 0.07 : 0;
     default:
       return 0;
   }
@@ -204,6 +200,7 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     ]);
     changeSpirit(target, 1);
     target.lastAvoidedAttackAt = now;
+    target.lastAvoidedAttackBy = isDodge ? "dodge" : "block";
     target.tally.attacksAvoided += strikes.length;
     return;
   }

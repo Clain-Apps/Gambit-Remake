@@ -86,6 +86,34 @@ function compareWants(
   };
 }
 
+function leaveOpen(fighter: FightingFighter): void {
+  startStages(fighter, "attack", now, [
+    { pose: "off-balance", milliseconds: 900, isExposed: true },
+  ]);
+}
+
+describe("saving energy for the right moment", () => {
+  function compareEnergy(mine: number, theirs: number): Record<Intention, number> {
+    return readChancesOfWanting(
+      createMoment(cleverIntelligence, ({ thinker, opponent }) => {
+        thinker.stamina *= 0.4;
+        thinker.energy = mine;
+        opponent.energy = theirs;
+      }),
+    );
+  }
+
+  it("clever fighters guard while the opponent has more energy", () => {
+    const { defend, escape } = compareEnergy(3, 10);
+    expect(defend).toBeGreaterThan(0.7);
+    expect(escape).toBeLessThan(0.15);
+  });
+
+  it("and get away to rest once the opponent has worn themselves out", () => {
+    expect(compareEnergy(10, 1).escape).toBeGreaterThan(compareEnergy(3, 10).escape * 3);
+  });
+});
+
 describe("countering", () => {
   it("clever fighters guard against somebody who is ready, and stupid ones just attack", () => {
     const { clever, stupid } = compareWants(() => {});
@@ -109,6 +137,31 @@ describe("countering", () => {
       ]),
     );
     expect(clever.defend).toBeGreaterThan(clever.engage);
+  });
+
+  it("a block invites a counterattack, and a dodge a retreat", () => {
+    const [blocked, dodged] = (["block", "dodge"] as const).map((lastAvoidedAttackBy) =>
+      readChancesOfWanting(
+        createMoment(5, ({ thinker, opponent }) => {
+          Object.assign(thinker, { lastAvoidedAttackAt: now, lastAvoidedAttackBy });
+          leaveOpen(opponent);
+        }),
+      ),
+    );
+    expect(blocked.engage).toBeGreaterThan(dodged.engage);
+    expect(dodged.escape).toBeGreaterThan(blocked.escape);
+  });
+
+  it("clever fighters use the opening to get away from somebody much better", () => {
+    const { clever, stupid } = compareWants(({ thinker, opponent }) => {
+      Object.assign(thinker, { lastAvoidedAttackAt: now, lastAvoidedAttackBy: "dodge" });
+      thinker.stamina *= 0.5;
+      opponent.stats = { ...opponent.stats, strength: 7, fitness: 7 };
+      opponent.stamina *= 2;
+      leaveOpen(opponent);
+    });
+    expect(clever.escape).toBeGreaterThan(clever.engage);
+    expect(clever.escape).toBeGreaterThan(stupid.escape);
   });
 
   it("clever fighters only kick when there is time for one", () => {

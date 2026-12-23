@@ -89,7 +89,7 @@ function addCommitment(
 
 function weighEngaging(fighter: FightingFighter, situation: Situation): Option<Intention> {
   const { opponent, capabilities, surrounded, tiredness, hurt, discouraged } = situation;
-  const { isTrapped, othersAreFighting } = situation;
+  const { isTrapped, othersAreFighting, justStoppedAttackBy, outmatched } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
   const isEasyHit = canStrikeFromBehind(situation) || canGangUp(situation);
@@ -97,7 +97,13 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Ready to fight", 10],
     ["Aggression", aggression * 7],
     ["Confidence", (fighter.spirit - steadySpirit) * 5],
-    ["Sees an opening", opponent.opening * 110],
+    // Against somebody better, the clever use of an opening is to get away.
+    [
+      "Sees an opening",
+      opponent.opening * (isEasyHit ? 110 : blend(110, 20, outmatched * judgement)),
+    ],
+    ["Just blocked, so can counter", justStoppedAttackBy === "block" ? 30 : 0],
+    ["Just dodged, so is off balance", justStoppedAttackBy === "dodge" ? -15 : 0],
     ["Would rather counter than attack first", -opponent.readiness * 50 * judgement],
     [
       "Lets the others wear them out first",
@@ -146,6 +152,7 @@ function isFacingMainThreatAlone({ opponent, mainThreat }: Situation): boolean {
 
 function weighDefending(situation: Situation): Option<Intention> {
   const { opponent, capabilities, incomingAttack, surrounded, tiredness, hurt } = situation;
+  const { energyLead } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   const isPossible = opponent !== null && opponent.gap < 70 && opponent.isInSight;
   if (!isPossible || isRampaging) return weighOption("defend", []);
@@ -157,6 +164,10 @@ function weighDefending(situation: Situation): Option<Intention> {
     ["Attack is coming", incomingAttack ? 5 + 45 * judgement : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? 35 * judgement : 0],
     ["Hurt or tired", Math.max(tiredness, hurt) * 18 * judgement],
+    [
+      "Lets them tire themselves out",
+      isTheirTarget ? Math.max(0, -energyLead) * 90 * judgement : 0,
+    ],
     ["Opponent is wide open", -opponent.opening * 90],
     ["Caught between opponents", -surrounded * 30],
     ["Tired of waiting", -readImpatience(situation)],
@@ -207,10 +218,12 @@ function weighEscaping(
   now: number,
 ): Option<Intention> {
   const { capabilities, danger, hurt, tiredness, discouraged, isTrapped, opponent } = situation;
+  const { justStoppedAttackBy, outmatched, energyLead } = situation;
   const { aggression, judgement, isRampaging, isHallucinating } = capabilities;
   if (opponent === null || isTrapped || isRampaging) return weighOption("escape", []);
   const urgency = limitToShare(danger * 1.4);
   const weakness = Math.max(tiredness, hurt * 0.8, discouraged);
+  const isPressed = opponent.isTargetingMe && opponent.gap < 70;
   return weighOption("escape", [
     ["Lost their nerve", Math.max(0, steadySpirit - fighter.spirit) * 16 * urgency],
     ["Badly hurt", limitToShare((hurt - 0.4) / 0.6) * blend(35, 50, judgement) * urgency],
@@ -222,12 +235,22 @@ function weighEscaping(
       "Will not face the main threat alone",
       isFacingMainThreatAlone(situation) ? 50 * judgement * urgency : 0,
     ],
+    ["Just dodged, so can slip away", justStoppedAttackBy === "dodge" ? 30 : 0],
+    [
+      "Uses the opening to get away",
+      isPressed ? opponent.opening * outmatched * 200 * judgement : 0,
+    ],
+    [
+      "Can outrun them and rest",
+      isPressed ? Math.max(0, energyLead) * Math.max(hurt, outmatched) * 200 * judgement : 0,
+    ],
+    ["Could not outrun them", isPressed ? Math.min(0, energyLead) * 90 * judgement : 0],
     ["Just took a hit", now - fighter.lastTookHitAt < 1500 ? 14 * urgency : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],
     ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
     ["Seeing things", isHallucinating ? 25 : 0],
     ["Aggression", (averageAggression - aggression) * 5 - 5],
-    ["Opponent is wide open", -opponent.opening * 30],
+    ["Opponent is wide open", -opponent.opening * 30 * (1 - outmatched)],
     ["Nobody else left to do the work", situation.opponents.length === 1 ? -10 : 0],
     ["Tired of waiting", -readImpatience(situation)],
   ]);

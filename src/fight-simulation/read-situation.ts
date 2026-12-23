@@ -6,6 +6,7 @@ import {
 } from "./choose-direction";
 import {
   calculateMaximumStamina,
+  maximumEnergy,
   readCapabilities,
   readPace,
   readStaminaShare,
@@ -36,7 +37,7 @@ export type OpponentReading = RememberedOpponent & {
   isUnaware: boolean;
   // Trading blows with somebody else.
   isOccupied: boolean;
-  // Strength and stamina together, whatever shape they are in otherwise.
+  // Strength, fitness and stamina together, whatever shape they are in otherwise.
   power: number;
   // How dangerous they are where they stand.
   threat: number;
@@ -78,6 +79,12 @@ export type Situation = {
   // How likely it is that somebody unnoticed is coming up behind.
   riskFromBehind: number;
   incomingAttack: boolean;
+  // How the fighter stopped an attack a moment ago, while the attacker is still open.
+  justStoppedAttackBy: "block" | "dodge" | null;
+  // How much worse off they are than the opponent, in stats and in shape, from 0 to 1.
+  outmatched: number;
+  // How much more energy they have than the opponent, from -1 to 1. It decides who wins a chase.
+  energyLead: number;
   othersAreFighting: boolean;
   tiredness: number;
   hurt: number;
@@ -151,6 +158,10 @@ export function readSituation(
       ({ isWindingUp, isTargetingMe, isInReach, isInSight }) =>
         isWindingUp && isTargetingMe && isInReach && isInSight,
     ),
+    justStoppedAttackBy:
+      now - fighter.lastAvoidedAttackAt < 1300 ? fighter.lastAvoidedAttackBy : null,
+    outmatched: opponent === null ? 0 : limitToShare((0.5 - opponent.odds) * 3),
+    energyLead: opponent === null ? 0 : (fighter.energy - opponent.energy) / maximumEnergy,
     othersAreFighting: opponents.some(({ id, targetId, isTargetingMe }) => {
       const target = opponents.find((other) => other.id === targetId);
       return !isTargetingMe && target?.targetId === id;
@@ -212,8 +223,11 @@ function readOpponent(
   };
 }
 
-function calculatePower(stamina: number, { strength }: { strength: number }): number {
-  return (0.5 + strength * 0.3) * stamina;
+function calculatePower(
+  stamina: number,
+  { strength, fitness }: { strength: number; fitness: number },
+): number {
+  return (0.5 + strength * 0.3 + fitness * 0.2) * stamina;
 }
 
 function isTradingBlows(opponent: RememberedOpponent, everybody: RememberedOpponent[]): boolean {

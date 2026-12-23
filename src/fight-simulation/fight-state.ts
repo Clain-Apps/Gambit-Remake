@@ -111,6 +111,7 @@ export type RememberedOpponent = {
   isWindingUp: boolean;
   targetId: string | null;
   strength: number;
+  fitness: number;
   stamina: number;
   staminaShare: number;
   energy: number;
@@ -159,6 +160,7 @@ export type FightingFighter = FightEntrant & {
   lastTookHitAt: number;
   lastLandedAttackAt: number;
   lastAvoidedAttackAt: number;
+  lastAvoidedAttackBy: "block" | "dodge" | null;
   lastLookedBehindAt: number;
   tally: FighterTally;
 };

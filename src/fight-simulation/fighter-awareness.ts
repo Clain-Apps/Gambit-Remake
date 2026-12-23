@@ -44,7 +44,7 @@ export function noticeOpponent(
 function describeSight(fighter: FightingFighter, now: number): RememberedOpponent {
   const { activity, plan, build } = fighter;
   const [stage] = activity.stages;
-  const { strength, isRampaging } = readCapabilities(fighter, now);
+  const { strength, fitness, isRampaging } = readCapabilities(fighter, now);
   const staminaShare = readStaminaShare(fighter);
   return {
     id: fighter.id,
@@ -58,6 +58,7 @@ function describeSight(fighter: FightingFighter, now: number): RememberedOpponen
     isWindingUp: activity.name === "attack" && stage?.isExposed !== true,
     targetId: activity.targetId ?? plan.opponentId,
     strength,
+    fitness,
     stamina: staminaShare * calculateMaximumStamina(fighter),
     staminaShare,
     energy: fighter.energy,

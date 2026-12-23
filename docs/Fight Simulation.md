@@ -49,12 +49,32 @@ Players bet on fighters they have watched, so a clever fighter and a stupid one 
 | Opponent is strong, fresh or rampaging | Keeps away, and goes for whoever is worn out                                                                        | Takes whoever is nearest                      |
 | Others are fighting                    | Runs in when one of them turns their back, and otherwise stands back until they are worn out                        | Joins in                                      |
 | Somebody is far stronger than the rest | Will not face them alone. While somebody else keeps them busy, helps to bring them down and leaves the helper alone | Does not notice                               |
+| Pressed by somebody with more energy   | Guards, and lets them tire themselves out                                                                           | Fights on, or kneels down                     |
+| Has more energy than somebody better   | Runs far enough away to rest, while they cannot keep up                                                             | Barely notices                                |
+| Stopped an attack from somebody better | Uses the opening to get away                                                                                        | Often strikes back                            |
 | Somebody else goes for their opponent  | Slips away and leaves them to it                                                                                    | Stays                                         |
 | Opponents on both sides                | Moves until everybody is on one side                                                                                | Stays, or wanders into the middle             |
 | Getting away                           | Backs off facing the opponent, and turns to run only when nobody can punish it                                      | Turns their back and runs                     |
 | Somebody may be behind                 | Looks often                                                                                                         | Rarely looks                                  |
 
 Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
+
+## Blocking and dodging
+
+`weighAnswers` in `land-strikes.ts` decides it. The chance of being hit is `4 / (4 + dodge + block)`.
+
+- **Fitness decides dodges and strength decides blocks**, both compared with the attacker: 2 for every point of difference. Intelligence only adds 0.3 a point. Its real job is choosing when to guard.
+- Guarding counts in full. Backing away counts for 45%, standing 18%, moving 10% and resting 8%.
+- Kicks are easier to dodge, and punches easier to block. Spirit helps, and having almost no energy hurts.
+- After a block a fighter is more likely to counter, and after a dodge more likely to retreat.
+
+| Guarding against a punch, facing it | Hit | Blocked | Dodged |
+| ----------------------------------- | --- | ------- | ------ |
+| Equal                               | 15% | 57%     | 28%    |
+| 3 points fitter                     | 12% | 47%     | 41%    |
+| 3 points stronger                   | 12% | 65%     | 23%    |
+| 3 points behind in both             | 27% | 63%     | 10%    |
+| Equal, but only standing there      | 54% | 28%     | 18%    |
 
 ## Rules for moments that decide bets
 
@@ -69,21 +89,21 @@ Countering works because of the original's timings. At average speed an attack t
 
 The arena, attack timings, attack damage, attack energy costs, maximum stamina and rampage formula are the original's. These are not:
 
-| Change                                                                                                                          | Why                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Intentions, instead of one weighting of every action every 20 ms                                                                | Fighters lost track of what they were doing                               |
-| One reading of the situation, instead of a table of cases in each action                                                        | The recovery rules had become impossible to reason about                  |
-| Weights are new, and there are far fewer                                                                                        | Same influences, simpler sums. The original author called his too complex |
-| Stats and times are not rounded                                                                                                 | Every point of training matters                                           |
-| Running costs less energy, and an exhausted fighter still flees, only slower                                                    | A desperate retreat used to end after a second                            |
-| Moving fighters can block and dodge, less well                                                                                  | They never could, by mistake                                              |
-| Injury costs 25% of strength and fitness (was 40%), sickness 10% (was 40%), and sick fighters start with more energy and spirit | Sickness alone used to decide a duel                                      |
-| Being sick and hallucinating are chances per second                                                                             | A chance per decision was close to certain                                |
-| Somebody taking a dive stays down at about half stamina, and barely defends                                                     | The original made divers harder to hit                                    |
-| Attacking with too little energy works, with up to half the damage                                                              | Tired fighters should look tired                                          |
-| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                  | Fitness won too often, and rests dragged fights out                       |
-| Intelligence adds less to the chance of a block or dodge itself                                                                 | Its value should come from choices that can be seen                       |
-| Nobody can leave the arena                                                                                                      | The original check never worked                                           |
+| Change                                                                                                                                                        | Why                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Intentions, instead of one weighting of every action every 20 ms                                                                                              | Fighters lost track of what they were doing                               |
+| One reading of the situation, instead of a table of cases in each action                                                                                      | The recovery rules had become impossible to reason about                  |
+| Weights are new, and there are far fewer                                                                                                                      | Same influences, simpler sums. The original author called his too complex |
+| Stats and times are not rounded                                                                                                                               | Every point of training matters                                           |
+| Running costs less energy, and an exhausted fighter still flees, only slower                                                                                  | A desperate retreat used to end after a second                            |
+| Moving fighters can block and dodge, less well                                                                                                                | They never could, by mistake                                              |
+| Injury costs 25% of strength and fitness (was 40%) and 35% of stamina (was half), sickness 10% (was 40%), and sick fighters start with more energy and spirit | Sickness alone used to decide a duel                                      |
+| Being sick and hallucinating are chances per second                                                                                                           | A chance per decision was close to certain                                |
+| Somebody taking a dive stays down at about half stamina, and barely defends                                                                                   | The original made divers harder to hit                                    |
+| Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
+| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                                | Fitness won too often, and rests dragged fights out                       |
+| Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
+| Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
 
 ## The fight lab
 
@@ -100,26 +120,26 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 
 | Fighter           | Wins one on one | Wins against three |
 | ----------------- | --------------- | ------------------ |
-| Ordinary          | 47%             | 24%                |
-| Strength 5        | 59%             | 32%                |
-| Fitness 5         | 76%             | 34%                |
-| Aggression 1      | 37%             | 27%                |
-| Aggression 5 or 6 | 53%             | 19%                |
-| Intelligence 10   | 72%             | 46%                |
-| Intelligence 7    | 59%             | -                  |
-| Intelligence 3    | 27%             | -                  |
-| Intelligence 1    | 11%             | 6%                 |
-| 5 / 5 / 3 / 8     | 96%             | 62%                |
-| Doped             | 65%             | -                  |
-| Hallucinating     | 28%             | -                  |
+| Ordinary          | 50%             | 25%                |
+| Strength 5        | 59%             | 38%                |
+| Fitness 5         | 79%             | 39%                |
+| Aggression 1      | 34%             | 32%                |
+| Aggression 5 or 6 | 58%             | 17%                |
+| Intelligence 10   | 67%             | 50%                |
+| Intelligence 7    | 56%             | -                  |
+| Intelligence 3    | 21%             | -                  |
+| Intelligence 1    | 8%              | 3%                 |
+| 5 / 5 / 3 / 8     | 99%             | 64%                |
+| Doped             | 69%             | -                  |
+| Hallucinating     | 26%             | -                  |
 | Sick              | 17%             | -                  |
-| Injured           | 9%              | -                  |
-| Taking a dive     | 3%              | -                  |
+| Injured           | 5%              | -                  |
+| Taking a dive     | 4%              | -                  |
 
-Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 30 seconds, and half of the four-way fights within 58. Draws are about 1 or 2%.
+Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 38 seconds, and half of the four-way fights within 65. Draws are about 1 or 2%.
 
 Advantages multiply one on one, where a fighter two or three points ahead in several stats almost never loses. In a crowd the others gang up on them, clever ones most of all.
 
-With one stat at 8 and the rest at 3, fit wins about 39% of a four-way fight, strong 29%, smart 26% and aggressive 7%. Cleverness beats plain aggression.
+With one stat at 8 and the rest at 3, strong wins about 41% of a four-way fight, smart 29%, fit 27% and aggressive 3%. Cleverness beats plain aggression.
 
-A clever fighter with the lowest stats of four (3 / 3 / 3 / 10, against 7 / 7 / 4 / 4 and two ordinary ones) wins about 20%, where a stupid one wins 2%.
+A clever fighter with the lowest stats of four (3 / 3 / 3 / 10, against 7 / 7 / 4 / 4 and two ordinary ones) wins about 21%, where a stupid one wins 1%.

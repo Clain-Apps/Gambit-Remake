@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { FighterStats } from "./fight-state";
 import { placeFighters } from "./enter-arena";
 import type { FightingFighter, FightState } from "./fight-state";
 import { createEntrant } from "./fighters-for-tests";
-import { landStrikes } from "./land-strikes";
+import { landStrikes, weighAnswers } from "./land-strikes";
 import { startAction } from "./perform-action";
 import { createSeededChance } from "./seeded-chance";
 
@@ -90,4 +91,43 @@ it("leaves an exhausted attacker with less behind the punch", () => {
     return before - fight.middle.stamina;
   });
   expect(tired).toBeCloseTo(fresh / 2);
+});
+
+describe("blocking and dodging", () => {
+  function readShares(
+    mine: Partial<FighterStats>,
+    theirs: Partial<FighterStats> = {},
+    action: "guard" | "watch" = "guard",
+  ): Record<"dodge" | "block" | "hit", number> {
+    const [target, attacker] = placeFighters(
+      [createEntrant("Target", mine), createEntrant("Attacker", theirs)],
+      createSeededChance(1),
+    );
+    target.position = { x: 380, y: 170 };
+    target.facing = "right";
+    attacker.position = { x: 420, y: 170 };
+    startAction(target, action, 0, 0);
+    const { dodge, block, hit } = weighAnswers(attacker, target, "punch", 0);
+    const total = dodge + block + hit;
+    return { dodge: dodge / total, block: block / total, hit: hit / total };
+  }
+
+  it("guarding stops most attacks from an equal", () => {
+    expect(readShares({}).hit).toBeLessThan(0.2);
+    expect(readShares({}, {}, "watch").hit).toBeGreaterThan(readShares({}).hit * 2.5);
+  });
+
+  it("being fitter helps to dodge, and being stronger to block", () => {
+    const equal = readShares({});
+    expect(readShares({ fitness: 6 }).dodge).toBeGreaterThan(equal.dodge * 1.3);
+    expect(readShares({ strength: 6 }).block).toBeGreaterThan(equal.block * 1.1);
+    expect(readShares({}, { fitness: 6 }).dodge).toBeLessThan(equal.dodge);
+    expect(readShares({}, { strength: 6 }).block).toBeLessThan(equal.block);
+  });
+
+  it("strength and fitness matter far more to it than intelligence", () => {
+    const gainFromIntelligence = readShares({}).hit - readShares({ intelligence: 8 }).hit;
+    const gainFromBody = readShares({}).hit - readShares({ strength: 6, fitness: 6 }).hit;
+    expect(gainFromBody).toBeGreaterThan(gainFromIntelligence * 2);
+  });
 });
