@@ -6,7 +6,7 @@ import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
 import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
-import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
+import { choosePortraitForStats } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";
@@ -21,6 +21,16 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
   const playback = usePlayback(durationMilliseconds);
   const { milliseconds } = playback;
   const [watchedId, setWatchedId] = useState(fighters[0]?.id);
+  const identities = useMemo(
+    () =>
+      setup.entrants.map(({ id, name, stats }) => ({
+        id,
+        name,
+        portrait: choosePortraitForStats(stats),
+      })),
+    [setup],
+  );
+  const watchedIdentity = identities.find(({ id }) => id === watchedId);
   const watched = fighters.find(({ id }) => id === watchedId);
   const watchedFighter = watched && readFighterAt(watched, milliseconds);
   const [showsPlainFigures, setShowsPlainFigures] = useState(false);
@@ -31,6 +41,7 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
         <FightScene
           recording={recording}
           milliseconds={milliseconds}
+          identities={identities}
           showsPlainFigures={showsPlainFigures}
         />
         <p role="status" className={styles.commentary}>
@@ -65,13 +76,10 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
             );
           })}
         </div>
-        {watchedFighter && (
+        {watchedFighter && watchedIdentity && (
           <>
             <div className={styles.faces}>
-              <FighterFace
-                portrait={findFighterPortrait(watchedFighter.fighter.id, null)}
-                spirit={watchedFighter.spirit}
-              />
+              <FighterFace portrait={watchedIdentity.portrait} spirit={watchedFighter.spirit} />
             </div>
             <FighterThoughts
               fighterAtTime={watchedFighter}

@@ -57,6 +57,8 @@
 
 .contender {
   display: grid;
+  // Never wider than the panel, whatever is in it.
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   min-width: 0;
   margin: 0;
@@ -82,7 +84,10 @@
   text-transform: capitalize;
 
   input {
+    width: 100%;
+    min-width: 0;
     min-height: 1.75rem;
+    margin: 0;
     padding: 0;
   }
 }

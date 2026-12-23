@@ -1,4 +1,5 @@
 import type { FightCondition, FightEntrant, FighterStats } from "@/fight-simulation/fight-state";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
 
 export const statNames: (keyof FighterStats)[] = [
   "strength",
@@ -36,6 +37,17 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
   { name: "Strong", stats: { strength: 10 } },
   { name: "Weak", stats: { strength: 0 } },
 ];
+
+// The body that suits a contender's stats, so that how strong and fit they are can be seen. The limits
+// for strong and fast are the ones the simulation uses for how far somebody reaches.
+export function choosePortraitForStats({
+  strength,
+  fitness,
+}: Pick<FighterStats, "strength" | "fitness">): FighterPortrait {
+  if (strength > 5 && strength >= fitness) return fitness < 3 ? "fighter-copper" : "fighter-violet";
+  if (fitness > 5) return "fighter-topknot";
+  return strength < 3 ? "fighter-teal" : "fighter-curls";
+}
 
 export function createStartingContenders(): FightEntrant[] {
   return startingFighters.map(({ name, stats }, index) => createContender(index, name, stats));

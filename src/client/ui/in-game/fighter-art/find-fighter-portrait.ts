@@ -10,7 +10,7 @@ const portraitsByNumber: readonly FighterPortrait[] = [
 ];
 
 // Which painted man a fighter is, in the office and in the arena alike. The server deals everybody a
-// portrait. Where there is none, as in the fight lab, the id decides, so it is always the same man.
+// portrait. Where there is none, the id decides, so it is always the same man.
 export function findFighterPortrait(
   fighterId: string,
   dealtPortrait: string | null | undefined,
