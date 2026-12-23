@@ -4,6 +4,11 @@
 
 $paper-focus: #1d4ed8;
 
+@mixin office-out-of-focus {
+  background: rgb(4 8 10 / 0.6);
+  backdrop-filter: blur(5px);
+}
+
 // ---------------------------------------------------------------- Shared pieces
 
 .plainList {
@@ -20,44 +25,6 @@ $paper-focus: #1d4ed8;
   }
 }
 
-// A list that turns pages: every row is as tall as the next, so a sheet holds a known number.
-.paperList {
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-
-  > li {
-    overflow: hidden;
-    border-bottom: 1px solid var(--page-rule);
-  }
-}
-
-.pageTurns {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-
-  &[hidden] {
-    display: none;
-  }
-
-  button {
-    padding: 0 0.25rem;
-    border: 0;
-  }
-}
-
-.roleSymbol {
-  display: inline-block;
-  width: 1.2em;
-  height: 1.2em;
-  vertical-align: -0.2em;
-}
-
 .moneyChange {
   flex: none;
   color: #7be8a8;
@@ -65,62 +32,6 @@ $paper-focus: #1d4ed8;
 
   &[data-loss] {
     color: #ff8d8d;
-  }
-}
-
-// Who they are, then their terms.
-.jobSeeker {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 100%;
-
-  > div {
-    flex: 1;
-    min-width: 0;
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.2;
-  }
-}
-
-// Stands on the rule below it.
-.jobSeekerPicture {
-  flex: none;
-  align-self: end;
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
-.jobSeekerTerms {
-  display: grid;
-  flex: none;
-  text-align: right;
-}
-
-// A name in a list that opens from anywhere on its row.
-button.wholeRowButton {
-  position: static;
-  min-height: 0;
-  padding: 0;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  &:focus-visible {
-    outline: none;
-
-    &::after {
-      outline: 3px solid var(--focus-colour);
-      outline-offset: -3px;
-    }
   }
 }
 
@@ -395,9 +306,14 @@ button.personButton {
     height: 100%;
   }
 
-  .sheetArt {
+  .sheet > .sheetArt {
     display: none;
   }
+}
+
+// Leaves placing the page to the sheet.
+.sheetFace {
+  display: contents;
 }
 
 .dialogPage {
@@ -482,20 +398,81 @@ button.personButton {
   }
 }
 
-// These fill the sheet exactly, and what grows inside them turns pages or scrolls by itself.
-.sheetStage:is([data-look="clipboard"], [data-look="newspaper"], [data-look="phone"])
-  [data-current-page] {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+// ---------------------------------------------------------------- Lifted from the desk
+
+.officeDialog:has([data-held-object])::backdrop {
+  @include office-out-of-focus;
+
+  transition: opacity 0.24s;
+}
+
+// On its way back to the desk.
+.officeDialog[data-putting-down] {
+  pointer-events: none;
+
+  &::backdrop {
+    opacity: 0;
+  }
+}
+
+.sheetStage:is([data-look="phone"], [data-look="clipboard"], [data-look="newspaper"]) {
+  // The way from the desk leads outside it.
+  overflow: visible;
+  --focus-colour: var(--gambit-neon-blue);
+}
+
+.sheetStage[data-look="newspaper"] {
+  --art-ratio: calc(450 / 560);
+  // The picture has empty edges, so the paper itself still fits.
+  --widest: 103cqw;
+}
+
+.sheetStage[data-look="clipboard"] {
+  --art-ratio: calc(390 / 585);
+  --widest: 105cqw;
+}
+
+.sheetStage[data-look="phone"] {
+  --art-ratio: calc(866 / 1817);
+  --widest: 92cqw;
+  --link-colour: var(--gambit-mint);
+}
+
+.liftedObject {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(var(--widest), (100cqh - 1rem) * var(--art-ratio));
+  aspect-ratio: var(--art-ratio);
+  // Apart from the transform, which moves it from and to the desk.
+  translate: -50% -50%;
+
+  .sheetArt {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1rem 1.5rem rgb(0 0 0 / 0.6));
+  }
+}
+
+// Too low to read a whole object at once, such as a phone on its side: it scrolls past.
+@media (max-height: 33rem) {
+  .sheetStage:has(> .liftedObject) {
+    overflow-y: auto;
+  }
+
+  .liftedObject {
+    top: 0;
+    width: min(100cqw, 24rem);
+    translate: -50% 0;
+  }
 }
 
 // ---------------------------------------------------------------- Card (one person)
 
-// The office stays in sight behind it, out of focus. The same goes for the Herald.
-.officeDialog:has(> :is([data-look="card"], [data-look="newspaper"]))::backdrop {
-  background: rgb(4 8 10 / 0.6);
-  backdrop-filter: blur(5px);
+// The office stays in sight behind it, out of focus.
+.officeDialog:has(> [data-look="card"])::backdrop {
+  @include office-out-of-focus;
 }
 
 .sheetStage[data-look="card"] {
@@ -656,79 +633,6 @@ button.personButton {
   }
 }
 
-// ---------------------------------------------------------------- Clipboard (Staff)
-
-.sheetStage[data-look="clipboard"] {
-  --page-background: #e8cda2;
-  --blank-left: 0.065;
-  --blank-right: 0.87;
-  --blank-top: 0.195;
-  --blank-bottom: 0.925;
-  // Shows the clip.
-  --room-above: min(5rem, 14cqh);
-  --room-below: 1.9rem;
-  --room-beside: 1.1rem;
-}
-
-.payrollSummary {
-  padding-bottom: 0.4rem;
-  border-bottom: 2px solid var(--page-ink);
-  font:
-    1.05rem/1.25 var(--font-print),
-    Georgia,
-    serif;
-}
-
-.payrollRow {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  height: 100%;
-  padding-top: 0.5rem;
-
-  p {
-    margin: 0.1rem 0 0;
-  }
-}
-
-// Doubled, to outrank the portrait's own size.
-.payrollRow .payrollPortrait {
-  width: 4rem;
-  border: 1px solid var(--page-ink);
-}
-
-.payrollDetails {
-  min-width: 0;
-  flex: 1;
-  font:
-    1rem/1.2 var(--font-print),
-    Georgia,
-    serif;
-}
-
-.payrollName {
-  .dialogPage & {
-    padding: 0;
-    color: var(--page-ink);
-    font:
-      1.4rem/1.05 var(--font-headline),
-      Impact,
-      sans-serif;
-    letter-spacing: 0.02em;
-    text-decoration-thickness: 1px;
-    overflow-wrap: anywhere;
-  }
-}
-
-.availability {
-  color: var(--gambit-ink-faded);
-
-  &[data-free="true"] {
-    color: var(--gambit-pine-bright);
-  }
-}
-
 .finalWeekStamp {
   flex: none;
   align-self: center;
@@ -742,71 +646,6 @@ button.personButton {
     Georgia,
     serif;
   transform: rotate(-8deg);
-
-  .payrollRow > & {
-    position: absolute;
-    top: 0.6rem;
-    right: 0;
-  }
-}
-
-// ---------------------------------------------------------------- Newspaper (Job Seekers)
-
-.sheetStage[data-look="newspaper"] {
-  --page-background: #b9a48e;
-  --page-rule: rgb(23 18 13 / 0.55);
-  --title-font: 2.3rem/1 var(--font-headline), Impact, sans-serif;
-  --blank-left: 0.075;
-  --blank-right: 0.925;
-  --blank-top: 0.105;
-  --blank-bottom: 0.765;
-  // Leaves the office in sight all round, to press for putting the paper down.
-  --room-above: 3.75rem;
-  --room-below: 19cqh;
-  --room-beside: 2.5rem;
-
-  // Pressing the edge of the paper is not pressing outside it.
-  .sheetArt {
-    pointer-events: auto;
-    // Cuts the paper out of the table it was drawn on.
-    clip-path: polygon(
-      6.4% 6.9%,
-      95.5% 7.3%,
-      97% 9.4%,
-      98% 55%,
-      99.6% 96%,
-      97.5% 97.4%,
-      3% 97.4%,
-      0.7% 96%,
-      1.4% 60%,
-      2% 10.6%,
-      4% 8.2%
-    );
-  }
-
-  .dialogPage {
-    padding: 0 0.4rem;
-  }
-
-  // The masthead.
-  .dialogPage h2 {
-    display: grid;
-    flex: none;
-    place-items: center;
-    // Exactly over the two printed rules.
-    min-height: calc(var(--sheet-height) * 0.135);
-    margin-inline: -0.4rem;
-    border-block: 5px double var(--page-ink);
-    background: #bba690;
-  }
-}
-
-// Too low to spare the lines.
-.paperIntroduction,
-.payrollSummary {
-  @container sheet-stage (max-height: 28rem) {
-    display: none;
-  }
 }
 
 // ---------------------------------------------------------------- Wall sign (How to Win)
@@ -859,159 +698,4 @@ button.personButton {
   --room-above: 1.25rem;
   --room-below: 1.25rem;
   --room-beside: 1.6rem;
-}
-
-// ---------------------------------------------------------------- Phone (everything that came in)
-
-.sheetStage[data-look="phone"] {
-  --page-background: #000;
-  --page-ink: var(--gambit-moonlight);
-  --page-rule: rgb(147 230 196 / 0.3);
-  --accent: var(--gambit-mint);
-  --on-accent: var(--gambit-ink);
-  --link-colour: var(--gambit-mint);
-  --focus-colour: var(--gambit-neon-blue);
-  --title-font: 700 1.6rem/1.1 var(--font-body);
-  --heading-font: 700 1.1rem/1.2 var(--font-body);
-
-  // Inside the glass, below the camera.
-  --blank-left: 0.175;
-  --blank-right: 0.855;
-  --blank-top: 0.085;
-  --blank-bottom: 0.815;
-  --room-above: 3.5rem;
-  // Shows the hand.
-  --room-below: 3.25rem;
-  --room-beside: 2.1rem;
-
-  .dialogPage {
-    padding: 0.5rem 0.5rem 1.25rem;
-    border-radius: 0 0 2rem 2rem;
-    color: var(--page-ink);
-
-    h2 {
-      text-transform: none;
-    }
-
-    h3 {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      border: 0;
-      text-transform: none;
-
-      &::after {
-        content: "";
-        flex: 1;
-        height: 2px;
-        background: var(--gambit-mint);
-      }
-    }
-  }
-}
-
-// Oldest first, a dot for each entry on a line down the left.
-.activityList {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  min-height: 0;
-  margin: 0 0 0.5rem;
-  padding: 0 0 0 0.25rem;
-  overflow-y: auto;
-  list-style: none;
-  overscroll-behavior: contain;
-}
-
-.activitySubject {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: space-between;
-}
-
-.activityLine {
-  position: relative;
-  padding: 0.35rem 0 0.35rem 2.6rem;
-
-  // The line.
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0.55rem;
-    width: 2px;
-    background: rgb(147 230 196 / 0.5);
-  }
-}
-
-.weekDivider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.6rem 0 0.4rem -2.4rem;
-  padding-left: 0.1rem;
-  font-size: 1.35rem;
-
-  &::after {
-    content: "";
-    flex: 1;
-    height: 2px;
-    background: var(--gambit-mint);
-  }
-}
-
-// The entry's text carries the dot, so a week heading above it never covers it.
-.activityText {
-  position: relative;
-  display: block;
-
-  &::before {
-    content: "•" / "";
-    position: absolute;
-    top: 0.1rem;
-    left: -2.6rem;
-    display: grid;
-    place-items: center;
-    width: 1.2rem;
-    height: 1.2rem;
-    border: 2px solid var(--gambit-mint);
-    border-radius: 50%;
-    background: var(--gambit-phone-glass);
-    color: var(--gambit-mint);
-    font-size: 0.7rem;
-    font-weight: 700;
-  }
-
-  [data-kind="money"] > &::before {
-    content: "$" / "";
-  }
-
-  [data-kind="order"] > &::before {
-    content: "›" / "";
-  }
-
-  [data-kind="result"] > &::before {
-    content: "★" / "";
-  }
-
-  [data-kind="news"] > &::before {
-    content: "≡" / "";
-  }
-
-  [data-kind="warning"] > &::before {
-    content: "!" / "";
-    border-color: var(--gambit-neon-pink-soft);
-    color: var(--gambit-neon-pink-soft);
-  }
-}
-
-.jumpToLatest {
-  .dialogPage & {
-    width: 100%;
-    min-height: 3rem;
-    border: 2px solid var(--gambit-mint);
-    border-radius: 0.9rem;
-    color: var(--gambit-moonlight);
-  }
 }

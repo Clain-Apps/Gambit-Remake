@@ -1,4 +1,4 @@
-import { Anton, Barlow, Courier_Prime, Figtree, Zilla_Slab } from "next/font/google";
+import { Anton, Barlow, Caveat, Courier_Prime, Figtree, Tinos, Zilla_Slab } from "next/font/google";
 
 // Gambit's voices, self-hosted by Next.js. Each sets a CSS variable that globals.css uses.
 // Heavy condensed type for headlines and signs.
@@ -30,6 +30,20 @@ const typewriterFont = Courier_Prime({
   variable: "--font-typewriter",
 });
 
+// The Herald's own type.
+const newspaperFont = Tinos({
+  weight: "700",
+  subsets: ["latin"],
+  variable: "--font-newspaper",
+});
+
+// What somebody wrote with a pen.
+const handwritingFont = Caveat({
+  weight: "700",
+  subsets: ["latin"],
+  variable: "--font-handwriting",
+});
+
 // A clean, rounded sans serif for the lobby's buttons, players and chat.
 const lobbyFont = Figtree({
   subsets: ["latin"],
@@ -41,6 +55,8 @@ export const gambitFontVariables = [
   interfaceFont,
   printFont,
   typewriterFont,
+  newspaperFont,
+  handwritingFont,
   lobbyFont,
 ]
   .map(({ variable }) => variable)

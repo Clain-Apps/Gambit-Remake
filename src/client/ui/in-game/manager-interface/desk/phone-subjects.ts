@@ -34,6 +34,19 @@ export function pickPhoneSubjects(office: WhatThePhoneNeeds, numberOfLines: numb
   };
 }
 
+// Everything on the phone, with the same urgent ones on top.
+export function listPhoneHistory(
+  office: WhatThePhoneNeeds,
+): { entry: ActivityEntry; isUrgent: boolean }[] {
+  const newestFirst = office.activity.toReversed();
+  const urgent = keepNewestOfEachEvent(newestFirst).filter((entry) => isStillUrgent(entry, office));
+  const ordinary = newestFirst.filter((entry) => !urgent.includes(entry));
+  return [
+    ...urgent.map((entry) => ({ entry, isUrgent: true })),
+    ...ordinary.map((entry) => ({ entry, isUrgent: false })),
+  ];
+}
+
 function keepNewestOfEachEvent(newestFirst: ActivityEntry[]): ActivityEntry[] {
   const seenEvents = new Set<string>();
   return newestFirst.filter((entry) => {

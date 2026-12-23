@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EvidencePage } from "@/client/ui/in-game/manager-interface/evidence-page";
 import { FighterPage } from "@/client/ui/in-game/manager-interface/fighter-page";
+import { JobSeekersPage } from "@/client/ui/in-game/manager-interface/job-seekers-page";
 import { HowToWinPage } from "@/client/ui/in-game/manager-interface/how-to-win-page";
 import { ManagerInterface } from "@/client/ui/in-game/manager-interface/manager-interface";
 import { OfficeContext } from "@/client/ui/in-game/manager-interface/office-context";
@@ -13,6 +14,7 @@ import {
 import { OrderPage } from "@/client/ui/in-game/manager-interface/order-page";
 import { ProfessionalPage } from "@/client/ui/in-game/manager-interface/professional-page";
 import { RivalPage } from "@/client/ui/in-game/manager-interface/rival-page";
+import { StaffPage } from "@/client/ui/in-game/manager-interface/staff-page";
 import { createPlayerGameView } from "@/server/game/create-player-game-view";
 import {
   addFighterToFight,
@@ -38,6 +40,9 @@ function drawPage({ gameState, alice }: TestGame, page: ReactNode): string {
   const office = {
     gameView: createPlayerGameView(gameState, alice.id),
     openPage() {},
+    openPageNames: [],
+    turnedPages: { newspaper: 0, clipboard: 0 },
+    turnToPage() {},
     goBack() {},
     sendDecision: async () => ({ isAccepted: true }) as const,
   };
@@ -101,20 +106,40 @@ describe("home view", () => {
     expect(markup).toContain('aria-label="Change to large bet on Seth, about $375"');
   });
 
-  it("shows job seekers by name on the desk, and opens the paper rather than a person", () => {
+  it("lists job seekers by trade and pay on the desk, and opens them only from the hand", () => {
     const game = createTestGame();
     const { jobSeekers } = createPlayerGameView(game.gameState, game.alice.id).office;
-    const classifieds = drawHome(game).match(/aria-label="Classifieds".*?<\/ul>/)?.[0] ?? "";
-    for (const { name } of jobSeekers.slice(0, 7)) {
-      expect(classifieds).toContain(name);
+    const onDesk = drawHome(game).match(/aria-label="Classifieds".*?<\/ul>/)?.[0] ?? "";
+    const inHand = drawPage(game, createElement(JobSeekersPage));
+    for (const jobSeeker of jobSeekers) {
+      const role = jobSeeker.kind === "fighter" ? "Fighter" : jobSeeker.profession;
+      const listing = `${jobSeeker.name}, ${role} $${jobSeeker.requestedContract.weeklyPay} a week`;
+      expect(readText(onDesk)).toContain(listing);
+      expect(readText(inHand)).toContain(listing);
     }
-    expect(classifieds.replace(/<button[^>]*>Turn page/, "")).not.toContain("<button");
+    expect(onDesk).not.toContain("<button");
+    expect(inHand.match(/<button/g)).toHaveLength(jobSeekers.length);
+  });
+
+  it("turns the page only when there are more job seekers than printed lines", () => {
+    const game = createTestGame();
+    const [first] = game.gameState.jobSeekers;
+    game.gameState.jobSeekers = Array.from({ length: 9 }, (_, index) => ({
+      ...first,
+      id: `${first.id}-${index}`,
+    }));
+    expect(readText(drawPage(game, createElement(JobSeekersPage)))).toContain("Turn page 1/2");
   });
 
   it("shows your staff on the clipboard, with the actions they have left", () => {
     const game = createTestGame();
     hireForTest(game.alice, "Jake", "Trainer");
-    expect(drawHome(game)).toContain("Jake, Trainer, 1 action left");
+    expect(readText(drawHome(game))).toMatch(/Jake , Trainer , 1 action left/);
+    expect(readText(drawPage(game, createElement(StaffPage)))).toContain("Jake , Trainer");
+  });
+
+  it("leaves the clipboard blank without staff", () => {
+    expect(drawHome(createTestGame())).toMatch(/aria-label="Staff"><\/ul>/);
   });
 });
 

@@ -10,9 +10,6 @@ import newspaper from "./desk/newspaper.webp";
 import phone from "./desk/phone.webp";
 import staffClipboard from "./desk/staff-clipboard.webp";
 import heldCaseFile from "./held-up/case-file.webp";
-import heldClipboard from "./held-up/clipboard.webp";
-import heldNewspaper from "./held-up/newspaper.webp";
-import heldPhone from "./held-up/phone.webp";
 import lampOff from "./icons/lamp-off.webp";
 import lampOn from "./icons/lamp-on.webp";
 import shark from "./icons/shark.webp";
@@ -40,11 +37,16 @@ export const officePicture = registerImage({
   width: 852,
 });
 
+// Sharp enough to be read in the hand too.
+function registerLiftedObject(source: StaticImageData) {
+  return registerImage({ source, neededFor: "game-start", width: 450 });
+}
+
 // Cut out, so that each one lies on the desk by itself.
 export const deskPictures = {
-  newspaper: registerDeskObject(newspaper),
-  staffClipboard: registerDeskObject(staffClipboard),
-  phone: registerDeskObject(phone),
+  newspaper: registerLiftedObject(newspaper),
+  staffClipboard: registerLiftedObject(staffClipboard),
+  phone: registerLiftedObject(phone),
   intelBinder: registerDeskObject(intelBinder),
   evidenceFolder: registerDeskObject(evidenceFolder),
   loanSharkCard: registerDeskObject(loanSharkCard),
@@ -65,10 +67,7 @@ function registerSheet(source: StaticImageData) {
 
 // What each page of the office is printed on, drawn close up.
 export const sheetPictures = {
-  phone: registerSheet(heldPhone),
   caseFile: registerSheet(heldCaseFile),
-  clipboard: registerSheet(heldClipboard),
-  newspaper: registerSheet(heldNewspaper),
   paper: registerSheet(paper),
   steel: registerSheet(steel),
 };

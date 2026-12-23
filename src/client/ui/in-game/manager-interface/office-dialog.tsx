@@ -38,9 +38,15 @@ export function OfficeDialog({
       ref={dialogReference}
       className={styles.officeDialog}
       aria-label="Office"
+      // The Escape key, or a phone's back button.
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        void closeAll();
+      }}
       // The browser reports a close a moment late, when another page may already be open.
       onClose={(event) => {
-        if (!event.currentTarget.open) closeAll();
+        if (!event.currentTarget.open) void closeAll();
       }}
     >
       {!isOnCard && (
@@ -55,7 +61,11 @@ export function OfficeDialog({
           <span className={styles.dialogHeaderInfo}>
             {managerOptionsSecondsRemaining} seconds left, ${office.money}
           </span>
-          <button type="button" className={styles.dialogHeaderButton} onClick={closeAll}>
+          <button
+            type="button"
+            className={styles.dialogHeaderButton}
+            onClick={() => void closeAll()}
+          >
             Close ×
           </button>
         </div>
@@ -63,7 +73,7 @@ export function OfficeDialog({
       <OfficeSheet
         pageName={currentPage?.name}
         scrollReference={scrollReference}
-        onPressOutside={closeAll}
+        onPressOutside={() => void closeAll()}
         cardHeader={
           isOnCard && (
             <div className={styles.cardHeader}>
@@ -75,7 +85,7 @@ export function OfficeDialog({
                 type="button"
                 className={styles.cardClose}
                 aria-label="Close"
-                onClick={closeAll}
+                onClick={() => void closeAll()}
               >
                 ×
               </button>

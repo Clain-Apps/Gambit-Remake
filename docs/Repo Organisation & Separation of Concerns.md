@@ -91,8 +91,11 @@ src/
 │           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, Ready and Give Up
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The six objects on the desk, one file each, placed by desk.module.scss.
+│           │   │                             # The newspaper, clipboard and phone show the same contents on the desk and in
+│           │   │                             # the hand: object-face.module.scss places them on the picture.
 │           │   │                             # phone-subjects.ts sums up the week's activity for the phone
-│           │   ├── paper-pages.tsx           # A list on paper that turns pages instead of scrolling
+│           │   ├── lift-from-desk.ts         # Moves those three from the desk into the hand and back
+│           │   ├── use-page-turns.ts         # A list on paper turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
 │           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person, or what opened it (phone, case file,

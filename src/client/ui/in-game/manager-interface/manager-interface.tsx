@@ -37,6 +37,7 @@ export function ManagerInterface({
 }) {
   const officePages = useOfficePages();
   const [notice, setNotice] = useState("");
+  const [turnedPages, setTurnedPages] = useState({ newspaper: 0, clipboard: 0 });
   const { weekNumber, office } = gameView;
   const statusReference = useRef<HTMLDivElement>(null);
   const statusHeight = useMeasuredHeight(statusReference);
@@ -62,6 +63,10 @@ export function ManagerInterface({
           setNotice("");
           officePages.openPage(page);
         },
+        openPageNames: officePages.openPages.map(({ page }) => page.name),
+        turnedPages,
+        turnToPage: (paper, pageIndex) =>
+          setTurnedPages((pages) => ({ ...pages, [paper]: pageIndex })),
       }}
     >
       {/* The dialog opens below the status strip, which stays in view. */}

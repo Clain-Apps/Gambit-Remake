@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { liftFromDesk, putBackOnDesk } from "./lift-from-desk";
 import type { OfficePage } from "./office-page";
 
 type OpenPage = {
@@ -16,7 +17,8 @@ export type OfficePages = {
   openPages: OpenPage[];
   openPage(page: OfficePage): void;
   goBack(): void;
-  closeAll(): void;
+  // Puts whatever is in the hand back on the desk.
+  closeAll(): Promise<void>;
 };
 
 // The open pages, oldest first. Earlier pages stay in place but hidden, so going back finds every
@@ -50,7 +52,10 @@ export function useOfficePages(): OfficePages {
     setOpenPages((pages) => pages.slice(0, -1));
   }
 
-  function closeAll(): void {
+  async function closeAll(): Promise<void> {
+    const dialog = dialogReference.current;
+    if (dialog?.dataset.puttingDown !== undefined) return;
+    if (dialog?.open && currentPage) await putBackOnDesk(dialog, currentPage.page.name);
     setOpenPages([]);
   }
 
@@ -60,9 +65,13 @@ export function useOfficePages(): OfficePages {
     if (currentKey === undefined) {
       // The browser puts focus back on whatever opened the dialog.
       dialog.close();
+      delete dialog.dataset.puttingDown;
+      // The next thing to be opened does not start where this one was put down.
+      for (const animation of dialog.getAnimations({ subtree: true })) animation.cancel();
       return;
     }
     if (!dialog.open) dialog.showModal();
+    if (currentPage && !isReturning.current) liftFromDesk(dialog, currentPage.page.name);
     const focusTarget = isReturning.current ? currentPage?.focusedElement : null;
     const heading = dialog.querySelector<HTMLElement>("[data-current-page] [data-page-title]");
     const element = focusTarget?.isConnected ? focusTarget : heading;

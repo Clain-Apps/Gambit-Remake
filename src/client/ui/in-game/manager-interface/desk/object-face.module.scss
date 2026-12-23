@@ -1,0 +1,270 @@
+// What is printed, written or shown on the newspaper, the clipboard and the phone. It is the same on
+// the desk and in the hand, so everything is measured in the picture's own pixels, as a share of its
+// width.
+@use "sass:math";
+
+$newspaper-width: 450;
+$clipboard-width: 390;
+$phone-width: 866;
+
+@function on-newspaper($pixels) {
+  @return calc(100cqw * #{$pixels} / #{$newspaper-width});
+}
+
+@function on-clipboard($pixels) {
+  @return calc(100cqw * #{$pixels} / #{$clipboard-width});
+}
+
+@function on-phone($pixels) {
+  @return calc(100cqw * #{$pixels} / #{$phone-width});
+}
+
+// Lies exactly over the picture. On the desk, presses go through it to the object.
+.face {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  &[data-in-hand] {
+    pointer-events: auto;
+  }
+}
+
+@mixin list-of-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@mixin line-to-press {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  white-space: nowrap;
+
+  // Takes presses from one side of the paper to the other.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 -15cqw;
+  }
+
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@mixin page-to-turn {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+  white-space: nowrap;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.3em -3em -1.2em;
+  }
+}
+
+// ---------------------------------------------------------------- Newspaper
+
+$newspaper-ink: #26170e;
+
+@mixin newspaper-print {
+  color: $newspaper-ink;
+  font:
+    700 #{on-newspaper(17.5)}/ 1 var(--font-newspaper),
+    "Times New Roman",
+    serif;
+}
+
+// Between the printed rules.
+.classifieds {
+  @include list-of-lines;
+  @include newspaper-print;
+
+  position: absolute;
+  top: on-newspaper(175);
+  left: on-newspaper(132);
+  width: on-newspaper(184);
+
+  > li {
+    height: on-newspaper(36.4);
+  }
+
+  // The column leans a little.
+  @for $line from 2 through 8 {
+    > li:nth-child(#{$line}) {
+      transform: translateX(on-newspaper(-0.8 * ($line - 1)));
+    }
+  }
+}
+
+.listing {
+  @include line-to-press;
+
+  align-items: center;
+  gap: on-newspaper(4);
+  font: inherit;
+}
+
+.listingPicture {
+  flex: none;
+  width: on-newspaper(30);
+  height: on-newspaper(30);
+}
+
+.listingRole {
+  flex: 1;
+}
+
+.turnNewspaperPage {
+  @include page-to-turn;
+  @include newspaper-print;
+
+  top: on-newspaper(473);
+  right: on-newspaper(134);
+}
+
+// ---------------------------------------------------------------- Clipboard
+
+$pen-ink: #212833;
+
+@mixin handwriting {
+  color: $pen-ink;
+  font:
+    700 #{on-clipboard(19)}/ 1 var(--font-handwriting),
+    cursive;
+}
+
+.staffNames {
+  @include list-of-lines;
+  @include handwriting;
+
+  position: absolute;
+  top: on-clipboard(181);
+  left: on-clipboard(68);
+  width: on-clipboard(232);
+
+  > li {
+    height: on-clipboard(25.35);
+  }
+}
+
+.staffLine {
+  @include line-to-press;
+
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0;
+  font: inherit;
+}
+
+.staffName {
+  flex: none;
+  width: on-clipboard(105);
+  padding-right: on-clipboard(6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.turnClipboardPage {
+  @include page-to-turn;
+  @include handwriting;
+
+  top: on-clipboard(518);
+  left: on-clipboard(68);
+}
+
+// ---------------------------------------------------------------- Phone
+
+$screen-top: 160;
+$screen-height: 1520;
+$lines-on-screen: 12;
+
+// Between the clock and the bar at the bottom of the glass.
+.phoneScreen {
+  position: absolute;
+  top: on-phone($screen-top);
+  left: on-phone(89);
+  width: on-phone(686);
+  height: on-phone($screen-height);
+  overflow: hidden;
+  color: #f2f2f4;
+  font:
+    400 #{on-phone(46)}/ 1.2 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
+
+  [data-in-hand] > & {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+}
+
+.phoneLines {
+  @include list-of-lines;
+}
+
+.phoneLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  height: on-phone(math.div($screen-height, $lines-on-screen));
+  margin: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  white-space: nowrap;
+
+  &[data-urgent] {
+    color: #ffb84d;
+
+    &::before {
+      content: "!";
+      margin-right: -0.2em;
+    }
+  }
+}
+
+summary.phoneLine {
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.phoneSubject {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.phoneMessage {
+  padding: 0.5em 0 0.8em;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  color: #b9b9c2;
+  font-size: 0.9em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

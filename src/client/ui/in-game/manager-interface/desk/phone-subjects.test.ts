@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import type { Employee } from "@/shared-types/game/employee";
 import type { Loan } from "@/shared-types/game/manager-office";
-import { pickPhoneSubjects } from "./phone-subjects";
+import { listPhoneHistory, pickPhoneSubjects } from "./phone-subjects";
 
 function createEntry(id: number, details: Partial<ActivityEntry> = {}): ActivityEntry {
   return {
@@ -75,6 +75,18 @@ describe("subjects on the phone", () => {
     const subjects = pickPhoneSubjects({ ...quietOffice, activity, employees }, 8);
     expect(subjects.urgent).toEqual([]);
     expect(readIds(subjects.ordinary)).toEqual([2, 1]);
+  });
+
+  it("keeps every entry in the history, with the urgent ones first", () => {
+    const activity = [
+      createContractAlert(1, "Ann"),
+      createEntry(2, { subject: "Small on Seth" }),
+      createEntry(3, { subject: "Small on Seth" }),
+    ];
+    const employees = [createEmployee("Ann", 0)];
+    const history = listPhoneHistory({ ...quietOffice, activity, employees });
+    expect(history.map(({ entry }) => entry.id)).toEqual([1, 3, 2]);
+    expect(history.map(({ isUrgent }) => isUrgent)).toEqual([true, false, false]);
   });
 
   it("treats the lender as urgent only while a missed payment is unpaid", () => {

@@ -12,7 +12,7 @@ export function IntelBinder() {
       image={deskPictures.intelBinder}
       className={styles.intelBinder}
       label="Intel"
-      onOpen={() => openPage({ name: "intel", section: "fighters" })}
+      page={{ name: "intel", section: "fighters" }}
     >
       <button
         type="button"
