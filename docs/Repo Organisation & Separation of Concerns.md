@@ -89,6 +89,9 @@ src/
 │           ├── _upright-screen.scss          # The game is only laid out for an upright phone: its width on bigger screens,
 │           │                                 # and when to ask for a phone on its side to be turned
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
+│           ├── fighter-art/                  # The painted fighters, a folder for each man: every frame of his body, and
+│           │                                 # his face in five tempers. Used by the office and the arena.
+│           │                                 # find-fighter-portrait.ts decides who looks like whom
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/
@@ -127,7 +130,10 @@ src/
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
 │           │   ├── follow-fight.ts           # Where the camera points
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
-│           │   └── placeholder-…             # Plain figures, until there is real artwork
+│           │   ├── fighter-figure.tsx        # One fighter: shadow, coloured ring, body, stamina and name
+│           │   ├── painted-fighter.tsx       # The painted body
+│           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
+│           │   └── placeholder-…             # Plain figures, for when the art is missing
 │           ├── win-conditions/               # End-game images & victory/fail videos co-located here
 │           │   ├── final-showdown-tournament/
 │           │   └── end-game-cinematics/
@@ -183,7 +189,9 @@ Every picture is downloaded before it is needed, starting when the page opens: t
 
 To add one, put the file beside the screen that shows it, register it in that feature's `…-pictures.ts` file with `registerImage`, and show it with `GamePicture`. Registering is what puts it on the preloader's list, and gives the preloader and the screen the same address. A test fails when a picture is not registered, or is used through `next/image` or a stylesheet's `url()`, because the preloader would not know the address.
 
-Give `width` as the largest size it is ever shown at. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
+Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
+
+A fighter's portrait name, dealt by the server, is also their body in the arena. To add a man, add his name to `fighterPortraits` and a folder with the same files to `fighter-art/`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
 
 ---
 

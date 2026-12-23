@@ -60,6 +60,25 @@
   list-style: none;
 }
 
+.standing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.standingFace {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 2px solid currentColor;
+  object-fit: cover;
+}
+
+.standingDetails {
+  flex: 1;
+  min-width: 0;
+}
+
 .standing[data-down] {
   opacity: 0.5;
 }

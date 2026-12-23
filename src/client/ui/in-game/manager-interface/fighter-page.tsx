@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { GamePicture } from "@/client/ui/game-picture";
+import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import { isFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
@@ -39,6 +42,14 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
     <PersonCard
       person={fighter}
       isNameAbove
+      body={
+        isFighterPortrait(fighter.portrait) && (
+          <GamePicture
+            image={fighterBodies[fighter.portrait]["stand-tall"]}
+            className={styles.body}
+          />
+        )
+      }
       summary={
         <>
           <span>{isDead ? "Dead" : isYours ? "Your fighter" : "Fighter"}</span>

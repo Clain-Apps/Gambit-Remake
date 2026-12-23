@@ -132,6 +132,8 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 Open `/fight-lab` on the site. Nothing in the game links to it.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
+- **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
+- **Fighter art** shows all five men in any pose, mood and spirit. Nothing in it is simulated.
 - **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.
 
 To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `winning-chances.test.ts` fails if stats stop mattering, or start deciding everything, and `fighter-behaviour.test.ts` if they stop showing.

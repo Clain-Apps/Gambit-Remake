@@ -1,3 +1,5 @@
+import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { betSizeLabels } from "@/shared-game-rules/betting-rules";
 import type { FightPlayback, PlayerGameView } from "@/shared-types/game/player-game-view";
 import { describeFighter, readCommentary } from "./describe-fight";
@@ -30,7 +32,11 @@ export function FightArena({
   return (
     <section className={styles.fightArena} aria-label="Fight day">
       <div className={styles.screen}>
-        <FightScene recording={recording} milliseconds={shownMilliseconds} />
+        <FightScene
+          recording={recording}
+          milliseconds={shownMilliseconds}
+          identities={gameView.weekFighters}
+        />
         {announcement !== "" && !isDecided && (
           <p key={announcement} className={styles.announcement}>
             {announcement}
@@ -57,7 +63,7 @@ function readAnnouncement(milliseconds: number): string {
 // Each fighter's shape, and who has money on them.
 function FighterStandings({
   fight: { recording },
-  gameView: { players, revealedBets },
+  gameView: { players, revealedBets, weekFighters },
   milliseconds,
 }: {
   fight: FightPlayback;
@@ -67,7 +73,8 @@ function FighterStandings({
   return (
     <ul className={styles.standings}>
       {readFightersAt(recording, milliseconds).map((fighterAtTime, index) => {
-        const { fighter, stamina, energy, pose } = fighterAtTime;
+        const { fighter, stamina, energy, spirit, pose } = fighterAtTime;
+        const identity = weekFighters.find(({ id }) => id === fighter.id);
         const backers = revealedBets.flatMap(({ playerId, fighterId, size }) => {
           const player = players.find(({ id }) => id === playerId);
           return fighterId === fighter.id && player
@@ -81,13 +88,22 @@ function FighterStandings({
             data-down={pose === "knocked-out" || undefined}
             style={{ color: readFighterColour(index) }}
           >
-            <p className={styles.standingName}>
-              <strong>{fighter.name}</strong>
-              <span>{describeFighter(fighterAtTime)}</span>
-            </p>
-            <Bar label={`${fighter.name}'s stamina`} share={stamina} />
-            <Bar label={`${fighter.name}'s energy`} share={energy} isThin />
-            {backers.length > 0 && <p className={styles.backers}>Backed by {backers.join(", ")}</p>}
+            <FighterFace
+              portrait={findFighterPortrait(fighter.id, identity?.portrait)}
+              spirit={spirit}
+              className={styles.standingFace}
+            />
+            <div className={styles.standingDetails}>
+              <p className={styles.standingName}>
+                <strong>{fighter.name}</strong>
+                <span>{describeFighter(fighterAtTime)}</span>
+              </p>
+              <Bar label={`${fighter.name}'s stamina`} share={stamina} />
+              <Bar label={`${fighter.name}'s energy`} share={energy} isThin />
+              {backers.length > 0 && (
+                <p className={styles.backers}>Backed by {backers.join(", ")}</p>
+              )}
+            </div>
           </li>
         );
       })}

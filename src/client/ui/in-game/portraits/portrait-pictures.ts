@@ -1,26 +1,11 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
+import { fighterFaces } from "@/client/ui/in-game/fighter-art/fighter-pictures";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import bodyguard from "./bodyguard.webp";
 import coach from "./coach.webp";
 import detective from "./detective.webp";
 import enforcer from "./enforcer.webp";
-import fighter01 from "./fighter-01.webp";
-import fighter02 from "./fighter-02.webp";
-import fighter03 from "./fighter-03.webp";
-import fighter04 from "./fighter-04.webp";
-import fighter05 from "./fighter-05.webp";
-import fighter06 from "./fighter-06.webp";
-import fighter07 from "./fighter-07.webp";
-import fighter08 from "./fighter-08.webp";
-import fighter09 from "./fighter-09.webp";
-import fighter10 from "./fighter-10.webp";
-import fighter11 from "./fighter-11.webp";
-import fighter12 from "./fighter-12.webp";
-import fighter13 from "./fighter-13.webp";
-import fighter14 from "./fighter-14.webp";
-import fighter15 from "./fighter-15.webp";
-import fighter16 from "./fighter-16.webp";
 import lawyer from "./lawyer.webp";
 import loanShark from "./loan-shark.webp";
 import manager01 from "./manager-01.webp";
@@ -38,22 +23,11 @@ function registerPortrait(source: StaticImageData): GameImage {
 }
 
 export const portraitPictures: Record<PortraitName, GameImage> = {
-  "fighter-01": registerPortrait(fighter01),
-  "fighter-02": registerPortrait(fighter02),
-  "fighter-03": registerPortrait(fighter03),
-  "fighter-04": registerPortrait(fighter04),
-  "fighter-05": registerPortrait(fighter05),
-  "fighter-06": registerPortrait(fighter06),
-  "fighter-07": registerPortrait(fighter07),
-  "fighter-08": registerPortrait(fighter08),
-  "fighter-09": registerPortrait(fighter09),
-  "fighter-10": registerPortrait(fighter10),
-  "fighter-11": registerPortrait(fighter11),
-  "fighter-12": registerPortrait(fighter12),
-  "fighter-13": registerPortrait(fighter13),
-  "fighter-14": registerPortrait(fighter14),
-  "fighter-15": registerPortrait(fighter15),
-  "fighter-16": registerPortrait(fighter16),
+  "fighter-teal": fighterFaces["fighter-teal"].neutral,
+  "fighter-topknot": fighterFaces["fighter-topknot"].neutral,
+  "fighter-curls": fighterFaces["fighter-curls"].neutral,
+  "fighter-copper": fighterFaces["fighter-copper"].neutral,
+  "fighter-violet": fighterFaces["fighter-violet"].neutral,
   bodyguard: registerPortrait(bodyguard),
   coach: registerPortrait(coach),
   detective: registerPortrait(detective),

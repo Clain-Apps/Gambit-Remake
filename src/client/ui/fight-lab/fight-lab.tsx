@@ -5,6 +5,7 @@ import type { FightSetup } from "@/fight-simulation/fight-state";
 import { ContenderEditor } from "./contender-editor";
 import { createContender, createStartingContenders } from "./contenders";
 import styles from "./fight-lab.module.scss";
+import { FighterGallery } from "./fighter-gallery";
 import { MeasureManyFights } from "./measure-many-fights";
 import { WatchFight } from "./watch-fight";
 
@@ -18,6 +19,7 @@ export function FightLab() {
   const [contenders, setContenders] = useState(createStartingContenders);
   const [addedCount, setAddedCount] = useState(contenders.length);
   const [seed, setSeed] = useState(1);
+  const [showsGallery, setShowsGallery] = useState(false);
   const [experiment, setExperiment] = useState<Experiment>();
 
   function start(kind: Experiment["kind"], chosenSeed: number): void {
@@ -47,6 +49,13 @@ export function FightLab() {
         <button type="button" onClick={() => start("measure", seed)}>
           Run 1,000 fights
         </button>
+        <button
+          type="button"
+          aria-pressed={showsGallery}
+          onClick={() => setShowsGallery(!showsGallery)}
+        >
+          Fighter art
+        </button>
         <label className={styles.seed}>
           Fight number
           <input
@@ -58,6 +67,7 @@ export function FightLab() {
         </label>
       </div>
 
+      {showsGallery && <FighterGallery />}
       {experiment?.kind === "watch" && (
         <WatchFight key={experiment.number} setup={experiment.setup} />
       )}

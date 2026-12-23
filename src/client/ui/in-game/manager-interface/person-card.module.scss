@@ -2,6 +2,10 @@
 // colours, is the "card" look in manager-interface.module.scss.
 
 .heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
   min-width: 0;
 
   &:not(:last-child) {
@@ -12,6 +16,19 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+}
+
+.nameAndSummary {
+  min-width: 0;
+}
+
+.body {
+  flex: none;
+  width: auto;
+  height: 7rem;
+  margin-right: 0.75rem;
+  // Stands on the card rather than floating over it.
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
 }
 
 .summary {

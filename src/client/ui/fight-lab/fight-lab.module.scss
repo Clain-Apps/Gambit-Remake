@@ -103,6 +103,23 @@
   text-align: center;
 }
 
+.gallery {
+  display: block;
+  width: 100%;
+  background: #232a4d;
+}
+
+.faces {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+
+  img {
+    width: min(6rem, 18%);
+    height: auto;
+  }
+}
+
 .thoughts {
   margin-top: 0.75rem;
   font-size: 0.9rem;

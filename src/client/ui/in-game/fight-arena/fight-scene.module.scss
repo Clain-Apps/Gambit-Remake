@@ -25,7 +25,7 @@
   transform: translate(392px, -177.5px) scale(0.45) translate(-392px, 177.5px);
 }
 
-.figure {
+.plainFigure {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -41,12 +41,22 @@
   stroke: none;
 }
 
-.shadow {
-  fill: rgb(0 0 0 / 0.45);
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0.85;
 }
 
+// Darkened rather than see-through, so that the mat does not show through a body.
 .fighter[data-down] {
-  opacity: 0.55;
+  .figure {
+    filter: brightness(0.7);
+  }
+
+  .fighterName {
+    opacity: 0.55;
+  }
 }
 
 .fighter[data-mood="rampaging"] .figure {
@@ -58,17 +68,12 @@
 }
 
 .fighterName {
-  fill: var(--gambit-moonlight);
+  fill: currentColor;
   font: 700 11px var(--font-body);
   text-anchor: middle;
   paint-order: stroke;
   stroke: #05070f;
   stroke-width: 3px;
-}
-
-.face {
-  font-size: 15px;
-  text-anchor: middle;
 }
 
 .staminaTrack {

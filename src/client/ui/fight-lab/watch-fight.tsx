@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { FightSetup } from "@/fight-simulation/fight-state";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
 import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
+import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
-
-const speeds = [0.25, 0.5, 1, 2, 4];
+import { PlaybackControls, usePlayback } from "./playback";
 
 // Plays one fight, which can be paused, wound back and slowed down, with a look into one head.
 export function WatchFight({ setup }: { setup: FightSetup }) {
@@ -17,67 +18,33 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
     [setup],
   );
   const { durationMilliseconds, fighters } = recording;
-  const [milliseconds, setMilliseconds] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [speed, setSpeed] = useState(1);
+  const playback = usePlayback(durationMilliseconds);
+  const { milliseconds } = playback;
   const [watchedId, setWatchedId] = useState(fighters[0]?.id);
-  const isOver = milliseconds >= durationMilliseconds;
-
-  useEffect(() => {
-    if (!isPlaying || isOver) return;
-    let previousFrameAt = performance.now();
-    function showNextFrame(frameAt: number): void {
-      const elapsed = Math.max(0, frameAt - previousFrameAt) * speed;
-      previousFrameAt = frameAt;
-      setMilliseconds((shown) => Math.min(durationMilliseconds, shown + elapsed));
-      frame = requestAnimationFrame(showNextFrame);
-    }
-
-    let frame = requestAnimationFrame(showNextFrame);
-    return () => cancelAnimationFrame(frame);
-  }, [isPlaying, isOver, speed, durationMilliseconds]);
+  const watched = fighters.find(({ id }) => id === watchedId);
+  const watchedFighter = watched && readFighterAt(watched, milliseconds);
+  const [showsPlainFigures, setShowsPlainFigures] = useState(false);
 
   return (
     <div className={styles.watch}>
       <div>
-        <FightScene recording={recording} milliseconds={milliseconds} />
+        <FightScene
+          recording={recording}
+          milliseconds={milliseconds}
+          showsPlainFigures={showsPlainFigures}
+        />
         <p role="status" className={styles.commentary}>
           {readCommentary(recording, milliseconds)}
         </p>
-        <div className={styles.controls}>
+        <PlaybackControls playback={playback} label="Time in the fight" />
+        <div className={styles.conditions}>
           <button
             type="button"
-            data-emphasis="primary"
-            onClick={() => {
-              if (isOver) setMilliseconds(0);
-              setIsPlaying(isOver || !isPlaying);
-            }}
+            aria-pressed={showsPlainFigures}
+            onClick={() => setShowsPlainFigures(!showsPlainFigures)}
           >
-            {isOver ? "Replay" : isPlaying ? "Pause" : "Play"}
+            Plain figures
           </button>
-          <input
-            type="range"
-            aria-label="Time in the fight"
-            min={0}
-            max={durationMilliseconds}
-            value={milliseconds}
-            onChange={({ target }) => {
-              setIsPlaying(false);
-              setMilliseconds(Number(target.value));
-            }}
-          />
-          <output>{(milliseconds / 1000).toFixed(1)}s</output>
-          <select
-            aria-label="Speed"
-            value={speed}
-            onChange={({ target }) => setSpeed(Number(target.value))}
-          >
-            {speeds.map((choice) => (
-              <option key={choice} value={choice}>
-                {choice}x
-              </option>
-            ))}
-          </select>
         </div>
       </div>
       <div>
@@ -98,16 +65,20 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
             );
           })}
         </div>
-        {fighters.map(
-          (fighter) =>
-            fighter.id === watchedId && (
-              <FighterThoughts
-                key={fighter.id}
-                fighterAtTime={readFighterAt(fighter, milliseconds)}
-                decisions={decisions}
-                milliseconds={milliseconds}
+        {watchedFighter && (
+          <>
+            <div className={styles.faces}>
+              <FighterFace
+                portrait={findFighterPortrait(watchedFighter.fighter.id, null)}
+                spirit={watchedFighter.spirit}
               />
-            ),
+            </div>
+            <FighterThoughts
+              fighterAtTime={watchedFighter}
+              decisions={decisions}
+              milliseconds={milliseconds}
+            />
+          </>
         )}
       </div>
     </div>

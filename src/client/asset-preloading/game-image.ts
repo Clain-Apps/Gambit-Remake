@@ -24,6 +24,8 @@ type ImageRegistration = {
   sizes?: string;
   // A media query. Elsewhere the picture is not downloaded ahead of time.
   onlyWhen?: string;
+  // Shows the file exactly as it is, for small art that is already the right size.
+  isReadyMade?: boolean;
 };
 
 const downloadTimeoutMilliseconds = 20_000;
@@ -37,8 +39,15 @@ export function registerImage({
   width,
   sizes,
   onlyWhen,
+  isReadyMade,
 }: ImageRegistration): GameImage {
-  const { props } = getImageProps({ src: source, alt: "", width, sizes });
+  const { props } = getImageProps({
+    src: source,
+    alt: "",
+    width,
+    sizes,
+    unoptimized: isReadyMade,
+  });
   const image: GameImage = {
     attributes: {
       src: props.src,

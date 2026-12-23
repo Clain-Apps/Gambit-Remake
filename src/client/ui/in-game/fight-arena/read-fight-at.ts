@@ -13,6 +13,11 @@ export type FighterAtTime = RecordedMoment & {
   y: number;
   previousPose: RecordedMoment["pose"];
   millisecondsInPose: number;
+  // From the start of the pose to the next one. Infinite for the last pose of the fight.
+  poseMilliseconds: number;
+  // How far they have come since the pose started.
+  distanceInPose: number;
+  millisecondsInMood: number;
 };
 
 export function readFightersAt({ fighters }: FightRecording, milliseconds: number) {
@@ -25,12 +30,20 @@ export function readFighterAt(fighter: RecordedFighter, milliseconds: number): F
   const moment = moments[index];
   let poseStart = index;
   while (poseStart > 0 && moments[poseStart - 1].pose === moment.pose) poseStart -= 1;
+  let moodStart = index;
+  while (moodStart > 0 && moments[moodStart - 1].mood === moment.mood) moodStart -= 1;
+  let nextPose = index + 1;
+  while (nextPose < moments.length && moments[nextPose].pose === moment.pose) nextPose += 1;
+  const poseStartsAt = moments[poseStart].at;
   return {
     ...moment,
     ...readPositionAt(fighter, milliseconds),
     fighter,
     previousPose: moments[Math.max(0, poseStart - 1)].pose,
-    millisecondsInPose: Math.max(0, milliseconds - moments[poseStart].at),
+    millisecondsInPose: Math.max(0, milliseconds - poseStartsAt),
+    poseMilliseconds: (moments[nextPose]?.at ?? Infinity) - poseStartsAt,
+    distanceInPose: measureDistanceWalked(fighter, poseStartsAt, milliseconds),
+    millisecondsInMood: Math.max(0, milliseconds - moments[moodStart].at),
   };
 }
 
@@ -45,6 +58,24 @@ export function readPositionAt(
   const [endsAt, nextX, nextY] = next;
   const share = (milliseconds - startsAt) / (endsAt - startsAt);
   return { x: x + (nextX - x) * share, y: y + (nextY - y) * share };
+}
+
+function measureDistanceWalked(fighter: RecordedFighter, from: number, to: number): number {
+  let distance = 0;
+  let previous = readPositionAt(fighter, from);
+  function walkTo(next: { x: number; y: number }): void {
+    distance += Math.hypot(next.x - previous.x, next.y - previous.y);
+    previous = next;
+  }
+
+  const { path } = fighter;
+  for (let index = findLastIndexUpTo(path, from, ([at]) => at); index < path.length; index += 1) {
+    const [at, x, y] = path[index];
+    if (at >= to) break;
+    if (at > from) walkTo({ x, y });
+  }
+  if (to > from) walkTo(readPositionAt(fighter, to));
+  return distance;
 }
 
 // The first entry when the time is before all of them.
