@@ -5,6 +5,7 @@ import {
   maximumEnergy,
   maximumSpirit,
   readAttackCost,
+  readAttackHaste,
   readCapabilities,
   calculateMaximumStamina,
   readMaximumSpirit,
@@ -55,14 +56,16 @@ export function startAction(
   action: ActionName,
   heading: number,
   now: number,
+  // How quick this attack is compared with the fighter's usual ones.
+  timing = 1,
 ): void {
   switch (action) {
     case "punch":
     case "kick":
-      startAttack(fighter, action, fighter.plan.opponentId, now);
+      startAttack(fighter, action, fighter.plan.opponentId, now, timing);
       return;
     case "swing-at-nothing":
-      startAttack(fighter, "punch", null, now);
+      startAttack(fighter, "punch", null, now, timing);
       return;
     case "guard":
       startStages(fighter, "defend", now, [{ pose: "defending", milliseconds: 700 }], true);
@@ -97,17 +100,19 @@ function startAttack(
   kind: AttackKind,
   targetId: string | null,
   now: number,
+  timing: number,
 ): void {
   const { windUp, strike } = attackTimes[kind];
+  const haste = readAttackHaste(fighter, now) * timing;
   startStages(
     fighter,
     "attack",
     now,
     [
-      { pose: `${kind}-wind-up`, milliseconds: scaleActionTime(fighter, windUp, now) },
+      { pose: `${kind}-wind-up`, milliseconds: scaleActionTime(fighter, windUp, now) * haste },
       {
         pose: kind === "punch" ? "punching" : "kicking",
-        milliseconds: scaleActionTime(fighter, strike, now),
+        milliseconds: scaleActionTime(fighter, strike, now) * haste,
         strike: kind,
       },
     ],

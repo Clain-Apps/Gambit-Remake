@@ -35,6 +35,8 @@ const examples: Record<string, FighterStats> = {
   Ordinary: { strength: 3, fitness: 3, aggression: 3, intelligence: 5 },
   "Ordinary but clever": { strength: 3, fitness: 3, aggression: 3, intelligence: 10 },
   "Ordinary but stupid": { strength: 3, fitness: 3, aggression: 3, intelligence: 1 },
+  "Ordinary but aggressive": { strength: 3, fitness: 3, aggression: 9, intelligence: 5 },
+  "Ordinary but passive": { strength: 3, fitness: 3, aggression: 0, intelligence: 5 },
 };
 
 export const exampleNames = Object.keys(examples);

@@ -1,5 +1,5 @@
 import type { FightingFighter, Intention, Plan } from "./fight-state";
-import { steadySpirit } from "./fighter-capabilities";
+import { averageAggression, steadySpirit } from "./fighter-capabilities";
 import { isEasyTarget, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
 import { blend, limitToShare } from "./number-ranges";
@@ -20,8 +20,6 @@ const planMilliseconds: Record<Intention, [shortest: number, longest: number]> =
   escape: [900, 1800],
   recover: [900, 1800],
 };
-
-const averageAggression = 3;
 
 export function chooseIntention(
   fighter: FightingFighter,
@@ -89,6 +87,7 @@ function addCommitment(
 
 function weighEngaging(fighter: FightingFighter, situation: Situation): Option<Intention> {
   const { opponent, capabilities, surrounded, tiredness, hurt, discouraged } = situation;
+  const passiveness = readPassiveness(situation);
   const { isTrapped, othersAreFighting, justStoppedAttackBy, outmatched } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
@@ -96,6 +95,8 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
   return weighOption("engage", [
     ["Ready to fight", 10],
     ["Aggression", aggression * 7],
+    ["Lets the chance go by", -passiveness * opponent.opening * 60],
+    ["Too passive to start anything", -passiveness * 25],
     ["Confidence", (fighter.spirit - steadySpirit) * 5],
     // Against somebody better, the clever use of an opening is to get away.
     [
@@ -180,6 +181,7 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
   if (isRampaging) return weighOption("observe", []);
   return weighOption("observe", [
     ["Takes stock", 18],
+    ["Would rather watch", readPassiveness(situation) * 30],
     ["Aggression", (averageAggression - aggression) * 8],
     [
       "Lets the others wear each other out",
@@ -188,7 +190,7 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
         : 0,
     ],
     ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 22 * judgement],
-    ["In danger", -danger * 35],
+    ["In danger", -danger * 35 * (1 - readPassiveness(situation))],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 50],
     ["Tired of waiting", -readImpatience(situation)],
     ["Taking a dive", fighter.condition.isTakingADive ? 60 : 0],
@@ -265,6 +267,11 @@ function weighRecovering(situation: Situation): Option<Intention> {
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
+}
+
+// How reluctant they are to fight, from 0 for anybody ordinary or aggressive to 1.
+function readPassiveness({ capabilities }: Situation): number {
+  return limitToShare(1 - capabilities.aggression / averageAggression);
 }
 
 // Stops two careful fighters from circling each other until time runs out. While others are busy

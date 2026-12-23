@@ -21,6 +21,33 @@ describe("stats show in how a fighter behaves", () => {
     expect(aggressive.rampagesPerFight).toBeGreaterThan(calm.rampagesPerFight * 2);
   });
 
+  it("aggressive fighters hit harder, and leave less time for guarding and retreating", () => {
+    const aggressive = measureAgainstOrdinary({ aggression: 9 }, {}, 3, fightCountForBehaviour);
+    const ordinary = measureAgainstOrdinary({}, {}, 3, fightCountForBehaviour);
+    expect(aggressive.damagePerLandedAttack).toBeGreaterThan(ordinary.damagePerLandedAttack * 1.15);
+    const [cautiousTime, ordinaryCautiousTime] = [aggressive, ordinary].map(
+      ({ shareOfTimeByIntention: { defend, escape } }) => defend + escape,
+    );
+    expect(cautiousTime).toBeLessThan(ordinaryCautiousTime);
+  });
+
+  it("passive fighters would rather watch than attack", () => {
+    const { shareOfTimeByIntention: passive } = measureAgainstOrdinary(
+      { aggression: 0 },
+      {},
+      3,
+      fightCountForBehaviour,
+    );
+    const { shareOfTimeByIntention: ordinary } = measureAgainstOrdinary(
+      {},
+      {},
+      3,
+      fightCountForBehaviour,
+    );
+    expect(passive.observe).toBeGreaterThan(ordinary.observe * 2);
+    expect(passive.observe).toBeGreaterThan(passive.engage);
+  });
+
   it("strong fighters hit harder", () => {
     const strong = measureAgainstOrdinary({ strength: 9 }, {}, 1, fightCountForBehaviour);
     const weak = measureAgainstOrdinary({ strength: 1 }, {}, 1, fightCountForBehaviour);

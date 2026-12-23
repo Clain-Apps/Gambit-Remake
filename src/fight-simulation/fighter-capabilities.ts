@@ -1,6 +1,7 @@
 import type { FighterBuild } from "@/shared-types/game/fight-recording";
 import type { AttackKind, FightEntrant, FighterStats, FightingFighter, Pace } from "./fight-state";
-import { blend, limitToShare } from "./number-ranges";
+import { blend, limitToShare, limit } from "./number-ranges";
+import type { Chance } from "./seeded-chance";
 
 // The one place that turns stats and conditions into what a fighter can do. Nothing is rounded, so
 // every point of a stat makes a difference.
@@ -12,6 +13,8 @@ export const steadySpirit = 3;
 const lowEnergy = 2.5;
 
 export const bodyWidths: Record<FighterBuild, number> = { ordinary: 41, fast: 48, muscular: 57 };
+
+export const averageAggression = 3;
 
 export type Capabilities = FighterStats & {
   speed: number;
@@ -45,7 +48,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   if (condition.isSick) aggression *= 0.7;
   if (isHallucinating) intelligence *= 0.4;
 
-  let speed = Math.max(1, 3.75 + aggression * 0.2 - strength * 0.2 + fitness * 0.25);
+  let speed = Math.max(1, 3.3 + aggression * 0.25 - strength * 0.2 + fitness * 0.35);
   if (!isRampaging) {
     speed *= blend(0.5, 1, limitToShare(fighter.energy / lowEnergy));
     if (condition.isTakingADive) speed *= 0.5;
@@ -69,7 +72,7 @@ export function chooseBuild({ strength, fitness }: FighterStats): FighterBuild {
 }
 
 export function calculateMaximumStamina({ stats }: Pick<FightEntrant, "stats">): number {
-  return 2 + stats.strength * 0.8 + stats.fitness * 0.5 + stats.aggression * 0.2;
+  return 2.6 + stats.strength * 0.8 + stats.fitness * 0.5;
 }
 
 export function readStaminaShare(fighter: FightingFighter): number {
@@ -93,12 +96,26 @@ export function calculateDamage(
   kind: AttackKind,
   now: number,
 ): number {
-  const { strength } = readCapabilities(attacker, now);
-  let damage = kind === "punch" ? 0.5 + strength * 0.3 : 1 + strength * 0.6;
+  const { strength, aggression } = readCapabilities(attacker, now);
+  // Aggression puts more behind an attack, though a quarter of what strength does.
+  const force = strength + (aggression - averageAggression) / 4;
+  let damage = kind === "punch" ? 0.5 + force * 0.3 : 1 + force * 0.6;
   damage *= blend(0.5, 1, limitToShare(attacker.energy / attackCosts[kind]));
   if (attacker.condition.isSick) damage *= 0.9;
   if (target.condition.isInjured) damage *= 1.2;
   return damage;
+}
+
+// Nobody moves in exactly the same time twice. Without this, whoever is a hair faster would land
+// first in every exchange of blows, and one point of speed would decide the fight.
+export function varyTiming(chance: Chance): number {
+  return blend(0.9, 1.1, chance.pickFraction());
+}
+
+// Aggressive fighters throw attacks faster, and are ready for the next one sooner.
+export function readAttackHaste(fighter: FightingFighter, now: number): number {
+  const { aggression } = readCapabilities(fighter, now);
+  return limit(1 - (aggression - averageAggression) * 0.02, 0.75, 1.1);
 }
 
 // Speeds up or slows down the stages of an attack, and the time it takes to answer one.
@@ -139,8 +156,8 @@ export function readPace(
 }
 
 export function calculateEnergyRegainedPerSecond(fighter: FightingFighter, now: number): number {
-  const { fitness, aggression, isRampaging } = readCapabilities(fighter, now);
-  const regained = (0.61 + fitness * 0.03 + aggression * 0.1 + (isRampaging ? 0.5 : 0)) / 2;
+  const { fitness, isRampaging } = readCapabilities(fighter, now);
+  const regained = (0.85 + fitness * 0.05 + (isRampaging ? 0.5 : 0)) / 2;
   return fighter.condition.isSick ? regained * 0.85 : regained;
 }
 

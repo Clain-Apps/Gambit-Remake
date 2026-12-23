@@ -4,7 +4,7 @@ import { chooseIntention } from "./choose-intention";
 import type { LoggedDecision } from "./decision-log";
 import { listStandingFighters, type FightingFighter, type FightState } from "./fight-state";
 import { listRememberedOpponents } from "./fighter-awareness";
-import { readCapabilities } from "./fighter-capabilities";
+import { readCapabilities, varyTiming } from "./fighter-capabilities";
 import { measureGap, readBody } from "./fighter-reach";
 import { createIdleActivity, startAction } from "./perform-action";
 import { readSituation, type Situation } from "./read-situation";
@@ -32,6 +32,7 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
       actionChoice.chosen,
       chooseHeading(fighter, actionChoice.chosen, situation),
       now,
+      varyTiming(chance),
     );
     if (!keepsDecisions) return [];
     return [

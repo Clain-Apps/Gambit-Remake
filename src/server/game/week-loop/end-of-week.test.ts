@@ -158,7 +158,10 @@ it("records each week's result once, in order, under ids that are never reused",
   await runWeekLoop(gameState, { wait: async () => {}, announceGameState: vi.fn() });
   const ids = alice.activity.map(({ id }) => id);
   expect(ids).toEqual(ids.map((_, index) => index + 1));
-  const results = alice.activity.filter(({ message }) => message.includes("won this week's fight"));
+  // Now and then a fight is a draw.
+  const results = alice.activity.filter(({ message }) =>
+    /won this week's fight|week's fight was a draw/.test(message),
+  );
   expect(gameState.pastFights.length).toBeGreaterThan(0);
   expect(results).toHaveLength(gameState.pastFights.length);
 });

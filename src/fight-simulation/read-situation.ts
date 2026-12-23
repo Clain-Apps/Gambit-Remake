@@ -7,6 +7,7 @@ import {
 import {
   calculateMaximumStamina,
   maximumEnergy,
+  readAttackHaste,
   readCapabilities,
   readPace,
   readStaminaShare,
@@ -279,7 +280,7 @@ function readTrueOpening(
 
 function readAttackMilliseconds(fighter: FightingFighter, kind: AttackKind, now: number): number {
   const { windUp, strike } = attackTimes[kind];
-  return scaleActionTime(fighter, windUp + strike, now);
+  return scaleActionTime(fighter, windUp + strike, now) * readAttackHaste(fighter, now);
 }
 
 function isMostDangerousBehind(opponents: OpponentReading[]): boolean {

@@ -59,6 +59,29 @@ Players bet on fighters they have watched, so a clever fighter and a stupid one 
 
 Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
 
+## What aggression does
+
+Aggression is a trade, not simply a good stat. 3 is ordinary.
+
+|                      | Aggressive                                           | Passive                                                     |
+| -------------------- | ---------------------------------------------------- | ----------------------------------------------------------- |
+| Damage               | A quarter of what the same strength would add        | Less                                                        |
+| Speed                | Moves faster, and attacks 2% faster a point          | Slower                                                      |
+| Stamina and recovery | Nothing extra                                        | Nothing lost                                                |
+| Behaviour            | Attacks, and seldom guards, retreats or looks behind | Watches, lets chances go by, and is slow to react to danger |
+| Rampages             | Often                                                | Hardly ever                                                 |
+| Pays off             | One on one                                           | In a crowd, by staying out of it                            |
+
+Time spent in a four-way fight, with everything else ordinary:
+
+| Aggression | Attacking | Watching | Looks behind | Rampages | Damage a hit |
+| ---------- | --------- | -------- | ------------ | -------- | ------------ |
+| 0          | 28%       | 49%      | 10.2         | 0.2      | 1.25         |
+| 3          | 56%       | 11%      | 8.0          | 0.6      | 1.38         |
+| 5          | 66%       | 6%       | 5.3          | 0.9      | 1.50         |
+| 8          | 77%       | 2%       | 2.9          | 1.1      | 1.68         |
+| 10         | 82%       | 1%       | 1.8          | 1.3      | 1.85         |
+
 ## Blocking and dodging
 
 `weighAnswers` in `land-strikes.ts` decides it. The chance of being hit is `4 / (4 + dodge + block)`.
@@ -83,11 +106,12 @@ Countering works because of the original's timings. At average speed an attack t
 - If the last two knock each other out, it is a draw. So is reaching the time limit.
 - Being hit, blocking and dodging all interrupt what the target was doing.
 - Nobody can block or dodge an attack from behind, or while attacking.
+- No move takes exactly the same time twice: it varies by up to 10%. Without that, whoever is a hair faster lands first every time, and 0.01 of speed used to win 69% of duels.
 - Movement and decisions are worked out for everybody before anybody acts, so the order of the list never matters.
 
 ## What differs from the original on purpose
 
-The arena, attack timings, attack damage, attack energy costs, maximum stamina and rampage formula are the original's. These are not:
+The arena, attack timings, attack energy costs and rampage formula are the original's. These are not:
 
 | Change                                                                                                                                                        | Why                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -102,6 +126,8 @@ The arena, attack timings, attack damage, attack energy costs, maximum stamina a
 | Somebody taking a dive stays down at about half stamina, and barely defends                                                                                   | The original made divers harder to hit                                    |
 | Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
 | Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                                | Fitness won too often, and rests dragged fights out                       |
+| Aggression adds damage and faster attacks, and no longer adds stamina or energy                                                                               | It should be a trade, not a weaker strength and fitness in one            |
+| Moves vary in length by up to 10%                                                                                                                             | The slightest edge in speed decided fights                                |
 | Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
 | Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
 
@@ -118,28 +144,31 @@ To change behaviour, change one number, run the lab before and after, then run `
 
 Measured in the lab's simulation in December 2026, against ordinary fighters (strength 3, fitness 3, aggression 3, intelligence 5). They are accurate to about 4 points.
 
-| Fighter           | Wins one on one | Wins against three |
-| ----------------- | --------------- | ------------------ |
-| Ordinary          | 50%             | 25%                |
-| Strength 5        | 59%             | 38%                |
-| Fitness 5         | 79%             | 39%                |
-| Aggression 1      | 34%             | 32%                |
-| Aggression 5 or 6 | 58%             | 17%                |
-| Intelligence 10   | 67%             | 50%                |
-| Intelligence 7    | 56%             | -                  |
-| Intelligence 3    | 21%             | -                  |
-| Intelligence 1    | 8%              | 3%                 |
-| 5 / 5 / 3 / 8     | 99%             | 64%                |
-| Doped             | 69%             | -                  |
-| Hallucinating     | 26%             | -                  |
-| Sick              | 17%             | -                  |
-| Injured           | 5%              | -                  |
-| Taking a dive     | 4%              | -                  |
+| Fighter         | Wins one on one | Wins against three |
+| --------------- | --------------- | ------------------ |
+| Ordinary        | 51%             | 24%                |
+| Strength 5      | 76%             | 35%                |
+| Fitness 5       | 66%             | 35%                |
+| Aggression 0    | 27%             | 42%                |
+| Aggression 1    | 39%             | 38%                |
+| Aggression 5    | 57%             | 23%                |
+| Aggression 8    | 58%             | 23%                |
+| Aggression 10   | 63%             | 25%                |
+| Intelligence 10 | 66%             | 45%                |
+| Intelligence 7  | 55%             | -                  |
+| Intelligence 3  | 24%             | -                  |
+| Intelligence 1  | 9%              | 3%                 |
+| 5 / 5 / 3 / 8   | 95%             | 61%                |
+| Doped           | 81%             | -                  |
+| Hallucinating   | 25%             | -                  |
+| Sick            | 24%             | -                  |
+| Injured         | 11%             | -                  |
+| Taking a dive   | 1%              | -                  |
 
-Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 38 seconds, and half of the four-way fights within 65. Draws are about 1 or 2%.
+Half of the one-on-one fights end within 45 seconds, and half of the four-way fights within 72. Draws are rare.
 
 Advantages multiply one on one, where a fighter two or three points ahead in several stats almost never loses. In a crowd the others gang up on them, clever ones most of all.
 
-With one stat at 8 and the rest at 3, strong wins about 41% of a four-way fight, smart 29%, fit 27% and aggressive 3%. Cleverness beats plain aggression.
+With one stat at 8 and the rest at 3, strong wins about 42% of a four-way fight, fit 28%, smart 24% and aggressive 6%.
 
-A clever fighter with the lowest stats of four (3 / 3 / 3 / 10, against 7 / 7 / 4 / 4 and two ordinary ones) wins about 21%, where a stupid one wins 1%.
+A clever fighter with the lowest stats of four (3 / 3 / 3 / 10, against 7 / 7 / 4 / 4 and two ordinary ones) wins about 20%, where a stupid one wins 1%.

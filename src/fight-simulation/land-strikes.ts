@@ -4,7 +4,9 @@ import {
   calculateMaximumStamina,
   readCapabilities,
   readStaminaShare,
+  readAttackHaste,
   scaleActionTime,
+  varyTiming,
 } from "./fighter-capabilities";
 import { isFacing, isWithinReach, readBody } from "./fighter-reach";
 import { findFighter, type AttackKind, type FightingFighter, type FightState } from "./fight-state";
@@ -135,17 +137,21 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   const hasLanded = outcome === "hit";
   const { afterHit, afterMiss } = attackTimes[kind];
   payForAttack(attacker, kind);
+  const haste = readAttackHaste(attacker, now);
+  function varyAttackTime(milliseconds: number): number {
+    return takeTime(state, attacker, milliseconds) * haste;
+  }
   // Every exchange changes the picture, so nobody attacks again out of habit.
   attacker.plan.reconsiderAt = now;
   startStages(attacker, "attack", now, [
     {
       pose: hasLanded ? (kind === "punch" ? "punching" : "kicking") : "off-balance",
-      milliseconds: scaleActionTime(attacker, (hasLanded ? afterHit : afterMiss) * 0.4, now),
+      milliseconds: varyAttackTime((hasLanded ? afterHit : afterMiss) * 0.4),
       isExposed: true,
     },
     {
       pose: hasLanded ? "standing" : "off-balance",
-      milliseconds: scaleActionTime(attacker, (hasLanded ? afterHit : afterMiss) * 0.6, now),
+      milliseconds: varyAttackTime((hasLanded ? afterHit : afterMiss) * 0.6),
       isExposed: true,
     },
   ]);
@@ -194,9 +200,9 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     startStages(target, isDodge ? "dodge" : "block", now, [
       {
         pose: isDodge ? "dodging" : "blocking",
-        milliseconds: scaleActionTime(target, 500, now),
+        milliseconds: takeTime(state, target, 500),
       },
-      { pose: "defending", milliseconds: scaleActionTime(target, 200, now) },
+      { pose: "defending", milliseconds: takeTime(state, target, 200) },
     ]);
     changeSpirit(target, 1);
     target.lastAvoidedAttackAt = now;
@@ -225,10 +231,18 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     return;
   }
   startStages(target, "take-hit", now, [
-    { pose: "taking-hit", milliseconds: scaleActionTime(target, 500, now) },
-    { pose: "off-balance", milliseconds: scaleActionTime(target, 450, now) },
+    { pose: "taking-hit", milliseconds: takeTime(state, target, 500) },
+    { pose: "off-balance", milliseconds: takeTime(state, target, 450) },
   ]);
   startRampageIfProvoked(state, target, false);
+}
+
+function takeTime(
+  { chance, now }: FightState,
+  fighter: FightingFighter,
+  milliseconds: number,
+): number {
+  return scaleActionTime(fighter, milliseconds, now) * varyTiming(chance);
 }
 
 function knockOut(state: FightState, target: FightingFighter, attacker: FightingFighter): void {
