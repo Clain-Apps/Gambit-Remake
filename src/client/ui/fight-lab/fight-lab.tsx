@@ -1,24 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import type { FightEntrant, FightSetup } from "@/fight-simulation/fight-state";
+import type { FightSetup } from "@/fight-simulation/fight-state";
 import { ContenderEditor } from "./contender-editor";
-import { createContender, exampleNames } from "./contenders";
+import { createContender, createStartingContenders } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { MeasureManyFights } from "./measure-many-fights";
 import { WatchFight } from "./watch-fight";
 
 const maximumContenders = 10;
-const startingExamples = ["Reckless brute", "Opportunist", "Coward", "Ordinary"];
 
 type Experiment = { kind: "watch" | "measure"; number: number; setup: FightSetup };
 
 // Set up any fight, then watch it or run it a thousand times. It all happens in this browser, with
 // the same simulation the game uses.
 export function FightLab() {
-  const [contenders, setContenders] = useState<FightEntrant[]>(() =>
-    startingExamples.map((name, index) => createContender(name, `contender-${index}`)),
-  );
+  const [contenders, setContenders] = useState(createStartingContenders);
   const [addedCount, setAddedCount] = useState(contenders.length);
   const [seed, setSeed] = useState(1);
   const [experiment, setExperiment] = useState<Experiment>();
@@ -32,8 +29,8 @@ export function FightLab() {
     });
   }
 
-  function addContender(exampleName: string): void {
-    setContenders([...contenders, createContender(exampleName, `contender-${addedCount}`)]);
+  function addContender(): void {
+    setContenders([...contenders, createContender(addedCount)]);
     setAddedCount(addedCount + 1);
   }
 
@@ -82,12 +79,9 @@ export function FightLab() {
       </div>
       {contenders.length < maximumContenders && (
         <div className={styles.conditions}>
-          <span>Add:</span>
-          {exampleNames.map((name) => (
-            <button key={name} type="button" onClick={() => addContender(name)}>
-              {name}
-            </button>
-          ))}
+          <button type="button" onClick={addContender}>
+            Add fighter
+          </button>
         </div>
       )}
     </div>

@@ -23,29 +23,33 @@ const freshCondition: FightCondition = {
   isTakingADive: false,
 };
 
-// Exaggerated mixes of stats. They are only starting points: the game has no such types, and these
-// characters should come out of the four stats by themselves.
-const examples: Record<string, FighterStats> = {
-  "Reckless brute": { strength: 9, fitness: 2, aggression: 9, intelligence: 2 },
-  Opportunist: { strength: 3, fitness: 8, aggression: 2, intelligence: 9 },
-  Predator: { strength: 5, fitness: 5, aggression: 8, intelligence: 9 },
-  Coward: { strength: 4, fitness: 4, aggression: 1, intelligence: 2 },
-  "Patient heavyweight": { strength: 9, fitness: 4, aggression: 2, intelligence: 9 },
-  "Relentless presser": { strength: 3, fitness: 9, aggression: 9, intelligence: 4 },
-  Ordinary: { strength: 3, fitness: 3, aggression: 3, intelligence: 5 },
-  "Ordinary but clever": { strength: 3, fitness: 3, aggression: 3, intelligence: 10 },
-  "Ordinary but stupid": { strength: 3, fitness: 3, aggression: 3, intelligence: 1 },
-  "Ordinary but aggressive": { strength: 3, fitness: 3, aggression: 9, intelligence: 5 },
-  "Ordinary but passive": { strength: 3, fitness: 3, aggression: 0, intelligence: 5 },
-};
+const averageStats: FighterStats = { strength: 5, fitness: 5, aggression: 5, intelligence: 5 };
 
-export const exampleNames = Object.keys(examples);
+// Everybody is average except in one stat, so that a fight shows what each stat does.
+const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
+  { name: "Aggressive", stats: { aggression: 10 } },
+  { name: "Intelligent", stats: { intelligence: 10 } },
+  { name: "Passive", stats: { aggression: 0 } },
+  { name: "Stupid", stats: { intelligence: 0 } },
+  { name: "Fit", stats: { fitness: 10 } },
+  { name: "Unfit", stats: { fitness: 0 } },
+  { name: "Strong", stats: { strength: 10 } },
+  { name: "Weak", stats: { strength: 0 } },
+];
 
-export function createContender(exampleName: string, id: string): FightEntrant {
+export function createStartingContenders(): FightEntrant[] {
+  return startingFighters.map(({ name, stats }, index) => createContender(index, name, stats));
+}
+
+export function createContender(
+  number: number,
+  name = "New fighter",
+  stats: Partial<FighterStats> = {},
+): FightEntrant {
   return {
-    id,
-    name: exampleName,
-    stats: { ...examples[exampleName] },
+    id: `contender-${number}`,
+    name,
+    stats: { ...averageStats, ...stats },
     condition: { ...freshCondition },
   };
 }
