@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { choosePortraitForStats } from "./contenders";
+import { choosePortraitForStats, readPhysiqueStep } from "./contenders";
 
 it("gives contenders a body that suits their strength and fitness", () => {
   const bodies = [
@@ -18,4 +18,8 @@ it("gives contenders a body that suits their strength and fitness", () => {
     "fighter-topknot",
     "fighter-teal",
   ]);
+});
+
+it("puts a stat of 5 in the middle of five steps, and 10 at the top", () => {
+  expect([0, 2, 5, 8, 10, 12].map(readPhysiqueStep)).toEqual([0, 1, 2, 3, 4, 4]);
 });

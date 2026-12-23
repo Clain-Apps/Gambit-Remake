@@ -38,15 +38,27 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
   { name: "Weak", stats: { strength: 0 } },
 ];
 
-// The body that suits a contender's stats, so that how strong and fit they are can be seen. The limits
-// for strong and fast are the ones the simulation uses for how far somebody reaches.
+// The closest painted body for every physique. Each row is a size, from the smallest to the largest,
+// and goes from the least toned to the most. Only five bodies are painted, so neighbours share one.
+const bodiesBySizeAndTone: FighterPortrait[][] = [
+  ["fighter-teal", "fighter-teal", "fighter-teal", "fighter-topknot", "fighter-topknot"],
+  ["fighter-teal", "fighter-teal", "fighter-teal", "fighter-topknot", "fighter-topknot"],
+  ["fighter-curls", "fighter-curls", "fighter-curls", "fighter-topknot", "fighter-topknot"],
+  ["fighter-copper", "fighter-copper", "fighter-violet", "fighter-violet", "fighter-violet"],
+  ["fighter-copper", "fighter-copper", "fighter-violet", "fighter-violet", "fighter-violet"],
+];
+
+// Strength decides how large a contender looks, and fitness how toned.
 export function choosePortraitForStats({
   strength,
   fitness,
 }: Pick<FighterStats, "strength" | "fitness">): FighterPortrait {
-  if (strength > 5 && strength >= fitness) return fitness < 3 ? "fighter-copper" : "fighter-violet";
-  if (fitness > 5) return "fighter-topknot";
-  return strength < 3 ? "fighter-teal" : "fighter-curls";
+  return bodiesBySizeAndTone[readPhysiqueStep(strength)][readPhysiqueStep(fitness)];
+}
+
+// Five steps, from 0 to 4. A stat of 5 is the middle one, and 9 or more is the highest.
+export function readPhysiqueStep(stat: number): number {
+  return [2, 4, 7, 9].filter((start) => stat >= start).length;
 }
 
 export function createStartingContenders(): FightEntrant[] {

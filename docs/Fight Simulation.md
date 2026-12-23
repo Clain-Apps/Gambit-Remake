@@ -132,7 +132,7 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 Open `/fight-lab` on the site. Nothing in the game links to it.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
-- **Bodies follow stats** in the lab only: strong is muscular, strong but unfit is heavy, fit is lean, weak is slight, and everybody else is medium. In the game a body says nothing about stats, which are secret.
+- **Bodies follow stats** in the lab only. Strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each contender gets the closest one. In the game a body says nothing about stats, which are secret.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
 - **Fighter art** shows all five men in any pose, mood and spirit. Nothing in it is simulated.
 - **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.
