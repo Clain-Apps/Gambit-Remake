@@ -1,7 +1,7 @@
 import type { RequestedContract } from "@/shared-types/game/contract";
 import type { JobSeeker, Profession } from "@/shared-types/game/employee";
 import { pickWholeNumber } from "../chance";
-import { dealFighterPortrait, dealProfessionalPortrait } from "../deal-portraits";
+import { dealProfessionalPortrait } from "../deal-portraits";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
 import { shuffle } from "../shuffle";
@@ -45,7 +45,6 @@ export function findJobSeekers(gameState: GameState): void {
     0,
     gameSettings.fighterJobSeekersPerWeek + furtherPlayers,
   );
-  for (const fighter of fighters) dealFighterPortrait(gameState, fighter);
 
   gameState.jobSeekers = [
     ...professionals.map((professional): JobSeeker => {

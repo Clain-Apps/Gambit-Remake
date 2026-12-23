@@ -158,7 +158,7 @@ src/
         ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
-        ├── deal-portraits.ts                 # Gives everybody a face that they keep, the same for every player
+        ├── deal-portraits.ts                 # Gives managers and professionals a face that they keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
@@ -191,7 +191,7 @@ To add one, put the file beside the screen that shows it, register it in that fe
 
 Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
-A fighter's portrait name, dealt by the server, is also their body in the arena. To add a man, add his name to `fighterPortraits` and a folder with the same files to `fighter-art/`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
+A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits` a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
 
 ---
 

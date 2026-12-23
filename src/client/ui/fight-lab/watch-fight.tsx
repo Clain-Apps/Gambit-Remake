@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import type { FightSetup } from "@/fight-simulation/fight-state";
+import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
 import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
-import { choosePortraitForStats } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";

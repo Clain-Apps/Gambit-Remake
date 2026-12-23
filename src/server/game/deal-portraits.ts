@@ -1,6 +1,5 @@
 import type { Professional, Profession } from "@/shared-types/game/employee";
 import {
-  fighterPortraits,
   managerPortraits,
   professionalPortraits,
   type ManagerPortrait,
@@ -8,7 +7,7 @@ import {
   type ProfessionalPortrait,
 } from "@/shared-types/game/portrait";
 import { pickOne } from "./chance";
-import type { Fighter, GameState } from "./game-state";
+import type { GameState } from "./game-state";
 import { shuffle } from "./shuffle";
 
 // Who looks the part, out of the pool that all professionals share.
@@ -23,12 +22,9 @@ const suitablePortraits: Record<Profession, ProfessionalPortrait[]> = {
   Trainer: ["trainer", "coach"],
 };
 
-// Fighters and professionals get a face the first time anyone sees them, and keep it for the whole
-// game. Dealing only to those who are seen means no face appears twice until its pool has run out.
-export function dealFighterPortrait({ fighters }: GameState, fighter: Fighter): void {
-  fighter.portrait ??= pickLeastUsedPortrait(fighterPortraits, fighters);
-}
-
+// Professionals get a face the first time anyone sees them, and keep it for the whole game. Dealing
+// only to those who are seen means no face appears twice until its pool has run out. A fighter's
+// portrait follows from their stats instead.
 export function dealProfessionalPortrait(gameState: GameState, professional: Professional): void {
   professional.portrait ??= pickLeastUsedPortrait(
     professionalPortraits,

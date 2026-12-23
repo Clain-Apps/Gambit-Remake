@@ -127,12 +127,15 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 | Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
 | Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
 
+## How a fighter looks
+
+In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it.
+
 ## The fight lab
 
 Open `/fight-lab` on the site. Nothing in the game links to it.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
-- **Bodies follow stats** in the lab only. Strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each contender gets the closest one. In the game a body says nothing about stats, which are secret.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
 - **Fighter art** shows all five men in any pose, mood and spirit. Nothing in it is simulated.
 - **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.

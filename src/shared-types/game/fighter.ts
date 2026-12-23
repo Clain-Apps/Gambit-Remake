@@ -5,7 +5,7 @@ import type { PortraitName } from "./portrait";
 export type FighterIdentity = {
   id: string;
   name: string;
-  // The same for every player, all game. Null until somebody has seen the fighter.
+  // The same for every player. It follows from strength and fitness, so training can change it.
   portrait: PortraitName | null;
 };
 

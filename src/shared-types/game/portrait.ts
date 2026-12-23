@@ -1,4 +1,4 @@
-// The faces in the game, one pool for each kind of person. The server deals them out, and the client
+// The faces in the game, one pool for each kind of person. The server hands them out, and the client
 // has a picture for each name.
 //
 // A fighter's is also their body in the arena, so there are only as many as have been painted.

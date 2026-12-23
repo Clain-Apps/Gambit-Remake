@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { choosePortraitForStats, readPhysiqueStep } from "./contenders";
+import { choosePortraitForStats, readPhysiqueStep } from "./fighter-physique";
 
-it("gives contenders a body that suits their strength and fitness", () => {
+it("gives a fighter a body that suits their strength and fitness", () => {
   const bodies = [
     [5, 5],
     [10, 5],

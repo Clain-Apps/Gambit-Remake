@@ -1,13 +1,16 @@
+import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { pickWholeNumber } from "../chance";
 import type { Fighter, FighterCondition } from "../game-state";
 
 export function createFighter(name: string): Fighter {
+  const strength = pickWholeNumber(1, 4);
+  const fitness = pickWholeNumber(1, 4);
   return {
     id: crypto.randomUUID(),
     name,
-    portrait: null,
-    strength: pickWholeNumber(1, 4),
-    fitness: pickWholeNumber(1, 4),
+    portrait: choosePortraitForStats({ strength, fitness }),
+    strength,
+    fitness,
     intelligence: pickWholeNumber(1, 10),
     aggression: pickWholeNumber(1, 5),
     numberOfFights: 0,

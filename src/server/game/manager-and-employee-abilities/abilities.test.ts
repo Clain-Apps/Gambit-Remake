@@ -74,6 +74,17 @@ it("investigation teaches as many facts as the agent's skill, frozen at that mom
 });
 
 describe("training", () => {
+  it("changes a fighter's body once their stats have grown enough", () => {
+    const { gameState, alice } = createTestGame();
+    const seth = gameState.weekFighters[1];
+    Object.assign(seth, { strength: 6, fitness: 6, trainingProgress: 1000 });
+    giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(seth.strength).toBeGreaterThan(6);
+    expect(seth.fitness).toBeGreaterThan(6);
+    expect(seth.portrait).toBe("fighter-violet");
+  });
+
   it("waits for the stage to end, then happens once", () => {
     const { gameState, alice } = createTestGame();
     const performerId = hireForTest(alice, "Jake", "Trainer", 2);
