@@ -12,6 +12,10 @@ export type FighterMeasurement = {
   damagePerLandedAttack: number;
   looksBehindPerFight: number;
   rampagesPerFight: number;
+  counterattacksPerFight: number;
+  hitsFromBehindPerFight: number;
+  hitsWhileRestingPerFight: number;
+  shareOfTimeFlanked: number;
   shareOfTimeByIntention: Record<Intention, number>;
 };
 
@@ -38,6 +42,10 @@ type FighterTotals = {
   damage: number;
   looksBehind: number;
   rampages: number;
+  counterattacks: number;
+  hitsFromBehind: number;
+  hitsWhileResting: number;
+  millisecondsFlanked: number;
   millisecondsByIntention: Record<Intention, number>;
 };
 
@@ -63,6 +71,10 @@ export function createFightMeasurer({ entrants, maximumSeconds, seed }: FightSet
         total.damage += tally.damageDealt;
         total.looksBehind += tally.looksBehind;
         total.rampages += tally.rampages;
+        total.counterattacks += tally.counterattacks;
+        total.hitsFromBehind += tally.hitsFromBehind;
+        total.hitsWhileResting += tally.hitsWhileResting;
+        total.millisecondsFlanked += tally.millisecondsFlanked;
         for (const intention of listIntentions(total.millisecondsByIntention)) {
           total.millisecondsByIntention[intention] += tally.millisecondsByIntention[intention];
         }
@@ -109,6 +121,10 @@ function createEmptyTotals(): FighterTotals {
     damage: 0,
     looksBehind: 0,
     rampages: 0,
+    counterattacks: 0,
+    hitsFromBehind: 0,
+    hitsWhileResting: 0,
+    millisecondsFlanked: 0,
     millisecondsByIntention: {
       engage: 0,
       defend: 0,
@@ -140,6 +156,10 @@ function summariseFighter(
     damagePerLandedAttack: totals.damage / Math.max(1, totals.landed),
     looksBehindPerFight: totals.looksBehind * perFight,
     rampagesPerFight: totals.rampages * perFight,
+    counterattacksPerFight: totals.counterattacks * perFight,
+    hitsFromBehindPerFight: totals.hitsFromBehind * perFight,
+    hitsWhileRestingPerFight: totals.hitsWhileResting * perFight,
+    shareOfTimeFlanked: totals.millisecondsFlanked / Math.max(1, totalTime),
     shareOfTimeByIntention,
   };
 }

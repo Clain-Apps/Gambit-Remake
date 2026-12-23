@@ -30,11 +30,29 @@ Everything is in `src/fight-simulation/`. It is pure code: the server runs it fo
 ## How a fighter thinks
 
 1. **Know.** They see everybody on the side they face, and remember where they last saw the rest. Decisions only use this memory, so a fighter can be wrong about what is behind them. Clever fighters remember for longer.
-2. **Judge.** That becomes a few shares from 0 to 1: danger, surrounded, risk from behind, the opponent's opening, the odds, how much they need a rest, and how safe one is. Low intelligence makes dangers and chances look smaller. It never adds random mistakes.
+2. **Judge.** That becomes a few shares from 0 to 1: danger, surrounded, risk from behind, the opponent's opening, the odds, how much they need a rest, and how safe one is. They can see how much energy, spirit and stamina an opponent has left, and how long they need to recover. Low intelligence makes dangers and chances look smaller. It never adds random mistakes.
 3. **Want.** They pick an intention: engage, defend, observe, reposition, escape or recover. It lasts about a second, or until something important happens, and being set on it makes picking it again more likely.
 4. **Act.** They pick an action that serves the intention and is physically possible.
 
 Both picks are weighted chances, as in the original. Each weight is a list of named reasons, and better judgement favours the best option more strongly.
+
+## What intelligence does
+
+Players bet on fighters they have watched, so a clever fighter and a stupid one must look different. `fighter-intelligence.test.ts` has a test for nearly every row.
+
+| Moment                                 | Clever                                                                         | Stupid                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
+| Facing somebody who is ready           | Guards, waits for the attack, then counters                                    | Attacks anyway, even into a guard             |
+| An opponent is recovering              | Strikes, and only kicks if there is time for one                               | Barely notices                                |
+| Worn out, hurt or discouraged          | Guards or makes room, and rests only where it is safe                          | Fights on, or kneels down in front of someone |
+| Opponent is strong, fresh or rampaging | Keeps away, and goes for whoever is worn out                                   | Takes whoever is nearest                      |
+| Others are fighting                    | Stands back until they are worn out or turn their back                         | Joins in                                      |
+| Somebody else goes for their opponent  | Slips away and leaves them to it                                               | Stays                                         |
+| Opponents on both sides                | Moves until everybody is on one side                                           | Stays, or wanders into the middle             |
+| Getting away                           | Backs off facing the opponent, and turns to run only when nobody can punish it | Turns their back and runs                     |
+| Somebody may be behind                 | Looks often                                                                    | Rarely looks                                  |
+
+Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
 
 ## Rules for moments that decide bets
 
@@ -61,6 +79,8 @@ The arena, attack timings, attack damage, attack energy costs, maximum stamina a
 | Being sick and hallucinating are chances per second                                                                             | A chance per decision was close to certain                                |
 | Somebody taking a dive stays down at about half stamina, and barely defends                                                     | The original made divers harder to hit                                    |
 | Attacking with too little energy works, with up to half the damage                                                              | Tired fighters should look tired                                          |
+| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                  | Fitness won too often, and rests dragged fights out                       |
+| Intelligence adds less to the chance of a block or dodge itself                                                                 | Its value should come from choices that can be seen                       |
 | Nobody can leave the arena                                                                                                      | The original check never worked                                           |
 
 ## The fight lab
@@ -68,28 +88,32 @@ The arena, attack timings, attack damage, attack energy costs, maximum stamina a
 Open `/fight-lab` on the site. Nothing in the game links to it.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
-- **Run 1,000 fights** to see win rates, attacks, looks behind, rampages and how each fighter spent their time.
+- **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. Compare **Ordinary but clever** with **Ordinary but stupid**.
 
-To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `fighter-behaviour.test.ts` fails if stats stop mattering, or start deciding everything.
+To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `winning-chances.test.ts` fails if stats stop mattering, or start deciding everything, and `fighter-behaviour.test.ts` if they stop showing.
 
 ## Win rates
 
-Measured in the lab's simulation in December 2026, against ordinary fighters (strength 3, fitness 3, aggression 3, intelligence 5). They are accurate to about 3 points.
+Measured in the lab's simulation in December 2026, against ordinary fighters (strength 3, fitness 3, aggression 3, intelligence 5). They are accurate to about 4 points.
 
 | Fighter           | Wins one on one | Wins against three |
 | ----------------- | --------------- | ------------------ |
-| Ordinary          | 49%             | 25%                |
-| Strength 5        | 69%             | 47%                |
-| Fitness 5         | 73%             | 51%                |
-| Aggression 1      | 40%             | 21%                |
-| Aggression 5 or 6 | 54%             | 28%                |
-| Intelligence 10   | 60%             | 31%                |
-| Intelligence 1    | 18%             | 9%                 |
-| 5 / 5 / 3 / 8     | 90%             | 74%                |
-| Doped             | 66%             | -                  |
-| Hallucinating     | 37%             | -                  |
-| Sick              | 19%             | -                  |
-| Injured           | 14%             | -                  |
-| Taking a dive     | 2%              | -                  |
+| Ordinary          | 48%             | 25%                |
+| Strength 5        | 62%             | 43%                |
+| Fitness 5         | 77%             | 46%                |
+| Aggression 1      | 32%             | 28%                |
+| Aggression 5 or 6 | 56%             | 24%                |
+| Intelligence 10   | 72%             | 53%                |
+| Intelligence 7    | 62%             | -                  |
+| Intelligence 3    | 29%             | -                  |
+| Intelligence 1    | 14%             | 3%                 |
+| 5 / 5 / 3 / 8     | 99%             | 84%                |
+| Doped             | 69%             | -                  |
+| Hallucinating     | 29%             | -                  |
+| Sick              | 17%             | -                  |
+| Injured           | 10%             | -                  |
+| Taking a dive     | 1%              | -                  |
 
-Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 21 seconds, and half of the four-way fights within 45. Draws are about 1%, and 4% when a very timid fighter is involved.
+Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 27 seconds, and half of the four-way fights within 55. Draws are about 1 or 2%.
+
+Advantages multiply: a fighter two or three points ahead in several stats almost never loses, partly because clever opponents keep away from them. Cleverness also beats plain aggression: with one stat at 8 and the rest at 3, strong, fit and smart win about a third each of a four-way fight, and aggressive about 5%.

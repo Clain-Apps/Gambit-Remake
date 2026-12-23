@@ -27,7 +27,7 @@ type JudgedStrike = Strike & {
 };
 
 // The chance of an attack getting past somebody who is ready for it.
-const weightOfTakingTheHit = 9;
+const weightOfTakingTheHit = 24;
 
 export function landStrikes(state: FightState, strikes: Strike[]): void {
   const judgedStrikes = strikes.map((strike) => judgeStrike(state, strike));
@@ -80,22 +80,23 @@ function chooseAnswer(
   const isFresh = energy > 8;
 
   const guard =
-    mine.intelligence * 1.5 +
+    5 +
+    mine.intelligence * 0.6 +
     mine.speed * 0.5 +
-    3 * (spirit - attacker.spirit) +
-    (isGuarding ? 6 + mine.intelligence : 0) +
-    (isBackingAway ? 4 + mine.intelligence : 0) +
+    1.5 * (spirit - attacker.spirit) +
+    (isGuarding ? 6 + mine.intelligence * 0.6 : 0) +
+    (isBackingAway ? 4 + mine.intelligence * 0.6 : 0) +
     (isTired ? -10 : 0) +
     (isFresh ? 2 : 0);
   const dodging =
     guard +
-    1.5 * (mine.speed - theirs.speed) +
+    (mine.speed - theirs.speed) +
     (kind === "kick" ? 4 : 0) +
     (isTired ? -6 : 0) +
     (isFresh ? 4 : 0);
   const blocking =
     guard +
-    3 * (mine.strength - theirs.strength) +
+    2 * (mine.strength - theirs.strength) +
     (kind === "punch" ? 4 : 0) +
     (isGuarding ? 10 : 0) +
     (isBackingAway ? 6 : 0);
@@ -124,7 +125,7 @@ function readReadiness(attacker: FightingFighter, target: FightingFighter): numb
     case "move":
       return movement?.action === "back-away" ? 0.8 : 0.45;
     case "recover":
-      return 0.2;
+      return 0.35;
     case "take-hit":
       // Finding their feet again, though not at first.
       return stages.length <= 1 ? 0.3 : 0;
@@ -138,6 +139,8 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   const hasLanded = outcome === "hit";
   const { afterHit, afterMiss } = attackTimes[kind];
   payForAttack(attacker, kind);
+  // Every exchange changes the picture, so nobody attacks again out of habit.
+  attacker.plan.reconsiderAt = now;
   startStages(attacker, "attack", now, [
     {
       pose: hasLanded ? (kind === "punch" ? "punching" : "kicking") : "off-balance",
@@ -171,7 +174,13 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   if (hasLanded) {
     attacker.lastLandedAttackAt = now;
     attacker.tally.attacksLanded += 1;
+    if (isCounterattack(attacker, now)) attacker.tally.counterattacks += 1;
   }
+}
+
+// Whether they stopped an attack only a moment ago.
+function isCounterattack({ lastAvoidedAttackAt }: FightingFighter, now: number): boolean {
+  return now - lastAvoidedAttackAt < 2000;
 }
 
 // One answer for the body, however many attacks arrive: being hit outweighs a block or a dodge.
@@ -194,11 +203,15 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
       { pose: "defending", milliseconds: scaleActionTime(target, 200, now) },
     ]);
     changeSpirit(target, 1);
+    target.lastAvoidedAttackAt = now;
     target.tally.attacksAvoided += strikes.length;
     return;
   }
 
+  if (target.activity.name === "recover") target.tally.hitsWhileResting += 1;
   for (const { attacker, damage } of hits) {
+    const isFromBehind = !isFacing(target.position, target.facing, attacker.position);
+    if (isFromBehind) target.tally.hitsFromBehind += 1;
     attacker.tally.damageDealt += Math.min(damage, Math.max(0, target.stamina));
     target.stamina -= damage;
   }

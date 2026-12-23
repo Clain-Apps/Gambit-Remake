@@ -1,5 +1,6 @@
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import { flinchIfInjured, sufferAfflictions } from "./afflictions";
+import { measureDistance } from "./arena";
 import { decideWhatToDo } from "./decide-what-to-do";
 import type { LoggedDecision } from "./decision-log";
 import { placeFighters } from "./enter-arena";
@@ -63,6 +64,7 @@ export function simulateFight(
       nextStepAt += stepMilliseconds;
       moveFighters(state, stepMilliseconds);
       for (const fighter of listStandingFighters(state)) passTime(fighter, state);
+      countTimeFlanked(state);
       recorder.recordPositions(state);
     }
     finishStages(state);
@@ -107,6 +109,22 @@ function passTime(fighter: FightingFighter, { now, chance }: FightState): void {
   }
   sufferAfflictions(fighter, now, stepMilliseconds, chance);
   fighter.tally.millisecondsByIntention[fighter.plan.intention] += stepMilliseconds;
+}
+
+const flankingDistance = 110;
+
+function countTimeFlanked(state: FightState): void {
+  const standingFighters = listStandingFighters(state);
+  for (const { position, tally } of standingFighters) {
+    const closeOpponents = standingFighters.filter(
+      (other) =>
+        other.position !== position && measureDistance(position, other.position) < flankingDistance,
+    );
+    const isFlanked =
+      closeOpponents.some((other) => other.position.x < position.x) &&
+      closeOpponents.some((other) => other.position.x > position.x);
+    if (isFlanked) tally.millisecondsFlanked += stepMilliseconds;
+  }
 }
 
 function finishStages(state: FightState): void {

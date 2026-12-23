@@ -1,6 +1,5 @@
 import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type { ActionName } from "./choose-action";
-import type { RetreatDirection } from "./choose-direction";
 import {
   calculateRecovery,
   maximumEnergy,
@@ -44,6 +43,7 @@ const movements: Record<MovementAction, { pace: Pace; pose: FighterPose }> = {
   "back-away": { pace: "slow", pose: "backing-away" },
   "find-better-position": { pace: "fast", pose: "running" },
   flee: { pace: "very-fast", pose: "running" },
+  wander: { pace: "normal", pose: "walking" },
 };
 
 const turningMilliseconds = 100;
@@ -52,7 +52,7 @@ const movementMilliseconds = 240;
 export function startAction(
   fighter: FightingFighter,
   action: ActionName,
-  retreatDirection: RetreatDirection,
+  heading: number,
   now: number,
 ): void {
   switch (action) {
@@ -80,7 +80,7 @@ export function startAction(
       startStages(fighter, "look-behind", now, [{ pose: "standing", milliseconds: 260 }]);
       return;
     default:
-      startMoving(fighter, action, retreatDirection, now);
+      startMoving(fighter, action, heading, now);
   }
 }
 
@@ -113,7 +113,7 @@ function startAttack(
 function startMoving(
   fighter: FightingFighter,
   action: MovementAction,
-  { heading }: RetreatDirection,
+  heading: number,
   now: number,
 ): void {
   const { pace, pose } = movements[action];

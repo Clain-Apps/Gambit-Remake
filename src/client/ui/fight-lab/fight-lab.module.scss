@@ -1,5 +1,7 @@
 .lab {
   display: grid;
+  // Otherwise the results, which scroll sideways, are squashed when the page is full.
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 1rem;
   height: 100%;

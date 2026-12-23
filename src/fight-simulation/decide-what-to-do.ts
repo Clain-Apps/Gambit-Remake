@@ -1,4 +1,5 @@
-import { chooseAction } from "./choose-action";
+import { chooseAction, type ActionName } from "./choose-action";
+import { chooseHeadingToBetterPosition, readHeadingToTheMiddle } from "./choose-direction";
 import { chooseIntention } from "./choose-intention";
 import type { LoggedDecision } from "./decision-log";
 import { listStandingFighters, type FightingFighter, type FightState } from "./fight-state";
@@ -22,7 +23,12 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
     const intentionChoice = reconsiderPlan(fighter, situation, now, chance);
     fighter.plan.opponentId = situation.opponent?.id ?? null;
     const actionChoice = chooseAction(fighter, situation, fighter.plan.intention, chance);
-    startAction(fighter, actionChoice.chosen, situation.retreatDirection, now);
+    startAction(
+      fighter,
+      actionChoice.chosen,
+      chooseHeading(fighter, actionChoice.chosen, situation),
+      now,
+    );
     if (!keepsDecisions) return [];
     return [
       {
@@ -36,6 +42,17 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
       },
     ];
   });
+}
+
+function chooseHeading(
+  fighter: FightingFighter,
+  action: ActionName,
+  { opponents, retreatDirection }: Situation,
+): number {
+  const positions = opponents.map(({ position }) => position);
+  if (action === "find-better-position") return chooseHeadingToBetterPosition(fighter, positions);
+  if (action === "wander") return readHeadingToTheMiddle(fighter.position, positions);
+  return retreatDirection.heading;
 }
 
 function reconsiderPlan(
@@ -59,9 +76,9 @@ function hasPictureChanged({ plan }: FightingFighter, situation: Situation): boo
     case "defend":
       return opponent === null || opponent.gap > 90 || opponent.opening > 0.4;
     case "observe":
-      return danger > 0.75 || (opponent?.opening ?? 0) > 0.6;
+      return danger > 0.6 || (opponent?.opening ?? 0) > 0.4;
     case "reposition":
-      return isTrapped || danger < 0.1;
+      return isTrapped || situation.standingBetween === 0;
     case "escape":
       return isTrapped || danger < 0.15;
     case "recover":

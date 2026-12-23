@@ -1,0 +1,252 @@
+import { describe, expect, it } from "vitest";
+import type { Point } from "./arena";
+import { chooseAction, type ActionName } from "./choose-action";
+import {
+  chooseHeadingToBetterPosition,
+  measureStandingBetween,
+  movePoint,
+} from "./choose-direction";
+import { chooseIntention } from "./choose-intention";
+import { placeFighters } from "./enter-arena";
+import type { FightingFighter, FightState, Intention } from "./fight-state";
+import { lookAround } from "./fighter-awareness";
+import { createEntrant } from "./fighters-for-tests";
+import { startAction, startStages } from "./perform-action";
+import { readSituation } from "./read-situation";
+import { createSeededChance } from "./seeded-chance";
+
+// The same moment, seen by a clever fighter and by a stupid one. Players bet on this difference, so
+// each clever habit has its own test.
+const cleverIntelligence = 10;
+const stupidIntelligence = 1;
+const now = 3000;
+
+type Moment = {
+  thinker: FightingFighter;
+  opponent: FightingFighter;
+  third: FightingFighter;
+  state: FightState;
+};
+
+// Two fighters face to face within reach, each with the other on their mind, and perhaps a third.
+function createMoment(
+  intelligence: number,
+  arrange: (moment: Moment) => void,
+  thirdPosition?: Point,
+): Moment {
+  const chance = createSeededChance(1);
+  const entrants = [
+    createEntrant("Thinker", { intelligence }),
+    createEntrant("Opponent"),
+    createEntrant("Third"),
+  ].slice(0, thirdPosition ? 3 : 2);
+  const fighters = placeFighters(entrants, chance);
+  const [thinker, opponent, third] = fighters;
+  const state = { now, chance, events: [], fighters };
+  thinker.position = { x: 380, y: 170 };
+  thinker.facing = "right";
+  opponent.position = { x: 420, y: 170 };
+  opponent.facing = "left";
+  thinker.plan = { ...thinker.plan, opponentId: opponent.id };
+  opponent.plan = { ...opponent.plan, opponentId: thinker.id };
+  for (const fighter of fighters) fighter.lastCombatAt = now;
+  if (thirdPosition) third.position = thirdPosition;
+  const moment = { thinker, opponent, third, state };
+  arrange(moment);
+  lookAround(state);
+  return moment;
+}
+
+function readChancesOfWanting({ thinker, state }: Moment): Record<Intention, number> {
+  const situation = readSituation(thinker, state.fighters.length - 1, now);
+  const { choice } = chooseIntention(thinker, situation, now, state.chance);
+  return Object.fromEntries(
+    choice.options.map(({ name, probability }) => [name, probability]),
+  ) as Record<Intention, number>;
+}
+
+function readChanceOfDoing(
+  { thinker, state }: Moment,
+  intention: Intention,
+  action: ActionName,
+): number {
+  const situation = readSituation(thinker, state.fighters.length - 1, now);
+  const { options } = chooseAction(thinker, situation, intention, state.chance);
+  return options.find(({ name }) => name === action)?.probability ?? 0;
+}
+
+function compareWants(
+  arrange: (moment: Moment) => void,
+  thirdPosition?: Point,
+): Record<"clever" | "stupid", Record<Intention, number>> {
+  return {
+    clever: readChancesOfWanting(createMoment(cleverIntelligence, arrange, thirdPosition)),
+    stupid: readChancesOfWanting(createMoment(stupidIntelligence, arrange, thirdPosition)),
+  };
+}
+
+describe("countering", () => {
+  it("clever fighters guard against somebody who is ready, and stupid ones just attack", () => {
+    const { clever, stupid } = compareWants(() => {});
+    expect(clever.defend).toBeGreaterThan(clever.engage * 2);
+    expect(stupid.engage).toBeGreaterThan(stupid.defend * 2);
+  });
+
+  it("clever fighters strike back while the opponent recovers from an attack", () => {
+    const { clever } = compareWants(({ opponent }) =>
+      startStages(opponent, "attack", now, [
+        { pose: "off-balance", milliseconds: 900, isExposed: true },
+      ]),
+    );
+    expect(clever.engage).toBeGreaterThan(0.75);
+  });
+
+  it("but not once it is too late to get there in time", () => {
+    const { clever } = compareWants(({ opponent }) =>
+      startStages(opponent, "attack", now, [
+        { pose: "off-balance", milliseconds: 100, isExposed: true },
+      ]),
+    );
+    expect(clever.defend).toBeGreaterThan(clever.engage);
+  });
+
+  it("clever fighters only kick when there is time for one", () => {
+    function readChanceOfKicking(millisecondsLeft: number): number {
+      const moment = createMoment(cleverIntelligence, ({ opponent }) =>
+        startStages(opponent, "attack", now, [
+          { pose: "off-balance", milliseconds: millisecondsLeft, isExposed: true },
+        ]),
+      );
+      return readChanceOfDoing(moment, "engage", "kick");
+    }
+    expect(readChanceOfKicking(1000)).toBeGreaterThan(readChanceOfKicking(400) * 2);
+  });
+});
+
+describe("knowing themselves and their opponent", () => {
+  it("clever fighters back off or guard when worn out, instead of attacking", () => {
+    const { clever, stupid } = compareWants(({ thinker }) => {
+      thinker.energy = 1;
+      thinker.spirit = 1;
+    });
+    expect(clever.engage).toBeLessThan(0.05);
+    expect(clever.defend + clever.escape).toBeGreaterThan(0.75);
+    expect(stupid.engage).toBeGreaterThan(clever.engage * 4);
+  });
+
+  it("clever fighters stay off somebody on a rampage", () => {
+    const { clever, stupid } = compareWants(({ opponent }) => {
+      opponent.rampageEndsAt = now + 4000;
+    });
+    expect(clever.engage).toBeLessThan(0.05);
+    expect(stupid.engage).toBeGreaterThan(0.4);
+  });
+
+  it("clever fighters pick the worn-out opponent, and stupid ones the nearest", () => {
+    function readChosenOpponent(intelligence: number): string | undefined {
+      const { thinker, state } = createMoment(
+        intelligence,
+        ({ thinker, opponent, third }) => {
+          thinker.plan.opponentId = null;
+          opponent.position = { x: 500, y: 170 };
+          opponent.plan.opponentId = third.id;
+          third.plan.opponentId = opponent.id;
+          third.energy = 1;
+          third.spirit = 0;
+          third.stamina *= 0.3;
+        },
+        { x: 560, y: 170 },
+      );
+      const { opponent } = readSituation(thinker, 2, now);
+      return state.fighters.find(({ id }) => id === opponent?.id)?.name;
+    }
+    expect(readChosenOpponent(cleverIntelligence)).toBe("Third");
+    expect(readChosenOpponent(stupidIntelligence)).toBe("Opponent");
+  });
+
+  it("stupid fighters kneel down in front of an opponent, and clever ones do not", () => {
+    const { clever, stupid } = compareWants(({ thinker }) => {
+      thinker.energy = 1;
+      thinker.stamina *= 0.5;
+    });
+    expect(clever.recover).toBeLessThan(0.03);
+    expect(stupid.recover).toBeGreaterThan(0.2);
+  });
+});
+
+describe("getting away", () => {
+  it("clever fighters keep facing an opponent who could hit their back", () => {
+    const clever = createMoment(cleverIntelligence, () => {});
+    const stupid = createMoment(stupidIntelligence, () => {});
+    expect(readChanceOfDoing(clever, "escape", "flee")).toBeLessThan(0.1);
+    expect(readChanceOfDoing(stupid, "escape", "flee")).toBeGreaterThan(0.8);
+  });
+
+  it("clever fighters turn and run once the opponent is busy recovering", () => {
+    const clever = createMoment(cleverIntelligence, ({ opponent }) =>
+      startStages(opponent, "take-hit", now, [{ pose: "taking-hit", milliseconds: 900 }]),
+    );
+    expect(readChanceOfDoing(clever, "escape", "flee")).toBeGreaterThan(0.8);
+  });
+
+  it("clever fighters slip away when somebody else goes for their opponent", () => {
+    const arrival = { x: 520, y: 170 };
+    const joined = compareWants(({ opponent, third }) => {
+      third.plan.opponentId = opponent.id;
+      third.facing = "left";
+    }, arrival);
+    const alone = compareWants(({ third }) => {
+      third.facing = "right";
+    }, arrival);
+    expect(joined.clever.escape).toBeGreaterThan(alone.clever.escape * 2);
+    expect(joined.clever.escape).toBeGreaterThan(joined.stupid.escape * 2);
+  });
+});
+
+describe("several opponents", () => {
+  function letTheOthersFight({ opponent, third }: Moment): void {
+    opponent.position = { x: 540, y: 170 };
+    opponent.facing = "right";
+    opponent.plan.opponentId = third.id;
+    third.facing = "left";
+    third.plan.opponentId = opponent.id;
+  }
+
+  it("clever fighters stand back while the others wear each other out", () => {
+    const { clever, stupid } = compareWants(letTheOthersFight, { x: 580, y: 170 });
+    expect(clever.observe).toBeGreaterThan(0.5);
+    expect(stupid.engage).toBeGreaterThan(clever.engage * 2);
+  });
+
+  it("clever fighters move out from between two opponents", () => {
+    const { clever, stupid } = compareWants(
+      ({ thinker, opponent, third }) => {
+        opponent.position = { x: 560, y: 170 };
+        third.facing = "right";
+        thinker.memory.clear();
+        thinker.facing = "left";
+        lookAround({ now, chance: createSeededChance(1), events: [], fighters: [thinker, third] });
+        thinker.facing = "right";
+      },
+      { x: 200, y: 170 },
+    );
+    expect(clever.reposition).toBeGreaterThan(0.25);
+    expect(clever.reposition).toBeGreaterThan(stupid.reposition * 3);
+  });
+
+  it("the better position has everybody on one side", () => {
+    const { thinker } = createMoment(cleverIntelligence, () => {});
+    const opponents = [
+      { x: 260, y: 200 },
+      { x: 500, y: 200 },
+    ];
+    const before = measureStandingBetween(thinker.position, opponents);
+    for (let step = 0; step < 60; step += 1) {
+      const heading = chooseHeadingToBetterPosition(thinker, opponents);
+      startAction(thinker, "find-better-position", heading, now);
+      thinker.position = movePoint(thinker.position, heading, 10);
+    }
+    expect(before).toBeGreaterThan(0.5);
+    expect(measureStandingBetween(thinker.position, opponents)).toBeLessThan(0.1);
+  });
+});

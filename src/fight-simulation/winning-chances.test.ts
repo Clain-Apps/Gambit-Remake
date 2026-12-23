@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { measureAgainstOrdinary } from "./measure-against-ordinary-for-tests";
+
+// What the betting rests on: a better fighter should usually win, for reasons that can be seen. The
+// limits leave room for tuning.
+describe("winning one on one", () => {
+  it("is an even chance for equal fighters", () => {
+    const { winRate, drawRate } = measureAgainstOrdinary({});
+    expect(winRate).toBeGreaterThan(0.4);
+    expect(winRate).toBeLessThan(0.6);
+    expect(drawRate).toBeLessThan(0.05);
+  });
+
+  it.each([
+    ["strength", { strength: 5 }, {}],
+    ["fitness", { fitness: 5 }, {}],
+    ["intelligence", { intelligence: 10 }, {}],
+    ["doping", {}, { isDoped: true }],
+  ])("is helped by more %s, without being certain", (_, stats, condition) => {
+    const { winRate } = measureAgainstOrdinary(stats, condition);
+    expect(winRate).toBeGreaterThan(0.55);
+    expect(winRate).toBeLessThan(0.85);
+  });
+
+  it.each([
+    ["an injury", { isInjured: true }, 0.35],
+    ["sickness", { isSick: true }, 0.25],
+    ["hallucinations", { isHallucinating: true }, 0.47],
+    ["taking a dive", { isTakingADive: true }, 0.1],
+  ])("is made harder by %s", (_, condition, highestWinRate) => {
+    expect(measureAgainstOrdinary({}, condition).winRate).toBeLessThan(highestWinRate);
+  });
+});
+
+it("gives a clearly better fighter most of the four-way fights, but not all", () => {
+  const better = { strength: 4, fitness: 4, intelligence: 7 };
+  const { winRate } = measureAgainstOrdinary(better, {}, 3);
+  expect(winRate).toBeGreaterThan(0.55);
+  expect(winRate).toBeLessThan(0.85);
+});

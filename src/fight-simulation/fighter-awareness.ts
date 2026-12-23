@@ -7,6 +7,7 @@ import {
 import { isFacing } from "./fighter-reach";
 import {
   listStandingFighters,
+  type ActivityName,
   type FightingFighter,
   type FightState,
   type RememberedOpponent,
@@ -59,8 +60,22 @@ function describeSight(fighter: FightingFighter, now: number): RememberedOpponen
     strength,
     stamina: staminaShare * calculateMaximumStamina(fighter),
     staminaShare,
+    energy: fighter.energy,
+    spirit: fighter.spirit,
+    busyUntil: readBusyUntil(fighter),
     isRampaging,
   };
+}
+
+const activitiesToRecoverFrom: ActivityName[] = ["take-hit", "recover", "be-sick", "flinch"];
+
+function readBusyUntil({ activity }: FightingFighter): number {
+  const isRecovering =
+    activity.stages[0]?.isExposed === true || activitiesToRecoverFrom.includes(activity.name);
+  if (!isRecovering) return 0;
+  return activity.stages
+    .slice(1)
+    .reduce((endsAt, { milliseconds }) => endsAt + milliseconds, activity.stageEndsAt);
 }
 
 // Everybody hears a knockout.

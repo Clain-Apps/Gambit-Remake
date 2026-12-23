@@ -1,4 +1,10 @@
-import { keepInsideArena, measureDistance, measureRoomToEdge, type Point } from "./arena";
+import {
+  arenaCentre,
+  keepInsideArena,
+  measureDistance,
+  measureRoomToEdge,
+  type Point,
+} from "./arena";
 import type { FightingFighter } from "./fight-state";
 import { blend, limitToShare } from "./number-ranges";
 
@@ -50,6 +56,84 @@ export function chooseRetreatDirection(
     best = { heading, gain };
   }
   return best;
+}
+
+// Where a clever fighter would like to stand: with everybody on one side, some room to each of them,
+// and nobody on the way there.
+export function chooseHeadingToBetterPosition(
+  { position, activity }: FightingFighter,
+  opponents: Point[],
+): number {
+  const currentHeading = activity.movement?.heading ?? null;
+  let bestHeading = 0;
+  let bestScore = -Infinity;
+  for (const place of vantagePoints) {
+    const travel = measureDistance(position, place);
+    if (travel < 15) continue;
+    const heading = Math.atan2(place.y - position.y, place.x - position.x);
+    const nearestOpponent = Math.min(...opponents.map((other) => measureDistance(other, place)));
+    const steadiness =
+      currentHeading === null ? 0 : Math.max(0, Math.cos(heading - currentHeading)) * 0.3;
+    const score =
+      -measureStandingBetween(place, opponents) * 2 +
+      limitToShare(nearestOpponent / comfortableDistance) * 1.2 -
+      travel / 500 -
+      measureCrowdingOnTheWay(position, place, opponents) * 1.5 +
+      steadiness;
+    if (score <= bestScore) continue;
+    bestScore = score;
+    bestHeading = heading;
+  }
+  return bestHeading;
+}
+
+const comfortableDistance = 200;
+const vantagePoints: Point[] = [60, 170, 280, 392, 504, 614, 724].flatMap((x) =>
+  [60, 120, 178, 236, 300].map((y) => keepInsideArena({ x, y })),
+);
+
+// From 0, with everybody on one side, to 1, with somebody right up close on either side. Fighters
+// only see one side at a time, so this is what lets others come up behind them.
+export function measureStandingBetween(place: Point, opponents: Point[]): number {
+  let nearnessOnLeft = 0;
+  let nearnessOnRight = 0;
+  for (const opponent of opponents) {
+    const nearness = 1 - limitToShare(measureDistance(place, opponent) / 450);
+    if (opponent.x < place.x) nearnessOnLeft = Math.max(nearnessOnLeft, nearness);
+    else nearnessOnRight = Math.max(nearnessOnRight, nearness);
+  }
+  return Math.min(nearnessOnLeft, nearnessOnRight);
+}
+
+function measureCrowdingOnTheWay(from: Point, to: Point, opponents: Point[]): number {
+  const length = Math.max(1, measureDistance(from, to));
+  let crowding = 0;
+  for (const opponent of opponents) {
+    const share = limitToShare(
+      ((opponent.x - from.x) * (to.x - from.x) + (opponent.y - from.y) * (to.y - from.y)) /
+        length ** 2,
+    );
+    // Somebody behind the first step is being left, not passed.
+    if (share === 0) continue;
+    const passingPoint = {
+      x: from.x + (to.x - from.x) * share,
+      y: from.y + (to.y - from.y) * share,
+    };
+    crowding = Math.max(crowding, 1 - limitToShare(measureDistance(opponent, passingPoint) / 90));
+  }
+  return crowding;
+}
+
+// Into the thick of it: the middle of everybody, or of the arena when nobody is known.
+export function readHeadingToTheMiddle({ x, y }: Point, opponents: Point[]): number {
+  const middle =
+    opponents.length === 0
+      ? arenaCentre
+      : {
+          x: opponents.reduce((sum, opponent) => sum + opponent.x, 0) / opponents.length,
+          y: opponents.reduce((sum, opponent) => sum + opponent.y, 0) / opponents.length,
+        };
+  return Math.atan2(middle.y - y, middle.x - x);
 }
 
 export function movePoint({ x, y }: Point, heading: number, distance: number): Point {

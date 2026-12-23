@@ -19,6 +19,7 @@ export type ActionName =
   | "flee"
   | "rest"
   | "look-behind"
+  | "wander"
   | "watch";
 
 export function chooseAction(
@@ -55,6 +56,7 @@ function listActionsFor(
   situation: Situation,
   intention: Intention,
 ): Option<ActionName>[] {
+  const { judgement } = situation.capabilities;
   switch (intention) {
     case "engage":
       return situation.opponent?.isInReach
@@ -63,22 +65,35 @@ function listActionsFor(
     case "defend":
       return [weighGuarding(situation), weighBackingAway(situation)];
     case "observe":
-      return [weighWatching(situation), weighBackingAway(situation)];
+      return [weighWatching(situation), weighBackingAway(situation), weighWandering(situation)];
     case "reposition":
       return [
-        weighOption("find-better-position", [["Wants a better position", 80]]),
+        weighOption("find-better-position", [
+          ["Wants a better position", 80],
+          ["Would have to turn their back", situation.isSafeToTurn ? 0 : -75 * judgement],
+        ]),
+        weighRetreatingCarefully(situation),
         weighGuardingOnTheWay(situation),
       ];
     case "escape":
-      return [weighOption("flee", [["Wants to get away", 90]]), weighGuardingOnTheWay(situation)];
+      return [
+        weighOption("flee", [
+          ["Wants to get away", 90],
+          ["Would have to turn their back", situation.isSafeToTurn ? 0 : -110 * judgement],
+        ]),
+        weighRetreatingCarefully(situation),
+        weighGuardingOnTheWay(situation),
+      ];
     case "recover":
       return [weighResting(fighter, situation), weighFindingRoomToRest(situation)];
   }
 }
 
 // Quick and cheap, so it suits an opponent who is ready.
-function weighPunching({ opponent, capabilities, tiredness }: Situation): Option<ActionName> {
+function weighPunching(situation: Situation): Option<ActionName> {
+  const { opponent, capabilities, tiredness } = situation;
   return weighOption("punch", [
+    ["No time for a kick", situation.hasTimeToKick ? 0 : 40 * capabilities.judgement],
     ["Quick and safe", 40],
     ["Opponent is ready", (1 - (opponent?.opening ?? 0)) * 30 * capabilities.judgement],
     ["Saves energy", tiredness * 20 * capabilities.judgement],
@@ -86,11 +101,13 @@ function weighPunching({ opponent, capabilities, tiredness }: Situation): Option
 }
 
 // Slow and heavy, so it suits an opponent who cannot answer.
-function weighKicking({ opponent, capabilities, tiredness }: Situation): Option<ActionName> {
+function weighKicking(situation: Situation): Option<ActionName> {
+  const { opponent, capabilities, tiredness } = situation;
   return weighOption("kick", [
     ["Hits hard", 14],
     ["Aggression", capabilities.aggression * 3],
     ["Opponent is wide open", (opponent?.opening ?? 0) * 60],
+    ["No time for a kick", situation.hasTimeToKick ? 0 : -50 * capabilities.judgement],
     ["Costs too much energy", -tiredness * 40 * capabilities.judgement],
   ]);
 }
@@ -129,6 +146,20 @@ function weighGuardingOnTheWay({ incomingAttack, capabilities }: Situation): Opt
   ]);
 }
 
+// Facing the opponent is slower, but a turned back cannot block anything.
+function weighRetreatingCarefully(situation: Situation): Option<ActionName> {
+  if (situation.isSafeToTurn) return weighOption("back-away", []);
+  return weighOption("back-away", [
+    ["Keeps their eyes on the opponent", 90 * situation.capabilities.judgement],
+  ]);
+}
+
+// Somebody with poor judgement drifts into the open without a thought for who is around.
+function weighWandering({ capabilities, opponentsLeft }: Situation): Option<ActionName> {
+  if (opponentsLeft < 2) return weighOption("wander", []);
+  return weighOption("wander", [["Does not see the danger", 80 - 180 * capabilities.judgement]]);
+}
+
 function weighBackingAway(situation: Situation): Option<ActionName> {
   const { opponent, danger, isTrapped, crowdedByEdge, hurt, capabilities } = situation;
   if (opponent === null || isTrapped || opponent.gap > 110) return weighOption("back-away", []);
@@ -165,7 +196,7 @@ function weighLookingBehind(situation: Situation): Option<ActionName> {
     return weighOption("look-behind", []);
   }
   return weighOption("look-behind", [
-    ["Unsure who is behind", riskFromBehind ** 1.5 * (8 + 100 * judgement)],
+    ["Unsure who is behind", riskFromBehind ** 1.5 * (4 + 170 * judgement)],
     ["Aggression", -aggression * 4],
     ["Nobody in sight", isAnybodyInSight ? 0 : 60],
     ["Attack is coming", incomingAttack ? -40 : 0],

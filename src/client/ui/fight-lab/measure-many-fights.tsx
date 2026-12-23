@@ -45,6 +45,10 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
             <th>Attacks</th>
             <th>Landed</th>
             <th>Damage per hit</th>
+            <th>Counters</th>
+            <th>Hit from behind</th>
+            <th>Hit resting</th>
+            <th>Flanked</th>
             <th>Looks behind</th>
             <th>Rampages</th>
             {intentions.map((intention) => (
@@ -62,6 +66,10 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
               <td>{fighter.attacksPerFight.toFixed(1)}</td>
               <td>{asPercentage(fighter.shareOfAttacksLanded)}</td>
               <td>{fighter.damagePerLandedAttack.toFixed(1)}</td>
+              <td>{fighter.counterattacksPerFight.toFixed(1)}</td>
+              <td>{fighter.hitsFromBehindPerFight.toFixed(1)}</td>
+              <td>{fighter.hitsWhileRestingPerFight.toFixed(1)}</td>
+              <td>{asPercentage(fighter.shareOfTimeFlanked)}</td>
               <td>{fighter.looksBehindPerFight.toFixed(1)}</td>
               <td>{fighter.rampagesPerFight.toFixed(1)}</td>
               {intentions.map((intention) => (
@@ -71,7 +79,10 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
           ))}
         </tbody>
       </table>
-      <p>Attacks, looks and rampages are per fight. The last columns are shares of their time.</p>
+      <p>
+        Attacks, counters, hits, looks and rampages are per fight. A counter is an attack landed
+        just after a block or a dodge. Flanked, and the last columns, are shares of their time.
+      </p>
     </div>
   );
 }

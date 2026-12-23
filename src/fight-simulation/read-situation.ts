@@ -1,16 +1,23 @@
-import { measureRoomToEdge } from "./arena";
-import { chooseRetreatDirection, type RetreatDirection } from "./choose-direction";
+import { measureDistance, measureRoomToEdge } from "./arena";
+import {
+  chooseRetreatDirection,
+  measureStandingBetween,
+  type RetreatDirection,
+} from "./choose-direction";
 import {
   calculateMaximumStamina,
   readCapabilities,
+  readPace,
   readStaminaShare,
+  scaleActionTime,
   steadySpirit,
   type Capabilities,
 } from "./fighter-capabilities";
 import { listRememberedOpponents } from "./fighter-awareness";
 import { isFacing, isWithinReach, measureGap, readBody, readSideOf } from "./fighter-reach";
-import type { FightingFighter, RememberedOpponent } from "./fight-state";
+import type { AttackKind, FightingFighter, RememberedOpponent } from "./fight-state";
 import { blend, limitToShare } from "./number-ranges";
+import { attackTimes } from "./perform-action";
 
 // What a fighter makes of their position. It is worked out once per decision, from memory alone, and
 // every decision uses the same reading. Shares run from 0 to 1. Poor judgement does not add random
@@ -24,10 +31,15 @@ export type OpponentReading = RememberedOpponent & {
   isInReach: boolean;
   isBehind: boolean;
   isTargetingMe: boolean;
+  isBackTurned: boolean;
   // How dangerous they are where they stand.
   threat: number;
   // How open they are to an attack right now.
   opening: number;
+  // How ready they are to answer one. This is what a counterattack waits out.
+  readiness: number;
+  // How much fight they have in them: energy, spirit and stamina.
+  vigour: number;
   // The chance of beating them in an even exchange, as the fighter judges it.
   odds: number;
 };
@@ -42,6 +54,14 @@ export type Situation = {
   danger: number;
   // Threatened from both sides at once.
   surrounded: number;
+  // Has somebody on both sides, however far away. Worse the nearer they are.
+  standingBetween: number;
+  // Nobody close by could punish a turned back.
+  isSafeToTurn: boolean;
+  // Somebody else is about to keep this fighter's opponent busy.
+  canLeaveThemToIt: boolean;
+  // The opponent will not have recovered before a kick arrives.
+  hasTimeToKick: boolean;
   isTrapped: boolean;
   retreatDirection: RetreatDirection;
   crowdedByEdge: number;
@@ -51,9 +71,11 @@ export type Situation = {
   othersAreFighting: boolean;
   tiredness: number;
   hurt: number;
+  discouraged: number;
   recoveryNeed: number;
   recoverySafety: number;
   secondsSinceCombat: number;
+  secondsSinceStart: number;
 };
 
 export function readSituation(
@@ -81,6 +103,7 @@ export function readSituation(
   );
   const hurt = 1 - readStaminaShare(fighter);
   const tiredness = 1 - limitToShare(fighter.energy / 6);
+  const safety = (1 - danger) ** 2 * (1 - riskFromBehind * 0.5);
   const discouraged = limitToShare((steadySpirit - fighter.spirit) / steadySpirit);
 
   return {
@@ -90,6 +113,22 @@ export function readSituation(
     opponent,
     danger,
     surrounded: readSurrounded(fighter, opponents) * blend(0.15, 1, judgement),
+    standingBetween: measureStandingBetween(
+      fighter.position,
+      opponents.map(({ position }) => position),
+    ),
+    isSafeToTurn: !opponents.some((other) => couldPunishTurnedBack(other, now)),
+    canLeaveThemToIt: opponents.some(
+      (other) =>
+        opponent !== null &&
+        other.id !== opponent.id &&
+        other.targetId === opponent.id &&
+        measureDistance(other.position, opponent.position) < 150,
+    ),
+    hasTimeToKick:
+      opponent !== null &&
+      (opponent.isBackTurned ||
+        opponent.busyUntil - now >= readAttackMilliseconds(fighter, "kick", now)),
     isTrapped: danger > 0.6 && retreatDirection.gain < 0.12,
     retreatDirection,
     crowdedByEdge: 1 - limitToShare(measureRoomToEdge(fighter.position) / 60),
@@ -104,9 +143,11 @@ export function readSituation(
     }),
     tiredness,
     hurt,
+    discouraged,
     recoveryNeed: 1 - (1 - tiredness * 0.9) * (1 - hurt * 0.6) * (1 - discouraged * 0.3),
     // Poor judgement takes for granted that there is time to rest.
-    recoverySafety: blend(0.7, (1 - danger) * (1 - riskFromBehind * 0.5), judgement),
+    recoverySafety: blend(0.42, safety, limitToShare(judgement * 1.6)),
+    secondsSinceStart: now / 1000,
     secondsSinceCombat: (now - Math.max(0, fighter.lastCombatAt)) / 1000,
   };
 }
@@ -121,45 +162,78 @@ function readOpponent(
   const gap = measureGap(body, opponent);
   const isTargetingMe = opponent.targetId === fighter.id;
 
-  const myPower = (0.5 + strength * 0.3) * fighter.stamina;
-  const theirPower = (0.5 + opponent.strength * 0.3) * opponent.stamina;
+  const vigour = readVigour(opponent, opponent.staminaShare);
+  const myVigour = readVigour(fighter, readStaminaShare(fighter));
+  const myPower = (0.5 + strength * 0.3) * fighter.stamina * blend(0.5, 1, myVigour);
+  const theirPower =
+    (0.5 + opponent.strength * 0.3) *
+    opponent.stamina *
+    (opponent.isRampaging ? 1.4 : blend(0.5, 1, vigour));
   const trueOdds = myPower / Math.max(0.01, myPower + theirPower);
 
   const closeness = 1 - limitToShare(gap / threatRange) ** (isTargetingMe ? 1.6 : 1.3);
   // Somebody busy with another fighter is less of a worry.
   const attention = isTargetingMe ? 1 : 0.55;
+  const isBackTurned = !isFacing(opponent.position, opponent.facing, fighter.position);
+  const trueOpening = readTrueOpening(
+    fighter,
+    { ...opponent, isTargetingMe, isBackTurned, gap },
+    now,
+  );
   return {
     ...opponent,
+    isBackTurned,
+    vigour,
     gap,
     isInReach: isWithinReach(body, opponent),
     isBehind: !isFacing(fighter.position, fighter.facing, opponent.position),
     isTargetingMe,
     threat: limitToShare(closeness * attention * blend(1.15, 0.7, trueOdds)),
-    opening: readTrueOpening(fighter, opponent, isTargetingMe, now) * blend(0.1, 1, judgement),
+    opening: trueOpening * blend(0.05, 1, judgement),
+    readiness: 1 - trueOpening,
     odds: blend(0.5, trueOdds, judgement),
   };
 }
 
+function readVigour({ energy, spirit }: { energy: number; spirit: number }, staminaShare: number) {
+  return (limitToShare(energy / 6) + limitToShare(spirit / 4) + staminaShare) / 3;
+}
+
+// Attacks take longer to recover from than blocks and dodges, so stopping one leaves the attacker
+// open for a moment. An opening only counts if there is time to use it.
 function readTrueOpening(
   fighter: FightingFighter,
-  opponent: RememberedOpponent,
-  isTargetingMe: boolean,
+  opponent: Pick<
+    OpponentReading,
+    "seenAt" | "isBackTurned" | "isTargetingMe" | "gap" | "busyUntil" | "activity"
+  >,
   now: number,
 ): number {
   if (now - opponent.seenAt > 500) return 0;
-  const isBackTurned = !isFacing(opponent.position, opponent.facing, fighter.position);
-  if (isBackTurned || opponent.isExposed) return 1;
-  switch (opponent.activity) {
-    case "take-hit":
-    case "recover":
-    case "be-sick":
-    case "flinch":
-      return 0.9;
-    case "defend":
-      return 0;
-    default:
-      return isTargetingMe ? 0.1 : 0.45;
+  if (opponent.busyUntil > now) {
+    const { unitsPerSecond } = readPace(fighter, "fast", now);
+    const millisecondsToGetThere = (opponent.gap / unitsPerSecond) * 1000;
+    const strikesAt = now + millisecondsToGetThere + readAttackMilliseconds(fighter, "punch", now);
+    if (strikesAt <= opponent.busyUntil) return 1;
+    // A rest is often followed by another.
+    if (opponent.activity === "recover") return 0.6;
   }
+  // Somebody far away may well have turned round by the time an attack gets there.
+  if (opponent.isBackTurned) return blend(0.95, 0.2, limitToShare(opponent.gap / 250));
+  if (opponent.activity === "defend") return 0;
+  return opponent.isTargetingMe ? 0.1 : 0.35;
+}
+
+function readAttackMilliseconds(fighter: FightingFighter, kind: AttackKind, now: number): number {
+  const { windUp, strike } = attackTimes[kind];
+  return scaleActionTime(fighter, windUp + strike, now);
+}
+
+function couldPunishTurnedBack(opponent: OpponentReading, now: number): boolean {
+  const { gap, isTargetingMe, isBackTurned, busyUntil, activity } = opponent;
+  if (gap > 90 || !isTargetingMe || isBackTurned) return false;
+  // Two or three steps are enough of a head start.
+  return busyUntil - now < 250 && activity !== "look-behind";
 }
 
 // Clever fighters pick the opponent worth attacking, or worth worrying about. The rest take whoever
@@ -176,8 +250,9 @@ function chooseOpponent(
     const score =
       -opponent.gap / 100 +
       (isAlreadyOnMind ? blend(1, 0.3, judgement) : 0) +
-      judgement * (opponent.opening * 0.8 + (opponent.odds - 0.5) * 1.5) +
-      (opponent.isInReach && opponent.isTargetingMe ? 0.8 : 0);
+      judgement * (opponent.opening * 1.2 + (opponent.odds - 0.5) * 4) -
+      (opponent.isRampaging && !opponent.isTargetingMe ? judgement : 0) +
+      (opponent.gap < 60 && opponent.isTargetingMe ? 1 : 0);
     if (score <= bestScore) continue;
     bestScore = score;
     chosen = opponent;

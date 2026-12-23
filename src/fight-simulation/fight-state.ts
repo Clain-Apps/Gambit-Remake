@@ -53,7 +53,8 @@ export type Plan = {
 
 export type Pace = "slow" | "normal" | "fast" | "very-fast";
 
-export type MovementAction = "approach" | "charge" | "back-away" | "find-better-position" | "flee";
+export type MovementAction =
+  "approach" | "charge" | "back-away" | "find-better-position" | "flee" | "wander";
 
 export type Movement = {
   action: MovementAction;
@@ -112,6 +113,10 @@ export type RememberedOpponent = {
   strength: number;
   stamina: number;
   staminaShare: number;
+  energy: number;
+  spirit: number;
+  // When they will have recovered from an attack, a hit or a rest. In the past if they already have.
+  busyUntil: number;
   isRampaging: boolean;
 };
 
@@ -121,6 +126,12 @@ export type FighterTally = {
   kicksThrown: number;
   attacksLanded: number;
   attacksAvoided: number;
+  // Attacks landed on somebody who was still recovering from one this fighter had just stopped.
+  counterattacks: number;
+  hitsFromBehind: number;
+  hitsWhileResting: number;
+  // Time spent with somebody close on both sides.
+  millisecondsFlanked: number;
   damageDealt: number;
   looksBehind: number;
   rampages: number;
@@ -146,6 +157,7 @@ export type FightingFighter = FightEntrant & {
   lastCombatAt: number;
   lastTookHitAt: number;
   lastLandedAttackAt: number;
+  lastAvoidedAttackAt: number;
   lastLookedBehindAt: number;
   tally: FighterTally;
 };

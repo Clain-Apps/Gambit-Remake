@@ -27,7 +27,7 @@ describe("attacks that land at the same instant", () => {
     middle.facing = "left";
     for (const fighter of [left, middle]) {
       fighter.stamina = 0.1;
-      startAction(fighter, "punch", { heading: 0, gain: 0 }, 0);
+      startAction(fighter, "punch", 0, 0);
     }
     landStrikes(fight, [
       { attacker: left, kind: "punch", targetId: middle.id },
@@ -41,7 +41,7 @@ describe("attacks that land at the same instant", () => {
       const fight = createCloseFight();
       const { left, middle, right } = fight;
       const before = middle.stamina;
-      startAction(middle, "kick", { heading: 0, gain: 0 }, 0);
+      startAction(middle, "kick", 0, 0);
       const strikes = [left, right].map((attacker) => ({
         attacker,
         kind: "punch" as const,
@@ -58,7 +58,7 @@ describe("attacks that land at the same instant", () => {
 it("cannot be answered from behind, and tells the target who is there", () => {
   const fight = createCloseFight();
   const { left, middle } = fight;
-  startAction(middle, "guard", { heading: 0, gain: 0 }, 0);
+  startAction(middle, "guard", 0, 0);
   landStrikes(fight, [{ attacker: left, kind: "punch", targetId: middle.id }]);
   expect(fight.events[0].kind).toBe("punch-landed");
   expect(middle.memory.has(left.id)).toBe(true);
@@ -67,7 +67,7 @@ it("cannot be answered from behind, and tells the target who is there", () => {
 it("interrupts whatever the target was doing", () => {
   const fight = createCloseFight();
   const { left, middle } = fight;
-  startAction(middle, "kick", { heading: 0, gain: 0 }, 0);
+  startAction(middle, "kick", 0, 0);
   landStrikes(fight, [{ attacker: left, kind: "punch", targetId: middle.id }]);
   expect(middle.activity.name).toBe("take-hit");
 });

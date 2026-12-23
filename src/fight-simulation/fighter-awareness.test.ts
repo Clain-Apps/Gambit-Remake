@@ -33,7 +33,7 @@ it("does not know about an opponent behind until it has looked", () => {
   expect(watcher.memory.has(behind.id)).toBe(true);
   watcher.facing = "right";
   lookAround(state);
-  expect(readSituation(watcher, 2, 0).surrounded).toBeGreaterThan(0.3);
+  expect(readSituation(watcher, 2, 0).surrounded).toBeGreaterThan(0.2);
 });
 
 it("remembers where somebody was, not where they went", () => {

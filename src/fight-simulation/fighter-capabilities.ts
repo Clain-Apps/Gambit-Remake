@@ -43,9 +43,9 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   if (condition.isTakingADive && !isRampaging) aggression = 0;
   if (isRampaging) aggression *= 1.6;
   if (condition.isSick) aggression *= 0.7;
-  if (isHallucinating) intelligence = 1;
+  if (isHallucinating) intelligence *= 0.4;
 
-  let speed = Math.max(1, 3 + aggression * 0.2 - strength * 0.2 + fitness * 0.5);
+  let speed = Math.max(1, 3.45 + aggression * 0.2 - strength * 0.2 + fitness * 0.35);
   if (!isRampaging) {
     speed *= blend(0.5, 1, limitToShare(fighter.energy / lowEnergy));
     if (condition.isTakingADive) speed *= 0.5;
@@ -57,7 +57,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     intelligence,
     aggression,
     speed,
-    judgement: 1 - Math.exp(-intelligence / 5),
+    judgement: 0.05 + 0.95 * (1 - Math.exp(-((intelligence / 8) ** 1.3))),
     isRampaging,
     isHallucinating,
   };
@@ -140,7 +140,7 @@ export function readPace(
 
 export function calculateEnergyRegainedPerSecond(fighter: FightingFighter, now: number): number {
   const { fitness, aggression, isRampaging } = readCapabilities(fighter, now);
-  const regained = (0.44 + fitness * 0.12 + aggression * 0.1 + (isRampaging ? 0.5 : 0)) / 2;
+  const regained = (0.55 + fitness * 0.05 + aggression * 0.1 + (isRampaging ? 0.5 : 0)) / 2;
   return fighter.condition.isSick ? regained * 0.85 : regained;
 }
 
@@ -149,8 +149,8 @@ export type Recovery = { milliseconds: number; stamina: number; energy: number; 
 export function calculateRecovery(fighter: FightingFighter, now: number): Recovery {
   const { fitness } = readCapabilities(fighter, now);
   return {
-    milliseconds: Math.max(800, 2500 - fitness * 150),
-    stamina: 1 + fitness / 10,
+    milliseconds: Math.max(800, 2300 - fitness * 80),
+    stamina: 0.5 + fitness / 15,
     energy: 3,
     spirit: fighter.spirit < steadySpirit ? 1 : 0,
   };

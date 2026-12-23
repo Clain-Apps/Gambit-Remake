@@ -7,6 +7,10 @@ import { chooseByWeight, weighOption, type Option, type WeightedChoice } from ".
 
 // What the fighter is trying to achieve. The intention stays while single actions come and go, so a
 // fighter who runs keeps running until it is safe, and only then rests.
+//
+// Judgement is what separates clever fighters from stupid ones here. A clever one lets a ready
+// opponent attack first and strikes back while they recover, stays off the strong, and picks on the
+// weak. A stupid one goes for whoever is nearest, whatever state either of them is in.
 
 const planMilliseconds: Record<Intention, [shortest: number, longest: number]> = {
   engage: [900, 2000],
@@ -31,7 +35,7 @@ export function chooseIntention(
     weighObserving(fighter, situation),
     weighRepositioning(situation),
     weighEscaping(fighter, situation, now),
-    weighRecovering(fighter, situation),
+    weighRecovering(situation),
   ];
   const isFirstPlan = fighter.plan.startedAt < 0;
   const consideredOptions = isFirstPlan
@@ -53,7 +57,7 @@ export function chooseIntention(
 }
 
 export function readDecisiveness({ capabilities }: Situation): number {
-  return 1 + 1.5 * capabilities.judgement;
+  return 1 + 0.9 * capabilities.judgement;
 }
 
 // Makes a fighter see a plan through while it still makes sense, without forcing them to.
@@ -84,18 +88,26 @@ function addCommitment(
 }
 
 function weighEngaging(fighter: FightingFighter, situation: Situation): Option<Intention> {
-  const { opponent, capabilities, surrounded, tiredness, hurt, isTrapped } = situation;
+  const { opponent, capabilities, surrounded, tiredness, hurt, discouraged } = situation;
+  const { isTrapped, othersAreFighting } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
   return weighOption("engage", [
     ["Ready to fight", 10],
     ["Aggression", aggression * 7],
     ["Confidence", (fighter.spirit - steadySpirit) * 5],
-    ["Sees an opening", opponent.opening * 60],
+    ["Sees an opening", opponent.opening * 110],
+    ["Would rather counter than attack first", -opponent.readiness * 50 * judgement],
+    [
+      "Lets the others wear them out first",
+      othersAreFighting && !opponent.isTargetingMe ? -opponent.vigour * 90 * judgement : 0,
+    ],
     ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * aggression)],
-    ["Judges their own chances", (opponent.odds - 0.5) * 90],
-    ["Tired", -tiredness * (5 + 85 * judgement)],
-    ["Hurt", -hurt * 45 * judgement],
+    ["Judges their own chances", (opponent.odds - 0.5) * 100],
+    ["Opponent is on a rampage", opponent.isRampaging ? -60 * judgement : 0],
+    ["Tired", -tiredness * (5 + 60 * judgement)],
+    ["Hurt", -hurt * 20 * judgement],
+    ["Lost their nerve", -discouraged * 35 * judgement],
     ["Caught between opponents", -surrounded * 60],
     ["Opponent is far away", -limitToShare(opponent.gap / 400) * 15],
     ["Nowhere to run", isTrapped ? 40 : 0],
@@ -110,14 +122,15 @@ function weighDefending(situation: Situation): Option<Intention> {
   const { aggression, judgement, isRampaging } = capabilities;
   const isPossible = opponent !== null && opponent.gap < 70 && opponent.isInSight;
   if (!isPossible || isRampaging) return weighOption("defend", []);
+  const isTheirTarget = opponent.isTargetingMe;
   return weighOption("defend", [
-    ["Knows how to guard", 5 + 40 * judgement],
+    ["Knows how to guard", 5 + 25 * judgement],
     ["Aggression", (averageAggression - aggression) * 5],
+    ["Waits to counter", isTheirTarget ? opponent.readiness * 55 * judgement : 0],
     ["Attack is coming", incomingAttack ? 5 + 45 * judgement : 0],
-    ["Is their target", opponent.isTargetingMe ? 5 + 12 * judgement : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? 35 * judgement : 0],
     ["Hurt or tired", Math.max(tiredness, hurt) * 18 * judgement],
-    ["Opponent is wide open", -opponent.opening * 60],
+    ["Opponent is wide open", -opponent.opening * 90],
     ["Caught between opponents", -surrounded * 30],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
@@ -130,24 +143,28 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
   return weighOption("observe", [
     ["Takes stock", 18],
     ["Aggression", (averageAggression - aggression) * 8],
-    ["Lets the others fight it out", othersAreFighting ? 55 * judgement : 0],
-    ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 14 * judgement],
+    ["Lets the others wear each other out", othersAreFighting ? 80 * judgement : 0],
+    ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 22 * judgement],
     ["In danger", -danger * 35],
-    ["Opponent is wide open", -(opponent?.opening ?? 0) * 20],
+    ["Opponent is wide open", -(opponent?.opening ?? 0) * 50],
     ["Tired of waiting", -readImpatience(situation)],
     ["Taking a dive", fighter.condition.isTakingADive ? 60 : 0],
   ]);
 }
 
 function weighRepositioning(situation: Situation): Option<Intention> {
-  const { capabilities, surrounded, crowdedByEdge, danger, hurt, isTrapped, opponents } = situation;
+  const { capabilities, surrounded, crowdedByEdge, danger, hurt, isTrapped } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
-  if (opponents.length === 0 || isTrapped || isRampaging) return weighOption("reposition", []);
+  if (situation.opponents.length === 0 || isTrapped || isRampaging) {
+    return weighOption("reposition", []);
+  }
   return weighOption("reposition", [
     ["Caught between opponents", surrounded * 110],
+    ["Wants everybody on one side", situation.standingBetween * 320 * judgement ** 2],
     ["Back to the edge", crowdedByEdge * danger * 40 * judgement],
     ["Protects an injury", hurt * danger * 25 * judgement],
     ["Aggression", -aggression * 3],
+    ["Opponent is wide open", -(situation.opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
 }
@@ -157,34 +174,45 @@ function weighEscaping(
   situation: Situation,
   now: number,
 ): Option<Intention> {
-  const { capabilities, danger, hurt, isTrapped, opponent, opponents } = situation;
+  const { capabilities, danger, hurt, tiredness, discouraged, isTrapped, opponent } = situation;
   const { aggression, judgement, isRampaging, isHallucinating } = capabilities;
   if (opponent === null || isTrapped || isRampaging) return weighOption("escape", []);
   const urgency = limitToShare(danger * 1.4);
+  const weakness = Math.max(tiredness, hurt * 0.8, discouraged);
   return weighOption("escape", [
     ["Lost their nerve", Math.max(0, steadySpirit - fighter.spirit) * 16 * urgency],
-    ["Badly hurt", limitToShare((hurt - 0.4) / 0.6) * blend(35, 65, judgement) * urgency],
+    ["Badly hurt", limitToShare((hurt - 0.4) / 0.6) * blend(35, 50, judgement) * urgency],
+    [
+      "Too weak to face somebody strong",
+      weakness * opponent.vigour * 45 * judgement * urgency * opponent.readiness,
+    ],
     ["Just took a hit", now - fighter.lastTookHitAt < 1500 ? 14 * urgency : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],
+    ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
     ["Seeing things", isHallucinating ? 25 : 0],
     ["Aggression", (averageAggression - aggression) * 5 - 5],
-    ["Nobody else left to do the work", opponents.length === 1 ? -10 : 0],
+    ["Opponent is wide open", -opponent.opening * 30],
+    ["Nobody else left to do the work", situation.opponents.length === 1 ? -10 : 0],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
 }
 
-function weighRecovering(fighter: FightingFighter, situation: Situation): Option<Intention> {
+function weighRecovering(situation: Situation): Option<Intention> {
   const { capabilities, recoveryNeed, recoverySafety, opponent } = situation;
   if (capabilities.isRampaging) return weighOption("recover", []);
   return weighOption("recover", [
     ["Needs a rest, and has the room", recoveryNeed * recoverySafety * 170],
     ["Aggression", -capabilities.aggression * 3],
-    ["Opponent is wide open", -(opponent?.opening ?? 0) * 25],
+    ["Opponent is wide open", -(opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
 }
 
-// Stops two careful fighters from circling each other until time runs out.
-function readImpatience({ secondsSinceCombat }: Situation): number {
-  return Math.min(60, Math.max(0, secondsSinceCombat - 5) * 4);
+// Stops two careful fighters from circling each other until time runs out. While others are busy
+// wearing each other out, waiting is the clever thing to do.
+function readImpatience(situation: Situation): number {
+  const { secondsSinceCombat, secondsSinceStart, othersAreFighting, capabilities } = situation;
+  const impatience = Math.min(80, Math.max(0, secondsSinceCombat - 4) * 6);
+  const wantsToEndIt = Math.min(50, Math.max(0, secondsSinceStart - 50));
+  return wantsToEndIt + impatience * (othersAreFighting ? 1 - capabilities.judgement : 1);
 }
