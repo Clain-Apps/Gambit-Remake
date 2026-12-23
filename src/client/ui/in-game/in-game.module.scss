@@ -1,10 +1,16 @@
+@use "upright-screen" as screen;
+
 .inGame {
+  @include screen.set-game-width;
+
   // The week bar stays at the top; the manager interface docks its status strip just below it.
   --week-bar-height: 2.5rem;
 
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  width: var(--game-width);
   height: 100%;
+  margin-inline: auto;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
 }
@@ -45,6 +51,26 @@
   padding-inline: 0.75rem;
   border-color: rgb(255 255 255 / 0.3);
   font-size: 0.85rem;
+}
+
+.turnUpright {
+  display: none;
+
+  @media #{screen.$sideways-phone} {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-content: center;
+    margin: 0;
+    background: var(--gambit-night);
+    font:
+      1.6rem/1.2 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-align: center;
+    text-transform: uppercase;
+  }
 }
 
 // Pinned to the bottom, so it never pushes the office out of place.

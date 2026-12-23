@@ -2,6 +2,8 @@
 // what opened it: a phone, a case file, the staff clipboard, the newspaper, the wall sign, or plain
 // paperwork. The look sets a few colours and fonts, and every page element follows them.
 
+@use "../upright-screen" as screen;
+
 $paper-focus: #1d4ed8;
 
 @mixin office-out-of-focus {
@@ -138,7 +140,7 @@ button.personButton {
 
 .orderPicture {
   flex: none;
-  width: clamp(5.5rem, 26vw, 8rem);
+  width: clamp(5.5rem, var(--game-width) * 0.26, 8rem);
   height: auto;
   border: 2px solid var(--page-ink);
   transform: rotate(-2deg);
@@ -181,8 +183,8 @@ button.personButton {
 
   position: fixed;
   inset: var(--dialog-top) 0 0;
-  width: min(100%, 46rem);
-  max-width: 100%;
+  width: var(--game-width);
+  max-width: none;
   height: auto;
   max-height: none;
   margin: 0 auto;
@@ -199,7 +201,14 @@ button.personButton {
 
   &::backdrop {
     inset: var(--dialog-top, 0) 0 0;
+    width: var(--game-width);
+    margin-inline: auto;
     background: rgb(5 3 3 / 0.78);
+  }
+
+  // Makes way for the request to turn the phone.
+  @media #{screen.$sideways-phone} {
+    visibility: hidden;
   }
 }
 
@@ -298,7 +307,7 @@ button.personButton {
   pointer-events: none;
 }
 
-// Too low for an object and its page, such as a phone on its side: the page takes all of it.
+// Too low for an object and its page, such as above a phone's keyboard: the page takes all of it.
 @container sheet-stage (max-height: 24rem) {
   .sheet {
     inset: 0;
@@ -455,19 +464,6 @@ button.personButton {
   }
 }
 
-// Too low to read a whole object at once, such as a phone on its side: it scrolls past.
-@media (max-height: 33rem) {
-  .sheetStage:has(> .liftedObject) {
-    overflow-y: auto;
-  }
-
-  .liftedObject {
-    top: 0;
-    width: min(100cqw, 24rem);
-    translate: -50% 0;
-  }
-}
-
 // ---------------------------------------------------------------- Card (one person)
 
 // The office stays in sight behind it, out of focus.
@@ -565,7 +561,8 @@ button.personButton {
 
 .sheetStage[data-look="case-file"] {
   --page-background: #e0b981;
-  --title-font: 700 clamp(1.9rem, 8vw, 2.6rem) / 1 var(--font-print), Georgia, serif;
+  --title-font:
+    700 clamp(1.9rem, var(--game-width) * 0.08, 2.6rem) / 1 var(--font-print), Georgia, serif;
   // Clear of the thumb on the left.
   --blank-left: 0.185;
   --blank-right: 0.885;

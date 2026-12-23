@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-// The same office, blurred, fills the space beside the scene on wide screens.
+// The same office, blurred, fills whatever the upright scene leaves free.
 .ambientLight {
   position: fixed;
   inset: 0;
@@ -49,21 +49,13 @@
 }
 
 .officeScene {
-  @include frame.portrait-frame;
+  @include frame.scene-frame;
 
   position: relative;
   width: var(--scene-width);
   height: 100cqh;
   overflow: hidden;
   background: #0b0706;
-
-  @include frame.when-beside {
-    @include frame.beside-frame;
-  }
-
-  @include frame.when-on-its-side {
-    --shortest-frame: #{frame.$wall-bottom - frame.$monitor-top};
-  }
 
   // The first week starts with the desk lamp being switched on.
   &[data-first-week="true"]::after {
@@ -96,8 +88,7 @@
   }
 }
 
-// The wall and the desk are the same picture. Upright they lie exactly over each other; on a wide
-// screen the desk has its own copy, beside the wall.
+// The wall and the desk are the same picture, and lie exactly over each other.
 .wall,
 .desk {
   position: absolute;
@@ -110,33 +101,11 @@
 .desk {
   // Lets the monitor and the sign underneath be pressed.
   height: 0;
-
-  @include frame.when-beside {
-    @include frame.beside-desk;
-
-    box-shadow: 0 0 2rem #000;
-  }
 }
 
 .officeArt {
   width: 100%;
   height: 100%;
-}
-
-.deskArt {
-  display: none;
-
-  // Only the bare wood below the keyboard, big enough to cover its side of the screen.
-  @include frame.when-beside {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    display: block;
-    width: max(var(--desk-width), 100cqh * #{frame.$art-width} / 740);
-    max-width: none;
-    height: auto;
-    transform: translateX(-50%);
-  }
 }
 
 .howToWinPlaque {
@@ -148,13 +117,13 @@
 
   // The sign is out of the picture, so its words hang above the monitor.
   @include frame.when-sign-is-cut-off {
-    // Above the monitor's links, which reach up towards it.
+    // Over the browser's tab, which is only a picture, and clear of the page below it.
     z-index: 1;
-    top: calc(var(--frame-bottom) - 100cqh + 0.25rem);
+    top: calc(var(--frame-bottom) - 100cqh + #{frame.on-art(6)});
     right: 0.25rem;
     left: auto;
     width: auto;
-    height: 2.25rem;
+    height: frame.on-art(80);
     padding: 0 0.75rem;
     border: 1px solid #8a6a3c;
     background: #14100c;

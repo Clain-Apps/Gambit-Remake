@@ -1,0 +1,12 @@
+// The game is held upright. Wide enough and this low, the screen can only be a phone on its side: an
+// upright phone whose keyboard is open is narrower.
+$sideways-phone: "(orientation: landscape) and (min-width: 500px) and (max-height: 520px)";
+
+// How wide the game is: all of a phone, and as wide as a phone would be on anything bigger.
+@mixin set-game-width {
+  --game-width: 100vw;
+
+  @media (min-width: 500px) {
+    --game-width: min(100vw, max(22.5rem, 50dvh));
+  }
+}

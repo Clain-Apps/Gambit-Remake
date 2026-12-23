@@ -5,7 +5,7 @@ $ink: #1c130b;
 .deskObject {
   position: absolute;
   top: calc(#{frame.on-art(1)} * var(--top) - var(--desk-lift));
-  left: calc(50% - #{frame.on-art(426)} + #{frame.on-art(1)} * var(--left));
+  left: calc(#{frame.on-art(1)} * var(--left));
   display: block;
   width: calc(#{frame.on-art(1)} * var(--width));
   min-height: 0;

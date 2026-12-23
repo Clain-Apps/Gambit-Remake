@@ -79,6 +79,8 @@ src/
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
+│           ├── _upright-screen.scss          # The game is only laid out for an upright phone: its width on bigger screens,
+│           │                                 # and when to ask for a phone on its side to be turned
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── last-week-report              # Last week report & activity log

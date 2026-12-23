@@ -2,19 +2,19 @@
 // pixels, and --art-pixel says how big one of those is on this screen.
 //
 // A tall phone shows the wall from the sign down to the bottom of the desk. As the screen gets
-// shorter, the things on the desk first move up over the keyboard (--desk-lift), then the sign is cut
-// off, and only then does the scene get narrower than the screen.
+// shorter, the things on the desk first move up over the keyboard (--desk-lift), then the sign and the
+// binder's lower edge are cut off, and only then does the scene get narrower than the screen.
 $art-width: 852;
 $art-height: 1846;
 // Just above the sign, and just above the monitor.
 $sign-top: 245;
 $monitor-top: 440;
-// Just below the monitor.
-$wall-bottom: 915;
-// The lowest thing on the desk that has to be seen, and the furthest the desk can move up.
+// Just below the lowest thing on the desk, and the furthest the desk can move up.
 $desk-bottom: 1811;
 $highest-desk-lift: 151;
-$highest-frame-bottom: $desk-bottom - $highest-desk-lift;
+// How much of the binder's lower edge may be cut off.
+$binder-overhang: 46;
+$highest-frame-bottom: $desk-bottom - $highest-desk-lift - $binder-overhang;
 
 @function on-art($pixels) {
   @return calc(var(--art-pixel) * #{$pixels});
@@ -28,9 +28,8 @@ $highest-frame-bottom: $desk-bottom - $highest-desk-lift;
   height: on-art($height);
 }
 
-@mixin portrait-frame {
-  --shortest-frame: #{$highest-frame-bottom - $monitor-top};
-  --scene-width: min(100cqw, 100cqh * #{$art-width} / var(--shortest-frame));
+@mixin scene-frame {
+  --scene-width: min(100cqw, 100cqh * #{$art-width} / #{$highest-frame-bottom - $monitor-top});
   --art-pixel: calc(var(--scene-width) / #{$art-width});
   // Where in the picture the bottom of the screen is.
   --frame-bottom: clamp(
@@ -38,59 +37,15 @@ $highest-frame-bottom: $desk-bottom - $highest-desk-lift;
     100cqh + #{on-art($sign-top)},
     #{on-art($art-height)}
   );
-  --desk-lift: max(0px, #{on-art($desk-bottom)} - var(--frame-bottom));
-
-  // Not a phone: there is width to spare, so the sign always fits.
-  @container scene-space (min-width: 34rem) {
-    --shortest-frame: #{$highest-frame-bottom - $sign-top};
-  }
-}
-
-// Wider than it is tall: the desk moves beside the wall.
-@mixin when-beside {
-  @container scene-space (min-aspect-ratio: 1) and (min-width: 34rem) {
-    @content;
-  }
-}
-
-@mixin beside-frame {
-  --shortest-frame: #{$wall-bottom - $sign-top};
-  --art-pixel: min(58cqw / #{$art-width}, 100cqh / var(--shortest-frame));
-  --wall-width: #{on-art($art-width)};
-  --scene-width: min(100cqw, var(--wall-width) + 115cqh);
-  --frame-bottom: clamp(
-    #{on-art($wall-bottom)},
-    100cqh + #{on-art($sign-top)},
-    #{on-art($art-height)}
+  --desk-lift: clamp(
+    0px,
+    #{on-art($desk-bottom)} - var(--frame-bottom),
+    #{on-art($highest-desk-lift)}
   );
 }
 
-// The desk's own side of a wide screen, with its things in the middle of it.
-@mixin beside-desk {
-  --desk-width: calc(var(--scene-width) - var(--wall-width));
-  --art-pixel: min(var(--desk-width) / #{$art-width}, 100cqh / 750);
-  --desk-lift: calc(#{on-art(1450)} - 50cqh);
-
-  top: 0;
-  left: var(--wall-width);
-  width: var(--desk-width);
-  height: 100cqh;
-  overflow: hidden;
-}
-
-// A phone on its side has no room for the sign either.
-@mixin when-on-its-side {
-  @container scene-space (min-aspect-ratio: 1) and (min-width: 34rem) and (max-height: 24rem) {
-    @content;
-  }
-}
-
 @mixin when-sign-is-cut-off {
-  @container scene-space (min-aspect-ratio: 852 / 1414) and (max-width: 33.99rem) {
-    @content;
-  }
-
-  @include when-on-its-side {
+  @container scene-space (min-aspect-ratio: 852 / 1414) {
     @content;
   }
 }

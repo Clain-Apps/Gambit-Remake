@@ -103,7 +103,6 @@ export function ManagerInterface({
               </div>
             </div>
             <div className={styles.desk}>
-              <GamePicture image={officePicture} className={styles.deskArt} />
               <Desk />
             </div>
             <p role="status" className={styles.passingNotice}>

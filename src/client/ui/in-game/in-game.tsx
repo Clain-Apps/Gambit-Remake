@@ -42,6 +42,7 @@ export function InGame({
           </button>
         )}
       </header>
+      <p className={styles.turnUpright}>Turn your phone upright to play</p>
       {!isConnected && (
         <p role="alert" className={styles.connectionAlert}>
           Disconnected, reconnecting. Your place is kept.
