@@ -46,8 +46,9 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
             <th>Landed</th>
             <th>Damage per hit</th>
             <th>Counters</th>
-            <th>Hit from behind</th>
-            <th>Hit resting</th>
+            <th>Hits from behind</th>
+            <th>Taken from behind</th>
+            <th>Taken resting</th>
             <th>Flanked</th>
             <th>Looks behind</th>
             <th>Rampages</th>
@@ -67,6 +68,7 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
               <td>{asPercentage(fighter.shareOfAttacksLanded)}</td>
               <td>{fighter.damagePerLandedAttack.toFixed(1)}</td>
               <td>{fighter.counterattacksPerFight.toFixed(1)}</td>
+              <td>{fighter.attacksFromBehindPerFight.toFixed(1)}</td>
               <td>{fighter.hitsFromBehindPerFight.toFixed(1)}</td>
               <td>{fighter.hitsWhileRestingPerFight.toFixed(1)}</td>
               <td>{asPercentage(fighter.shareOfTimeFlanked)}</td>

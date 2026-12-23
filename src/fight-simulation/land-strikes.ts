@@ -211,7 +211,10 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
   if (target.activity.name === "recover") target.tally.hitsWhileResting += 1;
   for (const { attacker, damage } of hits) {
     const isFromBehind = !isFacing(target.position, target.facing, attacker.position);
-    if (isFromBehind) target.tally.hitsFromBehind += 1;
+    if (isFromBehind) {
+      target.tally.hitsFromBehind += 1;
+      attacker.tally.attacksFromBehind += 1;
+    }
     attacker.tally.damageDealt += Math.min(damage, Math.max(0, target.stamina));
     target.stamina -= damage;
   }

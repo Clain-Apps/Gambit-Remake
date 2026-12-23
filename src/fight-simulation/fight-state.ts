@@ -128,6 +128,7 @@ export type FighterTally = {
   attacksAvoided: number;
   // Attacks landed on somebody who was still recovering from one this fighter had just stopped.
   counterattacks: number;
+  attacksFromBehind: number;
   hitsFromBehind: number;
   hitsWhileResting: number;
   // Time spent with somebody close on both sides.

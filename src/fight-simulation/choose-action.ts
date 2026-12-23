@@ -1,7 +1,7 @@
 import type { FightingFighter, Intention } from "./fight-state";
 import { maximumEnergy } from "./fighter-capabilities";
 import { readDecisiveness } from "./choose-intention";
-import type { Situation } from "./read-situation";
+import { isEasyTarget, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
 import { chooseByWeight, weighOption, type Option, type WeightedChoice } from "./weighted-choice";
 
@@ -19,6 +19,7 @@ export type ActionName =
   | "flee"
   | "rest"
   | "look-behind"
+  | "turn-round"
   | "wander"
   | "watch";
 
@@ -85,7 +86,11 @@ function listActionsFor(
         weighGuardingOnTheWay(situation),
       ];
     case "recover":
-      return [weighResting(fighter, situation), weighFindingRoomToRest(situation)];
+      return [
+        weighResting(fighter, situation),
+        weighFindingRoomToRest(situation),
+        weighTurningRound(situation),
+      ];
   }
 }
 
@@ -127,6 +132,7 @@ function weighCharging({ capabilities, opponent, tiredness }: Situation): Option
     ["Aggression", aggression * 6 - 10],
     ["Opponent is wide open", opponent.opening * 40],
     ["Opponent is hurt", (1 - opponent.staminaShare) * 25],
+    ["Gets there before they turn round", isEasyTarget(opponent) ? 200 * judgement : 0],
     ["Too tired to run", -tiredness * (10 + 60 * judgement)],
     ["On a rampage", isRampaging ? 200 : 0],
   ]);
@@ -173,7 +179,19 @@ function weighBackingAway(situation: Situation): Option<ActionName> {
 
 function weighResting({ energy }: FightingFighter, situation: Situation): Option<ActionName> {
   if (energy >= maximumEnergy && situation.hurt === 0) return weighOption("rest", []);
-  return weighOption("rest", [["Catches their breath", 60]]);
+  const { judgement } = situation.capabilities;
+  return weighOption("rest", [
+    ["Catches their breath", 60],
+    ["Has their back to danger", situation.isBackToDanger ? -130 * judgement : 0],
+    ["Unsure who is behind", -situation.riskFromBehind * 60 * judgement],
+  ]);
+}
+
+// Kneeling down is dangerous enough without being unable to see who is coming.
+function weighTurningRound({ isBackToDanger, capabilities }: Situation): Option<ActionName> {
+  return weighOption("turn-round", [
+    ["Wants to see them coming", isBackToDanger ? 200 * capabilities.judgement : 0],
+  ]);
 }
 
 function weighFindingRoomToRest(situation: Situation): Option<ActionName> {

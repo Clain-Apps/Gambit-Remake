@@ -5,6 +5,7 @@ import {
   maximumEnergy,
   maximumSpirit,
   readAttackCost,
+  readCapabilities,
   calculateMaximumStamina,
   readMaximumSpirit,
   scaleActionTime,
@@ -19,7 +20,7 @@ import type {
   MovementAction,
   Pace,
 } from "./fight-state";
-import { limit } from "./number-ranges";
+import { blend, limit } from "./number-ranges";
 
 // Carrying out what was decided: how long each action takes, what it costs, and what it gives.
 
@@ -66,14 +67,21 @@ export function startAction(
     case "guard":
       startStages(fighter, "defend", now, [{ pose: "defending", milliseconds: 700 }], true);
       return;
-    case "watch":
-      startStages(fighter, "watch", now, [{ pose: "standing", milliseconds: 500 }], true);
+    case "watch": {
+      // Somebody clever is quicker to see a chance come up.
+      const milliseconds = blend(550, 150, readCapabilities(fighter, now).judgement);
+      startStages(fighter, "watch", now, [{ pose: "standing", milliseconds }], true);
       return;
+    }
     case "rest": {
       const { milliseconds } = calculateRecovery(fighter, now);
       startStages(fighter, "recover", now, [{ pose: "recovering", milliseconds }]);
       return;
     }
+    case "turn-round":
+      fighter.facing = turnRound(fighter.facing);
+      startStages(fighter, "watch", now, [{ pose: "standing", milliseconds: turningMilliseconds }]);
+      return;
     case "look-behind":
       fighter.tally.looksBehind += 1;
       fighter.facing = turnRound(fighter.facing);

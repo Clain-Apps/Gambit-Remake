@@ -1,6 +1,6 @@
 import type { FightingFighter, Intention, Plan } from "./fight-state";
 import { steadySpirit } from "./fighter-capabilities";
-import type { Situation } from "./read-situation";
+import { isEasyTarget, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
 import { blend, limitToShare } from "./number-ranges";
 import { chooseByWeight, weighOption, type Option, type WeightedChoice } from "./weighted-choice";
@@ -100,8 +100,11 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Would rather counter than attack first", -opponent.readiness * 50 * judgement],
     [
       "Lets the others wear them out first",
-      othersAreFighting && !opponent.isTargetingMe ? -opponent.vigour * 90 * judgement : 0,
+      othersAreFighting && !opponent.isTargetingMe && !canStrikeFromBehind(situation)
+        ? -opponent.vigour * 90 * judgement
+        : 0,
     ],
+    ["Can strike from behind", canStrikeFromBehind(situation) ? 80 * judgement : 0],
     ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * aggression)],
     ["Judges their own chances", (opponent.odds - 0.5) * 100],
     ["Opponent is on a rampage", opponent.isRampaging ? -60 * judgement : 0],
@@ -115,6 +118,11 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Tired of waiting", readImpatience(situation)],
     ["Taking a dive", fighter.condition.isTakingADive && !isRampaging ? -25 : 0],
   ]);
+}
+
+// An easy hit, as long as going for it does not mean walking in between two opponents.
+function canStrikeFromBehind({ opponent, surrounded }: Situation): boolean {
+  return opponent !== null && isEasyTarget(opponent) && surrounded < 0.2;
 }
 
 function weighDefending(situation: Situation): Option<Intention> {
@@ -143,7 +151,10 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
   return weighOption("observe", [
     ["Takes stock", 18],
     ["Aggression", (averageAggression - aggression) * 8],
-    ["Lets the others wear each other out", othersAreFighting ? 80 * judgement : 0],
+    [
+      "Lets the others wear each other out",
+      othersAreFighting && !canStrikeFromBehind(situation) ? 80 * judgement : 0,
+    ],
     ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 22 * judgement],
     ["In danger", -danger * 35],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 50],

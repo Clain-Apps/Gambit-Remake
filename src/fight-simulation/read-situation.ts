@@ -32,6 +32,8 @@ export type OpponentReading = RememberedOpponent & {
   isBehind: boolean;
   isTargetingMe: boolean;
   isBackTurned: boolean;
+  // An easy target: looks the other way, with somebody else on their mind.
+  isUnaware: boolean;
   // How dangerous they are where they stand.
   threat: number;
   // How open they are to an attack right now.
@@ -56,6 +58,8 @@ export type Situation = {
   surrounded: number;
   // Has somebody on both sides, however far away. Worse the nearer they are.
   standingBetween: number;
+  // Would rest with their back to the opponent most likely to come for them.
+  isBackToDanger: boolean;
   // Nobody close by could punish a turned back.
   isSafeToTurn: boolean;
   // Somebody else is about to keep this fighter's opponent busy.
@@ -117,6 +121,7 @@ export function readSituation(
       fighter.position,
       opponents.map(({ position }) => position),
     ),
+    isBackToDanger: isMostDangerousBehind(opponents),
     isSafeToTurn: !opponents.some((other) => couldPunishTurnedBack(other, now)),
     canLeaveThemToIt: opponents.some(
       (other) =>
@@ -183,6 +188,7 @@ function readOpponent(
   return {
     ...opponent,
     isBackTurned,
+    isUnaware: isBackTurned && !isTargetingMe && now - opponent.seenAt < 500,
     vigour,
     gap,
     isInReach: isWithinReach(body, opponent),
@@ -219,7 +225,9 @@ function readTrueOpening(
     if (opponent.activity === "recover") return 0.6;
   }
   // Somebody far away may well have turned round by the time an attack gets there.
-  if (opponent.isBackTurned) return blend(0.95, 0.2, limitToShare(opponent.gap / 250));
+  if (opponent.isBackTurned) {
+    return blend(1, 0.2, limitToShare(opponent.gap / 250));
+  }
   if (opponent.activity === "defend") return 0;
   return opponent.isTargetingMe ? 0.1 : 0.35;
 }
@@ -227,6 +235,14 @@ function readTrueOpening(
 function readAttackMilliseconds(fighter: FightingFighter, kind: AttackKind, now: number): number {
   const { windUp, strike } = attackTimes[kind];
   return scaleActionTime(fighter, windUp + strike, now);
+}
+
+function isMostDangerousBehind(opponents: OpponentReading[]): boolean {
+  let mostDangerous: OpponentReading | null = null;
+  for (const opponent of opponents) {
+    if (mostDangerous === null || opponent.threat > mostDangerous.threat) mostDangerous = opponent;
+  }
+  return mostDangerous?.isBehind ?? false;
 }
 
 function couldPunishTurnedBack(opponent: OpponentReading, now: number): boolean {
@@ -252,12 +268,18 @@ function chooseOpponent(
       (isAlreadyOnMind ? blend(1, 0.3, judgement) : 0) +
       judgement * (opponent.opening * 1.2 + (opponent.odds - 0.5) * 4) -
       (opponent.isRampaging && !opponent.isTargetingMe ? judgement : 0) +
+      (isEasyTarget(opponent) ? judgement * 0.8 : 0) +
       (opponent.gap < 60 && opponent.isTargetingMe ? 1 : 0);
     if (score <= bestScore) continue;
     bestScore = score;
     chosen = opponent;
   }
   return chosen;
+}
+
+// Close enough to walk up to before they turn round.
+export function isEasyTarget({ isUnaware, gap }: OpponentReading): boolean {
+  return isUnaware && gap < 150;
 }
 
 function readSurrounded({ position }: FightingFighter, opponents: OpponentReading[]): number {

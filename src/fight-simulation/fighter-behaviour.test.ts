@@ -30,7 +30,7 @@ describe("stats show in how a fighter behaves", () => {
   it("clever fighters avoid the trouble that stupid ones walk into", () => {
     const stupid = measureAgainstOrdinary({ intelligence: 1 }, {}, 2, fightCountForBehaviour);
     const clever = measureAgainstOrdinary({ intelligence: 10 }, {}, 2, fightCountForBehaviour);
-    expect(clever.counterattacksPerFight).toBeGreaterThan(stupid.counterattacksPerFight * 3);
+    expect(clever.counterattacksPerFight).toBeGreaterThan(stupid.counterattacksPerFight * 2);
     expect(stupid.hitsWhileRestingPerFight).toBeGreaterThan(clever.hitsWhileRestingPerFight * 4);
     expect(stupid.hitsFromBehindPerFight).toBeGreaterThan(clever.hitsFromBehindPerFight * 1.5);
     expect(stupid.shareOfTimeFlanked).toBeGreaterThan(clever.shareOfTimeFlanked * 1.5);

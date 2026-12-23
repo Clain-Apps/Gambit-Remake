@@ -14,7 +14,13 @@ export type LoggedDecision = {
   situation: {
     opponentName: string | null;
     // Names, with where the fighter believes they are and how long ago they saw them.
-    knownOpponents: { name: string; isBehind: boolean; gap: number; seenSecondsAgo: number }[];
+    knownOpponents: {
+      name: string;
+      isBehind: boolean;
+      isUnaware: boolean;
+      gap: number;
+      seenSecondsAgo: number;
+    }[];
     unaccountedFor: number;
     danger: number;
     surrounded: number;

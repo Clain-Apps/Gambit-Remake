@@ -7,6 +7,7 @@ import {
   movePoint,
 } from "./choose-direction";
 import { chooseIntention } from "./choose-intention";
+import { decideWhatToDo } from "./decide-what-to-do";
 import { placeFighters } from "./enter-arena";
 import type { FightingFighter, FightState, Intention } from "./fight-state";
 import { lookAround } from "./fighter-awareness";
@@ -203,7 +204,48 @@ describe("getting away", () => {
   });
 });
 
+describe("resting", () => {
+  // The opponent is far away, behind the thinker, who has just looked.
+  function restWithBackTurned({ thinker, opponent, state }: Moment): void {
+    opponent.position = { x: 700, y: 170 };
+    thinker.position = { x: 100, y: 170 };
+    thinker.energy = 1;
+    lookAround(state);
+    thinker.facing = "left";
+  }
+
+  it("clever fighters turn to face the opponent first, and stupid ones just kneel down", () => {
+    const clever = createMoment(cleverIntelligence, restWithBackTurned);
+    const stupid = createMoment(stupidIntelligence, restWithBackTurned);
+    expect(readChanceOfDoing(clever, "recover", "rest")).toBeLessThan(0.05);
+    expect(readChanceOfDoing(clever, "recover", "turn-round")).toBeGreaterThan(0.8);
+    expect(readChanceOfDoing(stupid, "recover", "rest")).toBeGreaterThan(0.6);
+  });
+
+  it("clever fighters get up when they see somebody coming, and stupid ones stay down", () => {
+    const isStillResting = [cleverIntelligence, stupidIntelligence].map((intelligence) => {
+      const { thinker, state } = createMoment(intelligence, ({ thinker }) =>
+        startAction(thinker, "rest", 0, now),
+      );
+      decideWhatToDo(state, false);
+      return thinker.activity.name === "recover";
+    });
+    expect(isStillResting).toEqual([false, true]);
+  });
+});
+
 describe("several opponents", () => {
+  it("clever fighters go for a turned back close by, instead of standing and watching", () => {
+    const { clever } = compareWants(
+      (moment) => {
+        letTheOthersFight(moment);
+        moment.opponent.position = { x: 470, y: 170 };
+      },
+      { x: 510, y: 170 },
+    );
+    expect(clever.engage).toBeGreaterThan(0.8);
+  });
+
   function letTheOthersFight({ opponent, third }: Moment): void {
     opponent.position = { x: 540, y: 170 };
     opponent.facing = "right";
@@ -213,7 +255,14 @@ describe("several opponents", () => {
   }
 
   it("clever fighters stand back while the others wear each other out", () => {
-    const { clever, stupid } = compareWants(letTheOthersFight, { x: 580, y: 170 });
+    // Nobody has their back turned to the thinker: the opponent looks this way, past them.
+    const { clever, stupid } = compareWants(
+      (moment) => {
+        letTheOthersFight(moment);
+        moment.opponent.facing = "left";
+      },
+      { x: 580, y: 170 },
+    );
     expect(clever.observe).toBeGreaterThan(0.5);
     expect(stupid.engage).toBeGreaterThan(clever.engage * 2);
   });

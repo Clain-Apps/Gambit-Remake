@@ -3,7 +3,10 @@ import { chooseHeadingToBetterPosition, readHeadingToTheMiddle } from "./choose-
 import { chooseIntention } from "./choose-intention";
 import type { LoggedDecision } from "./decision-log";
 import { listStandingFighters, type FightingFighter, type FightState } from "./fight-state";
-import { startAction } from "./perform-action";
+import { listRememberedOpponents } from "./fighter-awareness";
+import { readCapabilities } from "./fighter-capabilities";
+import { measureGap, readBody } from "./fighter-reach";
+import { createIdleActivity, startAction } from "./perform-action";
 import { readSituation, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
 
@@ -12,6 +15,7 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
   const { now, chance } = state;
   const standingFighters = listStandingFighters(state);
   if (standingFighters.length < 2) return [];
+  for (const fighter of standingFighters) getUpIfThreatened(fighter, now);
   const decidingFighters = standingFighters
     .filter(({ activity }) => activity.name === "deciding")
     .map((fighter) => ({
@@ -42,6 +46,23 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
       },
     ];
   });
+}
+
+// A clever fighter who sees somebody coming breaks off their rest, and gains nothing from it. Good
+// judgement notices from further away, and poor judgement not at all.
+function getUpIfThreatened(fighter: FightingFighter, now: number): void {
+  if (fighter.activity.name !== "recover") return;
+  const noticingDistance = 130 * readCapabilities(fighter, now).judgement - 30;
+  const isThreatened = listRememberedOpponents(fighter).some(
+    (opponent) =>
+      opponent.isInSight &&
+      opponent.targetId === fighter.id &&
+      opponent.busyUntil <= now &&
+      measureGap(readBody(fighter), opponent) < noticingDistance,
+  );
+  if (!isThreatened) return;
+  fighter.activity = createIdleActivity();
+  fighter.plan.reconsiderAt = now;
 }
 
 function chooseHeading(
@@ -94,9 +115,10 @@ function describeSituation(situation: Situation, state: FightState): LoggedDecis
   const { opponent, opponents, danger, surrounded, isTrapped } = situation;
   return {
     opponentName: opponent && readName(opponent.id),
-    knownOpponents: opponents.map(({ id, isBehind, gap, seenAt }) => ({
+    knownOpponents: opponents.map(({ id, isBehind, isUnaware, gap, seenAt }) => ({
       name: readName(id),
       isBehind,
+      isUnaware,
       gap,
       seenSecondsAgo: (state.now - seenAt) / 1000,
     })),

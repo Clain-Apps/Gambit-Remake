@@ -65,6 +65,7 @@ function createFightingFighter(
       attacksLanded: 0,
       attacksAvoided: 0,
       counterattacks: 0,
+      attacksFromBehind: 0,
       hitsFromBehind: 0,
       hitsWhileResting: 0,
       millisecondsFlanked: 0,

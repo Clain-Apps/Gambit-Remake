@@ -40,17 +40,18 @@ Both picks are weighted chances, as in the original. Each weight is a list of na
 
 Players bet on fighters they have watched, so a clever fighter and a stupid one must look different. `fighter-intelligence.test.ts` has a test for nearly every row.
 
-| Moment                                 | Clever                                                                         | Stupid                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
-| Facing somebody who is ready           | Guards, waits for the attack, then counters                                    | Attacks anyway, even into a guard             |
-| An opponent is recovering              | Strikes, and only kicks if there is time for one                               | Barely notices                                |
-| Worn out, hurt or discouraged          | Guards or makes room, and rests only where it is safe                          | Fights on, or kneels down in front of someone |
-| Opponent is strong, fresh or rampaging | Keeps away, and goes for whoever is worn out                                   | Takes whoever is nearest                      |
-| Others are fighting                    | Stands back until they are worn out or turn their back                         | Joins in                                      |
-| Somebody else goes for their opponent  | Slips away and leaves them to it                                               | Stays                                         |
-| Opponents on both sides                | Moves until everybody is on one side                                           | Stays, or wanders into the middle             |
-| Getting away                           | Backs off facing the opponent, and turns to run only when nobody can punish it | Turns their back and runs                     |
-| Somebody may be behind                 | Looks often                                                                    | Rarely looks                                  |
+| Moment                                 | Clever                                                                                  | Stupid                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Facing somebody who is ready           | Guards, waits for the attack, then counters                                             | Attacks anyway, even into a guard             |
+| An opponent is recovering              | Strikes, and only kicks if there is time for one                                        | Barely notices                                |
+| Worn out, hurt or discouraged          | Guards or makes room, and rests only where it is safe                                   | Fights on, or kneels down in front of someone |
+| Resting                                | Turns to face the danger first, and gets up when somebody comes                         | Kneels facing any way, and stays down         |
+| Opponent is strong, fresh or rampaging | Keeps away, and goes for whoever is worn out                                            | Takes whoever is nearest                      |
+| Others are fighting                    | Stands back until they are worn out, or runs in when somebody close by turns their back | Joins in                                      |
+| Somebody else goes for their opponent  | Slips away and leaves them to it                                                        | Stays                                         |
+| Opponents on both sides                | Moves until everybody is on one side                                                    | Stays, or wanders into the middle             |
+| Getting away                           | Backs off facing the opponent, and turns to run only when nobody can punish it          | Turns their back and runs                     |
+| Somebody may be behind                 | Looks often                                                                             | Rarely looks                                  |
 
 Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
 
@@ -98,22 +99,22 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 
 | Fighter           | Wins one on one | Wins against three |
 | ----------------- | --------------- | ------------------ |
-| Ordinary          | 48%             | 25%                |
-| Strength 5        | 62%             | 43%                |
-| Fitness 5         | 77%             | 46%                |
-| Aggression 1      | 32%             | 28%                |
-| Aggression 5 or 6 | 56%             | 24%                |
-| Intelligence 10   | 72%             | 53%                |
-| Intelligence 7    | 62%             | -                  |
-| Intelligence 3    | 29%             | -                  |
-| Intelligence 1    | 14%             | 3%                 |
-| 5 / 5 / 3 / 8     | 99%             | 84%                |
-| Doped             | 69%             | -                  |
+| Ordinary          | 49%             | 25%                |
+| Strength 5        | 60%             | 44%                |
+| Fitness 5         | 77%             | 48%                |
+| Aggression 1      | 37%             | 30%                |
+| Aggression 5 or 6 | 53%             | 23%                |
+| Intelligence 10   | 70%             | 49%                |
+| Intelligence 7    | 60%             | -                  |
+| Intelligence 3    | 27%             | -                  |
+| Intelligence 1    | 11%             | 4%                 |
+| 5 / 5 / 3 / 8     | 96%             | 82%                |
+| Doped             | 65%             | -                  |
 | Hallucinating     | 29%             | -                  |
-| Sick              | 17%             | -                  |
-| Injured           | 10%             | -                  |
-| Taking a dive     | 1%              | -                  |
+| Sick              | 16%             | -                  |
+| Injured           | 9%              | -                  |
+| Taking a dive     | 3%              | -                  |
 
-Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 27 seconds, and half of the four-way fights within 55. Draws are about 1 or 2%.
+Aggression 5 was measured one on one, and aggression 6 against three. Half of the one-on-one fights end within 30 seconds, and half of the four-way fights within 57. Draws are about 1 or 2%.
 
-Advantages multiply: a fighter two or three points ahead in several stats almost never loses, partly because clever opponents keep away from them. Cleverness also beats plain aggression: with one stat at 8 and the rest at 3, strong, fit and smart win about a third each of a four-way fight, and aggressive about 5%.
+Advantages multiply: a fighter two or three points ahead in several stats almost never loses, partly because clever opponents keep away from them. Cleverness also beats plain aggression: with one stat at 8 and the rest at 3, strong wins about 45% of a four-way fight, smart 28%, fit 23% and aggressive 5%.
