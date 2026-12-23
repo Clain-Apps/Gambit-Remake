@@ -1,6 +1,6 @@
 import type { FightingFighter, Intention } from "./fight-state";
 import { maximumEnergy } from "./fighter-capabilities";
-import { readDecisiveness } from "./choose-intention";
+import { canGangUp, readDecisiveness } from "./choose-intention";
 import { isEasyTarget, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
 import { chooseByWeight, weighOption, type Option, type WeightedChoice } from "./weighted-choice";
@@ -125,7 +125,8 @@ function weighApproaching({ capabilities, opponent }: Situation): Option<ActionN
   ]);
 }
 
-function weighCharging({ capabilities, opponent, tiredness }: Situation): Option<ActionName> {
+function weighCharging(situation: Situation): Option<ActionName> {
+  const { capabilities, opponent, tiredness } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("charge", []);
   return weighOption("charge", [
@@ -133,6 +134,7 @@ function weighCharging({ capabilities, opponent, tiredness }: Situation): Option
     ["Opponent is wide open", opponent.opening * 40],
     ["Opponent is hurt", (1 - opponent.staminaShare) * 25],
     ["Gets there before they turn round", isEasyTarget(opponent) ? 200 * judgement : 0],
+    ["Joins in while they are busy", canGangUp(situation) ? 100 * judgement : 0],
     ["Too tired to run", -tiredness * (10 + 60 * judgement)],
     ["On a rampage", isRampaging ? 200 : 0],
   ]);

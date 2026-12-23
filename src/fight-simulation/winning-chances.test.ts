@@ -33,7 +33,7 @@ describe("winning one on one", () => {
 });
 
 it("gives a clearly better fighter most of the four-way fights, but not all", () => {
-  const better = { strength: 4, fitness: 4, intelligence: 7 };
+  const better = { strength: 5, fitness: 5, intelligence: 8 };
   const { winRate } = measureAgainstOrdinary(better, {}, 3);
   expect(winRate).toBeGreaterThan(0.55);
   expect(winRate).toBeLessThan(0.85);

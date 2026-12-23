@@ -87,7 +87,7 @@ export function chooseHeadingToBetterPosition(
   return bestHeading;
 }
 
-const comfortableDistance = 200;
+const comfortableDistance = 150;
 const vantagePoints: Point[] = [60, 170, 280, 392, 504, 614, 724].flatMap((x) =>
   [60, 120, 178, 236, 300].map((y) => keepInsideArena({ x, y })),
 );

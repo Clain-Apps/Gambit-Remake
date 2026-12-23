@@ -13,6 +13,7 @@ export type LoggedDecision = {
   actionChoice: WeightedChoice<ActionName>;
   situation: {
     opponentName: string | null;
+    mainThreatName: string | null;
     // Names, with where the fighter believes they are and how long ago they saw them.
     knownOpponents: {
       name: string;

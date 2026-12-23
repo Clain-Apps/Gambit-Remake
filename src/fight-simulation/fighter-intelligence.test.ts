@@ -267,6 +267,59 @@ describe("several opponents", () => {
     expect(stupid.engage).toBeGreaterThan(clever.engage * 2);
   });
 
+  it("clever fighters do not wait just because the others are some way off", () => {
+    const { clever } = compareWants(
+      (moment) => {
+        letTheOthersFight(moment);
+        moment.opponent.position = { x: 600, y: 170 };
+      },
+      { x: 640, y: 170 },
+    );
+    expect(clever.engage).toBeGreaterThan(0.6);
+  });
+
+  describe("one of them is much stronger", () => {
+    function meetSomebodyStrong({ opponent }: Moment): void {
+      opponent.stats = { ...opponent.stats, strength: 8, fitness: 8 };
+      opponent.stamina *= 2;
+    }
+
+    it("clever fighters join in while somebody else keeps them busy, even from the front", () => {
+      const { clever } = compareWants(
+        (moment) => {
+          letTheOthersFight(moment);
+          meetSomebodyStrong(moment);
+          moment.opponent.facing = "left";
+          moment.third.position = { x: 500, y: 170 };
+        },
+        { x: 500, y: 170 },
+      );
+      expect(clever.engage).toBeGreaterThan(0.7);
+    });
+
+    it("clever fighters leave the helper alone, and go for the strong one", () => {
+      const { thinker, opponent } = createMoment(
+        cleverIntelligence,
+        (moment) => {
+          letTheOthersFight(moment);
+          meetSomebodyStrong(moment);
+          // The helper is nearer, with their back turned.
+          moment.third.position = { x: 480, y: 170 };
+          moment.third.facing = "right";
+          moment.opponent.position = { x: 530, y: 170 };
+        },
+        { x: 480, y: 170 },
+      );
+      expect(readSituation(thinker, 2, now).opponent?.id).toBe(opponent.id);
+    });
+
+    it("clever fighters will not face them alone", () => {
+      const { clever, stupid } = compareWants(meetSomebodyStrong, { x: 640, y: 170 });
+      expect(clever.engage).toBeLessThan(0.05);
+      expect(stupid.engage).toBeGreaterThan(0.3);
+    });
+  });
+
   it("clever fighters move out from between two opponents", () => {
     const { clever, stupid } = compareWants(
       ({ thinker, opponent, third }) => {

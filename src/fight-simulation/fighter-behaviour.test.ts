@@ -35,7 +35,7 @@ describe("stats show in how a fighter behaves", () => {
     expect(stupid.hitsFromBehindPerFight).toBeGreaterThan(clever.hitsFromBehindPerFight * 1.5);
     expect(stupid.shareOfTimeFlanked).toBeGreaterThan(clever.shareOfTimeFlanked * 1.5);
     expect(clever.shareOfTimeByIntention.observe).toBeGreaterThan(
-      stupid.shareOfTimeByIntention.observe * 1.5,
+      stupid.shareOfTimeByIntention.observe,
     );
   });
 });

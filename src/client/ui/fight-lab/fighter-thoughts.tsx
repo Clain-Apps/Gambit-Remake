@@ -53,6 +53,7 @@ export function FighterThoughts({
           {asPercentage(situation.recoveryNeed)}, safe to rest{" "}
           {asPercentage(situation.recoverySafety)}
           {situation.isTrapped && ", trapped"}
+          {situation.mainThreatName && `, main threat ${situation.mainThreatName}`}
         </dd>
       </dl>
       {plan?.intentionChoice && (

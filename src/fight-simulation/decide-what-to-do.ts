@@ -115,6 +115,7 @@ function describeSituation(situation: Situation, state: FightState): LoggedDecis
   const { opponent, opponents, danger, surrounded, isTrapped } = situation;
   return {
     opponentName: opponent && readName(opponent.id),
+    mainThreatName: situation.mainThreat && readName(situation.mainThreat.id),
     knownOpponents: opponents.map(({ id, isBehind, isUnaware, gap, seenAt }) => ({
       name: readName(id),
       isBehind,

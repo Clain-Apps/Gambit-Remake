@@ -92,6 +92,7 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
   const { isTrapped, othersAreFighting } = situation;
   const { aggression, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
+  const isEasyHit = canStrikeFromBehind(situation) || canGangUp(situation);
   return weighOption("engage", [
     ["Ready to fight", 10],
     ["Aggression", aggression * 7],
@@ -100,15 +101,24 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Would rather counter than attack first", -opponent.readiness * 50 * judgement],
     [
       "Lets the others wear them out first",
-      othersAreFighting && !opponent.isTargetingMe && !canStrikeFromBehind(situation)
+      othersAreFighting &&
+      !opponent.isTargetingMe &&
+      !canStrikeFromBehind(situation) &&
+      !canGangUp(situation)
         ? -opponent.vigour * 90 * judgement
         : 0,
     ],
     ["Can strike from behind", canStrikeFromBehind(situation) ? 80 * judgement : 0],
     ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * aggression)],
-    ["Judges their own chances", (opponent.odds - 0.5) * 100],
-    ["Opponent is on a rampage", opponent.isRampaging ? -60 * judgement : 0],
-    ["Tired", -tiredness * (5 + 60 * judgement)],
+    ["Judges their own chances", canGangUp(situation) ? 0 : (opponent.odds - 0.5) * 100],
+    ["Helps bring down the main threat", canGangUp(situation) ? 90 * judgement : 0],
+    [
+      "Will not face the main threat alone",
+      isFacingMainThreatAlone(situation) ? -70 * judgement * (1 - opponent.opening) : 0,
+    ],
+    ["Opponent is on a rampage", opponent.isRampaging && !isEasyHit ? -60 * judgement : 0],
+    // One free hit is worth the last of anybody's breath.
+    ["Tired", -tiredness * (5 + (isEasyHit ? 20 : 60) * judgement)],
     ["Hurt", -hurt * 20 * judgement],
     ["Lost their nerve", -discouraged * 35 * judgement],
     ["Caught between opponents", -surrounded * 60],
@@ -123,6 +133,15 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
 // An easy hit, as long as going for it does not mean walking in between two opponents.
 function canStrikeFromBehind({ opponent, surrounded }: Situation): boolean {
   return opponent !== null && isEasyTarget(opponent) && surrounded < 0.2;
+}
+
+// Two against one is the best chance anybody gets against somebody much stronger.
+export function canGangUp({ opponent, mainThreat }: Situation): boolean {
+  return mainThreat !== null && opponent?.id === mainThreat.id && mainThreat.isOccupied;
+}
+
+function isFacingMainThreatAlone({ opponent, mainThreat }: Situation): boolean {
+  return mainThreat !== null && opponent?.id === mainThreat.id && !mainThreat.isOccupied;
 }
 
 function weighDefending(situation: Situation): Option<Intention> {
@@ -153,7 +172,9 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
     ["Aggression", (averageAggression - aggression) * 8],
     [
       "Lets the others wear each other out",
-      othersAreFighting && !canStrikeFromBehind(situation) ? 80 * judgement : 0,
+      othersAreFighting && !canStrikeFromBehind(situation) && !canGangUp(situation)
+        ? 80 * judgement
+        : 0,
     ],
     ["No hurry with this many left", Math.min(2, opponentsLeft - 1) * 22 * judgement],
     ["In danger", -danger * 35],
@@ -196,6 +217,10 @@ function weighEscaping(
     [
       "Too weak to face somebody strong",
       weakness * opponent.vigour * 45 * judgement * urgency * opponent.readiness,
+    ],
+    [
+      "Will not face the main threat alone",
+      isFacingMainThreatAlone(situation) ? 50 * judgement * urgency : 0,
     ],
     ["Just took a hit", now - fighter.lastTookHitAt < 1500 ? 14 * urgency : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],

@@ -34,6 +34,10 @@ export type OpponentReading = RememberedOpponent & {
   isBackTurned: boolean;
   // An easy target: looks the other way, with somebody else on their mind.
   isUnaware: boolean;
+  // Trading blows with somebody else.
+  isOccupied: boolean;
+  // Strength and stamina together, whatever shape they are in otherwise.
+  power: number;
   // How dangerous they are where they stand.
   threat: number;
   // How open they are to an attack right now.
@@ -53,6 +57,8 @@ export type Situation = {
   opponentsLeft: number;
   // The opponent on the fighter's mind.
   opponent: OpponentReading | null;
+  // Somebody far too strong to face alone, while there are others who could help to bring them down.
+  mainThreat: OpponentReading | null;
   danger: number;
   // Threatened from both sides at once.
   surrounded: number;
@@ -89,10 +95,12 @@ export function readSituation(
 ): Situation {
   const capabilities = readCapabilities(fighter, now);
   const { judgement } = capabilities;
-  const opponents = listRememberedOpponents(fighter)
-    .map((opponent) => readOpponent(fighter, opponent, capabilities, now))
+  const rememberedOpponents = listRememberedOpponents(fighter);
+  const opponents = rememberedOpponents
+    .map((opponent) => readOpponent(fighter, opponent, rememberedOpponents, capabilities, now))
     .toSorted((one, other) => one.gap - other.gap);
-  const opponent = chooseOpponent(fighter, opponents, judgement);
+  const mainThreat = findMainThreat(calculatePower(fighter.stamina, capabilities), opponents);
+  const opponent = chooseOpponent(fighter, opponents, mainThreat, judgement);
 
   const danger = 1 - opponents.reduce((safety, { threat }) => safety * (1 - threat), 1);
   const riskFromBehind = readRiskFromBehind(fighter, opponents, opponentsLeft, now);
@@ -115,6 +123,7 @@ export function readSituation(
     opponents,
     opponentsLeft,
     opponent,
+    mainThreat,
     danger,
     surrounded: readSurrounded(fighter, opponents) * blend(0.15, 1, judgement),
     standingBetween: measureStandingBetween(
@@ -160,20 +169,20 @@ export function readSituation(
 function readOpponent(
   fighter: FightingFighter,
   opponent: RememberedOpponent,
-  { judgement, strength }: Capabilities,
+  everybody: RememberedOpponent[],
+  capabilities: Capabilities,
   now: number,
 ): OpponentReading {
+  const { judgement } = capabilities;
   const body = readBody(fighter);
   const gap = measureGap(body, opponent);
   const isTargetingMe = opponent.targetId === fighter.id;
 
   const vigour = readVigour(opponent, opponent.staminaShare);
   const myVigour = readVigour(fighter, readStaminaShare(fighter));
-  const myPower = (0.5 + strength * 0.3) * fighter.stamina * blend(0.5, 1, myVigour);
-  const theirPower =
-    (0.5 + opponent.strength * 0.3) *
-    opponent.stamina *
-    (opponent.isRampaging ? 1.4 : blend(0.5, 1, vigour));
+  const myPower = calculatePower(fighter.stamina, capabilities) * blend(0.5, 1, myVigour);
+  const power = calculatePower(opponent.stamina, opponent);
+  const theirPower = power * (opponent.isRampaging ? 1.4 : blend(0.5, 1, vigour));
   const trueOdds = myPower / Math.max(0.01, myPower + theirPower);
 
   const closeness = 1 - limitToShare(gap / threatRange) ** (isTargetingMe ? 1.6 : 1.3);
@@ -189,6 +198,8 @@ function readOpponent(
     ...opponent,
     isBackTurned,
     isUnaware: isBackTurned && !isTargetingMe && now - opponent.seenAt < 500,
+    isOccupied: !isTargetingMe && isTradingBlows(opponent, everybody),
+    power,
     vigour,
     gap,
     isInReach: isWithinReach(body, opponent),
@@ -199,6 +210,26 @@ function readOpponent(
     readiness: 1 - trueOpening,
     odds: blend(0.5, trueOdds, judgement),
   };
+}
+
+function calculatePower(stamina: number, { strength }: { strength: number }): number {
+  return (0.5 + strength * 0.3) * stamina;
+}
+
+function isTradingBlows(opponent: RememberedOpponent, everybody: RememberedOpponent[]): boolean {
+  return everybody.some(
+    (other) =>
+      other.id !== opponent.id &&
+      (other.id === opponent.targetId || other.targetId === opponent.id) &&
+      measureDistance(other.position, opponent.position) < 130,
+  );
+}
+
+function findMainThreat(myPower: number, opponents: OpponentReading[]): OpponentReading | null {
+  if (opponents.length < 2) return null;
+  const [strongest, second] = opponents.toSorted((one, other) => other.power - one.power);
+  const standsOut = strongest.power > myPower * 1.4 && strongest.power > second.power * 1.2;
+  return standsOut ? strongest : null;
 }
 
 function readVigour({ energy, spirit }: { energy: number; spirit: number }, staminaShare: number) {
@@ -257,6 +288,7 @@ function couldPunishTurnedBack(opponent: OpponentReading, now: number): boolean 
 function chooseOpponent(
   fighter: FightingFighter,
   opponents: OpponentReading[],
+  mainThreat: OpponentReading | null,
   judgement: number,
 ): OpponentReading | null {
   let chosen: OpponentReading | null = null;
@@ -267,8 +299,9 @@ function chooseOpponent(
       -opponent.gap / 100 +
       (isAlreadyOnMind ? blend(1, 0.3, judgement) : 0) +
       judgement * (opponent.opening * 1.2 + (opponent.odds - 0.5) * 4) -
-      (opponent.isRampaging && !opponent.isTargetingMe ? judgement : 0) +
+      (opponent.isRampaging && !opponent.isTargetingMe && !isEasyTarget(opponent) ? judgement : 0) +
       (isEasyTarget(opponent) ? judgement * 0.8 : 0) +
+      judgement * readUseAgainstMainThreat(opponent, mainThreat) +
       (opponent.gap < 60 && opponent.isTargetingMe ? 1 : 0);
     if (score <= bestScore) continue;
     bestScore = score;
@@ -277,9 +310,20 @@ function chooseOpponent(
   return chosen;
 }
 
-// Close enough to walk up to before they turn round.
-export function isEasyTarget({ isUnaware, gap }: OpponentReading): boolean {
-  return isUnaware && gap < 150;
+// Likely to be reached before they turn round. Somebody trading blows has no time to look.
+export function isEasyTarget({ isUnaware, isOccupied, gap }: OpponentReading): boolean {
+  return isUnaware && gap < (isOccupied ? 280 : 130);
+}
+
+// While somebody keeps the main threat busy, that is the time to help bring them down, and not to
+// attack the helper.
+function readUseAgainstMainThreat(
+  opponent: OpponentReading,
+  mainThreat: OpponentReading | null,
+): number {
+  if (mainThreat === null || !mainThreat.isOccupied) return 0;
+  if (opponent.id === mainThreat.id) return 2.5;
+  return opponent.isTargetingMe ? 0 : -1.5;
 }
 
 function readSurrounded({ position }: FightingFighter, opponents: OpponentReading[]): number {
