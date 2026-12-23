@@ -87,7 +87,7 @@ function addCommitment(
 
 function weighEngaging(fighter: FightingFighter, situation: Situation): Option<Intention> {
   const { opponent, capabilities, surrounded, tiredness, hurt, discouraged } = situation;
-  const { isTrapped, othersAreFighting, justStoppedAttackBy, outmatched } = situation;
+  const { isTrapped, othersAreFighting, justStoppedAttackBy, outmatched, recoveryNeed } = situation;
   const { eagerness, judgement, isRampaging } = capabilities;
   if (opponent === null) return weighOption("engage", []);
   const isEasyHit = canStrikeFromBehind(situation) || canGangUp(situation);
@@ -112,7 +112,14 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
         ? -opponent.vigour * 90 * judgement
         : 0,
     ],
-    ["Can strike from behind", canStrikeFromBehind(situation) ? 80 * judgement : 0],
+    [
+      "Can strike from behind",
+      canStrikeFromBehind(situation) ? 170 * judgement * (1 - recoveryNeed) : 0,
+    ],
+    [
+      "In no shape for a cheap shot",
+      canStrikeFromBehind(situation) ? -150 * judgement * recoveryNeed : 0,
+    ],
     ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * eagerness)],
     ["Judges their own chances", canGangUp(situation) ? 0 : (opponent.odds - 0.5) * 100],
     ["Helps bring down the main threat", canGangUp(situation) ? 90 * judgement : 0],
@@ -124,6 +131,7 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     // One free hit is worth the last of anybody's breath.
     ["Tired", -tiredness * (5 + (isEasyHit ? 20 : 60) * judgement)],
     ["Hurt", -hurt * 20 * judgement],
+    ["Has the chance to rest first", -readChanceToRest(situation) * 200],
     ["Lost their nerve", -discouraged * 35 * judgement],
     ["Caught between opponents", -surrounded * 60],
     ["Opponent is far away", -limitToShare(opponent.gap / 400) * 15],
@@ -199,9 +207,17 @@ function weighRepositioning(situation: Situation): Option<Intention> {
   if (situation.opponents.length === 0 || isTrapped || isRampaging) {
     return weighOption("reposition", []);
   }
+  // Being in between others only matters if one of them is coming.
+  // It can also wait for a cheap shot, for somebody in good shape.
+  const reasonToMove =
+    (1 - limitToShare(readChanceToRest(situation) * 2)) *
+    (canStrikeFromBehind(situation) ? situation.recoveryNeed : 1);
   return weighOption("reposition", [
-    ["Caught between opponents", surrounded * 110],
-    ["Wants everybody on one side", situation.standingBetween * 320 * judgement ** 2],
+    ["Caught between opponents", surrounded * 110 * reasonToMove],
+    [
+      "Wants everybody on one side",
+      situation.standingBetween * 320 * judgement ** 2 * reasonToMove,
+    ],
     ["Back to the edge", crowdedByEdge * danger * 40 * judgement],
     ["Protects an injury", hurt * danger * 25 * judgement],
     ["Aggression", -eagerness * 3],
@@ -246,6 +262,7 @@ function weighEscaping(
     ["Just took a hit", now - fighter.lastTookHitAt < 1500 ? 14 * urgency : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],
     ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
+    ["Can rest right here", -readChanceToRest(situation) * 60],
     ["Seeing things", isHallucinating ? 25 : 0],
     ["Aggression", (averageAggression - eagerness) * 5 - 5],
     ["Opponent is wide open", -opponent.opening * 30 * (1 - outmatched)],
@@ -259,10 +276,22 @@ function weighRecovering(situation: Situation): Option<Intention> {
   if (capabilities.isRampaging) return weighOption("recover", []);
   return weighOption("recover", [
     ["Needs a rest, and has the room", recoveryNeed * recoverySafety * 170],
+    ["Nobody is coming for them", readChanceToRest(situation) * 180],
     ["Aggression", -capabilities.eagerness * 3],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 40],
     ["Tired of waiting", -readImpatience(situation)],
   ]);
+}
+
+// A fighter whom nobody is after can rest where they are, even with others close by. It takes good
+// judgement to notice. The square root makes even the last of a recovery worth staying for, so that
+// they do not walk back into the fight one hit from being knocked out.
+function readChanceToRest(situation: Situation): number {
+  const { isLeftAlone, recoveryNeed, recoverySafety, secondsSinceStart, capabilities } = situation;
+  if (!isLeftAlone) return 0;
+  // Late in a fight somebody has to finish it, or clever fighters would take turns to rest.
+  const timeLeft = 1 - limitToShare((secondsSinceStart - 60) / 40);
+  return Math.sqrt(recoveryNeed) * recoverySafety * capabilities.judgement * timeLeft;
 }
 
 // Stops two careful fighters from circling each other until time runs out. While others are busy

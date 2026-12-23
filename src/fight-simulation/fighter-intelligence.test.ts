@@ -86,6 +86,14 @@ function compareWants(
   };
 }
 
+function letTheOthersFight({ opponent, third }: Moment): void {
+  opponent.position = { x: 540, y: 170 };
+  opponent.facing = "right";
+  opponent.plan.opponentId = third.id;
+  third.facing = "left";
+  third.plan.opponentId = opponent.id;
+}
+
 function leaveOpen(fighter: FightingFighter): void {
   startStages(fighter, "attack", now, [
     { pose: "off-balance", milliseconds: 900, isExposed: true },
@@ -275,6 +283,80 @@ describe("resting", () => {
     expect(readChanceOfDoing(stupid, "recover", "rest")).toBeGreaterThan(0.6);
   });
 
+  describe("worn out in between two others, after checking both sides", () => {
+    function readMoment(intelligence: number, isSomebodyComing: boolean): Moment {
+      return createMoment(
+        intelligence,
+        ({ thinker, opponent, third, state }) => {
+          thinker.energy = 1;
+          opponent.position = { x: 480, y: 170 };
+          third.plan.opponentId = opponent.id;
+          opponent.plan.opponentId = isSomebodyComing ? thinker.id : third.id;
+          thinker.facing = "left";
+          lookAround(state);
+          thinker.facing = "right";
+          thinker.lastLookedBehindAt = now;
+        },
+        { x: 280, y: 170 },
+      );
+    }
+
+    it("clever fighters rest right there while nobody is after them", () => {
+      const moment = readMoment(cleverIntelligence, false);
+      expect(readChancesOfWanting(moment).recover).toBeGreaterThan(0.6);
+      expect(readChanceOfDoing(moment, "recover", "rest")).toBeGreaterThan(0.6);
+    });
+
+    it("but not once one of them is", () => {
+      const { recover } = readChancesOfWanting(readMoment(cleverIntelligence, true));
+      expect(recover).toBeLessThan(0.2);
+    });
+  });
+
+  describe("somebody close by has their back turned", () => {
+    function readWants(shape: Partial<Record<"stamina" | "energy" | "spirit", number>>) {
+      const moment = createMoment(
+        cleverIntelligence,
+        (moment) => {
+          letTheOthersFight(moment);
+          moment.opponent.position = { x: 470, y: 170 };
+          const { thinker } = moment;
+          thinker.stamina *= shape.stamina ?? 1;
+          thinker.energy *= shape.energy ?? 1;
+          thinker.spirit *= shape.spirit ?? 1;
+        },
+        { x: 510, y: 170 },
+      );
+      return readChancesOfWanting(moment);
+    }
+
+    it("clever fighters in good shape take the cheap shot", () => {
+      expect(readWants({}).engage).toBeGreaterThan(0.85);
+    });
+
+    it("but in bad shape they would rather recover", () => {
+      const { recover, engage } = readWants({ stamina: 0.3, energy: 0.2, spirit: 0.3 });
+      expect(recover).toBeGreaterThan(engage);
+    });
+
+    it.each(["stamina", "energy", "spirit"] as const)("low %s makes them hold back", (part) => {
+      expect(readWants({ [part]: 0.2 }).engage).toBeLessThan(readWants({}).engage);
+      expect(readWants({ [part]: 0.2 }).recover).toBeGreaterThan(readWants({}).recover);
+    });
+  });
+
+  it("clever fighters keep resting until nearly recovered while nobody is after them", () => {
+    const { clever } = compareWants(
+      (moment) => {
+        letTheOthersFight(moment);
+        moment.thinker.stamina *= 0.75;
+        moment.thinker.plan.intention = "recover";
+      },
+      { x: 660, y: 170 },
+    );
+    expect(clever.recover).toBeGreaterThan(clever.engage);
+  });
+
   it("clever fighters get up when they see somebody coming, and stupid ones stay down", () => {
     const isStillResting = [cleverIntelligence, stupidIntelligence].map((intelligence) => {
       const { thinker, state } = createMoment(intelligence, ({ thinker }) =>
@@ -298,14 +380,6 @@ describe("several opponents", () => {
     );
     expect(clever.engage).toBeGreaterThan(0.8);
   });
-
-  function letTheOthersFight({ opponent, third }: Moment): void {
-    opponent.position = { x: 540, y: 170 };
-    opponent.facing = "right";
-    opponent.plan.opponentId = third.id;
-    third.facing = "left";
-    third.plan.opponentId = opponent.id;
-  }
 
   it("clever fighters stand back while the others wear each other out", () => {
     // Nobody has their back turned to the thinker: the opponent looks this way, past them.

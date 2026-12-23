@@ -45,6 +45,8 @@ Players bet on fighters they have watched, so a clever fighter and a stupid one 
 | Facing somebody who is ready           | Guards, waits for the attack, then counters                                                                         | Attacks anyway, even into a guard             |
 | An opponent is recovering              | Strikes, and only kicks if there is time for one                                                                    | Barely notices                                |
 | Worn out, hurt or discouraged          | Guards or makes room, and rests only where it is safe                                                               | Fights on, or kneels down in front of someone |
+| Worn out, and nobody is after them     | Rests right there, even with others close by, as long as those are busy with each other                             | Rests or fights on, whoever is coming         |
+| A turned back close by                 | In good shape, takes the cheap shot. Low on stamina, energy or spirit, would rather recover                         | Barely notices                                |
 | Resting                                | Turns to face the danger first, and gets up when somebody comes                                                     | Kneels facing any way, and stays down         |
 | Opponent is strong, fresh or rampaging | Keeps away, and goes for whoever is worn out                                                                        | Takes whoever is nearest                      |
 | Others are fighting                    | Runs in when one of them turns their back, and otherwise stands back until they are worn out                        | Joins in                                      |

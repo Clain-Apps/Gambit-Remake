@@ -104,7 +104,7 @@ function hasPictureChanged({ plan }: FightingFighter, situation: Situation): boo
     case "escape":
       return isTrapped || danger < 0.15;
     case "recover":
-      return recoverySafety < 0.25 || recoveryNeed < 0.15;
+      return recoverySafety < 0.25 || recoveryNeed < 0.05;
   }
 }
 

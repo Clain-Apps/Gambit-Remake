@@ -204,10 +204,10 @@ function weighTurningRound({ isBackToDanger, capabilities }: Situation): Option<
 }
 
 function weighFindingRoomToRest(situation: Situation): Option<ActionName> {
-  const { danger, isTrapped, capabilities, opponents } = situation;
+  const { dangerToRest, isTrapped, capabilities, opponents } = situation;
   if (isTrapped || opponents.length === 0) return weighOption("find-better-position", []);
   return weighOption("find-better-position", [
-    ["Too close to rest here", danger * 130 * capabilities.judgement - 20],
+    ["Too close to rest here", dangerToRest * 130 * capabilities.judgement - 20],
   ]);
 }
 

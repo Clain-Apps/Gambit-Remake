@@ -42,6 +42,9 @@ export type OpponentReading = RememberedOpponent & {
   power: number;
   // How dangerous they are where they stand.
   threat: number;
+  // How likely they are to interrupt a rest. Somebody who is after another fighter hardly matters,
+  // unless they are close enough to change their mind.
+  threatToRest: number;
   // How open they are to an attack right now.
   opening: number;
   // How ready they are to answer one. This is what a counterattack waits out.
@@ -62,6 +65,9 @@ export type Situation = {
   // Somebody far too strong to face alone, while there are others who could help to bring them down.
   mainThreat: OpponentReading | null;
   danger: number;
+  dangerToRest: number;
+  // Nobody they know of is after them.
+  isLeftAlone: boolean;
   // Threatened from both sides at once.
   surrounded: number;
   // Has somebody on both sides, however far away. Worse the nearer they are.
@@ -110,7 +116,9 @@ export function readSituation(
   const mainThreat = findMainThreat(calculatePower(fighter.stamina, capabilities), opponents);
   const opponent = chooseOpponent(fighter, opponents, mainThreat, judgement);
 
-  const danger = 1 - opponents.reduce((safety, { threat }) => safety * (1 - threat), 1);
+  const danger = combineThreats(opponents.map(({ threat }) => threat));
+  const dangerToRest = combineThreats(opponents.map(({ threatToRest }) => threatToRest));
+  const isLeftAlone = !opponents.some(({ isTargetingMe }) => isTargetingMe);
   const riskFromBehind = readRiskFromBehind(fighter, opponents, opponentsLeft, now);
   const retreatDirection = chooseRetreatDirection(
     fighter,
@@ -123,7 +131,7 @@ export function readSituation(
   );
   const hurt = 1 - readStaminaShare(fighter);
   const tiredness = 1 - limitToShare(fighter.energy / 6);
-  const safety = (1 - danger) ** 2 * (1 - riskFromBehind * 0.5);
+  const safety = (1 - dangerToRest) ** 2 * (1 - riskFromBehind * 0.5);
   const discouraged = limitToShare((steadySpirit - fighter.spirit) / steadySpirit);
 
   return {
@@ -133,12 +141,14 @@ export function readSituation(
     opponent,
     mainThreat,
     danger,
+    dangerToRest,
+    isLeftAlone,
     surrounded: readSurrounded(fighter, opponents) * blend(0.15, 1, judgement),
     standingBetween: measureStandingBetween(
       fighter.position,
       opponents.map(({ position }) => position),
     ),
-    isBackToDanger: isMostDangerousBehind(opponents),
+    isBackToDanger: !isLeftAlone && isMostDangerousBehind(opponents),
     isSafeToTurn: !opponents.some((other) => couldPunishTurnedBack(other, now)),
     canLeaveThemToIt: opponents.some(
       (other) =>
@@ -170,7 +180,7 @@ export function readSituation(
     tiredness,
     hurt,
     discouraged,
-    recoveryNeed: 1 - (1 - tiredness * 0.9) * (1 - hurt * 0.6) * (1 - discouraged * 0.3),
+    recoveryNeed: 1 - (1 - tiredness * 0.9) * (1 - hurt * 0.8) * (1 - discouraged * 0.4),
     // Poor judgement takes for granted that there is time to rest.
     recoverySafety: blend(0.42, safety, limitToShare(judgement * 1.6)),
     secondsSinceStart: now / 1000,
@@ -206,22 +216,29 @@ function readOpponent(
     { ...opponent, isTargetingMe, isBackTurned, gap },
     now,
   );
+  const isOccupied = !isTargetingMe && isTradingBlows(opponent, everybody);
+  const threat = limitToShare(closeness * attention * blend(1.15, 0.7, trueOdds));
   return {
     ...opponent,
     isBackTurned,
     isUnaware: isBackTurned && !isTargetingMe && now - opponent.seenAt < 500,
-    isOccupied: !isTargetingMe && isTradingBlows(opponent, everybody),
+    isOccupied,
     power,
     vigour,
     gap,
     isInReach: isWithinReach(body, opponent),
     isBehind: !isFacing(fighter.position, fighter.facing, opponent.position),
     isTargetingMe,
-    threat: limitToShare(closeness * attention * blend(1.15, 0.7, trueOdds)),
+    threat,
+    threatToRest: isTargetingMe ? threat : (1 - limitToShare(gap / 120)) * (isOccupied ? 0.1 : 0.2),
     opening: trueOpening * blend(0.05, 1, judgement),
     readiness: 1 - trueOpening,
     odds: blend(0.5, trueOdds, judgement),
   };
+}
+
+function combineThreats(threats: number[]): number {
+  return 1 - threats.reduce((safety, threat) => safety * (1 - threat), 1);
 }
 
 function calculatePower(
@@ -286,7 +303,8 @@ function readAttackMilliseconds(fighter: FightingFighter, kind: AttackKind, now:
 function isMostDangerousBehind(opponents: OpponentReading[]): boolean {
   let mostDangerous: OpponentReading | null = null;
   for (const opponent of opponents) {
-    if (mostDangerous === null || opponent.threat > mostDangerous.threat) mostDangerous = opponent;
+    if (mostDangerous === null || opponent.threatToRest > mostDangerous.threatToRest)
+      mostDangerous = opponent;
   }
   return mostDangerous?.isBehind ?? false;
 }
