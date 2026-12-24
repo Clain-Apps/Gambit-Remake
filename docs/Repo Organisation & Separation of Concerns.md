@@ -114,16 +114,19 @@ src/
 │           │   │                             # office.webp; office-scene.module.scss places the room
 │           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, and Ready
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
-│           │   ├── desk/                     # The six objects on the desk, one file each, placed by desk.module.scss.
-│           │   │                             # The newspaper, clipboard and phone show the same contents on the desk and in
+│           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
+│           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in
 │           │   │                             # the hand: object-face.module.scss places them on the picture.
 │           │   │                             # phone-subjects.ts sums up the week's activity for the phone
-│           │   ├── lift-from-desk.ts         # Moves those three from the desk into the hand and back
+│           │   │                             # album.tsx is both photo albums: closed on the desk, and the cover that
+│           │   │                             # swings open in the hand
+│           │   ├── lift-from-desk.ts         # Moves those from the desk into the hand and back
 │           │   ├── use-page-turns.ts         # A list on paper turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
-│           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person or an ability, or what opened it (phone, case file,
-│           │   │                             # clipboard, newspaper, sign, paperwork)
+│           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person or an ability, or what opened it (phone, album, case file,
+│           │   │                             # clipboard, newspaper, sign)
+│           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page and other-managers-page fill it in
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not

@@ -4,14 +4,15 @@ import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
 import { FighterPage } from "./fighter-page";
 import { HowToWinPage } from "./how-to-win-page";
-import { IntelPage } from "./intel-page";
 import { JobSeekersPage } from "./job-seekers-page";
+import { KnownFightersPage } from "./known-fighters-page";
 import { LoanSharkPage } from "./loan-shark-page";
 import styles from "./manager-interface.module.scss";
 import { MyActionsPage } from "./my-actions-page";
 import { useOffice } from "./office-context";
 import { readPageTitle, type OfficePage } from "./office-page";
 import { OfficeSheet } from "./office-sheet";
+import { OtherManagersPage } from "./other-managers-page";
 import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
 import { RivalPage } from "./rival-page";
@@ -124,8 +125,10 @@ function PageContent({
       return <JobSeekersPage />;
     case "staff":
       return <StaffPage />;
-    case "intel":
-      return <IntelPage initialSection={page.section} />;
+    case "known-fighters":
+      return <KnownFightersPage />;
+    case "other-managers":
+      return <OtherManagersPage />;
     case "evidence":
       return <EvidencePage />;
     case "loan-shark":

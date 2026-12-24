@@ -1,0 +1,266 @@
+// Lies exactly over the cover, so the title is the same size on it wherever the album is.
+.titleSpace {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Between the top of the cover and its strap.
+.title {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  bottom: 58%;
+  left: 13%;
+  display: grid;
+  align-content: end;
+  color: #e3bd78;
+  font:
+    700 15.5cqw/1.05 var(--font-print),
+    Georgia,
+    serif;
+  text-align: center;
+  text-shadow: 0 0.08em 0.1em #000;
+}
+
+// ---------------------------------------------------------------- In the hand
+
+$open-seconds: 0.4s;
+$open-delay: 0.22s;
+
+// On the right-hand page, hinged at the fold.
+.openingCover {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  backface-visibility: hidden;
+  transform-origin: left;
+  pointer-events: none;
+  animation: open-cover $open-seconds $open-delay ease-in-out both;
+
+  // Already open when the player comes back to it from a page on top.
+  [data-returning] & {
+    visibility: hidden;
+    animation: none;
+  }
+
+  [data-putting-down] & {
+    visibility: visible;
+    animation: close-cover 0.2s ease-in-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.coverArt {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes open-cover {
+  to {
+    transform: perspective(60rem) rotateY(-180deg);
+  }
+}
+
+@keyframes close-cover {
+  from {
+    transform: perspective(60rem) rotateY(-180deg);
+  }
+}
+
+// The left-hand page is not there until the cover has swung over it.
+@mixin reveal-spread {
+  animation: reveal-left-page $open-seconds $open-delay both;
+
+  [data-returning] & {
+    animation: none;
+  }
+
+  [data-putting-down] & {
+    animation: hide-left-page 0.2s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.spread {
+  @include reveal-spread;
+}
+
+@keyframes reveal-left-page {
+  0%,
+  50% {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes hide-left-page {
+  0% {
+    clip-path: inset(0);
+  }
+
+  50%,
+  100% {
+    clip-path: inset(0 0 0 50%);
+  }
+}
+
+// ---------------------------------------------------------------- The two open pages
+
+// Everything on the paper is measured in shares of the open album's width.
+.pages {
+  position: absolute;
+  inset: 0;
+  color: #2a1c10;
+  font:
+    700 1rem/0.95 var(--font-handwriting),
+    cursive;
+}
+
+.page {
+  position: absolute;
+  top: 9%;
+  bottom: 9%;
+  left: 5%;
+  width: 43%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &:last-of-type {
+    left: 52%;
+  }
+
+  > li {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.3cqw;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 0;
+  }
+}
+
+.photo {
+  position: relative;
+  flex: none;
+  padding: 0.6cqw 0.6cqw 1.5cqw;
+  background: #fbf6e9;
+  box-shadow: 0.4cqw 0.6cqw 1cqw rgb(40 24 8 / 0.5);
+  transform: rotate(var(--tilt));
+
+  // Tape.
+  &::after {
+    content: "";
+    position: absolute;
+    top: -0.9cqw;
+    left: 22%;
+    width: 56%;
+    height: 1.9cqw;
+    background: rgb(214 196 140 / 0.75);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &[data-crossed-out] {
+    text-decoration: line-through;
+  }
+}
+
+.manySmall {
+  .face {
+    width: 6.8cqw;
+  }
+
+  .name {
+    font-size: 4.35cqw;
+
+    &[data-long] {
+      font-size: 3.8cqw;
+    }
+  }
+}
+
+.fewLarge {
+  .entry {
+    gap: 2.4cqw;
+  }
+
+  .photo {
+    padding: 1cqw 1cqw 2.6cqw;
+
+    &::after {
+      top: -1.4cqw;
+      height: 3cqw;
+    }
+  }
+
+  .face {
+    width: 15cqw;
+  }
+
+  .name {
+    font-size: 6.4cqw;
+
+    &[data-long] {
+      font-size: 4.6cqw;
+    }
+  }
+}
+
+.empty {
+  position: absolute;
+  top: 42%;
+  left: 8%;
+  width: 37%;
+  margin: 0;
+  font-size: 6cqw;
+  text-align: center;
+}
+
+.turnPage {
+  position: absolute;
+  right: 6%;
+  bottom: 2.5%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 4.6cqw;
+}

@@ -3,7 +3,7 @@ import type { OfficePage } from "./office-page";
 const liftMilliseconds = 320;
 const putDownMilliseconds = 240;
 
-// The newspaper, the clipboard and the phone are picked up from where they lie: the one in the hand
+// The newspaper, the clipboard, the phone and the albums are picked up from where they lie: the one in the hand
 // starts exactly over the one on the desk, at the same size and tilt. Anything else has no object, and
 // does not move.
 export function liftFromDesk(dialog: HTMLDialogElement, pageName: OfficePage["name"]): void {
@@ -40,8 +40,14 @@ function findMove(dialog: HTMLDialogElement, pageName: OfficePage["name"]) {
   const held = readMiddle(heldObject);
   const resting = readMiddle(deskObject);
   const tilt = getComputedStyle(deskObject).getPropertyValue("--turn");
-  const scale = deskObject.offsetWidth / heldObject.offsetWidth;
-  const placeOnDesk = `translate(${resting.x - held.x}px, ${resting.y - held.y}px) rotate(${tilt}) scale(${scale})`;
+  // An album lies closed on the desk, so there it is only as wide as its cover.
+  const heldCover = heldObject.querySelector<HTMLElement>("[data-held-cover]");
+  const scale = deskObject.offsetWidth / (heldCover ?? heldObject).offsetWidth;
+  const coverOffset =
+    heldCover === null
+      ? 0
+      : heldCover.offsetLeft + heldCover.offsetWidth / 2 - heldObject.offsetWidth / 2;
+  const placeOnDesk = `translate(${resting.x - held.x}px, ${resting.y - held.y}px) rotate(${tilt}) scale(${scale}) translateX(${-coverOffset}px)`;
   return { heldObject, placeOnDesk };
 }
 

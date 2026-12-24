@@ -1,0 +1,108 @@
+.duel,
+.everybodyAtOnce {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font:
+      400 1.25rem/1.1 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+}
+
+.duel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22%;
+
+  // Level with the middle of the faces.
+  > li + li::before {
+    content: "VS" / "versus";
+    position: absolute;
+    top: calc(39% / 2);
+    left: 0;
+    width: 100%;
+    font:
+      italic 1.6rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  > li:first-child {
+    min-width: 0;
+  }
+}
+
+.everybodyAtOnce {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.75rem;
+
+  button {
+    font-size: 0.95rem;
+  }
+}
+
+.face {
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+}
+
+.howBetsPay {
+  margin-bottom: 0;
+
+  summary {
+    font: var(--heading-font);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+  }
+}
+
+// A whole match of them scrolls in its own place.
+.earlierFights {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    align-items: center;
+    padding-block: 0.3rem;
+
+    + li {
+      border-top: 1px solid var(--page-rule);
+    }
+  }
+}
+
+.week {
+  font-weight: 700;
+}
+
+.result {
+  white-space: nowrap;
+}

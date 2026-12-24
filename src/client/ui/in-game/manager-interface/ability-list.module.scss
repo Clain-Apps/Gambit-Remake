@@ -24,8 +24,25 @@
     column-gap: 0.75rem;
   }
 
+  &[data-large-grid] {
+    --tile-size: clamp(4rem, var(--game-width) * 0.18, 5rem);
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 0.25rem;
+
+    .tileCaption {
+      width: auto;
+      font-size: 0.85rem;
+    }
+  }
+
   > li {
     width: var(--tile-space);
+  }
+
+  &[data-large-grid] > li {
+    width: auto;
   }
 
   .abilityTile {

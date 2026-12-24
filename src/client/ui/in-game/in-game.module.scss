@@ -7,7 +7,7 @@
   --week-bar-height: 2.5rem;
 
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   width: var(--game-width);
   height: 100%;
   margin-inline: auto;

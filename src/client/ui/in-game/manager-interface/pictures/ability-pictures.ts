@@ -18,16 +18,15 @@ import sellDrugs from "./abilities/sell-drugs.webp";
 import sinisterVictory from "./abilities/sinister-victory.webp";
 import takeADive from "./abilities/take-a-dive.webp";
 import trainFighter from "./abilities/train-fighter.webp";
+import tryToWin from "./abilities/try-to-win.webp";
 import wealthVictory from "./abilities/wealth-victory.webp";
 
 function registerAbilityPicture(source: StaticImageData): GameImage {
   return registerImage({ source, neededFor: "in-game", width: 128 });
 }
 
-// The three victories also hang on the office wall, so they are needed from the start.
-function registerEmblem(source: StaticImageData): GameImage {
-  return registerImage({ source, neededFor: "game-start", width: 128 });
-}
+// Not an ability: the way to the three victories.
+export const tryToWinPicture = registerAbilityPicture(tryToWin);
 
 export const abilityPictures: Record<AbilityName, GameImage> = {
   "research-fighter": registerAbilityPicture(researchFighter),
@@ -44,8 +43,8 @@ export const abilityPictures: Record<AbilityName, GameImage> = {
   "prosecute-manager": registerAbilityPicture(prosecuteManager),
   "sell-drugs": registerAbilityPicture(sellDrugs),
   "offer-contract": registerAbilityPicture(offerContract),
-  "wealth-victory": registerEmblem(wealthVictory),
-  "sinister-victory": registerEmblem(sinisterVictory),
-  "domination-victory": registerEmblem(dominationVictory),
+  "wealth-victory": registerAbilityPicture(wealthVictory),
+  "sinister-victory": registerAbilityPicture(sinisterVictory),
+  "domination-victory": registerAbilityPicture(dominationVictory),
   "give-up": registerAbilityPicture(giveUp),
 };

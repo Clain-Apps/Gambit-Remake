@@ -4,8 +4,6 @@ import type { PersonReference } from "@/shared-types/game/activity";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 
-export type IntelSection = "fighters" | "managers";
-
 // A view that opens over the office.
 export type OfficePage =
   | { name: "schedule" }
@@ -13,7 +11,8 @@ export type OfficePage =
   | { name: "phone-history" }
   | { name: "job-seekers" }
   | { name: "staff" }
-  | { name: "intel"; section: IntelSection }
+  | { name: "known-fighters" }
+  | { name: "other-managers" }
   | { name: "evidence" }
   | { name: "loan-shark" }
   | { name: "how-to-win" }
@@ -42,12 +41,13 @@ export function findPageForPerson(
 }
 
 const pageTitles = {
-  schedule: "Schedule",
+  schedule: "Fight Schedule",
   "my-actions": "My Actions",
   "phone-history": "Phone",
   "job-seekers": "Job Seekers",
   staff: "Staff",
-  intel: "Intel",
+  "known-fighters": "Known Fighters",
+  "other-managers": "Other Managers",
   evidence: "Evidence",
   "loan-shark": "Loan Shark",
   "how-to-win": "How to Win",

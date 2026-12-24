@@ -1,8 +1,9 @@
 import { abilityDefinitions, timingDescriptions } from "@/shared-game-rules/ability-definitions";
-import { AbilityList, listAbilitiesForPerformer } from "./ability-list";
+import { AbilityList, listAbilitiesForPerformer, PageTile } from "./ability-list";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
+import { tryToWinPicture } from "./pictures/ability-pictures";
 
 export function MyActionsPage() {
   const { gameView, openPage } = useOffice();
@@ -11,42 +12,51 @@ export function MyActionsPage() {
 
   return (
     <>
-      <PageTitle>My Actions</PageTitle>
-      <p>
-        My Time: {remaining} of {capacity} free this week. Each action below takes 1. Employees use
-        their own time, not yours.
+      <header className={styles.cardHeader}>
+        <PageTitle>My Actions</PageTitle>
+      </header>
+      <p className={styles.numberStrip}>
+        <span>
+          My time{" "}
+          <strong>
+            {remaining} / {capacity} free
+          </strong>
+        </span>
+        <span>
+          Cash <strong>${office.money}</strong>
+        </span>
       </p>
-      <p>
-        Cash: ${office.money}.
-        {office.isInJail && " You are in jail this week, so you have no time of your own."}
-      </p>
+      {office.isInJail && <p>You are in jail this week, so you have no time of your own.</p>}
 
-      <h3>What you can do yourself</h3>
-      <AbilityList names={listAbilitiesForPerformer(true)} performerId={playerId} />
+      <AbilityList
+        names={listAbilitiesForPerformer(true)}
+        performerId={playerId}
+        isLargeGrid
+        lastTile={
+          <PageTile
+            image={tryToWinPicture}
+            caption="Try to Win"
+            onOpen={() => openPage({ name: "how-to-win" })}
+          />
+        }
+      />
 
-      <h3>Orders this week</h3>
-      {office.orders.length === 0 && <p>None yet.</p>}
-      <ul className={styles.plainList}>
-        {office.orders.map(({ id, abilityName, performerName, targetName, isResolved }) => {
-          const { label, timing } = abilityDefinitions[abilityName];
-          return (
-            <li key={id}>
-              {label}
-              {targetName !== null && `: ${targetName}`}, by {performerName}.{" "}
-              {isResolved ? "Done." : `Waiting. ${timingDescriptions[timing]}.`}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className={styles.buttonRow}>
-        <button type="button" onClick={() => openPage({ name: "staff" })}>
-          Staff
-        </button>
-        <button type="button" onClick={() => openPage({ name: "how-to-win" })}>
-          How to Win
-        </button>
-      </div>
+      <section className={styles.cardSection}>
+        <h3>Orders this week</h3>
+        {office.orders.length === 0 && <p className={styles.quietText}>No orders yet.</p>}
+        <ul className={styles.plainList}>
+          {office.orders.map(({ id, abilityName, performerName, targetName, isResolved }) => {
+            const { label, timing } = abilityDefinitions[abilityName];
+            return (
+              <li key={id}>
+                {label}
+                {targetName !== null && `: ${targetName}`}, by {performerName}.{" "}
+                {isResolved ? "Done." : `Waiting. ${timingDescriptions[timing]}.`}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </>
   );
 }

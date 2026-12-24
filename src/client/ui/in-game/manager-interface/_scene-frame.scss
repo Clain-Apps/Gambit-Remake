@@ -3,7 +3,7 @@
 //
 // A tall phone shows the wall from the sign down to the bottom of the desk. As the screen gets
 // shorter, the things on the desk first move up over the keyboard (--desk-lift), then the sign and the
-// binder's lower edge are cut off, and only then does the scene get narrower than the screen.
+// albums' lower edges are cut off, and only then does the scene get narrower than the screen.
 $art-width: 852;
 $art-height: 1846;
 // Just above the sign, and just above the monitor.
@@ -12,9 +12,9 @@ $monitor-top: 440;
 // Just below the lowest thing on the desk, and the furthest the desk can move up.
 $desk-bottom: 1811;
 $highest-desk-lift: 151;
-// How much of the binder's lower edge may be cut off.
-$binder-overhang: 46;
-$highest-frame-bottom: $desk-bottom - $highest-desk-lift - $binder-overhang;
+// How much of the albums' lower edges may be cut off.
+$album-overhang: 46;
+$highest-frame-bottom: $desk-bottom - $highest-desk-lift - $album-overhang;
 
 @function on-art($pixels) {
   @return calc(var(--art-pixel) * #{$pixels});

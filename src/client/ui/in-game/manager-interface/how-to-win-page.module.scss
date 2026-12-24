@@ -1,0 +1,127 @@
+$gold: #e2b766;
+$ivory: #efe0c2;
+
+@mixin engraved($size) {
+  color: $gold;
+  font:
+    700 #{$size}/ 1.05 var(--font-print),
+    Georgia,
+    serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 #6b451a;
+  text-transform: uppercase;
+}
+
+// As tall as the sign, with what is left over shared between its parts.
+.plaque {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 100%;
+  color: $ivory;
+
+  h2 {
+    @include engraved(1.9rem);
+
+    margin: 0;
+    text-align: center;
+  }
+
+  p {
+    margin: 0;
+    text-align: center;
+  }
+}
+
+.plaque .weeks {
+  padding-block: 0.3rem;
+  border-block: 1px solid rgb(226 183 102 / 0.6);
+  font:
+    italic 500 1rem/1.2 var(--font-print),
+    Georgia,
+    serif;
+}
+
+.plaque .wayToWin {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  align-items: center;
+  justify-items: stretch;
+  gap: 0.2rem 0.8rem;
+  width: 100%;
+  min-height: 0;
+  padding: 0.3rem 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid rgb(226 183 102 / 0.6);
+  color: inherit;
+  text-align: left;
+
+  &:hover {
+    background: rgb(226 183 102 / 0.08);
+  }
+}
+
+.name {
+  @include engraved(1.3rem);
+
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.emblem {
+  width: 4.2rem;
+  height: 4.2rem;
+  justify-self: center;
+  object-fit: contain;
+}
+
+.conditions {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 0.8rem;
+  border-left: 1px solid rgb(226 183 102 / 0.6);
+  font:
+    italic 500 0.98rem/1.2 var(--font-print),
+    Georgia,
+    serif;
+
+  strong {
+    font-size: 1.1rem;
+    font-style: normal;
+  }
+}
+
+.status {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.25rem;
+  color: rgb(239 224 194 / 0.75);
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  [data-status="Ready"] > &,
+  [data-status="Submitted"] > & {
+    color: var(--gambit-mint);
+  }
+}
+
+.plaque .otherEndings {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.plaque .giveUp {
+  align-self: center;
+  padding: 0 1.5rem;
+  border: 0;
+  color: $ivory;
+  font:
+    italic 500 1.05rem/1 var(--font-print),
+    Georgia,
+    serif;
+  text-decoration: underline;
+  text-decoration-color: rgb(226 183 102 / 0.6);
+  text-underline-offset: 0.3em;
+}

@@ -1,5 +1,7 @@
 import {
+  abilityDefinitions,
   gameEndingRules,
+  tournamentFighterCount,
   type GameEndingAbilityName,
 } from "@/shared-game-rules/ability-definitions";
 import {
@@ -424,31 +426,53 @@ export function readRequestedContract(target: Target): RequestedContract | null 
 
 function describeGameEnding(
   abilityName: GameEndingAbilityName,
-  { gameView: { office } }: AbilityChoices,
+  { gameView }: AbilityChoices,
 ): Mechanics {
   const { effect, risk } = gameEndingRules[abilityName];
-  const rows = {
-    "wealth-victory": [
-      {
-        label: "Your total lawyer skill",
-        value: String(calculateTotalSkill(office.employees, "Lawyer")),
-      },
-    ],
-    "sinister-victory": [
-      {
-        label: "Your strength",
-        value: String(calculateSinisterStrength(office.employees)),
-      },
-    ],
-    "domination-victory": [],
-    "give-up": [],
-  }[abilityName];
   return {
     heading: abilityName === "give-up" ? "What happens" : "How it is decided",
-    rows,
+    rows: abilityName === "give-up" ? [] : listVictoryRequirements(abilityName, gameView),
     notes: [effect],
     risks: [risk],
   };
+}
+
+// What it takes, and how far along you are. Nothing here is about a rival, whose side of it is secret.
+function listVictoryRequirements(
+  abilityName: Exclude<GameEndingAbilityName, "give-up">,
+  { office, weekNumber }: PlayerGameView,
+): Mechanics["rows"] {
+  const { moneyCost, availableFromWeek = 1 } = abilityDefinitions[abilityName];
+  const hasPaid = office.orders.some((order) => order.abilityName === abilityName);
+  const { money, employees } = office;
+  const moneyLeft = hasPaid ? money : money - moneyCost;
+
+  const ownStrength = {
+    "wealth-victory": {
+      label: "Your total lawyer skill (1 or more)",
+      value: String(calculateTotalSkill(employees, "Lawyer")),
+    },
+    "sinister-victory": {
+      label: "Your strength (with a Hitman)",
+      value: String(calculateSinisterStrength(employees)),
+    },
+    "domination-victory": {
+      label: `${tournamentFighterCount} fighters under contract`,
+      value: office.hasEnoughFightersForTournament ? "Met" : "Not yet",
+    },
+  }[abilityName];
+
+  return [
+    {
+      label: `Week ${availableFromWeek} or later`,
+      value: weekNumber >= availableFromWeek ? "Met" : `Week ${weekNumber} now`,
+    },
+    ownStrength,
+    {
+      label: "Your cash after paying",
+      value: moneyLeft >= 0 ? `$${moneyLeft}` : `$${-moneyLeft} short`,
+    },
+  ];
 }
 
 export function nameSource({ isManager, name }: Performer): string {

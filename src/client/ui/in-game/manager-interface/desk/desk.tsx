@@ -1,8 +1,8 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "../office-context";
 import { deskPictures } from "../pictures/office-pictures";
+import { Album } from "./album";
 import styles from "./desk.module.scss";
-import { IntelBinder } from "./intel-binder";
 import { Newspaper } from "./newspaper";
 import { Phone } from "./phone";
 import { StaffClipboard } from "./staff-clipboard";
@@ -18,7 +18,8 @@ export function Desk() {
       <Newspaper />
       <StaffClipboard />
       <Phone />
-      <IntelBinder />
+      <Album name="known-fighters" />
+      <Album name="other-managers" />
       {evidence.length > 0 && (
         <button
           type="button"

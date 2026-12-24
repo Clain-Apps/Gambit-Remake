@@ -13,8 +13,13 @@ import {
   findPageForPerson,
   readPageTitle,
 } from "@/client/ui/in-game/manager-interface/office-page";
+import { KnownFightersPage } from "@/client/ui/in-game/manager-interface/known-fighters-page";
+import { LoanSharkPage } from "@/client/ui/in-game/manager-interface/loan-shark-page";
+import { MyActionsPage } from "@/client/ui/in-game/manager-interface/my-actions-page";
+import { OtherManagersPage } from "@/client/ui/in-game/manager-interface/other-managers-page";
 import { ProfessionalPage } from "@/client/ui/in-game/manager-interface/professional-page";
 import { RivalPage } from "@/client/ui/in-game/manager-interface/rival-page";
+import { SchedulePage } from "@/client/ui/in-game/manager-interface/schedule-page";
 import { StaffPage } from "@/client/ui/in-game/manager-interface/staff-page";
 import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
 import type { AbilityName } from "@/shared-types/game/order";
@@ -321,7 +326,7 @@ describe("ability card", () => {
     expect(text).toContain("You have no Thug.");
   });
 
-  it("sends the only private agent to watch a rival opened from Intel", () => {
+  it("sends the only private agent to watch a rival opened from the album", () => {
     const game = createTestGame();
     hireForTest(game.alice, "Adam", "Private Agent");
     const markup = drawAbility(game, "do-surveillance", { initialTargetId: game.bob.id });
@@ -429,23 +434,119 @@ describe("ability card", () => {
 });
 
 describe("how to win", () => {
-  it("shows three routes and says which week they open", () => {
-    const text = readText(drawPage(createTestGame(), createElement(HowToWinPage)));
-    for (const route of ["Wealth Victory", "Sinister Victory", "Domination Victory"]) {
-      expect(text).toContain(route);
-    }
-    expect(text.match(/Opens in week 15\. It is week 1\./g)).toHaveLength(3);
-    expect(text).not.toContain("Attempt a");
+  function drawSign(game: TestGame): string {
+    return readText(drawPage(game, createElement(HowToWinPage)));
+  }
+
+  it("says once when the three ways open, and leads to each while it is locked", () => {
+    const markup = drawPage(createTestGame(), createElement(HowToWinPage));
+    const text = readText(markup);
+    expect(text).toContain("Week 1 of 30 · Opens week 15");
+    expect(text).toContain("Wealth $10,000 + Lawyer");
+    expect(text).toContain("Sinister $5,000 + Hitman");
+    expect(text).toContain("Domination $5,000 Manage the knockout winner. Locked");
+    // The three ways, and giving up.
+    expect(markup.match(/<button/g)).toHaveLength(4);
+    expect(markup).not.toContain("disabled");
   });
 
-  it("opens a Wealth Victory once its conditions are met, and giving up stays separate", () => {
+  it("tells ready, locked and submitted apart", () => {
     const game = createTestGame();
     game.gameState.weekNumber = 15;
     game.alice.money = 12_000;
     hireForTest(game.alice, "Lee", "Lawyer");
-    const text = readText(drawPage(game, createElement(HowToWinPage)));
-    expect(text).toContain("Attempt a Wealth Victory");
-    expect(text).not.toContain("Attempt a Sinister Victory");
-    expect(text).toContain("You can only give up once you have no money left");
+    expect(drawSign(game)).toMatch(/Open now Wealth .* Ready Sinister .* Locked/);
+    giveOrder(game.gameState, game.alice, "wealth-victory");
+    expect(drawSign(game)).toMatch(/Wealth .* Submitted Sinister/);
+  });
+});
+
+describe("albums", () => {
+  const manyNames = Array.from({ length: 33 }, (_, index) => `Fighter${100 + index}`);
+
+  function drawFighters(numberOfFighters: number): string {
+    const game = createTestGame();
+    game.gameState.fighters = [];
+    for (const name of manyNames.slice(0, numberOfFighters)) {
+      signFighterForTest(game.alice, addFighterToFight(game.gameState, name));
+    }
+    return drawPage(game, createElement(KnownFightersPage));
+  }
+
+  it("lists every fighter by name, yours among the others", () => {
+    const text = readText(drawPage(createTestGame(), createElement(KnownFightersPage)));
+    expect(text.indexOf("Robert")).toBeGreaterThan(-1);
+    expect(text.indexOf("Robert")).toBeLessThan(text.indexOf("Seth"));
+  });
+
+  it("fits a whole roster on the two pages, and turns the page only beyond that", () => {
+    const fullAlbum = drawFighters(30);
+    expect(fullAlbum.match(/<li>/g)).toHaveLength(30);
+    expect(readText(fullAlbum)).not.toContain("Turn page");
+    expect(readText(drawFighters(33))).toContain("Turn page 1/2");
+  });
+
+  it("leaves you out of the other managers", () => {
+    const text = readText(drawPage(createTestGame(), createElement(OtherManagersPage)));
+    expect(text).toContain("Bob");
+    expect(text).not.toContain("Alice");
+  });
+});
+
+describe("my actions", () => {
+  it("leads to How to Win from a tile that is never blocked", () => {
+    const game = createTestGame();
+    game.alice.money = 0;
+    const markup = drawPage(game, createElement(MyActionsPage));
+    const text = readText(markup);
+    expect(text).toMatch(/My time \d \/ \d free Cash \$0/);
+    expect(text).toContain("No orders yet.");
+    expect(markup).toMatch(/<button type="button" class="[^"]*">(?:(?!<\/button>).)*Try to Win/);
+  });
+});
+
+describe("fight schedule", () => {
+  it("shows earlier fights from the newest, with who won", () => {
+    const game = createTestGame();
+    const [robert, seth] = game.gameState.weekFighters;
+    const fighters = [robert, seth].map(({ id, name }) => ({ id, name, portrait: null }));
+    game.gameState.weekNumber = 3;
+    game.gameState.pastFights = [
+      { weekNumber: 1, fighters, winner: fighters[0] },
+      { weekNumber: 2, fighters, winner: null },
+    ];
+    const text = readText(drawPage(game, createElement(SchedulePage)));
+    expect(text).toContain("Week 3 of 30");
+    expect(text).toMatch(/Week 2: Robert vs Seth · Draw .*Week 1: Robert vs Seth · Robert won/);
+  });
+});
+
+describe("loan shark", () => {
+  function drawLoan(weeksOverdue: number, paidBackThisWeek = 0, isNew = false): string {
+    const game = createTestGame();
+    game.alice.loan = { debt: 200, paidBackThisWeek, isNew, weeksOverdue };
+    return readText(drawPage(game, createElement(LoanSharkPage)));
+  }
+
+  it("only lends while nothing is owed", () => {
+    const text = readText(drawPage(createTestGame(), createElement(LoanSharkPage)));
+    expect(text).toContain("$500 limit 10% weekly $50 minimum");
+    expect(text).toContain("Borrow $100");
+    expect(text).not.toContain("Pay back");
+  });
+
+  it("gets angrier with every missed payment, until this week is paid", () => {
+    expect(drawLoan(0)).toContain("Enjoying the breathing room?");
+    expect(drawLoan(1)).toContain("Where’s yours?");
+    expect(drawLoan(2)).toContain("Now your fighters pay.");
+    expect(drawLoan(1, 50)).toContain("That’s this week covered.");
+  });
+
+  it("asks for the payment first, and never in the first week", () => {
+    expect(drawLoan(0)).toContain("You owe $200 $50 due $300 credit left");
+    expect(drawLoan(0)).toContain("Pay back $50");
+    expect(drawLoan(0, 0, true)).toContain(
+      "Nothing to pay this week. When it ends, I add $20 interest.",
+    );
   });
 });

@@ -7,7 +7,6 @@ import coach from "./coach.webp";
 import detective from "./detective.webp";
 import enforcer from "./enforcer.webp";
 import lawyer from "./lawyer.webp";
-import loanShark from "./loan-shark.webp";
 import manager01 from "./manager-01.webp";
 import manager02 from "./manager-02.webp";
 import manager03 from "./manager-03.webp";
@@ -51,6 +50,3 @@ export const portraitPictures: Record<PortraitName, GameImage> = {
   "manager-07": registerPortrait(manager07),
   "manager-08": registerPortrait(manager08),
 };
-
-// Everybody owes the same man.
-export const loanSharkPortrait = registerPortrait(loanShark);

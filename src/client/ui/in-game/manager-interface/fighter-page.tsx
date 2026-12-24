@@ -25,7 +25,7 @@ const listedFactNames = [
   "managerName",
 ] as const satisfies readonly FighterFactName[];
 
-// The one card for a fighter, whether reached from the monitor, the Herald, Intel or the phone.
+// The one card for a fighter, whether reached from the monitor, the Herald, the album or the phone.
 export function FighterPage({ fighterId }: { fighterId: string }) {
   const { gameView } = useOffice();
   const { weekFighters, pastFights, office } = gameView;

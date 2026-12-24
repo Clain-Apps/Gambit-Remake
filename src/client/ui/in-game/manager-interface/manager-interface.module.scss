@@ -1,6 +1,6 @@
 // Everything that opens over the office, and the pieces its pages share. Each page is printed on
-// what opened it: a phone, a case file, the staff clipboard, the newspaper, the wall sign, or plain
-// paperwork. The look sets a few colours and fonts, and every page element follows them.
+// what opened it: a phone, an album, a case file, the staff clipboard, the newspaper, the wall sign, or a
+// plain card. The look sets a few colours and fonts, and every page element follows them.
 
 @use "../upright-screen" as screen;
 
@@ -70,58 +70,42 @@ button.personButton {
   font-weight: 700;
 }
 
-// A title over a wide picture.
-.pageBanner {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: end;
-  min-height: 6rem;
-  margin-bottom: 0.9rem;
-  padding: 0.6rem 0.8rem;
-  background: #0d0a0b;
-  color: var(--gambit-moonlight);
+.cardHeader {
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--page-rule);
 
-  .dialogPage & h2 {
+  .dialogPage & h2,
+  p {
     margin: 0;
-    color: inherit;
-    text-shadow: 0 2px 6px #000;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(transparent 20%, rgb(6 4 5 / 0.8));
   }
 }
 
-.pageBannerArt {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.cardSection {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--page-rule);
+
+  p:last-child,
+  ul:last-child {
+    margin-bottom: 0;
+  }
 }
 
-.emblemHeading {
+.numberStrip {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  font-size: 1.05rem;
+
+  strong {
+    margin-left: 0.3rem;
+  }
 }
 
-.emblem {
-  flex: none;
-  width: 3.75rem;
-  height: 3.75rem;
-  object-fit: contain;
-}
-
-.sharkEmblem {
-  width: 6rem;
-  height: auto;
+.quietText {
+  opacity: 0.7;
 }
 
 // ---------------------------------------------------------------- The dialog
@@ -256,7 +240,7 @@ button.personButton {
 }
 
 // The object's edges around the page belong to it too, so a near miss there does not close it.
-.sheetStage:is([data-look="paperwork"], [data-look="plaque"]) .sheetArt {
+.sheetStage[data-look="plaque"] .sheetArt {
   pointer-events: auto;
 }
 
@@ -353,7 +337,12 @@ button.personButton {
   }
 }
 
-.sheetStage:is([data-look="phone"], [data-look="clipboard"], [data-look="newspaper"]) {
+.sheetStage:is(
+  [data-look="phone"],
+  [data-look="album"],
+  [data-look="clipboard"],
+  [data-look="newspaper"]
+) {
   // The way from the desk leads outside it.
   overflow: visible;
   --focus-colour: var(--gambit-neon-blue);
@@ -368,6 +357,12 @@ button.personButton {
 .sheetStage[data-look="clipboard"] {
   --art-ratio: calc(390 / 585);
   --widest: 105cqw;
+}
+
+.sheetStage[data-look="album"] {
+  --art-ratio: calc(1 / 1.3);
+  // The picture has empty edges, so the album itself is a little narrower.
+  --widest: 97cqw;
 }
 
 .sheetStage[data-look="phone"] {
@@ -393,7 +388,7 @@ button.personButton {
   }
 }
 
-// ---------------------------------------------------------------- Card (one person, or one ability)
+// ---------------------------------------------------------------- Card (a person, an ability, or your own business)
 
 .sheetStage:is([data-look="card"], [data-look="ability"]) {
   --page-background: #0a0e11;
@@ -477,7 +472,7 @@ button.personButton {
   }
 }
 
-// ---------------------------------------------------------------- Case file (Intel and records)
+// ---------------------------------------------------------------- Case file (evidence)
 
 .sheetStage[data-look="case-file"] {
   --page-background: #e0b981;
@@ -494,126 +489,33 @@ button.personButton {
   --room-beside: 1.5rem;
 }
 
-.caseFileHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-bottom: 0.5rem;
-
-  > div {
-    flex: 1 1 9rem;
-  }
-}
-
-// A photo held on with a paperclip.
-.caseFilePhoto {
-  position: relative;
-  flex: none;
-  width: 7.5rem;
-  border: 0.4rem solid #f4efe3;
-  box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 0.35);
-  transform: rotate(-3deg);
-
-  > span,
-  > img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: -0.9rem;
-    left: 1rem;
-    z-index: 1;
-    width: 0.8rem;
-    height: 2rem;
-    border: 2px solid #8b8a85;
-    border-radius: 0.4rem;
-  }
-}
-
-// The binder's two tabs.
-.sectionTabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.sectionTab[aria-pressed="true"] {
-  .dialogPage & {
-    border-color: transparent;
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-}
-
-.finalWeekStamp {
-  flex: none;
-  align-self: center;
-  padding: 0.1rem 0.6rem;
-  border: 2px solid var(--gambit-stamp-red);
-  border-radius: 50%;
-  color: var(--gambit-stamp-red);
-  white-space: nowrap;
-  font:
-    italic 700 0.95rem var(--font-print),
-    Georgia,
-    serif;
-  transform: rotate(-8deg);
-}
-
 // ---------------------------------------------------------------- Wall sign (How to Win)
 
 .sheetStage[data-look="plaque"] {
-  --page-background: #1d2124;
-  --page-ink: var(--gambit-moonlight);
-  --page-rule: rgb(79 220 255 / 0.45);
-  --accent: var(--gambit-neon-blue);
-  --on-accent: #120f0d;
-  --link-colour: var(--gambit-neon-blue);
-  --focus-colour: var(--gambit-neon-pink-soft);
-  --title-font: 700 2.4rem/1 var(--font-print), Georgia, serif;
-  --art-ratio: 1;
-  --maximum-stretch: 3;
-  // Inside the screws.
-  --blank-left: 0.04;
-  --blank-right: 0.96;
-  --blank-top: 0.09;
-  --blank-bottom: 0.91;
-  --room-above: 6.25rem;
-  --room-below: 6.25rem;
+  --page-background: #15100d;
+  --page-ink: #efe0c2;
+  --page-rule: rgb(226 183 102 / 0.6);
+  --accent: #e2b766;
+  --on-accent: #1a120a;
+  --focus-colour: #ffe9b8;
+  --art-ratio: calc(928 / 1432);
+  --maximum-stretch: 1.25;
+  // Inside the frame.
+  --blank-left: 0.055;
+  --blank-right: 0.945;
+  --blank-top: 0.035;
+  --blank-bottom: 0.965;
+  --room-above: 2rem;
+  --room-below: 2rem;
+  --room-beside: 1.8rem;
+
+  // The sign fills its frame.
+  .dialogPage,
+  .dialogPage > div {
+    display: grid;
+  }
 
   .dialogPage {
-    color: var(--page-ink);
-    background: rgb(12 13 15 / 0.55);
-
-    h2 {
-      text-align: center;
-    }
-
-    h3 {
-      border-bottom-color: var(--page-rule);
-      color: var(--gambit-neon-blue);
-    }
+    padding: 0.4rem 0.5rem;
   }
-}
-
-// ---------------------------------------------------------------- Paperwork (loans, plans)
-
-.sheetStage[data-look="paperwork"] {
-  --page-background: #dfae72;
-  --art-ratio: 1;
-  --maximum-stretch: 3;
-  // Clear of the punched holes.
-  --blank-left: 0.1;
-  --blank-right: 0.96;
-  --blank-top: 0.025;
-  --blank-bottom: 0.975;
-  --room-above: 3.5rem;
-  --room-below: 3.5rem;
-  --room-beside: 1.6rem;
 }

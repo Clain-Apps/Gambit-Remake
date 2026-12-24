@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { GameImage } from "@/client/asset-preloading/game-image";
 import { GamePicture } from "@/client/ui/game-picture";
 import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
 import {
@@ -20,10 +21,15 @@ export function AbilityList({
   names,
   performerId,
   targetId,
+  isLargeGrid = false,
+  lastTile,
 }: {
   names: AbilityName[];
   performerId?: string;
   targetId?: string;
+  // Rows of three big tiles.
+  isLargeGrid?: boolean;
+  lastTile?: ReactNode;
 }) {
   const { gameView, openPage } = useOffice();
   const [explainedName, setExplainedName] = useState<AbilityName>();
@@ -40,7 +46,7 @@ export function AbilityList({
 
   return (
     <div className={styles.abilities}>
-      <ul className={styles.abilityTiles}>
+      <ul className={styles.abilityTiles} data-large-grid={isLargeGrid || undefined}>
         {names.map((abilityName) => {
           const { label, moneyCost } = abilityDefinitions[abilityName];
           const isBlocked = findBlock(gameView, abilityName, performerId, targetId) !== null;
@@ -69,6 +75,7 @@ export function AbilityList({
             </li>
           );
         })}
+        {lastTile !== undefined && <li>{lastTile}</li>}
       </ul>
       <div ref={explanationReference} role="status">
         {explainedName !== undefined && explainedBlock !== null && (
@@ -79,6 +86,24 @@ export function AbilityList({
         )}
       </div>
     </div>
+  );
+}
+
+// Looks like the others, but only opens a page: it is never blocked, and orders nothing.
+export function PageTile({
+  image,
+  caption,
+  onOpen,
+}: {
+  image: GameImage;
+  caption: string;
+  onOpen(): void;
+}) {
+  return (
+    <button type="button" className={styles.abilityTile} onClick={onOpen}>
+      <GamePicture image={image} className={styles.tilePicture} />
+      <span className={styles.tileCaption}>{caption}</span>
+    </button>
   );
 }
 

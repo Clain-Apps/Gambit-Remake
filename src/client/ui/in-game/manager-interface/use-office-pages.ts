@@ -73,6 +73,8 @@ export function useOfficePages(): OfficePages {
       return;
     }
     if (!dialog.open) dialog.showModal();
+    // An album that was already open does not open again.
+    dialog.toggleAttribute("data-returning", isReturning.current);
     if (currentPage && !isReturning.current) liftFromDesk(dialog, currentPage.page.name);
     const focusTarget = isReturning.current ? currentPage?.focusedElement : null;
     const heading = dialog.querySelector<HTMLElement>("[data-current-page] [data-page-title]");
