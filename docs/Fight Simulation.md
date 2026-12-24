@@ -131,6 +131,8 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 
 In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it. Everybody is drawn at the same height, so only the body tells them apart. The pictures were painted in groups at different scales, and `fighter-art/fighter-frames.ts` evens them out, so nobody grows or shrinks when they change pose. The five painted men are the first test faces, and more will follow.
 
+Ash is the sixth, and an experiment: he has no place in that table, so only the labs show him. All his pictures share one scale, so `fighter-art/fighter-ash/frame-sizes.json` has their exact sizes. He also moves differently. He stays in his guard until a blow arrives, shows it at full stretch for about a tenth of a second and is straight back in his guard, and he recoils just as fast. `step-to-contact.ts` draws him a little nearer or further for that moment, so that the blow meets the other fighter, while the simulated fight stays the same.
+
 During a fight nothing on the screen measures the fighters: no bars, numbers or faces beside the arena. How they are doing shows in their bodies. When they stand or rest with under 40% stamina they hold their ribs, and with under 30% energy they double over. `choose-fighter-frame.ts` decides it.
 
 ## The fight lab
@@ -139,7 +141,8 @@ Press **Dev** on the landing page, then **Fight lab**, or open `/fight-lab`.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
-- **Fighter art** shows all five men in any pose, mood and spirit. Nothing in it is simulated.
+- **Drawn as Ash**, under a fighter's stats, shows that fighter as Ash, whatever their body should be. The first two start that way.
+- **Fighter art** shows every painted man in any pose, mood and spirit. Nothing in it is simulated.
 - **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.
 
 To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `winning-chances.test.ts` fails if stats stop mattering, or start deciding everything, and `fighter-behaviour.test.ts` if they stop showing.

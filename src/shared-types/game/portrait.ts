@@ -2,12 +2,14 @@
 // has a picture for each name.
 //
 // A fighter's is also their body in the arena, so there are only as many as have been painted.
+// Ash is an experiment: only the labs show him, because no physique has his body yet.
 export const fighterPortraits = [
   "fighter-teal",
   "fighter-topknot",
   "fighter-curls",
   "fighter-copper",
   "fighter-violet",
+  "fighter-ash",
 ] as const;
 
 export const professionalPortraits = [

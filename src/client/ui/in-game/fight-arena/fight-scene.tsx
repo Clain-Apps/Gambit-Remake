@@ -5,7 +5,7 @@ import type { Point } from "@/fight-simulation/arena";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
-import { chooseFighterFrame } from "./choose-fighter-frame";
+import { chooseFighterFrame, strikesInstantly } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import {
   fallenFrames,
@@ -17,6 +17,7 @@ import {
 import { followFight, readFightersInVenue, type CameraView } from "./follow-fight";
 import { placeNames } from "./place-names";
 import type { FighterAtTime } from "./read-fight-at";
+import { measureStepToContact } from "./step-to-contact";
 import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
 import { NearFence } from "./venues/near-fence";
@@ -89,6 +90,15 @@ export function FightScene({
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
           portrait={portrait}
+          stepAcross={
+            strikesInstantly(portrait) && isStriking(fighterAtTime, portrait)
+              ? measureStepToContact(
+                  fighterAtTime,
+                  fighters.map((other) => other.fighterAtTime),
+                  standingHeight,
+                )
+              : 0
+          }
         />
       ))}
       <NearFence venue={venue} faces={fighters.flatMap(findFaceInVenue)} />
@@ -131,6 +141,10 @@ function toPercentage(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
+function isStriking(fighterAtTime: FighterAtTime, portrait: FighterPortrait | null): boolean {
+  return ["punch", "kick"].includes(chooseFighterFrame(fighterAtTime, portrait));
+}
+
 // Nothing for the fallen, who may lie behind the fence.
 function findFaceInVenue({
   fighterAtTime,
@@ -140,7 +154,7 @@ function findFaceInVenue({
   portrait: FighterPortrait | null;
 }): Point[] {
   const { x, y, facing } = fighterAtTime;
-  const frame = chooseFighterFrame(fighterAtTime);
+  const frame = chooseFighterFrame(fighterAtTime, portrait);
   if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
   if (portrait === null) return [{ x, y: y + standingHeight * plainFaceHeight }];
   const { across, up } = findFace(portrait, frame, facing);

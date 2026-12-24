@@ -1,5 +1,6 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import type { FighterPose } from "@/shared-types/game/fight-recording";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
 import type { FighterAtTime } from "./read-fight-at";
 
 // Picks the painted frame for a fighter at one moment. It only follows from the recording and the
@@ -186,12 +187,44 @@ export const holdingAnInjury: Motion = {
   plays: "looped",
 };
 
+// Men who strike in an instant: they stay in their guard until the blow arrives, show it at full
+// stretch for a blink, and are back in their guard at once. Whoever is hit snaps back just as fast.
+const instantStrikers: readonly FighterPortrait[] = ["fighter-ash"];
+
+const instantMotions: Partial<Record<FighterPose, Motion>> = {
+  standing: { frames: [["guard", 100]], plays: "once" },
+  "taking-hit": {
+    frames: [
+      ["hit", 145],
+      ["lean-back", 95],
+      ["guard", 100],
+    ],
+    plays: "once",
+  },
+  "knocked-out": {
+    frames: [
+      ["hit", 145],
+      ["fall-to-knees", 83],
+      ["fall-back", 87],
+      ["lying-down", 100],
+    ],
+    plays: "once",
+  },
+};
+
+const instantPunchMilliseconds = 86;
+const instantKickMilliseconds = 112;
+
 const lowEnergy = 0.3;
 const lowStamina = 0.4;
 const rampageRoarMilliseconds = 420;
 const followThroughMilliseconds = 120;
 
-export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
+export function chooseFighterFrame(
+  fighterAtTime: FighterAtTime,
+  // Null for a plain figure.
+  portrait: FighterPortrait | null = null,
+): FighterFrame {
   const { pose, previousPose, millisecondsInPose, poseMilliseconds } = fighterAtTime;
   const { mood, millisecondsInMood, stamina, energy, distanceInPose } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strides;
@@ -214,12 +247,55 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   if (pose === "recovering" && energy < lowEnergy) {
     return readMotionFrame(wornOut, millisecondsInPose);
   }
+  if (strikesInstantly(portrait)) {
+    const instantFrame = chooseInstantFrame(fighterAtTime);
+    if (instantFrame !== null) return instantFrame;
+  }
   // An attack that was stopped or missed ends the moment it arrives, so it is held a little longer.
   if (pose === "off-balance" && millisecondsInPose < followThroughMilliseconds) {
     if (previousPose === "punching") return "punch";
     if (previousPose === "kicking") return "kick";
   }
   return readMotionFrame(motions[pose], millisecondsInPose, poseMilliseconds);
+}
+
+export function strikesInstantly(portrait: FighterPortrait | null): boolean {
+  return portrait !== null && instantStrikers.includes(portrait);
+}
+
+// Null for the poses that look the same as everybody else's.
+function chooseInstantFrame(fighterAtTime: FighterAtTime): FighterFrame | null {
+  const { pose, previousPose, millisecondsInPose } = fighterAtTime;
+  const { millisecondsSinceAttack, millisecondsSinceHit } = fighterAtTime;
+  switch (pose) {
+    case "punch-wind-up":
+    case "kick-wind-up":
+      return "guard";
+    case "punching":
+    case "kicking": {
+      // The pose starts before the blow arrives, and goes on after it has landed.
+      const hasArrived = millisecondsSinceAttack <= millisecondsInPose;
+      return hasArrived ? readInstantStrike(pose, millisecondsSinceAttack) : "guard";
+    }
+    case "off-balance":
+      // A blow that was stopped or missed arrives as this pose starts.
+      return readInstantStrike(previousPose, millisecondsInPose);
+    default: {
+      const motion = instantMotions[pose];
+      // Another hit starts the reaction again, though the pose stays the same.
+      const isReaction = pose === "taking-hit";
+      const milliseconds = isReaction
+        ? Math.min(millisecondsInPose, millisecondsSinceHit)
+        : millisecondsInPose;
+      return motion === undefined ? null : readMotionFrame(motion, milliseconds);
+    }
+  }
+}
+
+function readInstantStrike(pose: FighterPose, millisecondsSinceArrival: number): FighterFrame {
+  if (pose === "punching" && millisecondsSinceArrival < instantPunchMilliseconds) return "punch";
+  if (pose === "kicking" && millisecondsSinceArrival < instantKickMilliseconds) return "kick";
+  return "guard";
 }
 
 export function readMotionFrame(

@@ -153,7 +153,7 @@ function PosingFighters({
                 frame={
                   choice.pose === "injured"
                     ? readMotionFrame(holdingAnInjury, milliseconds)
-                    : chooseFighterFrame(fighterAtTime)
+                    : chooseFighterFrame(fighterAtTime, portrait)
                 }
               />
               <FighterName
@@ -192,6 +192,10 @@ function poseFighter(
     millisecondsInPose: milliseconds,
     poseMilliseconds: poseMilliseconds[pose],
     millisecondsInMood: milliseconds,
+    // Every attack arrives, and every blow lands, as the pose starts.
+    millisecondsSinceAttack: milliseconds,
+    millisecondsSinceHit: milliseconds,
+    struckId: null,
     distanceInPose: ((unitsPerSecond[pose] ?? 0) * milliseconds) / 1000,
     facing,
     mood,

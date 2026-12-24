@@ -30,12 +30,15 @@ export function FighterShadowGradient() {
 export function FighterFigure({
   fighterAtTime,
   portrait,
-  frame = chooseFighterFrame(fighterAtTime),
+  frame = chooseFighterFrame(fighterAtTime, portrait),
+  stepAcross = 0,
 }: {
   fighterAtTime: FighterAtTime;
   // Null draws the plain figure.
   portrait: FighterPortrait | null;
   frame?: FighterFrame;
+  // Draws the body this far to the right of where they stand. Their shadow stays.
+  stepAcross?: number;
 }) {
   const { pose, facing, mood, x, y } = fighterAtTime;
   const isDown = pose === "knocked-out";
@@ -56,7 +59,10 @@ export function FighterFigure({
           fill={`url(#${shadowId})`}
         />
       )}
-      <g className={styles.figure}>
+      <g
+        className={styles.figure}
+        transform={stepAcross === 0 ? undefined : `translate(${stepAcross.toFixed(1)} 0)`}
+      >
         {portrait === null ? (
           <PlaceholderFighter fighterAtTime={fighterAtTime} />
         ) : (

@@ -7,12 +7,16 @@ const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
 export function ContenderEditor({
   contender,
   index,
+  isDrawnAsAsh,
   onChange,
+  onDrawAsAsh,
   onRemove,
 }: {
   contender: FightEntrant;
   index: number;
+  isDrawnAsAsh: boolean;
   onChange(contender: FightEntrant): void;
+  onDrawAsAsh(isDrawnAsAsh: boolean): void;
   onRemove(): void;
 }) {
   const { name, stats, condition } = contender;
@@ -61,6 +65,13 @@ export function ContenderEditor({
             {conditionLabels[conditionName]}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={isDrawnAsAsh}
+          onClick={() => onDrawAsAsh(!isDrawnAsAsh)}
+        >
+          Drawn as Ash
+        </button>
       </div>
     </fieldset>
   );

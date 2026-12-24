@@ -1,4 +1,5 @@
 import type {
+  FightEvent,
   FightRecording,
   RecordedFighter,
   RecordedMoment,
@@ -18,13 +19,26 @@ export type FighterAtTime = RecordedMoment & {
   // How far they have come since the pose started.
   distanceInPose: number;
   millisecondsInMood: number;
+  // Since their latest attack arrived, and since they were last hit. Infinite before the first time.
+  millisecondsSinceAttack: number;
+  millisecondsSinceHit: number;
+  // Whose body or guard that attack met. Null when it met nobody.
+  struckId: string | null;
 };
 
-export function readFightersAt({ fighters }: FightRecording, milliseconds: number) {
-  return fighters.map((fighter) => readFighterAt(fighter, milliseconds));
+const landedKinds: FightEvent["kind"][] = ["punch-landed", "kick-landed"];
+const contactKinds: FightEvent["kind"][] = [...landedKinds, "attack-blocked"];
+const attackKinds: FightEvent["kind"][] = [...contactKinds, "attack-dodged", "attack-missed"];
+
+export function readFightersAt({ fighters, events }: FightRecording, milliseconds: number) {
+  return fighters.map((fighter) => readFighterAt(fighter, milliseconds, events));
 }
 
-export function readFighterAt(fighter: RecordedFighter, milliseconds: number): FighterAtTime {
+export function readFighterAt(
+  fighter: RecordedFighter,
+  milliseconds: number,
+  events: FightEvent[] = [],
+): FighterAtTime {
   const { moments } = fighter;
   const index = findLastIndexUpTo(moments, milliseconds, ({ at }) => at);
   const moment = moments[index];
@@ -35,6 +49,14 @@ export function readFighterAt(fighter: RecordedFighter, milliseconds: number): F
   let nextPose = index + 1;
   while (nextPose < moments.length && moments[nextPose].pose === moment.pose) nextPose += 1;
   const poseStartsAt = moments[poseStart].at;
+  const latestAttack = events.findLast(
+    ({ at, kind, fighterId }) =>
+      at <= milliseconds && fighterId === fighter.id && attackKinds.includes(kind),
+  );
+  const latestHit = events.findLast(
+    ({ at, kind, otherFighterId }) =>
+      at <= milliseconds && otherFighterId === fighter.id && landedKinds.includes(kind),
+  );
   return {
     ...moment,
     ...readPositionAt(fighter, milliseconds),
@@ -44,6 +66,10 @@ export function readFighterAt(fighter: RecordedFighter, milliseconds: number): F
     poseMilliseconds: (moments[nextPose]?.at ?? Infinity) - poseStartsAt,
     distanceInPose: measureDistanceWalked(fighter, poseStartsAt, milliseconds),
     millisecondsInMood: Math.max(0, milliseconds - moments[moodStart].at),
+    millisecondsSinceAttack: milliseconds - (latestAttack?.at ?? -Infinity),
+    millisecondsSinceHit: milliseconds - (latestHit?.at ?? -Infinity),
+    struckId:
+      latestAttack && contactKinds.includes(latestAttack.kind) ? latestAttack.otherFighterId : null,
   };
 }
 

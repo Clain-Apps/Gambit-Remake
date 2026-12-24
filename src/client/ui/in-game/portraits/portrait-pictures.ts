@@ -31,6 +31,7 @@ export const portraitPictures: Record<PortraitName, GameImage> = {
   "fighter-curls": fighterFaces["fighter-curls"].neutral,
   "fighter-copper": fighterFaces["fighter-copper"].neutral,
   "fighter-violet": fighterFaces["fighter-violet"].neutral,
+  "fighter-ash": fighterFaces["fighter-ash"].neutral,
   bodyguard: registerPortrait(bodyguard),
   coach: registerPortrait(coach),
   detective: registerPortrait(detective),

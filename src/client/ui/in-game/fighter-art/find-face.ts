@@ -1,7 +1,7 @@
 import type { Facing } from "@/shared-types/game/fight-recording";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
-import { measureFrame, type FighterFrame } from "./fighter-frames";
-import { readFrameSize } from "./fighter-pictures";
+import type { FighterFrame } from "./fighter-frames";
+import { measureFighterFrame } from "./measure-fighter-frame";
 
 // How far across its picture the face is, from the fighter's back to their front.
 const facesAcross: Partial<Record<FighterFrame, number>> = {
@@ -45,9 +45,7 @@ export function findFace(
   frame: FighterFrame,
   facing: Facing,
 ): { across: number; up: number } {
-  const { width, height, stepForward } = measureFrame(frame, (name) =>
-    readFrameSize(portrait, name),
-  );
+  const { width, height, stepForward } = measureFighterFrame(portrait, frame);
   const forward = stepForward + ((facesAcross[frame] ?? usualFaceAcross) - 0.5) * width;
   return { across: facing === "left" ? -forward : forward, up: height - faceBelowTop };
 }

@@ -1,5 +1,6 @@
-import { measureFrame, type FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
-import { fighterBodies, readFrameSize } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
+import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import { measureFighterFrame } from "@/client/ui/in-game/fighter-art/measure-fighter-frame";
 import type { Facing } from "@/shared-types/game/fight-recording";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 
@@ -15,9 +16,7 @@ export function PaintedFighter({
   facing: Facing;
   standingHeight: number;
 }) {
-  const { height, width, stepForward } = measureFrame(frame, (name) =>
-    readFrameSize(portrait, name),
-  );
+  const { height, width, stepForward } = measureFighterFrame(portrait, frame);
   return (
     <image
       href={fighterBodies[portrait][frame].attributes.src}

@@ -3,12 +3,14 @@ import { createStartingContenders } from "@/client/ui/fight-lab/contenders";
 import { fighterFrames } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import type {
+  FightEvent,
   FighterPose,
   RecordedFighter,
   RecordedMoment,
 } from "@/shared-types/game/fight-recording";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import { readFighterAt } from "./read-fight-at";
+import { measureStepToContact } from "./step-to-contact";
 
 type PoseChange = [at: number, pose: FighterPose, details?: Partial<RecordedMoment>];
 
@@ -120,4 +122,73 @@ it("has a frame for every moment of a real fight, whichever way it is wound", ()
     expect(frames.filter((frame) => !fighterFrames.includes(frame))).toEqual([]);
     expect(readFrames(fighter, times.toReversed()).reverse()).toEqual(frames);
   }
+});
+
+function recordEvent(at: number, kind: FightEvent["kind"], isOnRobert = false): FightEvent {
+  const [fighterId, otherFighterId] = isOnRobert ? ["seth", "robert-id"] : ["robert-id", "seth"];
+  return { at, kind, fighterId, otherFighterId };
+}
+
+function readAshFrames(fighter: RecordedFighter, events: FightEvent[], times: number[]) {
+  return times.map((milliseconds) =>
+    chooseFighterFrame(readFighterAt(fighter, milliseconds, events), "fighter-ash"),
+  );
+}
+
+it("keeps Ash in his guard until his blow arrives, and straight afterwards", () => {
+  const landed = recordFighter([0, "punch-wind-up"], [130, "punching"], [560, "standing"]);
+  const punches = [recordEvent(50, "punch-landed"), recordEvent(260, "punch-landed")];
+  expect(readAshFrames(landed, punches, [100, 200, 259, 260, 345, 346, 600, 1100])).toEqual([
+    "guard",
+    "guard",
+    "guard",
+    "punch",
+    "punch",
+    "guard",
+    "guard",
+    "guard",
+  ]);
+  const missed = recordFighter([0, "kick-wind-up"], [250, "kicking"], [450, "off-balance"]);
+  expect(readAshFrames(missed, [], [449, 450, 561, 562])).toEqual([
+    "guard",
+    "kick",
+    "kick",
+    "guard",
+  ]);
+});
+
+it("makes Ash recoil again from every hit, and fall fast", () => {
+  const hits = [recordEvent(0, "punch-landed", true), recordEvent(300, "kick-landed", true)];
+  const hurt = recordFighter([0, "taking-hit"]);
+  expect(readAshFrames(hurt, hits, [0, 144, 145, 240, 300, 445, 540])).toEqual([
+    "hit",
+    "hit",
+    "lean-back",
+    "guard",
+    "hit",
+    "lean-back",
+    "guard",
+  ]);
+  expect(readAshFrames(recordFighter([0, "knocked-out"]), hits, [0, 145, 228, 315, 9000])).toEqual([
+    "hit",
+    "fall-to-knees",
+    "fall-back",
+    "lying-down",
+    "lying-down",
+  ]);
+});
+
+it("steps to where a blow meets its target, but not after a dodge", () => {
+  const attacker = recordFighter([0, "punching"]);
+  const target = { ...readFighterAt({ ...attacker, id: "seth" }, 0), x: 60 };
+  function measureStep(kind: FightEvent["kind"], distance: number, facing: "left" | "right") {
+    const standing = { ...readFighterAt(attacker, 100, [recordEvent(100, kind)]), facing };
+    const x = target.x + (facing === "right" ? -distance : distance);
+    return measureStepToContact({ ...standing, x }, [target], 100);
+  }
+  expect(measureStep("punch-landed", 56.5, "right")).toBeCloseTo(10);
+  expect(measureStep("attack-blocked", 56.5, "left")).toBeCloseTo(-10);
+  expect(measureStep("punch-landed", 40, "right")).toBeCloseTo(-6.5);
+  expect(measureStep("punch-landed", 500, "right")).toBeCloseTo(30);
+  expect(measureStep("attack-dodged", 56.5, "right")).toBe(0);
 });

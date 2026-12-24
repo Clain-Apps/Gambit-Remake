@@ -41,6 +41,9 @@ export type FighterFrame = (typeof fighterFrames)[number];
 
 type PictureSize = { width: number; height: number };
 
+// In shares of the fighter's standing height.
+export type FrameSize = PictureSize & { stepForward: number };
+
 // The pictures were painted in groups, each at its own scale. A frame's height is compared with the
 // upright frame of its own group.
 const uprightFrames: Partial<Record<FighterFrame, FighterFrame>> = {
@@ -104,7 +107,7 @@ const stepsForward: Partial<Record<FighterFrame, number>> = {
 export function measureFrame(
   frame: FighterFrame,
   readSize: (frame: FighterFrame) => PictureSize,
-): PictureSize & { stepForward: number } {
+): FrameSize {
   const size = readSize(frame);
   const uprightFrame = uprightFrames[frame] ?? frame;
   const height =

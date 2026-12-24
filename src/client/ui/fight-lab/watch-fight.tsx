@@ -16,7 +16,13 @@ import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";
 
 // Plays one fight, which can be paused, wound back and slowed down, with a look into one head.
-export function WatchFight({ setup }: { setup: FightSetup }) {
+export function WatchFight({
+  setup,
+  idsDrawnAsAsh,
+}: {
+  setup: FightSetup;
+  idsDrawnAsAsh: string[];
+}) {
   const { recording, decisions } = useMemo(
     () => simulateFight(setup, { keepsDecisions: true }),
     [setup],
@@ -30,9 +36,9 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
       setup.entrants.map(({ id, name, stats }) => ({
         id,
         name,
-        portrait: choosePortraitForStats(stats),
+        portrait: idsDrawnAsAsh.includes(id) ? "fighter-ash" : choosePortraitForStats(stats),
       })),
-    [setup],
+    [setup, idsDrawnAsAsh],
   );
   const watchedIdentity = identities.find(({ id }) => id === watchedId);
   const watched = fighters.find(({ id }) => id === watchedId);
