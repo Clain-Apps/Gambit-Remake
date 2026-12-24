@@ -9,26 +9,20 @@ import { PersonButton } from "./person-button";
 import styles from "./schedule-page.module.scss";
 
 export function SchedulePage() {
-  const { weekNumber, maximumWeekNumber, weekFighters, pastFights } = useOffice().gameView;
+  const { weekNumber, weekFighters, pastFights } = useOffice().gameView;
 
   return (
     <>
       <header className={sharedStyles.cardHeader}>
         <PageTitle>Fight Schedule</PageTitle>
-        <p>
-          Week {weekNumber} of {maximumWeekNumber}
-        </p>
+        <p>Week {weekNumber}</p>
       </header>
       <ThisWeeksFight fighters={weekFighters} />
       <HowBetsPay fighterCount={weekFighters.length} />
 
       <section className={sharedStyles.cardSection}>
         <h3>Coming weeks</h3>
-        <p>
-          {weekNumber >= maximumWeekNumber
-            ? "This is the last fight of the match."
-            : "Drawn at the start of each week."}
-        </p>
+        <p>Drawn at the start of each week.</p>
       </section>
 
       <section className={sharedStyles.cardSection}>

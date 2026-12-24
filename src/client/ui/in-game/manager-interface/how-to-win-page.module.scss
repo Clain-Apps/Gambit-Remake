@@ -79,11 +79,11 @@ $ivory: #efe0c2;
 
 .conditions {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.3rem;
   padding-left: 0.8rem;
   border-left: 1px solid rgb(226 183 102 / 0.6);
   font:
-    italic 500 0.98rem/1.2 var(--font-print),
+    italic 500 0.95rem/1.2 var(--font-print),
     Georgia,
     serif;
 
@@ -91,6 +91,11 @@ $ivory: #efe0c2;
     font-size: 1.1rem;
     font-style: normal;
   }
+}
+
+.risk {
+  color: rgb(239 224 194 / 0.75);
+  font-size: 0.85rem;
 }
 
 .status {
@@ -105,23 +110,4 @@ $ivory: #efe0c2;
   [data-status="Submitted"] > & {
     color: var(--gambit-mint);
   }
-}
-
-.plaque .otherEndings {
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-
-.plaque .giveUp {
-  align-self: center;
-  padding: 0 1.5rem;
-  border: 0;
-  color: $ivory;
-  font:
-    italic 500 1.05rem/1 var(--font-print),
-    Georgia,
-    serif;
-  text-decoration: underline;
-  text-decoration-color: rgb(226 183 102 / 0.6);
-  text-underline-offset: 0.3em;
 }

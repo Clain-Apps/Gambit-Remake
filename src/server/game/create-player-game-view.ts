@@ -7,7 +7,6 @@ import {
   createVictoryAttemptPlayback,
 } from "./create-playbacks";
 import { createGamePause } from "./disconnected-players";
-import { gameSettings } from "./game-settings";
 import type { GameState } from "./game-state";
 import { identifyFighter } from "./identify-people";
 
@@ -28,7 +27,6 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
     })),
     pastFights: gameState.pastFights,
     weekNumber: gameState.weekNumber,
-    maximumWeekNumber: gameSettings.maximumWeekNumber,
     weekStage,
     weekFighters: gameState.weekFighters.map(identifyFighter),
     managerOptionsSecondsRemaining: gameState.managerOptionsSecondsRemaining,

@@ -61,7 +61,6 @@ export type PlayerGameView = {
   players: GamePlayer[];
   pastFights: PastFight[];
   weekNumber: number;
-  maximumWeekNumber: number;
   weekStage: WeekStage;
   weekFighters: FighterIdentity[];
   managerOptionsSecondsRemaining: number;

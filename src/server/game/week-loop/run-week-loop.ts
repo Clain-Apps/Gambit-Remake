@@ -1,10 +1,10 @@
 import type { GameState } from "../game-state";
-import { gameSettings } from "../game-settings";
 import type { StageTools } from "./week-stage-runner";
 import { weekStages } from "./week-stages";
 
+// Weeks go on until somebody wins, everybody has given up, or the game is stopped.
 export async function runWeekLoop(gameState: GameState, stageTools: StageTools): Promise<void> {
-  while (gameState.weekNumber < gameSettings.maximumWeekNumber) {
+  for (;;) {
     for (const runWeekStage of weekStages) {
       await runWeekStage(gameState, stageTools);
       if (isGameDecided(gameState)) return;

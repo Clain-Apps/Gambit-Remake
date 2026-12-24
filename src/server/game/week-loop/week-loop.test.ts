@@ -128,14 +128,15 @@ describe("week loop", () => {
     expect(stageTools.wait).not.toHaveBeenCalled();
   });
 
-  it("advances one week at a time up to the maximum, with two different fighters", async () => {
+  it("advances one week at a time for as long as nobody wins, with two different fighters", async () => {
     const gameState = createTestGame();
-    await runWeekLoop(gameState, createTestStageTools());
+    const stageTools = createTestStageTools();
+    stageTools.wait.mockImplementation(async () => {
+      if (gameState.weekNumber > 40) throw new Error("Stopped");
+    });
+    await expect(runWeekLoop(gameState, stageTools)).rejects.toThrow("Stopped");
 
-    const expectedWeekNumbers = Array.from(
-      { length: gameSettings.maximumWeekNumber },
-      (_, index) => index + 1,
-    );
+    const expectedWeekNumbers = Array.from({ length: 40 }, (_, index) => index + 1);
     expect(gameState.pastFights.map((pastFight) => pastFight.weekNumber)).toEqual(
       expectedWeekNumbers,
     );

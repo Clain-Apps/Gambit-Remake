@@ -442,12 +442,12 @@ describe("how to win", () => {
   it("says once when the three ways open, and leads to each while it is locked", () => {
     const markup = drawPage(createTestGame(), createElement(HowToWinPage));
     const text = readText(markup);
-    expect(text).toContain("Week 1 of 30 · Opens week 15");
+    expect(text).toContain("Week 1 · Opens week 15");
     expect(text).toContain("Wealth $10,000 + Lawyer");
     expect(text).toContain("Sinister $5,000 + Hitman");
-    expect(text).toContain("Domination $5,000 Manage the knockout winner. Locked");
-    // The three ways, and giving up.
-    expect(markup.match(/<button/g)).toHaveLength(4);
+    expect(text).toMatch(/Domination \$5,000 The 8 contracted fighters .* Locked/);
+    // Only the three ways: giving up is no way to win.
+    expect(markup.match(/<button/g)).toHaveLength(3);
     expect(markup).not.toContain("disabled");
   });
 
@@ -495,6 +495,13 @@ describe("albums", () => {
 });
 
 describe("my actions", () => {
+  it("offers to give up only without any money", () => {
+    const game = createTestGame();
+    expect(readText(drawPage(game, createElement(MyActionsPage)))).not.toContain("Give Up");
+    game.alice.money = 0;
+    expect(readText(drawPage(game, createElement(MyActionsPage)))).toContain("Give Up");
+  });
+
   it("leads to How to Win from a tile that is never blocked", () => {
     const game = createTestGame();
     game.alice.money = 0;
@@ -517,7 +524,7 @@ describe("fight schedule", () => {
       { weekNumber: 2, fighters, winner: null },
     ];
     const text = readText(drawPage(game, createElement(SchedulePage)));
-    expect(text).toContain("Week 3 of 30");
+    expect(text).toContain("Week 3");
     expect(text).toMatch(/Week 2: Robert vs Seth · Draw .*Week 1: Robert vs Seth · Robert won/);
   });
 });

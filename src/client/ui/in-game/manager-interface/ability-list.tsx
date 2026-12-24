@@ -148,7 +148,7 @@ export function AbilityPreview({ names }: { names: AbilityName[] }) {
 export function listAbilitiesForPerformer(isManager: boolean, profession?: string): AbilityName[] {
   return abilityNames.filter((name) => {
     const { canManagerPerform, professions } = abilityDefinitions[name];
-    // Winning and giving up have their own page.
+    // Winning has its own page, and giving up is only offered to a manager without money.
     if (name.endsWith("-victory") || name === "give-up") return false;
     return isManager ? canManagerPerform : professions.some((other) => other === profession);
   });

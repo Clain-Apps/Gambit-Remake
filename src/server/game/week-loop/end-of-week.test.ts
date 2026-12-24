@@ -168,7 +168,12 @@ it("stops the week loop as soon as somebody wins", async () => {
 
 it("records each week's result once, in order, under ids that are never reused", async () => {
   const { gameState, alice } = createTestGame();
-  await runWeekLoop(gameState, { wait: async () => {}, announceGameState: vi.fn() });
+  async function wait(): Promise<void> {
+    if (gameState.weekNumber > 20) throw new Error("Stopped");
+  }
+  await expect(runWeekLoop(gameState, { wait, announceGameState: vi.fn() })).rejects.toThrow(
+    "Stopped",
+  );
   const ids = alice.activity.map(({ id }) => id);
   expect(ids).toEqual(ids.map((_, index) => index + 1));
   // Now and then a fight is a draw.

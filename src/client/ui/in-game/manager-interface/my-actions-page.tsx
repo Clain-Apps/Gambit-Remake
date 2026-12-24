@@ -29,7 +29,11 @@ export function MyActionsPage() {
       {office.isInJail && <p>You are in jail this week, so you have no time of your own.</p>}
 
       <AbilityList
-        names={listAbilitiesForPerformer(true)}
+        // Giving up is only possible, and only worth offering, without any money.
+        names={[
+          ...listAbilitiesForPerformer(true),
+          ...(office.money <= 0 && !office.hasGivenUp ? (["give-up"] as const) : []),
+        ]}
         performerId={playerId}
         isLargeGrid
         lastTile={

@@ -36,15 +36,10 @@ export function explainAbilityBlock(
   if (decisionBlock !== null) return decisionBlock;
 
   const ability = abilityDefinitions[abilityName];
-  const { office, weekNumber, maximumWeekNumber } = gameView;
+  const { office, weekNumber } = gameView;
 
   if (ability.availableFromWeek !== undefined && weekNumber < ability.availableFromWeek) {
-    const isOutOfReach = maximumWeekNumber < ability.availableFromWeek;
-    return {
-      reason: isOutOfReach
-        ? `Opens in week ${ability.availableFromWeek}, but this match ends after week ${maximumWeekNumber}.`
-        : `Opens in week ${ability.availableFromWeek}. It is week ${weekNumber}.`,
-    };
+    return { reason: `Opens in week ${ability.availableFromWeek}. It is week ${weekNumber}.` };
   }
 
   if (abilityName === "give-up" && office.money > 0) {

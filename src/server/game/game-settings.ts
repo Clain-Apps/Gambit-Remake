@@ -1,8 +1,7 @@
 import { loadGameTimingConfig } from "@/configuration";
 
-// Placeholder values. The week cap and the stage lengths are shorter than the original game's.
+// Placeholder values. The stage lengths are shorter than the original game's.
 export const gameSettings = {
-  maximumWeekNumber: 30,
   // How long the first week waits for a manager whose browser is still downloading pictures.
   maximumArrivalSeconds: 20,
   // How long a game that everybody has left waits for one of them to come back.
