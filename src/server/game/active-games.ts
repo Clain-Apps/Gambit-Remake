@@ -16,6 +16,8 @@ export type ActiveGames = {
   voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void;
   findGameView(playerId: string): PlayerGameView | undefined;
   findGameDisplayView(gameId: string): GameDisplayView | undefined;
+  // For when a display has joined or left it.
+  announceGameState(gameId: string): void;
 };
 
 // The entry to the games: code outside server/game starts and reaches a game only through this.
@@ -23,6 +25,7 @@ export type ActiveGames = {
 export function createActiveGames(
   sendGameView: SendGameView,
   sendGameDisplayView: (gameId: string, gameDisplayView: GameDisplayView) => void,
+  readIsOnGameDisplay: (gameId: string) => boolean,
 ): ActiveGames {
   const activeGames = new Map<string, Game>();
 
@@ -32,8 +35,12 @@ export function createActiveGames(
 
   // Resolves when the game is over.
   async function startGame(gameId: string, hostId: string, players: Player[]): Promise<void> {
-    const game = createGame(hostId, players, sendGameView, (gameDisplayView) =>
-      sendGameDisplayView(gameId, gameDisplayView),
+    const game = createGame(
+      hostId,
+      players,
+      sendGameView,
+      (gameDisplayView) => sendGameDisplayView(gameId, gameDisplayView),
+      () => readIsOnGameDisplay(gameId),
     );
     activeGames.set(gameId, game);
     await game.runUntilGameOver();
@@ -81,6 +88,10 @@ export function createActiveGames(
     return activeGames.get(gameId)?.readGameDisplayView();
   }
 
+  function announceGameState(gameId: string): void {
+    activeGames.get(gameId)?.announceGameState();
+  }
+
   return {
     startGame,
     listGames,
@@ -92,5 +103,6 @@ export function createActiveGames(
     voteToDrop,
     findGameView,
     findGameDisplayView,
+    announceGameState,
   };
 }

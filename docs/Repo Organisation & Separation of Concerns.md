@@ -67,7 +67,8 @@ src/
 │
 ├── client/                                   # Everything that runs in the browser
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
-│   │                                         # pictures; game-image.ts registers one, and gambit-assets.ts is the list
+│   │                                         # pictures; game-image.ts registers one, game-sound.ts a sound, and gambit-assets.ts is
+│   │                                         # the list
 │   ├── install-on-phone/                     # Installing Gambit as an app: whether to ask for it, the browser's offer, the
 │   │                                         # service worker
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
@@ -109,7 +110,6 @@ src/
 │           │                                 # find-fighter-portrait.ts decides who looks like whom, and
 │           │                                 # measure-fighter-frame.ts how big each frame is drawn
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
-│           ├── last-week-report              # Last week report & activity log
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
 │           │                                 # The game display shows it too, without a vote
 │           ├── manager-interface/            # The manager options stage
@@ -148,8 +148,9 @@ src/
 │           │   ├── news-photograph.tsx       # One picture: the scene, the fighter, and the guard in front
 │           │   ├── news-scenes.ts            # Which picture goes with which news, and where the fighter stands in it
 │           │   └── backgrounds/, guards/     # Registered by news-pictures.ts
-│           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here
+│           ├── fight-arena/                  # Fight day
 │           │   ├── fight-arena.tsx           # The week's fight, and your money afterwards
+│           │   ├── money-results.tsx        # What the fight cost you, what it paid, and what you have now
 │           │   ├── fight-show.tsx            # The countdown and the fight, with the room out of focus around it. The final
 │           │   │                             # tournament uses it too
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
@@ -159,6 +160,8 @@ src/
 │           │   │                             # place-on-painted-floor.ts, which fits the arena to each painted floor
 │           │   │                             # near-fence.tsx, which fades in front of faces, wall-clock.tsx, and crowd/, the
 │           │   │                             # two spectators in front of the fence
+│           │   ├── fight-sounds/             # Which sound each blow makes, playing them in time, and the switch on phones.
+│           │   │                             # Phones start silent while a game display shows the game
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
 │           │   ├── fighter-figure.tsx        # One fighter: shadow, body and name
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
@@ -212,7 +215,7 @@ src/
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
         ├── week-loop/                        # week-stages.ts holds the order; one file per stage:
-        │                                     # - set-up-new-week: week fighters & schedule, job seekers
+        │                                     # - set-up-new-week: job seekers, and book-fighters: who fights, by publicity
         │                                     # - last week report
         │                                     # - manager options: wait until all are ready or time is up
         │                                     # - resolve orders before the fight
@@ -242,7 +245,7 @@ Every picture is downloaded before it is needed, starting when the page opens: t
 
 To add one, put the file beside the screen that shows it, register it in that feature's `…-pictures.ts` file with `registerImage`, and show it with `GamePicture`. Registering is what puts it on the preloader's list, and gives the preloader and the screen the same address. A test fails when a picture is not registered, or is used through `next/image` or a stylesheet's `url()`, because the preloader would not know the address.
 
-Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function, as `cinematic-sounds.ts` does.
+Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Register sounds with `registerSound`. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
 A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each. Without a place in the table, like Ash, only the labs show him.
 

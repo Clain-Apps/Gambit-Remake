@@ -6,7 +6,6 @@ export const gameSettings = {
   maximumArrivalSeconds: 20,
   // How long a game that everybody has left waits for one of them to come back.
   abandonedGameSeconds: 30,
-  lastWeekReportSeconds: 2,
   // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
   // How long each newspaper in the pre-fight news is up.
@@ -23,7 +22,7 @@ export const gameSettings = {
   tournamentFightResultSeconds: 3,
 
   // The values below are the original game's.
-  fighterCount: 30,
+  fighterCount: 20,
   fightsOfHistoryPerFighter: 3,
   professionalCount: 40,
   startingMoney: 750,

@@ -52,8 +52,11 @@ describe("aggression", () => {
     expect(winRate).toBeLessThan(0.35);
   });
 
-  it("is never an advantage to lack, however many opponents there are", () => {
-    expect(measureAgainstOrdinary({ aggression: 0 }).winRate).toBeLessThan(0.15);
-    expect(measureAgainstOrdinary({ aggression: 0 }, {}, 3).winRate).toBeLessThan(0.2);
+  it.each([
+    [1, 0.15],
+    [3, 0.2],
+  ])("is never an advantage to lack, against %i", (opponentCount, highestWinRate) => {
+    const { winRate } = measureAgainstOrdinary({ aggression: 0 }, {}, opponentCount);
+    expect(winRate).toBeLessThan(highestWinRate);
   });
 });

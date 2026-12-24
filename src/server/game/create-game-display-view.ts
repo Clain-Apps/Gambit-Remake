@@ -24,8 +24,6 @@ export function createGameDisplayView(gameState: GameState): GameDisplayView {
 function createStageView(gameState: GameState): GameStageView {
   const { weekNumber, weekStage, pastFights } = gameState;
   switch (weekStage) {
-    case "last-week-report":
-      return { weekNumber, weekStage, lastWeekFight: pastFights.at(-1) ?? null };
     case "manager-options":
       return { weekNumber, weekStage, board: createManagerOptionsBoard(gameState) };
     case "victory-attempt":

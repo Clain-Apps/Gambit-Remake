@@ -65,7 +65,7 @@ describe("late and repeated commands", () => {
     expect(alice.bet).toBeNull();
   });
 
-  it.each(["last-week-report", "pre-fight-news", "fight-day", "game-over"] as const)(
+  it.each(["pre-fight-news", "fight-day", "game-over"] as const)(
     "refuses every command during %s",
     (weekStage) => {
       const { gameState, alice } = createTestGame();

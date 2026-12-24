@@ -5,6 +5,8 @@ import type { FightPlayback } from "@/shared-types/game/player-game-view";
 import { readCommentary } from "./describe-fight";
 import styles from "./fight-arena.module.scss";
 import { FightScene } from "./fight-scene";
+import { SoundSwitch, type SoundChoice } from "./fight-sounds/sound-switch";
+import { useFightSounds } from "./fight-sounds/use-fight-sounds";
 import { useFightClock } from "./use-fight-clock";
 import { chooseVenueForWeek } from "./venues/fight-venues";
 import { venuePictures } from "./venues/venue-pictures";
@@ -19,6 +21,7 @@ export function FightShow({
   weekNumber,
   identities,
   isDecided = false,
+  soundChoice,
   children,
 }: {
   label: string;
@@ -28,10 +31,13 @@ export function FightShow({
   identities: FighterIdentity[];
   // The result is known, so there is nothing left to play.
   isDecided?: boolean;
+  // Only on somebody's own phone. The game display always plays the sounds.
+  soundChoice?: SoundChoice;
   children?: ReactNode;
 }) {
   const milliseconds = useFightClock(fight);
   const { recording } = fight;
+  useFightSounds(recording, milliseconds, !isDecided && (soundChoice?.isSoundOn ?? true));
   const venue = chooseVenueForWeek(weekNumber);
   const isOver = isDecided || milliseconds >= recording.durationMilliseconds;
   const shownMilliseconds = isOver ? recording.durationMilliseconds : milliseconds;
@@ -54,6 +60,7 @@ export function FightShow({
           </p>
         )}
       </div>
+      {soundChoice !== undefined && !isOver && <SoundSwitch {...soundChoice} />}
       <div className={styles.aftermath}>
         <p role="status" className={styles.result}>
           {isOver && readCommentary(recording, shownMilliseconds)}

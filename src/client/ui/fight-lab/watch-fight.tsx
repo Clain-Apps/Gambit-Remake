@@ -4,6 +4,8 @@ import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
+import { useSoundAfterFirstTouch } from "@/client/ui/in-game/fight-arena/fight-sounds/play-sound";
+import { useFightSounds } from "@/client/ui/in-game/fight-arena/fight-sounds/use-fight-sounds";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import {
   venueLabels,
@@ -30,6 +32,8 @@ export function WatchFight({
   const { durationMilliseconds, fighters } = recording;
   const playback = usePlayback(durationMilliseconds);
   const { milliseconds } = playback;
+  useSoundAfterFirstTouch();
+  useFightSounds(recording, milliseconds, playback.isPlaying);
   const [watchedId, setWatchedId] = useState(fighters[0]?.id);
   const identities = useMemo(
     () =>

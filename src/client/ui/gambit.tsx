@@ -8,6 +8,7 @@ import {
   subscribeToIsGameDisplay,
 } from "@/client/server-communications/remembered-display";
 import { useServerConnection } from "@/client/server-communications/use-server-connection";
+import { useSoundAfterFirstTouch } from "@/client/ui/in-game/fight-arena/fight-sounds/play-sound";
 import styles from "./gambit.module.scss";
 import { GameDisplay } from "./game-display/game-display";
 import { InGame } from "./in-game/in-game";
@@ -18,6 +19,7 @@ import { SceneProgression } from "./scene-progression";
 // The root of the interface. This tab is either somebody's own, or a screen that everybody watches.
 export function Gambit() {
   useAssetPreloading();
+  useSoundAfterFirstTouch();
   // Undefined on the server, which cannot know.
   const isGameDisplay = useSyncExternalStore(
     subscribeToIsGameDisplay,

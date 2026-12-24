@@ -1,0 +1,34 @@
+.soundSwitch {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  cursor: pointer;
+
+  &[aria-pressed="false"] {
+    opacity: 0.6;
+  }
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0.1rem 0.3rem black);
+  }
+}
+
+.speaker {
+  fill: currentcolor;
+  stroke-linejoin: round;
+}

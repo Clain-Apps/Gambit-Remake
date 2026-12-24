@@ -3,7 +3,7 @@ import { gameSettings } from "../game-settings";
 import { createFreshCondition } from "../game-setup/create-fighter";
 import type { GameState, Manager } from "../game-state";
 import { recordActivity } from "../record-activity";
-import { shuffle } from "../shuffle";
+import { bookFighters } from "./book-fighters";
 import { findJobSeekers } from "./find-job-seekers";
 
 export function setUpNewWeek(gameState: GameState): void {
@@ -14,8 +14,7 @@ export function setUpNewWeek(gameState: GameState): void {
   gameState.tournamentHost = null;
   for (const fighter of gameState.fighters) fighter.condition = createFreshCondition();
 
-  // Placeholder matchup: any two living fighters, with no schedule.
-  gameState.weekFighters = shuffle(gameState.fighters.filter(({ isDead }) => !isDead)).slice(0, 2);
+  gameState.weekFighters = bookFighters(gameState);
   findJobSeekers(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);
@@ -23,6 +22,7 @@ export function setUpNewWeek(gameState: GameState): void {
 
 function startWeekForManager(gameState: GameState, manager: Manager): void {
   manager.bet = null;
+  manager.fightMoney = null;
   manager.watcher = null;
   manager.isInJail = manager.furtherWeeksInJail > 0;
   if (manager.isInJail) {

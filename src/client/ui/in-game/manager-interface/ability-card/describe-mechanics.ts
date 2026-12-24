@@ -249,6 +249,7 @@ function describePromotion({ performer }: AbilityChoices): Mechanics {
       },
     ],
     notes: [
+      `Promoted fighters are booked to fight more often: ${isKnown ? `+${skill} makes an unknown fighter about ${skill + 1} times as likely` : "each point adds as much chance as an unknown fighter has"}. Nobody fights two weeks in a row.`,
       `Publicity lasts for good. It also adds $${betGain}${isKnown ? "" : " per point"} to every winning bet on their fights, before the bonus for the number of fighters.`,
     ],
     risks: [

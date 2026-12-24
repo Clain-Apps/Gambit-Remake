@@ -116,14 +116,17 @@ describe("home view", () => {
     expect(markup).toContain('aria-label="Change to large bet on Seth, about $375"');
   });
 
-  it("lists job seekers by trade and pay on the desk, and opens them only from the hand", () => {
+  it("lists job seekers by trade and pay, and fighters by name, on the desk, and opens them only from the hand", () => {
     const game = createTestGame();
     const { jobSeekers } = createPlayerGameView(game.gameState, game.alice.id).office;
     const onDesk = drawHome(game).match(/aria-label="Classifieds".*?<\/ul>/)?.[0] ?? "";
     const inHand = drawPage(game, createElement(JobSeekersPage));
     for (const jobSeeker of jobSeekers) {
-      const role = jobSeeker.kind === "fighter" ? "Fighter" : jobSeeker.profession;
-      const listing = `${jobSeeker.name}, ${role} $${jobSeeker.requestedContract.weeklyPay} a week`;
+      const words =
+        jobSeeker.kind === "fighter"
+          ? `Fighter ${jobSeeker.name}`
+          : `${jobSeeker.name}, ${jobSeeker.profession}`;
+      const listing = `${words} $${jobSeeker.requestedContract.weeklyPay} a week`;
       expect(readText(onDesk)).toContain(listing);
       expect(readText(inHand)).toContain(listing);
     }
@@ -478,6 +481,15 @@ describe("albums", () => {
     const text = readText(drawPage(createTestGame(), createElement(KnownFightersPage)));
     expect(text.indexOf("Robert")).toBeGreaterThan(-1);
     expect(text.indexOf("Robert")).toBeLessThan(text.indexOf("Seth"));
+  });
+
+  it("puts your fighters first and marks them, and then everybody else by name", () => {
+    const game = createTestGame();
+    signFighterForTest(game.alice, addFighterToFight(game.gameState, "Zed"));
+    signFighterForTest(game.alice, addFighterToFight(game.gameState, "Yan"));
+    const text = readText(drawPage(game, createElement(KnownFightersPage)));
+    expect(text).toMatch(/Yan , your fighter .*Zed , your fighter .*Robert .*Seth/);
+    expect(text.match(/your fighter/g)).toHaveLength(2);
   });
 
   it("fits a whole roster on the two pages, and turns the page only beyond that", () => {

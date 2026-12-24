@@ -187,16 +187,16 @@ export const holdingAnInjury: Motion = {
   plays: "looped",
 };
 
-// Men who strike in an instant: they stay in their guard until the blow arrives, show it at full
-// stretch for a blink, and are back in their guard at once. Whoever is hit snaps back just as fast.
+// Men who strike in an instant: they stay in their guard until the blow arrives, hold it at full
+// stretch, and are back in their guard at once, with nothing in between.
 const instantStrikers: readonly FighterPortrait[] = ["fighter-ash"];
 
 const instantMotions: Partial<Record<FighterPose, Motion>> = {
   standing: { frames: [["guard", 100]], plays: "once" },
   "taking-hit": {
     frames: [
-      ["hit", 145],
-      ["lean-back", 95],
+      ["hit", 240],
+      ["lean-back", 140],
       ["guard", 100],
     ],
     plays: "once",
@@ -212,8 +212,9 @@ const instantMotions: Partial<Record<FighterPose, Motion>> = {
   },
 };
 
-const instantPunchMilliseconds = 86;
-const instantKickMilliseconds = 112;
+// As long as everybody else holds theirs, so that the blow can be seen.
+const instantPunchMilliseconds = 240;
+const instantKickMilliseconds = 380;
 
 const lowEnergy = 0.3;
 const lowStamina = 0.4;

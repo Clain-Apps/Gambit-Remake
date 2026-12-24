@@ -33,7 +33,6 @@ it("shows the next fight, the job seekers, the managers and the time left", () =
 const stagesWithSecrets: WeekStage[] = [
   "managers-arriving",
   "new-week-setup",
-  "last-week-report",
   "manager-options",
   "victory-attempt",
   "final-tournament",

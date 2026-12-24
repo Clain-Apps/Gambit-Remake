@@ -25,7 +25,7 @@ it("only lets a manager know of fighters who fought or looked for work", () => {
   const { gameState } = createTestGame();
   const { office } = createPlayerGameView(gameState, aliceId);
   expect(office.fighters.length).toBeLessThan(10);
-  expect(gameState.fighters.length).toBeGreaterThan(30);
+  expect(gameState.fighters.length).toBeGreaterThan(20);
 });
 
 it("never sends one manager's secrets to another", () => {

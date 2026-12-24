@@ -21,6 +21,7 @@ export function startServer(): void {
     (gameId, gameDisplayView) => {
       sendGameDisplayView(readClientSockets(), gameId, gameDisplayView);
     },
+    matchmakingLobby.isGameOnDisplay,
   );
 
   handleRealtimeConnections<MessagesToServer, MessagesToClient>((socket, clientSockets) => {

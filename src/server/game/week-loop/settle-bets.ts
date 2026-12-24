@@ -4,6 +4,7 @@ import {
   calculateOwnerWinnings,
   calculateStake,
 } from "@/shared-game-rules/betting-rules";
+import type { FightMoney, SettledBet } from "@/shared-types/game/fight-money";
 import type { Fighter, GameState, Manager } from "../game-state";
 import { recordActivity, referToFighter } from "../record-activity";
 
@@ -20,16 +21,22 @@ export function settleBets(gameState: GameState, winner: Fighter | null): void {
         winner === null ? "This week's fight was a draw." : `${winner.name} won this week's fight.`,
       people: gameState.weekFighters.map(referToFighter),
     });
-    settleBet(gameState, manager, winner);
-    payOwnerWinnings(gameState, manager, winner);
+    const bet = settleBet(gameState, manager, winner);
+    const prize = payOwnerWinnings(gameState, manager, winner);
+    manager.fightMoney = { bet, prize, moneyAfterwards: manager.money };
   }
 }
 
-function settleBet(gameState: GameState, manager: Manager, winner: Fighter | null): void {
+function settleBet(
+  gameState: GameState,
+  manager: Manager,
+  winner: Fighter | null,
+): SettledBet | null {
   const { weekFighters } = gameState;
   const fighter = weekFighters.find(({ id }) => id === manager.bet?.fighterId);
-  if (manager.bet === null || fighter === undefined) return;
+  if (manager.bet === null || fighter === undefined) return null;
 
+  const settledBet = { ...manager.bet, fighterName: fighter.name };
   const betName = `${betSizeLabels[manager.bet.size].toLowerCase()} bet on ${fighter.name}`;
   function report(subject: string, moneyChange: number | undefined, message: string): void {
     recordActivity(gameState, manager, {
@@ -48,7 +55,7 @@ function settleBet(gameState: GameState, manager: Manager, winner: Fighter | nul
       undefined,
       `Your ${betName} did not count, because there was no money left to stake.`,
     );
-    return;
+    return { ...settledBet, outcome: "not-counted", stake, paid: 0 };
   }
   manager.money -= stake;
 
@@ -60,22 +67,29 @@ function settleBet(gameState: GameState, manager: Manager, winner: Fighter | nul
       returned - stake,
       `Your ${betName} staked $${stake}. After the draw, $${returned} came back.`,
     );
-  } else if (winner.id !== fighter.id) {
-    report("Bet lost", -stake, `Your ${betName} lost. It cost $${stake}.`);
-  } else {
-    const totalPublicity = weekFighters.reduce((total, { publicity }) => total + publicity, 0);
-    const winnings = calculateBetWinnings(stake, weekFighters.length, totalPublicity);
-    manager.money += winnings;
-    report(
-      "Bet won",
-      winnings - stake,
-      `Your ${betName} won. Staked $${stake}, paid $${winnings}, up $${winnings - stake}.`,
-    );
+    return { ...settledBet, outcome: "drawn", stake, paid: returned };
   }
+  if (winner.id !== fighter.id) {
+    report("Bet lost", -stake, `Your ${betName} lost. It cost $${stake}.`);
+    return { ...settledBet, outcome: "lost", stake, paid: 0 };
+  }
+  const totalPublicity = weekFighters.reduce((total, { publicity }) => total + publicity, 0);
+  const winnings = calculateBetWinnings(stake, weekFighters.length, totalPublicity);
+  manager.money += winnings;
+  report(
+    "Bet won",
+    winnings - stake,
+    `Your ${betName} won. Staked $${stake}, paid $${winnings}, up $${winnings - stake}.`,
+  );
+  return { ...settledBet, outcome: "won", stake, paid: winnings };
 }
 
-function payOwnerWinnings(gameState: GameState, manager: Manager, winner: Fighter | null): void {
-  if (winner === null || winner.managerId !== manager.id) return;
+function payOwnerWinnings(
+  gameState: GameState,
+  manager: Manager,
+  winner: Fighter | null,
+): FightMoney["prize"] {
+  if (winner === null || winner.managerId !== manager.id) return null;
   const ownerWinnings = calculateOwnerWinnings(winner.publicity);
   manager.money += ownerWinnings;
   recordActivity(gameState, manager, {
@@ -85,4 +99,5 @@ function payOwnerWinnings(gameState: GameState, manager: Manager, winner: Fighte
     message: `Your fighter ${winner.name} won, which earned you $${ownerWinnings} as their manager. You have $${manager.money}.`,
     people: [referToFighter(winner)],
   });
+  return { fighterName: winner.name, amount: ownerWinnings };
 }

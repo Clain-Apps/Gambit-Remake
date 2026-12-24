@@ -86,6 +86,41 @@
   p {
     margin: 0 0 0.4rem;
   }
+
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.15rem;
+
+    &[data-tone] {
+      font-weight: 700;
+    }
+
+    &[data-tone="profit"] {
+      color: var(--gambit-pine);
+    }
+
+    &[data-tone="loss"] {
+      color: #a3201a;
+    }
+
+    &[data-tone="total"] {
+      margin-top: 0.25rem;
+      padding-top: 0.35rem;
+      border-top: 2px solid var(--gambit-ink);
+      font-size: 1.15rem;
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 // The game display: the fight as large as it goes, with the result over the bottom of it.

@@ -8,7 +8,8 @@ const alice = { id: "alice-id", name: "Alice" };
 
 function connectDisplay(watchedGameId?: string) {
   const matchmakingLobby = createMatchmakingLobby();
-  const activeGames = createActiveGames(vi.fn(), vi.fn());
+  const sendGameView = vi.fn();
+  const activeGames = createActiveGames(sendGameView, vi.fn(), matchmakingLobby.isGameOnDisplay);
   const handlers = new Map<string, (...details: unknown[]) => void>();
   const clientSockets = { emit: vi.fn() };
   const socket = {
@@ -27,7 +28,7 @@ function connectDisplay(watchedGameId?: string) {
       activeGames,
     );
   }
-  return { matchmakingLobby, activeGames, handlers, clientSockets, socket, connect };
+  return { matchmakingLobby, activeGames, sendGameView, handlers, clientSockets, socket, connect };
 }
 
 it("listens to nothing but the choice of a game, so a display cannot play", () => {
@@ -77,6 +78,30 @@ it("goes straight back to its game after losing the connection", () => {
     "gameDisplayViewUpdated",
     expect.objectContaining({ weekStage: "managers-arriving" }),
   );
+  vi.useRealTimers();
+});
+
+it("tells the players when it joins their game and when it has gone, so that phones can go silent", () => {
+  // The game is left waiting for Alice.
+  vi.useFakeTimers();
+  const { activeGames, sendGameView, handlers, connect } = connectDisplay();
+  void activeGames.startGame("game-id", alice.id, [alice]);
+  expect(activeGames.findGameView(alice.id)?.isOnGameDisplay).toBe(false);
+  connect();
+  function expectLastView(isOnGameDisplay: boolean): void {
+    expect(sendGameView).toHaveBeenLastCalledWith(
+      alice.id,
+      expect.objectContaining({ isOnGameDisplay }),
+    );
+  }
+
+  handlers.get("watchGame")!("game-id");
+  expectLastView(true);
+  handlers.get("watchGame")!(null);
+  expectLastView(false);
+  handlers.get("watchGame")!("game-id");
+  handlers.get("disconnect")!();
+  expectLastView(false);
   vi.useRealTimers();
 });
 

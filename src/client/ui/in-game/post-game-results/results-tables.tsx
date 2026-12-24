@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { writeMoney } from "@/client/ui/in-game/write-money";
 import type { FighterResult, GameResults, ManagerResult } from "@/shared-types/game/game-results";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import styles from "./post-game-results.module.scss";
@@ -49,10 +50,6 @@ const fighterMeasures: Measure<FighterResult>[] = [
     write: (wins, { numberOfFights }) => `${wins}/${numberOfFights}`,
   },
 ];
-
-function writeMoney(amount: number): string {
-  return `${amount < 0 ? "−" : ""}$${Math.abs(amount).toLocaleString("en-US")}`;
-}
 
 export function ManagerResults({
   managers,

@@ -23,7 +23,7 @@ function runWithEveryoneArrived(game: Game): Promise<void> {
 describe("game", () => {
   it("sends each player their own view", async () => {
     const sendGameView = vi.fn();
-    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn());
+    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn(), () => false);
     game.stop();
     await game.runUntilGameOver();
 
@@ -38,7 +38,7 @@ describe("game", () => {
   });
 
   it("only lets players ready up during the manager options stage", async () => {
-    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
     game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
 
@@ -52,7 +52,7 @@ describe("game", () => {
   });
 
   it("ignores a ready message meant for another week", async () => {
-    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
     const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
     game.setReady(bob.id, true, 0);
@@ -64,7 +64,7 @@ describe("game", () => {
 
   it("ends when it is stopped", async () => {
     const sendGameView = vi.fn();
-    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn());
+    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn(), () => false);
     const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
 
@@ -87,7 +87,7 @@ describe("game", () => {
     }
 
     it("stops the clock, refuses decisions, and goes on once they are back", async () => {
-      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
       const gameOver = runWithEveryoneArrived(game);
       await playUntil(game, "manager-options");
       game.disconnect(bob.id);
@@ -112,7 +112,7 @@ describe("game", () => {
     });
 
     it("freezes a fight, and shows all of what is left of it afterwards", async () => {
-      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
       const gameOver = runWithEveryoneArrived(game);
       await playUntil(game, "manager-options");
       for (const { id } of [alice, bob]) game.setReady(id, true, 1);
@@ -139,7 +139,7 @@ describe("game", () => {
     });
 
     it("goes on without them when the others vote for it", async () => {
-      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
       const gameOver = runWithEveryoneArrived(game);
       await playUntil(game, "manager-options");
       game.disconnect(bob.id);
@@ -154,7 +154,7 @@ describe("game", () => {
     });
 
     it("is not over when one of them comes back in time", async () => {
-      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
+      const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn(), () => false);
       const gameOver = runWithEveryoneArrived(game);
       await playUntil(game, "manager-options");
       game.disconnect(alice.id);

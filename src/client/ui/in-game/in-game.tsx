@@ -1,9 +1,10 @@
+import { useState } from "react";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { DisconnectedPlayerModal } from "./disconnected-player-modal/disconnected-player-modal";
 import { FightArena } from "./fight-arena/fight-arena";
+import type { SoundChoice } from "./fight-arena/fight-sounds/sound-switch";
 import styles from "./in-game.module.scss";
-import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
 import { ManagersArriving } from "./managers-arriving";
 import { PostGameResults } from "./post-game-results/post-game-results";
@@ -30,6 +31,13 @@ export function InGame({
   onVoteToDropPlayer,
   onReturnToLobby,
 }: InGameProperties) {
+  // Undefined until this player has chosen. Until then a game display plays the fights for everybody.
+  const [chosenSoundOn, setChosenSoundOn] = useState<boolean>();
+  const soundChoice: SoundChoice = {
+    isSoundOn: chosenSoundOn ?? !gameView.isOnGameDisplay,
+    onSetSoundOn: setChosenSoundOn,
+  };
+
   return (
     <section className={styles.inGame}>
       <h1 className="visually-hidden">
@@ -60,6 +68,7 @@ export function InGame({
         <CurrentStage
           gameView={gameView}
           isConnected={isConnected}
+          soundChoice={soundChoice}
           onArrive={onArrive}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
@@ -72,20 +81,17 @@ export function InGame({
 function CurrentStage({
   gameView,
   isConnected,
+  soundChoice,
   onArrive,
   onSetReady,
   onSendCommand,
 }: Pick<
   InGameProperties,
   "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand"
->) {
-  const latestFight = gameView.pastFights.at(-1);
-
+> & { soundChoice: SoundChoice }) {
   switch (gameView.weekStage) {
     case "managers-arriving":
       return <ManagersArriving gameView={gameView} isConnected={isConnected} onArrive={onArrive} />;
-    case "last-week-report":
-      return latestFight && <LastWeekReport lastWeekFight={latestFight} />;
     case "manager-options":
       return (
         <ManagerInterface
@@ -103,7 +109,11 @@ function CurrentStage({
     case "final-tournament":
       return (
         gameView.finalTournament && (
-          <FinalTournament tournament={gameView.finalTournament} weekNumber={gameView.weekNumber} />
+          <FinalTournament
+            tournament={gameView.finalTournament}
+            weekNumber={gameView.weekNumber}
+            soundChoice={soundChoice}
+          />
         )
       );
     case "pre-fight-news":
@@ -113,7 +123,11 @@ function CurrentStage({
         )
       );
     case "fight-day":
-      return gameView.fight && <FightArena fight={gameView.fight} gameView={gameView} />;
+      return (
+        gameView.fight && (
+          <FightArena fight={gameView.fight} gameView={gameView} soundChoice={soundChoice} />
+        )
+      );
     default:
       return null;
   }

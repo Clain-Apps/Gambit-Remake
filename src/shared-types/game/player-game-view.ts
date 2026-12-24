@@ -13,7 +13,6 @@ export type WeekStage =
   // Before the first week, while browsers download the pictures the game needs.
   | "managers-arriving"
   | "new-week-setup"
-  | "last-week-report"
   | "manager-options"
   // Only in a week when somebody tries to win: these come before the news.
   | "victory-attempt"
@@ -56,6 +55,8 @@ export type FightPlayback = {
 // Everything one player is allowed to see. The server's full game state never leaves the server.
 export type PlayerGameView = {
   playerId: string;
+  // A shared screen shows this game, so phones leave the sounds to it.
+  isOnGameDisplay: boolean;
   // Null while the game goes on.
   pause: GamePause | null;
   players: GamePlayer[];

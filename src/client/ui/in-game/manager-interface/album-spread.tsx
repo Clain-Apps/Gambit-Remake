@@ -1,4 +1,6 @@
 import { useState, type CSSProperties } from "react";
+import type { GameImage } from "@/client/asset-preloading/game-image";
+import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import styles from "./desk/album.module.scss";
@@ -9,6 +11,8 @@ export type PersonInAlbum = {
   id: string;
   name: string;
   portrait: PortraitName | null;
+  // A small drawing over the name, and what it tells a screen reader.
+  badge?: { image: GameImage; meaning: string };
   // Crosses out the name, and tells a screen reader why.
   crossedOutBecause?: string;
   page: OfficePage;
@@ -80,20 +84,24 @@ export function AlbumSpread({
 
 function AlbumEntry({ person, isLongName }: { person: PersonInAlbum; isLongName: boolean }) {
   const { openPage } = useOffice();
-  const { id, name, portrait, crossedOutBecause, page } = person;
+  const { id, name, portrait, badge, crossedOutBecause, page } = person;
 
   return (
     <button type="button" className={styles.entry} onClick={() => openPage(page)}>
       <span className={styles.photo} style={{ "--tilt": `${tiltPhoto(id)}deg` } as CSSProperties}>
         <Portrait portrait={portrait} name={name} className={styles.face} />
       </span>
-      <span
-        className={styles.name}
-        data-long={isLongName || undefined}
-        data-crossed-out={crossedOutBecause !== undefined || undefined}
-      >
-        {name}
+      <span className={styles.nameAndBadge}>
+        {badge !== undefined && <GamePicture image={badge.image} className={styles.badge} />}
+        <span
+          className={styles.name}
+          data-long={isLongName || undefined}
+          data-crossed-out={crossedOutBecause !== undefined || undefined}
+        >
+          {name}
+        </span>
       </span>
+      {badge !== undefined && <span className="visually-hidden">, {badge.meaning}</span>}
       {crossedOutBecause !== undefined && (
         <span className="visually-hidden">, {crossedOutBecause}</span>
       )}

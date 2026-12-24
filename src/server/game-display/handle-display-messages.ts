@@ -17,20 +17,24 @@ export function handleDisplayMessages(
 ): void {
   let watchedGameId: string | undefined;
 
-  // Tells everybody in the lobby, and this display too.
-  function announceGameOnDisplay(gameId: string | undefined): void {
+  // Tells everybody in the lobby and this display, and the players of the games it left and joined.
+  function announceGameOnDisplay(gameId: string | undefined, previousGameId?: string): void {
     matchmakingLobby.setGameOnDisplay(socket.id, gameId);
     clientSockets.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
+    for (const changedGameId of new Set([previousGameId, gameId])) {
+      if (changedGameId !== undefined) activeGames.announceGameState(changedGameId);
+    }
   }
 
   function watchGame(value: unknown): void {
-    if (watchedGameId !== undefined) void socket.leave(nameDisplayRoom(watchedGameId));
+    const previousGameId = watchedGameId;
+    if (previousGameId !== undefined) void socket.leave(nameDisplayRoom(previousGameId));
     watchedGameId = readText(value, gameIdMaximumLength);
     if (watchedGameId !== undefined) void socket.join(nameDisplayRoom(watchedGameId));
     const gameDisplayView =
       watchedGameId === undefined ? undefined : activeGames.findGameDisplayView(watchedGameId);
     socket.emit("gameDisplayViewUpdated", gameDisplayView ?? null);
-    announceGameOnDisplay(watchedGameId);
+    announceGameOnDisplay(watchedGameId, previousGameId);
   }
 
   void socket.join(everyDisplayRoom);
@@ -39,7 +43,7 @@ export function handleDisplayMessages(
   socket.emit("gamesBeingPlayedUpdated", activeGames.listGames());
 
   socket.on("watchGame", watchGame);
-  socket.on("disconnect", () => announceGameOnDisplay(undefined));
+  socket.on("disconnect", () => announceGameOnDisplay(undefined, watchedGameId));
 }
 
 export function announceGamesBeingPlayed(

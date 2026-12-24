@@ -12,10 +12,15 @@ import { identifyFighter } from "./identify-people";
 
 // Fields are listed one by one so that new game state stays hidden until it is added here. Never send
 // a fighter, manager or order from the game state whole: they hold secrets.
-export function createPlayerGameView(gameState: GameState, playerId: string): PlayerGameView {
+export function createPlayerGameView(
+  gameState: GameState,
+  playerId: string,
+  isOnGameDisplay = false,
+): PlayerGameView {
   const { managers, weekStage } = gameState;
   return {
     playerId,
+    isOnGameDisplay,
     pause: createGamePause(gameState),
     players: managers.map(({ id, name, portrait, hasArrived, isReady, hasGivenUp }) => ({
       id,

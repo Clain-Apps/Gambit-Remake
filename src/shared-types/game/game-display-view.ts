@@ -3,7 +3,7 @@ import type { FighterIdentity } from "./fighter";
 import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Newspaper } from "./newspaper";
-import type { FightPlayback, PastFight, Victory } from "./player-game-view";
+import type { FightPlayback, Victory } from "./player-game-view";
 import type { PortraitName } from "./portrait";
 import type {
   FinalTournamentView,
@@ -34,7 +34,6 @@ export type GameDisplayView = GameStageView & { pause: GamePause | null };
 
 export type GameStageView = { weekNumber: number } & (
   | { weekStage: "managers-arriving" | "new-week-setup" }
-  | { weekStage: "last-week-report"; lastWeekFight: PastFight | null }
   | { weekStage: "manager-options"; board: ManagerOptionsBoard }
   | { weekStage: "victory-attempt"; victoryAttempt: VictoryAttemptPlayback | null }
   | { weekStage: "final-tournament"; finalTournament: FinalTournamentView | null }

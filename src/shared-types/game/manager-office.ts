@@ -1,5 +1,6 @@
 import type { ActivityEntry } from "./activity";
 import type { Employee, JobSeeker, Professional } from "./employee";
+import type { FightMoney } from "./fight-money";
 import type { FighterIdentity, FighterRecord, KnownFact } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { Order } from "./order";
@@ -59,6 +60,8 @@ export type ManagerOffice = {
   furtherWeeksInJail: number;
   hasGivenUp: boolean;
   bet: Bet | null;
+  // Null until this week's fight is over.
+  fightMoney: FightMoney | null;
   // Every fighter this manager has heard of, including their own.
   fighters: FighterRecord[];
   employees: Employee[];

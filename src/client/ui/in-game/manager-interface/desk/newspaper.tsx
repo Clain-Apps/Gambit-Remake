@@ -13,6 +13,9 @@ import styles from "./object-face.module.scss";
 // As many as there are printed lines.
 const listingsPerPage = 8;
 
+// Longer words than this are printed smaller, to leave room for the pay.
+const longestWordsAtFullSize = 12;
+
 export function Newspaper() {
   const { jobSeekers } = useOffice().gameView.office;
 
@@ -30,7 +33,7 @@ export function Newspaper() {
   );
 }
 
-// Who is looking for work, by trade and by what they ask for a week. On the desk they are too small to
+// Who is looking for work, by trade, fighters by name too, and by what they ask for a week. On the desk they are too small to
 // press one by one. In the hand each one opens that person.
 export function Classifieds({ isHeldUp = false }: { isHeldUp?: boolean }) {
   const { gameView, openPage } = useOffice();
@@ -69,15 +72,21 @@ export function Classifieds({ isHeldUp = false }: { isHeldUp?: boolean }) {
   );
 }
 
-// Two of the same trade can ask for the same, so a screen reader also hears the name.
+// Fighters are printed with their name. Of the others only a screen reader hears it, because two of the
+// same trade can ask for the same.
 function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
   const role = readJobSeekerRole(jobSeeker);
+  const isFighter = jobSeeker.kind === "fighter";
+  const words = isFighter ? `${role} ${jobSeeker.name}` : role;
   return (
     <>
       <GamePicture image={jobSeekerPictures[role]} className={styles.listingPicture} />
-      <span className={styles.listingRole}>
-        <span className="visually-hidden">{jobSeeker.name}, </span>
-        {role}
+      <span
+        className={styles.listingRole}
+        data-long={words.length > longestWordsAtFullSize || undefined}
+      >
+        {!isFighter && <span className="visually-hidden">{jobSeeker.name}, </span>}
+        {words}
       </span>
       <span>
         ${jobSeeker.requestedContract.weeklyPay}

@@ -125,6 +125,13 @@ $newspaper-ink: #26170e;
 
 .listingRole {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &[data-long] {
+    font-size: on-newspaper(14.5);
+  }
 }
 
 .turnNewspaperPage {

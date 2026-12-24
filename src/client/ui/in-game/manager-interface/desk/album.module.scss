@@ -195,11 +195,24 @@ $open-delay: 0.22s;
 
 .name {
   min-width: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
 
   &[data-crossed-out] {
     text-decoration: line-through;
   }
+}
+
+.nameAndBadge {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+// Over the name rather than after it, where there is no room beside a long one.
+.badge {
+  width: 5cqw;
+  height: 5cqw;
 }
 
 .manySmall {

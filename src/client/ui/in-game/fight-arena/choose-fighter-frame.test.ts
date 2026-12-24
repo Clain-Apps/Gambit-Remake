@@ -138,7 +138,7 @@ function readAshFrames(fighter: RecordedFighter, events: FightEvent[], times: nu
 it("keeps Ash in his guard until his blow arrives, and straight afterwards", () => {
   const landed = recordFighter([0, "punch-wind-up"], [130, "punching"], [560, "standing"]);
   const punches = [recordEvent(50, "punch-landed"), recordEvent(260, "punch-landed")];
-  expect(readAshFrames(landed, punches, [100, 200, 259, 260, 345, 346, 600, 1100])).toEqual([
+  expect(readAshFrames(landed, punches, [100, 200, 259, 260, 499, 500, 600, 1100])).toEqual([
     "guard",
     "guard",
     "guard",
@@ -149,7 +149,7 @@ it("keeps Ash in his guard until his blow arrives, and straight afterwards", () 
     "guard",
   ]);
   const missed = recordFighter([0, "kick-wind-up"], [250, "kicking"], [450, "off-balance"]);
-  expect(readAshFrames(missed, [], [449, 450, 561, 562])).toEqual([
+  expect(readAshFrames(missed, [], [449, 450, 829, 830])).toEqual([
     "guard",
     "kick",
     "kick",
@@ -160,11 +160,11 @@ it("keeps Ash in his guard until his blow arrives, and straight afterwards", () 
 it("makes Ash recoil again from every hit, and fall fast", () => {
   const hits = [recordEvent(0, "punch-landed", true), recordEvent(300, "kick-landed", true)];
   const hurt = recordFighter([0, "taking-hit"]);
-  expect(readAshFrames(hurt, hits, [0, 144, 145, 240, 300, 445, 540])).toEqual([
+  expect(readAshFrames(hurt, hits, [0, 239, 240, 299, 300, 540, 680])).toEqual([
     "hit",
     "hit",
     "lean-back",
-    "guard",
+    "lean-back",
     "hit",
     "lean-back",
     "guard",

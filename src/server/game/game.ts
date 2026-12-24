@@ -31,6 +31,7 @@ export type Game = {
   readRoster(): GameRoster;
   readGameView(playerId: string): PlayerGameView;
   readGameDisplayView(): GameDisplayView;
+  announceGameState(): void;
   runUntilGameOver(): Promise<void>;
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
@@ -47,6 +48,7 @@ export function createGame(
   players: Player[],
   sendGameView: SendGameView,
   showOnDisplays: ShowOnDisplays,
+  readIsOnGameDisplay: () => boolean,
 ): Game {
   const gameState = setUpGame(players);
   const stopController = new AbortController();
@@ -58,7 +60,7 @@ export function createGame(
   }
 
   function readGameView(playerId: string): PlayerGameView {
-    return createPlayerGameView(gameState, playerId);
+    return createPlayerGameView(gameState, playerId, readIsOnGameDisplay());
   }
 
   function readRoster(): GameRoster {
@@ -156,6 +158,7 @@ export function createGame(
     readRoster,
     readGameView,
     readGameDisplayView,
+    announceGameState,
     runUntilGameOver,
     arrive,
     setReady,

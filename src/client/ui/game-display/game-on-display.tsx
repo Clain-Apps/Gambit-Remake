@@ -1,5 +1,4 @@
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
-import { LastWeekReport } from "@/client/ui/in-game/last-week-report";
 import { PostGameResults } from "@/client/ui/in-game/post-game-results/post-game-results";
 import { PreFightNews } from "@/client/ui/in-game/pre-fight-news/pre-fight-news";
 import { FinalTournament } from "@/client/ui/in-game/win-conditions/final-tournament/final-tournament";
@@ -21,14 +20,6 @@ export function GameOnDisplay({
   switch (view.weekStage) {
     case "manager-options":
       return <ManagerOptionsBoard board={view.board} />;
-    case "last-week-report":
-      return (
-        view.lastWeekFight && (
-          <div className={styles.stage}>
-            <LastWeekReport lastWeekFight={view.lastWeekFight} />
-          </div>
-        )
-      );
     case "pre-fight-news":
       return (
         view.newspaper && (

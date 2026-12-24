@@ -20,6 +20,8 @@ export type MatchmakingLobby = {
   startGame(playerId: string): GameBeingCreated | undefined;
   // Undefined when the display leaves its game.
   setGameOnDisplay(displayId: string, gameId: string | undefined): void;
+  // Also for a game that has started.
+  isGameOnDisplay(gameId: string): boolean;
   addGlobalChatMessage(playerId: string, message: string): void;
   readLobbyState(): LobbyState;
 };
@@ -116,6 +118,10 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     else gameIdsByDisplay.set(displayId, gameId);
   }
 
+  function isGameOnDisplay(gameId: string): boolean {
+    return [...gameIdsByDisplay.values()].includes(gameId);
+  }
+
   function addGlobalChatMessage(playerId: string, message: string): void {
     const player = findPlayer(playerId);
     if (player === undefined) return;
@@ -147,6 +153,7 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     leaveGame,
     startGame,
     setGameOnDisplay,
+    isGameOnDisplay,
     addGlobalChatMessage,
     readLobbyState,
   };

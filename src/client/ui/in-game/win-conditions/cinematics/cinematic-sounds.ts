@@ -1,18 +1,4 @@
-import { gambitAssets } from "@/client/asset-preloading/gambit-assets";
-
-function registerSound(address: string): string {
-  gambitAssets.register({
-    key: address,
-    neededFor: "in-game",
-    async download() {
-      const response = await fetch(address);
-      if (!response.ok) throw new Error(`Missing: ${address}`);
-      // Reads it to the end, so that all of it is in the browser's cache.
-      await response.arrayBuffer();
-    },
-  });
-  return address;
-}
+import { downloadSound, registerSound } from "@/client/asset-preloading/game-sound";
 
 export const cinematicSounds = {
   sinisterSuccess: registerSound(new URL("./sounds/sinister-success.mp3", import.meta.url).href),
@@ -42,9 +28,7 @@ export function playCinematicSound(address: string, startedAt: number): () => vo
   let hasStopped = false;
 
   async function download(): Promise<void> {
-    const response = await fetch(address);
-    if (!response.ok) throw new Error(`Missing: ${address}`);
-    sound = await audioContext.decodeAudioData(await response.arrayBuffer());
+    sound = await audioContext.decodeAudioData(await downloadSound(address));
     playFromNow();
   }
 
