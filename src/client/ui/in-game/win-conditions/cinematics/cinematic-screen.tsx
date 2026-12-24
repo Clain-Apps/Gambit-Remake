@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from "react";
+import { decodeImage, type GameImage } from "@/client/asset-preloading/game-image";
+import { findShotIndex, type Caption, type Cinematic, type Stage } from "./cinematic";
+import styles from "./cinematic-screen.module.scss";
+import { playCinematicSound } from "./cinematic-sounds";
+import { drawVignette } from "./draw-scenery";
+
+const canvasWidth = 720;
+const flashSeconds = 0.145;
+const flashStrength = 0.4;
+const reducedFlashStrength = 0.04;
+
+// Plays one cinematic from wherever everybody else already is in it. It cannot be paused or skipped,
+// because the server moves everybody on together. To play another, give it another key.
+export function CinematicScreen({
+  cinematic,
+  millisecondsSinceStart,
+}: {
+  cinematic: Cinematic;
+  millisecondsSinceStart: number;
+}) {
+  const canvasReference = useRef<HTMLCanvasElement>(null);
+  // A later message about the same cinematic must not make it jump.
+  const [{ shots, flashes, pictures, soundAddress, description }] = useState(cinematic);
+  const [firstMilliseconds] = useState(millisecondsSinceStart);
+  const [shotIndex, setShotIndex] = useState(() => findShotIndex(shots, firstMilliseconds / 1000));
+
+  useEffect(() => {
+    const canvas = canvasReference.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const startedAt = performance.now() - firstMilliseconds;
+    const prefersStillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const decodedPictures = new Map<GameImage, HTMLImageElement>();
+    for (const image of pictures) {
+      decodeImage(image).then(
+        (picture) => decodedPictures.set(image, picture),
+        () => undefined,
+      );
+    }
+    const stopSound = playCinematicSound(soundAddress, startedAt);
+
+    function showNextFrame(): void {
+      if (!canvas || !context) return;
+      const seconds = (performance.now() - startedAt) / 1000;
+      const index = findShotIndex(shots, seconds);
+      setShotIndex(index);
+      fitToScreen(canvas);
+      const stage: Stage = {
+        context,
+        width: canvas.width,
+        height: canvas.height,
+        findPicture: (image) => decodedPictures.get(image),
+      };
+      context.fillStyle = "#030507";
+      context.fillRect(0, 0, stage.width, stage.height);
+      shots[index].draw(stage, prefersStillness ? 0 : seconds - shots[index].startsAt);
+      drawVignette(stage);
+      drawFlashes(stage, seconds, prefersStillness ? reducedFlashStrength : flashStrength);
+      frame = requestAnimationFrame(showNextFrame);
+    }
+
+    function drawFlashes({ context, width, height }: Stage, seconds: number, strength: number) {
+      for (const { at, colour } of flashes) {
+        const age = (seconds - at) / flashSeconds;
+        if (age < 0 || age >= 1) continue;
+        context.save();
+        context.globalAlpha = strength * (1 - age);
+        context.fillStyle = colour;
+        context.fillRect(0, 0, width, height);
+        context.restore();
+      }
+    }
+
+    let frame = requestAnimationFrame(showNextFrame);
+    return () => {
+      cancelAnimationFrame(frame);
+      stopSound();
+    };
+  }, [shots, flashes, pictures, soundAddress, firstMilliseconds]);
+
+  return (
+    <section className={styles.cinematic} aria-label={description}>
+      <canvas ref={canvasReference} className={styles.picture} width={canvasWidth} height={1200} />
+      <div className={styles.words} aria-live="polite">
+        <CaptionWords key={shotIndex} caption={shots[shotIndex].caption} />
+      </div>
+    </section>
+  );
+}
+
+// Always as many pixels across, and as tall as the screen's shape asks for.
+function fitToScreen(canvas: HTMLCanvasElement): void {
+  if (canvas.clientWidth === 0) return;
+  const height = Math.round((canvasWidth * canvas.clientHeight) / canvas.clientWidth);
+  if (canvas.height !== height) canvas.height = height;
+}
+
+function CaptionWords({ caption }: { caption: Caption | undefined }) {
+  if (caption === undefined) return null;
+  switch (caption.kind) {
+    case "speech":
+      return <p className={styles.speech}>{caption.text}</p>;
+    case "name":
+      return (
+        <p className={styles.name}>
+          {caption.text}
+          {caption.detail !== undefined && <span>{caption.detail}</span>}
+        </p>
+      );
+    case "title":
+      return (
+        <div className={styles.title}>
+          <p>{caption.name}</p>
+          <h2>{caption.title}</h2>
+          <p>{caption.detail}</p>
+        </div>
+      );
+  }
+}

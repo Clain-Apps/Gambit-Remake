@@ -7,6 +7,8 @@ import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
 import { ManagersArriving } from "./managers-arriving";
 import { PreFightNews } from "./pre-fight-news";
+import { FinalTournament } from "./win-conditions/final-tournament/final-tournament";
+import { VictoryAttemptCinematic } from "./win-conditions/victory-attempt-cinematic";
 
 type InGameProperties = {
   gameView: PlayerGameView;
@@ -88,6 +90,14 @@ function CurrentStage({
           onSendCommand={onSendCommand}
         />
       );
+    case "victory-attempt":
+      return (
+        gameView.victoryAttempt && (
+          <VictoryAttemptCinematic victoryAttempt={gameView.victoryAttempt} />
+        )
+      );
+    case "final-tournament":
+      return gameView.finalTournament && <FinalTournament tournament={gameView.finalTournament} />;
     case "pre-fight-news":
       return <PreFightNews preFightNews={gameView.preFightNews} />;
     case "fight-day":

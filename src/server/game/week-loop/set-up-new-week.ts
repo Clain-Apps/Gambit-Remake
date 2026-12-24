@@ -10,6 +10,8 @@ export function setUpNewWeek(gameState: GameState): void {
   gameState.weekNumber += 1;
   gameState.orders = [];
   gameState.preFightNews = [];
+  gameState.victoryAttempts = [];
+  gameState.tournamentHost = null;
   for (const fighter of gameState.fighters) fighter.condition = createFreshCondition();
 
   // Placeholder matchup: any two living fighters, with no schedule.

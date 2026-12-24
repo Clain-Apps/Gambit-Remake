@@ -2,9 +2,11 @@ import { declareDefaultVictory } from "./declare-default-victory";
 import { resolveOrdersAtEndOfWeek, resolveOrdersBeforeFight } from "./resolve-orders-stages";
 import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
 import { runFightDayStage } from "./run-fight-day-stage";
+import { runFinalTournamentStage } from "./run-final-tournament-stage";
 import { runLastWeekReportStage } from "./run-last-week-report-stage";
 import { runManagerOptionsStage } from "./run-manager-options-stage";
 import { runPreFightNewsStage } from "./run-pre-fight-news-stage";
+import { runVictoryAttemptsStage } from "./run-victory-attempts-stage";
 import { setUpNewWeek } from "./set-up-new-week";
 import type { WeekStageRunner } from "./week-stage-runner";
 
@@ -15,6 +17,8 @@ export const weekStages: WeekStageRunner[] = [
   runLastWeekReportStage,
   runManagerOptionsStage,
   resolveOrdersBeforeFight,
+  runVictoryAttemptsStage,
+  runFinalTournamentStage,
   runPreFightNewsStage,
   declareDefaultVictory,
   runFightDayStage,

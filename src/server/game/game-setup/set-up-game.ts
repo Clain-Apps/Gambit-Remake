@@ -34,6 +34,10 @@ export function setUpGame(hostId: string, players: Player[]): GameState {
     managerOptionsSecondsRemaining: 0,
     orders: [],
     preFightNews: [],
+    victoryAttempts: [],
+    victoryAttemptOnShow: null,
+    tournamentHost: null,
+    finalTournament: null,
     victory: null,
   };
 }

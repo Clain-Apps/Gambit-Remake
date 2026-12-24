@@ -3,6 +3,7 @@ import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { ManagerOffice } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
 import { readAllFighterFacts } from "./fighter-knowledge";
+import { listTournamentCandidates } from "./final-tournament/choose-tournament-fighters";
 import { findFighter, findManager, listFightersOfManager } from "./find-in-game";
 import { gameSettings } from "./game-settings";
 import type { Fighter, GameState, Manager, ManagerOrder } from "./game-state";
@@ -42,8 +43,7 @@ export function createManagerOffice(gameState: GameState, managerId: string): Ma
       .map(createOrderForManager),
     activity: manager.activity,
     hasEnoughFightersForTournament:
-      gameState.fighters.filter((fighter) => fighter.managerId !== null).length >=
-      tournamentFighterCount,
+      listTournamentCandidates(gameState).length >= tournamentFighterCount,
   };
 }
 

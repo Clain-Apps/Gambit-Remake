@@ -5,6 +5,7 @@ import type { GameState, ManagerOrder } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { assaultFighter } from "./assault-fighter";
 import { attemptSinisterVictory, attemptWealthVictory } from "./attempt-victory";
+import { bookFinalTournament } from "./book-final-tournament";
 import { doSurveillance } from "./do-surveillance";
 import { dopeFighter } from "./dope-fighter";
 import { giveUp } from "./give-up";
@@ -24,12 +25,8 @@ import { trainFighter } from "./train-fighter";
 // Does one accepted order. The rules were checked when the order was accepted.
 type ResolveOrder = (gameState: GameState, order: ManagerOrder) => void;
 
-// Contract offers are missing because competing offers are answered together. A Domination Victory is
-// missing because its tournament is not built, so no order for one is ever accepted.
-const orderResolvers: Record<
-  Exclude<AbilityName, "offer-contract" | "domination-victory">,
-  ResolveOrder
-> = {
+// Contract offers are missing because competing offers are answered together.
+const orderResolvers: Record<Exclude<AbilityName, "offer-contract">, ResolveOrder> = {
   "research-fighter": researchFighter,
   "train-fighter": trainFighter,
   "promote-fighter": promoteFighter,
@@ -45,6 +42,7 @@ const orderResolvers: Record<
   "sell-drugs": sellDrugs,
   "wealth-victory": attemptWealthVictory,
   "sinister-victory": attemptSinisterVictory,
+  "domination-victory": bookFinalTournament,
   "give-up": giveUp,
 };
 
@@ -69,14 +67,15 @@ export function resolveWaitingOrders(
   );
   for (const order of [...surveillance, ...otherOrders]) {
     resolveOrder(gameState, order);
-    if (gameState.victory !== null) return;
+    // The game is won, so nothing after this matters.
+    if (gameState.victoryAttempts.some(({ isSuccessful }) => isSuccessful)) return;
   }
 }
 
 export function resolveOrder(gameState: GameState, order: ManagerOrder): void {
   order.isResolved = true;
   const { abilityName } = order;
-  if (abilityName === "offer-contract" || abilityName === "domination-victory") return;
+  if (abilityName === "offer-contract") return;
 
   const { label } = abilityDefinitions[abilityName];
   const manager = findOrderingManager(gameState, order);

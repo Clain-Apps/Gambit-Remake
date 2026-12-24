@@ -12,8 +12,9 @@ function readClientFiles(pattern: string): { file: string; text: string }[] {
 it("registers every picture for downloading ahead of time", async () => {
   const register = vi.spyOn(gambitAssets, "register");
   await import("@/client/ui/gambit");
-  const registeredNames = register.mock.calls.map(
-    ([{ key }]) => decodeURIComponent(key).match(/([\w-]+)\.webp/)?.[1],
+  // Sounds are registered too.
+  const registeredNames = register.mock.calls.flatMap(
+    ([{ key }]) => decodeURIComponent(key).match(/([\w-]+)\.webp/)?.[1] ?? [],
   );
   const fileNames = globSync("src/client/**/*.{webp,png,jpg,jpeg,avif,gif}").map(
     (file) => path.parse(file).name,

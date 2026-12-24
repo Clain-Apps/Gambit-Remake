@@ -4,6 +4,7 @@ import styles from "./in-game.module.scss";
 const victoryDescriptions = {
   wealth: "a Wealth Victory",
   sinister: "a Sinister Victory",
+  domination: "a Domination Victory",
   default: "being the last manager standing",
 };
 

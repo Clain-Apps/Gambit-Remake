@@ -47,6 +47,7 @@ src/
 │   ├── player.ts                             # A person playing: used by the lobby and the game
 │   ├── game/                                 # PlayerGameView (all that one player may see), ManagerOffice (their private
 │   │                                         # side of it), Fighter, Employee, Contract, Order, ManagerCommand, Activity
+│   │                                         # win-conditions.ts: an attempt to win, and the final tournament
 │   │                                         # game-messages.ts: what a player in a game and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   └── communications/                       # How a client identifies itself; the full list of messages
@@ -54,6 +55,7 @@ src/
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
 │                                             # timing, why an order is blocked, betting and loan terms.
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
+│                                             # cinematic-lengths.ts: how long the server waits while one plays
 │
 ├── fight-simulation/                         # Decides a whole fight from its fighters and a seed. Pure code, so the server runs
 │                                             # it for real fights and the fight lab in the browser. "Fight Simulation.md"
@@ -78,6 +80,7 @@ src/
 │       │                                     # …-rain-scene.ts file
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
+│       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Install Gambit or set your name, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
@@ -125,7 +128,9 @@ src/
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # News backgrounds & event images co-located here
 │           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here
-│           │   ├── fight-arena.tsx           # The countdown, the fight, who backed whom, and your money afterwards
+│           │   ├── fight-arena.tsx           # The week's fight: who backed whom, and your money afterwards
+│           │   ├── fight-show.tsx            # The countdown, the fight and both fighters' shape. The final tournament uses
+│           │   │                             # it too
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
 │           │   ├── follow-fight.ts           # Where the camera points
@@ -134,9 +139,15 @@ src/
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
 │           │   └── placeholder-…             # Plain figures, for when the art is missing
-│           ├── win-conditions/               # End-game images & victory/fail videos co-located here
-│           │   ├── final-showdown-tournament/
-│           │   └── end-game-cinematics/
+│           ├── win-conditions/
+│           │   ├── victory-attempt-cinematic.tsx # Everybody watches a Wealth or Sinister Victory being tried
+│           │   ├── final-tournament/         # A Domination Victory: the opening, the board, every fight, the champion
+│           │   └── cinematics/               # The films, drawn on a canvas from painted pictures
+│           │       ├── cinematic.ts          # What one is made of: shots with a start time, a drawing and a caption
+│           │       ├── cinematic-screen.tsx  # Plays one, in step with everybody else, with its sound
+│           │       ├── create-…-cinematic.ts # The shot list of each
+│           │       ├── draw-…                # Rooms, people, rain and the car
+│           │       └── pictures/, sounds/    # Registered by cinematic-pictures.ts and cinematic-sounds.ts
 │           └── post-game-stats/
 │
 └── server/                                   # Everything that runs on the server
@@ -160,6 +171,8 @@ src/
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
         ├── deal-portraits.ts                 # Gives managers and professionals a face that they keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
+        ├── identify-manager.ts               # Copies only who a manager is, without their secrets
+        ├── final-tournament/                 # Who fights in it, and the bracket
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
         ├── week-loop/                        # week-stages.ts holds the order; one file per stage:
@@ -167,6 +180,8 @@ src/
         │                                     # - last week report
         │                                     # - manager options: wait until all are ready or time is up
         │                                     # - resolve orders before the fight
+        │                                     # - victory attempts: everybody watches, then the game is won or goes on
+        │                                     # - final tournament: played to the end when somebody has paid for one
         │                                     # - pre-fight news
         │                                     # - fight day: run the week's fight(s)
         │                                     # - resolve orders at the end of the week
@@ -189,7 +204,7 @@ Every picture is downloaded before it is needed, starting when the page opens: t
 
 To add one, put the file beside the screen that shows it, register it in that feature's `…-pictures.ts` file with `registerImage`, and show it with `GamePicture`. Registering is what puts it on the preloader's list, and gives the preloader and the screen the same address. A test fails when a picture is not registered, or is used through `next/image` or a stylesheet's `url()`, because the preloader would not know the address.
 
-Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
+Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function, as `cinematic-sounds.ts` does.
 
 A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits` a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
 

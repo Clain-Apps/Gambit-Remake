@@ -103,14 +103,6 @@ export function explainAbilityBlock(
     return { reason: "You are already attempting this." };
   }
 
-  // Last, so that everything a player can act on is explained first.
-  if (abilityName === "domination-victory") {
-    return {
-      reason:
-        "You meet the requirements, but the knockout tournament is not built in this version, so it cannot be started.",
-    };
-  }
-
   if (ability.targetKind !== null && listTargets(gameView, abilityName).length === 0) {
     return {
       reason: "There is nobody to aim this at right now.",

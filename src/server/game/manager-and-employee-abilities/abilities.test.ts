@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { weighOffer } from "@/shared-game-rules/ability-outcomes";
 import { createPlayerGameView } from "../create-player-game-view";
+import type { GameState } from "../game-state";
 import {
   aliceId,
   bobId,
@@ -11,6 +12,7 @@ import {
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
+import { finishVictoryAttempt } from "./attempt-victory";
 import { answerContractOffers } from "./offer-contract";
 import { resolveWaitingOrders } from "./resolve-orders";
 
@@ -384,6 +386,12 @@ describe("contract offers", () => {
 });
 
 describe("victories", () => {
+  // Decides every attempt, and lets everybody watch it to the end.
+  function resolveAttempts(gameState: GameState): void {
+    resolveWaitingOrders(gameState, "before-fight");
+    for (const attempt of gameState.victoryAttempts) finishVictoryAttempt(gameState, attempt);
+  }
+
   it.each([
     { abilityName: "wealth-victory", profession: "Lawyer" },
     { abilityName: "sinister-victory", profession: "Hitman" },
@@ -409,8 +417,8 @@ describe("victories", () => {
       expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
         reason: "You are already attempting this.",
       });
-      resolveWaitingOrders(gameState, "before-fight");
-      expect(gameState.victory?.playerId).toBe(aliceId);
+      resolveAttempts(gameState);
+      expect(gameState.victory).toMatchObject({ playerId: aliceId });
     },
   );
 
@@ -421,7 +429,7 @@ describe("victories", () => {
     hireForTest(bob, "Leo", "Lawyer", 2);
     alice.money = 10_500;
     giveOrder(gameState, alice, "wealth-victory");
-    resolveWaitingOrders(gameState, "before-fight");
+    resolveAttempts(gameState);
     expect(gameState.victory).toBeNull();
     expect(alice.money).toBe(500);
     expect(gameState.preFightNews[0].message).toContain("Alice attempted a Wealth Victory");
@@ -434,11 +442,12 @@ describe("victories", () => {
     hireForTest(bob, "Bruce", "Thug", 2);
     alice.money = 5000;
     giveOrder(gameState, alice, "sinister-victory");
-    resolveWaitingOrders(gameState, "before-fight");
+    resolveAttempts(gameState);
+    expect(gameState.victoryAttempts).toMatchObject([{ kind: "sinister", isSuccessful: false }]);
     expect(gameState.victory).toBeNull();
   });
 
-  it("recognise when Domination is earned, but take no money for a missing tournament", () => {
+  it("start one tournament for a Domination Victory, and give a second host the money back", () => {
     const { gameState, alice, bob } = createTestGame();
     gameState.weekNumber = 15;
     alice.money = 5000;
@@ -446,10 +455,13 @@ describe("victories", () => {
       reason: "At least 8 fighters must be under contract across all managers.",
     });
     for (const fighter of gameState.fighters.slice(0, 8)) signFighterForTest(bob, fighter);
-    expect(giveOrder(gameState, alice, "domination-victory")).toMatchObject({
-      reason: expect.stringContaining("the knockout tournament is not built"),
-    });
-    expect(alice.money).toBe(5000);
+    bob.money = 5000;
+    expect(giveOrder(gameState, alice, "domination-victory").isAccepted).toBe(true);
+    expect(giveOrder(gameState, bob, "domination-victory").isAccepted).toBe(true);
+    expect([alice.money, bob.money]).toEqual([0, 0]);
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(gameState.tournamentHost?.name).toBe("Alice");
+    expect([alice.money, bob.money]).toEqual([0, 5000]);
   });
 });
 

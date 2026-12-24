@@ -4,6 +4,7 @@ import type { FighterIdentity } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
 import type { PortraitName } from "./portrait";
+import type { FinalTournamentView, VictoryAttemptPlayback } from "./win-conditions";
 
 export type WeekStage =
   // Before the first week, while browsers download the pictures the game needs.
@@ -11,6 +12,9 @@ export type WeekStage =
   | "new-week-setup"
   | "last-week-report"
   | "manager-options"
+  // Only in a week when somebody tries to win: these come before the news.
+  | "victory-attempt"
+  | "final-tournament"
   | "pre-fight-news"
   | "fight-day"
   | "game-over";
@@ -39,7 +43,7 @@ export type NewsItem = {
 export type RevealedBet = Bet & { playerId: string };
 
 export type Victory = {
-  kind: "wealth" | "sinister" | "default";
+  kind: "wealth" | "sinister" | "domination" | "default";
   playerId: string;
   playerName: string;
 };
@@ -62,6 +66,10 @@ export type PlayerGameView = {
   weekStage: WeekStage;
   weekFighters: FighterIdentity[];
   managerOptionsSecondsRemaining: number;
+  // Null except while everybody watches an attempt to win.
+  victoryAttempt: VictoryAttemptPlayback | null;
+  // Null except during the final tournament.
+  finalTournament: FinalTournamentView | null;
   // Empty until the pre-fight news stage.
   preFightNews: NewsItem[];
   // Null except on fight day.

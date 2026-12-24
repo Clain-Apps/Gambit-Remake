@@ -1,0 +1,28 @@
+import type { FightSetup } from "@/fight-simulation/fight-state";
+import { gameSettings } from "../game-settings";
+import type { Fighter } from "../game-state";
+
+const highestSeed = 2 ** 32;
+
+// Copies the fighters, so that nothing in the fight can change them. The same set-up always gives the
+// same fight, so a strange one can be looked into later.
+export function setUpFight(fighters: Fighter[]): FightSetup {
+  return {
+    seed: Math.floor(Math.random() * highestSeed),
+    maximumSeconds: gameSettings.maximumFightSeconds,
+    entrants: fighters.map(
+      ({ id, name, strength, fitness, intelligence, aggression, condition }) => ({
+        id,
+        name,
+        stats: { strength, fitness, intelligence, aggression },
+        condition: {
+          isInjured: condition.isInjured,
+          isDoped: condition.isDoped,
+          isSick: condition.isSick,
+          isHallucinating: condition.isHallucinating,
+          isTakingADive: condition.isTakingADive,
+        },
+      }),
+    ),
+  };
+}

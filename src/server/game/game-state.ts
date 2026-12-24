@@ -8,6 +8,12 @@ import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-off
 import type { Order } from "@/shared-types/game/order";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import type { NewsItem, PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
+import type {
+  ManagerIdentity,
+  TournamentMatch,
+  TournamentMoment,
+  VictoryAttempt,
+} from "@/shared-types/game/win-conditions";
 import type { Player } from "@/shared-types/player";
 
 // What has happened to a fighter this week.
@@ -72,6 +78,18 @@ export type ManagerOrder = Order & { managerId: string };
 // startsAt is this server's clock, in milliseconds.
 export type FightOnShow = { recording: FightRecording; startsAt: number };
 
+export type VictoryAttemptOnShow = { attempt: VictoryAttempt; startedAt: number };
+
+export type FinalTournament = {
+  host: ManagerIdentity;
+  matches: TournamentMatch[];
+  currentMatchIndex: number;
+  moment: TournamentMoment;
+  momentStartedAt: number;
+  // Only while a match is being fought.
+  fight: FightOnShow | null;
+};
+
 // The full truth of one game, including anything players must not see.
 export type GameState = {
   hostId: string;
@@ -90,5 +108,12 @@ export type GameState = {
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];
   preFightNews: NewsItem[];
+  // This week's attempts to win, decided but not yet shown. Nobody hears of the outcome before the end
+  // of its cinematic.
+  victoryAttempts: VictoryAttempt[];
+  victoryAttemptOnShow: VictoryAttemptOnShow | null;
+  // Who paid for a final tournament this week.
+  tournamentHost: ManagerIdentity | null;
+  finalTournament: FinalTournament | null;
   victory: Victory | null;
 };
