@@ -2,7 +2,7 @@ import type { FightRecording } from "@/shared-types/game/fight-recording";
 import { readFightersAt, type FighterAtTime } from "./read-fight-at";
 import type { VenueName } from "./venues/fight-venues";
 import { venueSize } from "./venues/painted-pixels";
-import { placeOnPaintedFloor } from "./venues/place-on-painted-floor";
+import { measureScaleOnFloor, placeOnPaintedFloor } from "./venues/place-on-painted-floor";
 
 // Where the camera points: at everybody still standing, close enough to make out on a phone. The
 // height is measured upwards from the bottom of the venue's picture.
@@ -19,16 +19,19 @@ const middleOfBody = 42;
 const secondsAveraged = 1.4;
 const sampleCount = 7;
 
+// The scale is how large they look from where the camera is: smaller the farther away they stand.
+export type FighterInVenue = FighterAtTime & { scale: number };
+
 // Everybody at one moment, standing on the painted floor instead of in the bare arena.
 export function readFightersInVenue(
   recording: FightRecording,
   milliseconds: number,
   venue: VenueName,
-): FighterAtTime[] {
-  return readFightersAt(recording, milliseconds).map((fighterAtTime) => ({
-    ...fighterAtTime,
-    ...placeOnPaintedFloor(venue, fighterAtTime),
-  }));
+): FighterInVenue[] {
+  return readFightersAt(recording, milliseconds).map((fighterAtTime) => {
+    const { x, y } = placeOnPaintedFloor(venue, fighterAtTime);
+    return { ...fighterAtTime, x, y, scale: measureScaleOnFloor(venue, y) };
+  });
 }
 
 // The average of the last moments, which moves smoothly without having to remember anything.

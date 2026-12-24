@@ -6,7 +6,8 @@ import { PaintedFighter } from "./painted-fighter";
 import { PlaceholderFighter } from "./placeholder-fighter";
 import type { FighterAtTime } from "./read-fight-at";
 
-// The same for everybody: strength and fitness show in the painted body, never in its size on screen.
+// In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
+// never in its size. Only distance makes a fighter look larger or smaller.
 export const standingHeight = 90;
 
 export const fallenFrames: readonly FighterFrame[] = ["fall-back", "lying-down"];
@@ -31,12 +32,15 @@ export function FighterFigure({
   fighterAtTime,
   portrait,
   frame = chooseFighterFrame(fighterAtTime),
+  scale = 1,
   stepAcross = 0,
 }: {
   fighterAtTime: FighterAtTime;
   // Null draws the plain figure.
   portrait: FighterPortrait | null;
   frame?: FighterFrame;
+  // How large they look from where they stand.
+  scale?: number;
   // Draws the body this far to the right of where they stand. Their shadow stays.
   stepAcross?: number;
 }) {
@@ -46,7 +50,7 @@ export function FighterFigure({
 
   return (
     <g
-      transform={`translate(${x.toFixed(1)} ${(-y).toFixed(1)})`}
+      transform={`translate(${x.toFixed(1)} ${(-y).toFixed(1)}) scale(${scale.toFixed(3)})`}
       data-mood={isDown ? undefined : mood}
       data-down={isLying || undefined}
       className={styles.fighter}
@@ -61,7 +65,7 @@ export function FighterFigure({
       )}
       <g
         className={styles.figure}
-        transform={stepAcross === 0 ? undefined : `translate(${stepAcross.toFixed(1)} 0)`}
+        transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
         {portrait === null ? (
           <PlaceholderFighter fighterAtTime={fighterAtTime} />

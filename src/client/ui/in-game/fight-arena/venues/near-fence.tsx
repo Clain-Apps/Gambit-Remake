@@ -22,12 +22,15 @@ const rails: Record<VenueName, Point[]> = {
   ],
 };
 
+export type FaceInVenue = Point & { scale: number };
+
+// Around a face in the middle of the floor.
 const openingRadius = 15.5;
 const wireLeftOverFace = 0.15;
 
 // The side of the fence that is between the fighters and whoever is watching. It fades where it
 // would cross a face.
-export function NearFence({ venue, faces }: { venue: VenueName; faces: Point[] }) {
+export function NearFence({ venue, faces }: { venue: VenueName; faces: FaceInVenue[] }) {
   // Two scenes can be on one page, each with its own faces.
   const id = useId();
   const maskId = `${id}-faces`;
@@ -46,8 +49,14 @@ export function NearFence({ venue, faces }: { venue: VenueName; faces: Point[] }
       </radialGradient>
       <mask id={maskId} maskUnits="userSpaceOnUse" x={0} {...wholePicture}>
         <rect {...wholePicture} fill="white" />
-        {hiddenFaces.map(({ x, y }, index) => (
-          <circle key={index} cx={x} cy={-y} r={openingRadius} fill={`url(#${softEdgeId})`} />
+        {hiddenFaces.map(({ x, y, scale }, index) => (
+          <circle
+            key={index}
+            cx={x}
+            cy={-y}
+            r={openingRadius * scale}
+            fill={`url(#${softEdgeId})`}
+          />
         ))}
       </mask>
       <g mask={`url(#${maskId})`}>
@@ -57,10 +66,10 @@ export function NearFence({ venue, faces }: { venue: VenueName; faces: Point[] }
   );
 }
 
-function isBehindFence(venue: VenueName, { x, y }: Point): boolean {
+function isBehindFence(venue: VenueName, { x, y, scale }: FaceInVenue): boolean {
   const railHeight = interpolate(
     rails[venue].map((point) => ({ from: point.x, to: point.y })),
     x,
   );
-  return y - openingRadius < railHeight;
+  return y - openingRadius * scale < railHeight;
 }

@@ -1,7 +1,6 @@
 import { findFace } from "@/client/ui/in-game/fighter-art/find-face";
 import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
-import type { Point } from "@/fight-simulation/arena";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
@@ -15,13 +14,18 @@ import {
   FighterShadowGradient,
   standingHeight,
 } from "./fighter-figure";
-import { followFight, readFightersInVenue, type CameraView } from "./follow-fight";
+import {
+  followFight,
+  readFightersInVenue,
+  type CameraView,
+  type FighterInVenue,
+} from "./follow-fight";
 import { placeNames } from "./place-names";
 import type { FighterAtTime } from "./read-fight-at";
 import { measureStepToContact } from "./step-to-contact";
 import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
-import { NearFence } from "./venues/near-fence";
+import { NearFence, type FaceInVenue } from "./venues/near-fence";
 import { venueSize } from "./venues/painted-pixels";
 import { VenueRoom } from "./venues/venue-room";
 import { WallClock } from "./venues/wall-clock";
@@ -95,6 +99,7 @@ export function FightScene({
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
           portrait={portrait}
+          scale={fighterAtTime.scale}
           stepAcross={findStepToContact(recording, fighterAtTime, venue)}
         />
       ))}
@@ -150,7 +155,7 @@ function findStepToContact(
   const attacker = fightersAtContact.find((other) => other.fighter.id === fighter.id);
   const target = fightersAtContact.find((other) => other.fighter.id === contact.struckId);
   if (attacker === undefined || target === undefined) return 0;
-  return measureStepToContact(attacker, target, standingHeight);
+  return measureStepToContact(attacker, target, standingHeight * attacker.scale);
 }
 
 // Nothing for the fallen, who may lie behind the fence.
@@ -158,15 +163,16 @@ function findFaceInVenue({
   fighterAtTime,
   portrait,
 }: {
-  fighterAtTime: FighterAtTime;
+  fighterAtTime: FighterInVenue;
   portrait: FighterPortrait | null;
-}): Point[] {
-  const { x, y, facing } = fighterAtTime;
+}): FaceInVenue[] {
+  const { x, y, facing, scale } = fighterAtTime;
+  const height = standingHeight * scale;
   const frame = chooseFighterFrame(fighterAtTime);
   if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
-  if (portrait === null) return [{ x, y: y + standingHeight * plainFaceHeight }];
+  if (portrait === null) return [{ x, y: y + height * plainFaceHeight, scale }];
   const { across, up } = findFace(portrait, frame, facing);
-  return [{ x: x + across * standingHeight, y: y + up * standingHeight }];
+  return [{ x: x + across * height, y: y + up * height, scale }];
 }
 
 function readDepth({ y, pose }: { y: number; pose: string }): number {

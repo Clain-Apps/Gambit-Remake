@@ -39,6 +39,23 @@ export function placeOnPaintedFloor(venue: VenueName, { x, y }: Point): Point {
   return { x: paintedLeft + (paintedRight - paintedLeft) * shareAcross, y: paintedY };
 }
 
+// How large to draw whoever stands this high in the picture: 1 in the middle of the floor, more in
+// front and less at the back. The nearest and the farthest edge are as long as each other in a real
+// octagon, so the painted ones show how much smaller everything gets with distance.
+export function measureScaleOnFloor(venue: VenueName, paintedY: number): number {
+  const { left, right } = paintedFloors[venue];
+  const nearestEdge = right[0].x - left[0].x;
+  const farthestEdge = right[3].x - left[3].x;
+  const edgeLength = interpolate(
+    [
+      { from: left[0].y, to: nearestEdge },
+      { from: left[3].y, to: farthestEdge },
+    ],
+    paintedY,
+  );
+  return edgeLength / ((nearestEdge + farthestEdge) / 2);
+}
+
 function readAcross(side: Point[], y: number): number {
   return interpolate(
     side.map((corner) => ({ from: corner.y, to: corner.x })),

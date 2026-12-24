@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { arenaCentre, arenaCorners, measureDistance } from "@/fight-simulation/arena";
 import { chooseVenueForWeek, venueNames } from "./fight-venues";
 import { readPixel, venueSize } from "./painted-pixels";
-import { placeOnPaintedFloor } from "./place-on-painted-floor";
+import { measureScaleOnFloor, placeOnPaintedFloor } from "./place-on-painted-floor";
 
 describe.each(venueNames)("the floor of the %s", (venue) => {
   it("keeps every corner of the arena inside the picture", () => {
@@ -26,6 +26,17 @@ describe.each(venueNames)("the floor of the %s", (venue) => {
     expect(left.y).toBe(right.y);
     expect(left.x).toBeLessThan(right.x);
     expect(farther.y).toBeGreaterThan(left.y);
+  });
+
+  it("makes everybody smaller the farther away they stand, like the floor itself", () => {
+    const [nearest, middle, farthest] = [0, 177.5, 355].map((y) =>
+      measureScaleOnFloor(venue, placeOnPaintedFloor(venue, { x: 392, y }).y),
+    );
+    expect(nearest).toBeGreaterThan(middle);
+    expect(middle).toBeGreaterThan(farthest);
+    expect((nearest + farthest) / 2).toBeCloseTo(1);
+    // The painted edge at the back is about half as long as the one in front.
+    expect(farthest / nearest).toBeCloseTo(0.5, 1);
   });
 });
 
