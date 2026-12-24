@@ -23,6 +23,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Some tests simulate hundreds of fights, which takes a slow computer more than the usual 5 seconds.
+    testTimeout: 30_000,
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
   },
 });
