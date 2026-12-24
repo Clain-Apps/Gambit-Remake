@@ -95,6 +95,31 @@ describe("matchmaking lobby", () => {
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toHaveLength(1);
   });
 
+  it("lets nobody take the manager of somebody in the same game", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.chooseManager(alice.id, "manager-01");
+    matchmakingLobby.chooseManager(bob.id, "manager-01");
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.joinGame(bob.id, matchmakingLobby.readLobbyState().gamesBeingCreated[0].id);
+
+    function readChoices() {
+      const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+      return game.players.map(({ chosenManager }) => chosenManager);
+    }
+    expect(readChoices()).toEqual(["manager-01", undefined]);
+    matchmakingLobby.chooseManager(bob.id, "manager-01");
+    expect(readChoices()).toEqual(["manager-01", undefined]);
+    matchmakingLobby.chooseManager(bob.id, "manager-02");
+    expect(readChoices()).toEqual(["manager-01", "manager-02"]);
+  });
+
+  it("keeps the chosen manager when a player reconnects", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.chooseManager(alice.id, "manager-03");
+    matchmakingLobby.enter(alice);
+    expect(matchmakingLobby.findPlayer(alice.id)?.chosenManager).toBe("manager-03");
+  });
+
   it("shows which games have a display, until the display leaves or the game is gone", () => {
     const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
     matchmakingLobby.createGame(alice.id);

@@ -16,7 +16,7 @@ export function setUpGame(hostId: string, players: Player[]): GameState {
   );
   const fighters = availableNames.slice(0, fighterCount).map(createFighter);
   createFightingRecords(fighters, fightsOfHistoryPerFighter);
-  const portraits = dealManagerPortraits(players.length);
+  const portraits = dealManagerPortraits(players);
 
   return {
     hostId,

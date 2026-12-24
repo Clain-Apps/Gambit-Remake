@@ -12,6 +12,7 @@ export function LobbyScreen({
   lobbyState,
   isConnected,
   createGameButton,
+  managerPicker,
   onLeave,
   onSendMessage,
   children,
@@ -20,6 +21,8 @@ export function LobbyScreen({
   lobbyState: LobbyState | undefined;
   isConnected: boolean;
   createGameButton?: ReactNode;
+  // Only for players.
+  managerPicker?: ReactNode;
   onLeave(): void;
   // Without it, the chat can only be read.
   onSendMessage?(message: string): void;
@@ -53,6 +56,8 @@ export function LobbyScreen({
           )}
           {children}
         </section>
+
+        {managerPicker}
 
         <PlayersAndChat
           onlinePlayers={lobbyState?.onlinePlayers ?? []}

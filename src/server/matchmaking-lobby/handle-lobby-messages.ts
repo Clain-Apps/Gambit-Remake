@@ -3,6 +3,7 @@ import { readText } from "@/server/client-communications/read-text";
 import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
 import { announceGamesBeingPlayed } from "@/server/game-display/handle-display-messages";
 import type { ActiveGames } from "@/server/game/active-games";
+import { managerPortraits } from "@/shared-types/game/portrait";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
 
@@ -41,6 +42,13 @@ export function handleLobbyMessages(
   socket.on("leaveLobby", () => {
     matchmakingLobby.leave(clientId);
     announcePlayer();
+    announceLobbyState();
+  });
+
+  socket.on("chooseManager", (value: unknown) => {
+    const manager = managerPortraits.find((portrait) => portrait === value);
+    if (manager === undefined && value !== null) return;
+    matchmakingLobby.chooseManager(clientId, manager);
     announceLobbyState();
   });
 

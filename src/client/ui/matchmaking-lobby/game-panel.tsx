@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { GameRoster } from "@/shared-types/player";
 import styles from "./game-panel.module.scss";
 
@@ -32,8 +33,11 @@ export function GamePanel({
       </h2>
       <h3 className={styles.rosterHeading}>{rosterHeading}</h3>
       <ul className={styles.roster}>
-        {players.map(({ id, name }) => (
+        {players.map(({ id, name, chosenManager }) => (
           <li key={id}>
+            {chosenManager && (
+              <Portrait portrait={chosenManager} name={name} className={styles.managerFace} />
+            )}
             <span className={styles.playerName}>
               {name}
               {id === playerId && id !== creator.id && " (you)"}
@@ -46,7 +50,7 @@ export function GamePanel({
         {numberOfDisplays > 0 && (
           <>
             {numberOfDisplays === 1 ? "Game display" : `${numberOfDisplays} game displays`}
-            <span className={styles.joinedBadge}>JOINED</span>
+            <span className={styles.displayBadge}>DISPLAY</span>
           </>
         )}
       </p>

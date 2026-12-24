@@ -89,13 +89,20 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   }
 }
 
+.managerFace {
+  width: scaled(22);
+  border-radius: scaled(5);
+  overflow: hidden;
+}
+
 .playerName {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .hostBadge,
-.joinedBadge {
+.displayBadge {
   flex: none;
   padding: scaled(2) scaled(8);
   border: scaled(1.25) solid #2ba9ea;
@@ -106,7 +113,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   letter-spacing: 0.02em;
 }
 
-.joinedBadge {
+.displayBadge {
   border-color: #3fd67a;
   color: #5fe895;
 }

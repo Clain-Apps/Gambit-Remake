@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { managerPortraits, professionalPortraits } from "@/shared-types/game/portrait";
+import type { Player } from "@/shared-types/player";
 import { createPlayerGameView } from "./create-player-game-view";
 import { dealManagerPortraits, dealProfessionalPortrait } from "./deal-portraits";
 import { setUpGame } from "./game-setup/set-up-game";
@@ -50,5 +51,19 @@ it("keeps every face while nobody trains, and shows every player the same one", 
 });
 
 it("gives eight managers eight different faces", () => {
-  expect(dealManagerPortraits(8).toSorted()).toEqual([...managerPortraits]);
+  const players: Player[] = managerPortraits.map((portrait) => ({ id: portrait, name: portrait }));
+  expect(dealManagerPortraits(players).toSorted()).toEqual([...managerPortraits]);
+});
+
+it("gives players the managers they chose, and nobody else the same one", () => {
+  const players: Player[] = managerPortraits.map((portrait) => ({ id: portrait, name: portrait }));
+  const choosers = players.with(5, { ...players[5], chosenManager: "manager-02" });
+  const dealt = dealManagerPortraits(choosers);
+  expect(dealt[5]).toBe("manager-02");
+  expect(dealt.toSorted()).toEqual([...managerPortraits]);
+});
+
+it("still gives everybody a face when there are more players than managers", () => {
+  const players = Array.from({ length: 11 }, (_, index) => ({ id: `${index}`, name: "Someone" }));
+  expect(dealManagerPortraits(players).every((portrait) => portrait !== undefined)).toBe(true);
 });

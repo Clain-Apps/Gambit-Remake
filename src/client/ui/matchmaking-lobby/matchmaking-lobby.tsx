@@ -5,6 +5,7 @@ import type { Player } from "@/shared-types/player";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
 import { LobbyScreen } from "./lobby-screen";
+import { ManagerPicker } from "./manager-picker";
 import { NeonButton } from "./neon-button";
 import { NeonSignButton } from "./neon-sign-button";
 import { OutlineButton } from "./outline-button";
@@ -25,6 +26,7 @@ export function MatchmakingLobby({
   const joinedGame = gamesBeingCreated.find((game) =>
     game.players.some(({ id }) => id === player.id),
   );
+  const othersInGame = joinedGame?.players.filter(({ id }) => id !== player.id) ?? [];
   const isInGame = joinedGame !== undefined;
   const { createGameButtonReference, joinedGameHeadingReference } = useFocusAfterJoining(isInGame);
 
@@ -34,6 +36,16 @@ export function MatchmakingLobby({
       isConnected={isConnected}
       onLeave={() => sendToServer("leaveLobby")}
       onSendMessage={(message) => sendToServer("sendGlobalChatMessage", message)}
+      managerPicker={
+        <ManagerPicker
+          chosenManager={
+            lobbyState?.onlinePlayers.find(({ id }) => id === player.id)?.chosenManager
+          }
+          takenManagers={othersInGame.flatMap(({ chosenManager }) => chosenManager ?? [])}
+          isConnected={isConnected}
+          onChooseManager={(manager) => sendToServer("chooseManager", manager)}
+        />
+      }
       createGameButton={
         lobbyState !== undefined &&
         !isInGame && (

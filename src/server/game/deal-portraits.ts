@@ -6,6 +6,7 @@ import {
   type PortraitName,
   type ProfessionalPortrait,
 } from "@/shared-types/game/portrait";
+import type { Player } from "@/shared-types/player";
 import { pickOne } from "./chance";
 import type { GameState } from "./game-state";
 import { shuffle } from "./shuffle";
@@ -33,11 +34,19 @@ export function dealProfessionalPortrait(gameState: GameState, professional: Pro
   );
 }
 
-export function dealManagerPortraits(numberOfManagers: number): ManagerPortrait[] {
-  const portraits = shuffle(managerPortraits);
-  return Array.from(
-    { length: numberOfManagers },
-    (_, index) => portraits[index % portraits.length],
+// Everybody gets the manager they chose, and the rest are dealt from those that nobody did.
+export function dealManagerPortraits(players: Player[]): ManagerPortrait[] {
+  const chosenManagers = players.map(({ chosenManager }) => chosenManager);
+  const unchosenManagers = shuffle(managerPortraits).filter(
+    (portrait) => !chosenManagers.includes(portrait),
+  );
+  const spareManagers = shuffle(managerPortraits);
+  return chosenManagers.map(
+    (chosenManager, index) =>
+      chosenManager ??
+      unchosenManagers.pop() ??
+      // More players than there are managers.
+      spareManagers[index % spareManagers.length],
   );
 }
 

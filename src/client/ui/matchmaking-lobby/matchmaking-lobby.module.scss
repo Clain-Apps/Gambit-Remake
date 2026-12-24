@@ -12,6 +12,7 @@
     "header" max(15.4cqh, #{scaled(76)})
     "create" #{scaled(54)}
     "games" minmax(0, 1fr)
+    "manager" auto
     "social" max(24.8cqh, #{scaled(176)})
     / 100%;
 }
@@ -19,7 +20,7 @@
 // Once in a game, its panel takes the button's place, a little lower.
 .withoutCreateGame {
   grid-template-rows:
-    max(15.4cqh, #{scaled(76)}) scaled(26) minmax(0, 1fr)
+    max(15.4cqh, #{scaled(76)}) scaled(26) minmax(0, 1fr) auto
     max(24.8cqh, #{scaled(176)});
 }
 
@@ -73,11 +74,12 @@
       "header social" scaled(66)
       "create social" scaled(48)
       "games social" minmax(0, 1fr)
+      "manager social" auto
       / minmax(0, 1fr) minmax(0, 0.9fr);
   }
 
   .withoutCreateGame {
-    grid-template-rows: scaled(58) 0 minmax(0, 1fr);
+    grid-template-rows: scaled(58) 0 minmax(0, 1fr) auto;
   }
 }
 

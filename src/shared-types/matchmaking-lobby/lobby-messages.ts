@@ -1,3 +1,4 @@
+import type { ManagerPortrait } from "../game/portrait";
 import type { Player } from "../player";
 import type { LobbyState } from "./lobby-state";
 
@@ -5,6 +6,8 @@ export type MessagesToLobby = {
   // Answers whether the player was let in.
   enterLobby: (playerName: string, onAnswer: (hasEntered: boolean) => void) => void;
   leaveLobby: () => void;
+  // Null leaves it to the game.
+  chooseManager: (manager: ManagerPortrait | null) => void;
   createGame: () => void;
   joinGame: (gameId: string) => void;
   leaveGame: () => void;

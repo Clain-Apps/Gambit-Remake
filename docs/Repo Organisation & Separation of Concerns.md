@@ -96,6 +96,7 @@ src/
 │       │                                     # the open passage into the club; its art and rain scene are here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, co-located here
+│       │                                     # manager-picker.tsx: who a player wants to be. The faces are the game's own
 │       │                                     # lobby-screen.tsx is what players and game displays both see
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
@@ -194,7 +195,7 @@ src/
         ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
-        ├── deal-portraits.ts                 # Gives managers and professionals a face that they keep
+        ├── deal-portraits.ts                 # Gives managers the face they chose, or any, and professionals one to keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── create-game-display-view.ts       # Picks what the whole room is allowed to see
         ├── create-playbacks.ts               # How far along the fight, film or tournament on show is
