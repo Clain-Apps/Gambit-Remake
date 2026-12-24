@@ -12,7 +12,7 @@ import { advanceWinner, createTournamentBracket } from "../final-tournament/tour
 import { findFighter, findManager } from "../find-in-game";
 import { gameSettings } from "../game-settings";
 import type { FinalTournament, GameState } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishManagerNews } from "../publish-news";
 import { recordActivity } from "../record-activity";
 import { setUpFight } from "./set-up-fight";
 import type { StageTools } from "./week-stage-runner";
@@ -125,8 +125,9 @@ function callOffTournament(gameState: GameState, host: ManagerIdentity): void {
     moneyChange: moneyCost,
     message: `There was nobody left to fight in the final tournament, so you got your $${moneyCost} back.`,
   });
-  publishNews(
+  publishManagerNews(
     gameState,
+    "tournament-called-off",
     "Final tournament called off!",
     `${host.name} booked the arena, but there was nobody left to fight.`,
   );

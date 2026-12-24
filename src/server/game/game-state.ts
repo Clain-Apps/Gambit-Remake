@@ -7,7 +7,8 @@ import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
 import type { PortraitName } from "@/shared-types/game/portrait";
-import type { NewsItem, PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
+import type { FighterNewsEvent, ManagerNewsEvent, Newspaper } from "@/shared-types/game/newspaper";
+import type { PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
 import type {
   ManagerIdentity,
   TournamentMatch,
@@ -75,6 +76,9 @@ export type Manager = Player & {
 
 export type ManagerOrder = Order & { managerId: string };
 
+export type FighterNews = { event: FighterNewsEvent; fighterId: string };
+export type ManagerNews = { event: ManagerNewsEvent; headline: string; message: string };
+
 // startsAt is this server's clock, in milliseconds.
 export type FightOnShow = { recording: FightRecording; startsAt: number };
 
@@ -107,7 +111,10 @@ export type GameState = {
   managerOptionsSecondsRemaining: number;
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];
-  preFightNews: NewsItem[];
+  // Everything that made the news this week, in the order it happened.
+  preFightNews: (FighterNews | ManagerNews)[];
+  // The newspaper everybody is reading.
+  newspaperOnShow: Newspaper | null;
   // This week's attempts to win, decided but not yet shown. Nobody hears of the outcome before the end
   // of its cinematic.
   victoryAttempts: VictoryAttempt[];

@@ -85,7 +85,7 @@ describe("an attempt to win", () => {
     expect(gameState.preFightNews).toEqual([]);
     await runVictoryAttemptsStage(gameState, createStageTools());
     expect(gameState.victory).toBeNull();
-    expect(gameState.preFightNews[0].headline).toBe("Alice's bid for power fails!");
+    expect(gameState.preFightNews[0]).toMatchObject({ headline: "Alice's bid for power fails!" });
   });
 
   it("takes no time in a week without one", async () => {
@@ -170,7 +170,9 @@ describe("the final tournament", () => {
     await runFinalTournamentStage(game.gameState, createStageTools());
     expect(game.gameState.victory).toBeNull();
     expect(game.alice.money).toBe(20_000);
-    expect(game.gameState.preFightNews[0].headline).toBe("Final tournament called off!");
+    expect(game.gameState.preFightNews[0]).toMatchObject({
+      headline: "Final tournament called off!",
+    });
   });
 
   it("does not start when somebody has already won outright", async () => {

@@ -8,7 +8,9 @@ export const gameSettings = {
   lastWeekReportSeconds: 2,
   // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
-  preFightNewsSeconds: 5,
+  // How long each newspaper in the pre-fight news is up.
+  newspaperSeconds: 5,
+  secondsPerFurtherReport: 2,
   // Between everybody arriving at the arena and the first bell.
   fightCountdownSeconds: 4,
   // The original game's. A fight that lasts longer is a draw.

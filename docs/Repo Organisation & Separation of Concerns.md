@@ -47,6 +47,7 @@ src/
 │   ├── player.ts                             # A person playing: used by the lobby and the game
 │   ├── game/                                 # PlayerGameView (all that one player may see), ManagerOffice (their private
 │   │                                         # side of it), Fighter, Employee, Contract, Order, ManagerCommand, Activity
+│   │                                         # newspaper.ts: what can be in the news
 │   │                                         # win-conditions.ts: an attempt to win, and the final tournament
 │   │                                         # game-messages.ts: what a player in a game and the server tell each other
 │   │                                         # GameDisplayView: all that the shared screen may see
@@ -82,12 +83,13 @@ src/
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
 │       │                                     # …-rain-scene.ts file
-│       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to both labs.
-│       │                                     # dev-page-header.tsx tops all three pages, with the way back
+│       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to the labs.
+│       │                                     # dev-page-header.tsx tops all of these pages, with the way back
 │       ├── back-button.tsx                   # The one Back button, in the lobby and on the dev pages
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
 │       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic
+│       ├── news-lab/                         # /news-lab, for developing the game: prints any news about any fighter
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Install Gambit or set your name, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
@@ -133,7 +135,11 @@ src/
 │           │   │   ├── describe-mechanics.ts # What the card explains, with the real numbers
 │           │   │   └── weekly-offer, evidence-choice # What only some abilities ask for
 │           │   └── …-page.tsx                # One file for each page the dialog can open
-│           ├── pre-fight-news/               # News backgrounds & event images co-located here
+│           ├── pre-fight-news/               # The newspaper everybody reads before the fight
+│           │   ├── pre-fight-news.tsx        # The pile of papers, and the one on top: its headline and reports
+│           │   ├── news-photograph.tsx       # One picture: the scene, the fighter, and the guard in front
+│           │   ├── news-scenes.ts            # Which picture goes with which news, and where the fighter stands in it
+│           │   └── backgrounds/, guards/     # Registered by news-pictures.ts
 │           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here
 │           │   ├── fight-arena.tsx           # The week's fight: who backed whom, and your money afterwards
 │           │   ├── fight-show.tsx            # The countdown, the fight and both fighters' shape. The final tournament uses
@@ -185,6 +191,8 @@ src/
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── create-game-display-view.ts       # Picks what the whole room is allowed to see
         ├── create-playbacks.ts               # How far along the fight, film or tournament on show is
+        ├── publish-news.ts                   # Notes what makes the news
+        ├── write-newspapers.ts               # Turns that into newspapers, one for each fighter, with the words
         ├── identify-manager.ts               # Copies only who a manager is, without their secrets
         ├── identify-people.ts                # The same for fighters and professionals, without their secrets or contract
         ├── final-tournament/                 # Who fights in it, and the bracket
@@ -197,7 +205,7 @@ src/
         │                                     # - resolve orders before the fight
         │                                     # - victory attempts: everybody watches, then the game is won or goes on
         │                                     # - final tournament: played to the end when somebody has paid for one
-        │                                     # - pre-fight news
+        │                                     # - pre-fight news: one newspaper after another
         │                                     # - fight day: run the week's fight(s)
         │                                     # - resolve orders at the end of the week
         │                                     # - end of week updates: wages, contracts, loans, jail

@@ -1,5 +1,5 @@
 import type { GameState, ManagerOrder } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishFighterNews } from "../publish-news";
 import { attemptAttack } from "./attempt-attack";
 import { exposeCrimeToWatchers } from "./do-surveillance";
 import { findPerformingEmployee, findTargetFighter } from "./order-participants";
@@ -31,7 +31,7 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
         `${fighter.name} injured`,
         `${performerName} assaulted ${fighter.name}, who goes into the fight injured.`,
       );
-      publishNews(gameState, `${fighter.name} assaulted!`, `${fighter.name} has been injured.`);
+      publishFighterNews(gameState, "fighter-assaulted", fighter);
       break;
     case "stopped-by-guards":
       reportOnFighter(
@@ -40,11 +40,7 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
         `${fighter.name} was guarded`,
         `${performerName} failed to assault ${fighter.name}, who was guarded.`,
       );
-      publishNews(
-        gameState,
-        `${fighter.name} guarded from assailant!`,
-        `Guards protected ${fighter.name} from an attempted assault.`,
-      );
+      publishFighterNews(gameState, "guarded-from-assault", fighter);
       break;
     case "failure":
       reportOnFighter(

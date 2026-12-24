@@ -3,7 +3,7 @@ import type { VictoryAttempt } from "@/shared-types/game/win-conditions";
 import { findManager } from "../find-in-game";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
 import { identifyManager } from "../identify-manager";
-import { publishNews } from "../publish-news";
+import { publishManagerNews } from "../publish-news";
 import { recordActivity } from "../record-activity";
 import { findOrderingManager } from "./order-participants";
 
@@ -70,8 +70,9 @@ export function finishVictoryAttempt(
     gameState.victory = { kind, playerId: manager.id, playerName: manager.name };
     return;
   }
-  publishNews(
+  publishManagerNews(
     gameState,
+    "victory-attempt-failed",
     `${manager.name}'s bid for power fails!`,
     `${manager.name} attempted a ${attempt} and failed.`,
   );

@@ -1,6 +1,6 @@
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
 import { LastWeekReport } from "@/client/ui/in-game/last-week-report";
-import { PreFightNews } from "@/client/ui/in-game/pre-fight-news";
+import { PreFightNews } from "@/client/ui/in-game/pre-fight-news/pre-fight-news";
 import { FinalTournament } from "@/client/ui/in-game/win-conditions/final-tournament/final-tournament";
 import { VictoryAttemptCinematic } from "@/client/ui/in-game/win-conditions/victory-attempt-cinematic";
 import { victoryDescriptions } from "@/client/ui/in-game/victory-descriptions";
@@ -23,7 +23,9 @@ export function GameOnDisplay({
     case "last-week-report":
       return view.lastWeekFight && <LastWeekReport lastWeekFight={view.lastWeekFight} />;
     case "pre-fight-news":
-      return <PreFightNews preFightNews={view.preFightNews} />;
+      return (
+        view.newspaper && <PreFightNews newspaper={view.newspaper} weekNumber={view.weekNumber} />
+      );
     case "victory-attempt":
       return (
         view.victoryAttempt && (

@@ -33,8 +33,7 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
     victoryAttempt:
       weekStage === "victory-attempt" ? createVictoryAttemptPlayback(gameState) : null,
     finalTournament: weekStage === "final-tournament" ? createFinalTournamentView(gameState) : null,
-    // Some news is known before it is published, such as a lawsuit that was just filed.
-    preFightNews: weekStage === "pre-fight-news" ? gameState.preFightNews : [],
+    newspaper: weekStage === "pre-fight-news" ? gameState.newspaperOnShow : null,
     fight:
       weekStage === "fight-day" && gameState.fight !== null
         ? createFightPlayback(gameState.fight)

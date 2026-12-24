@@ -52,7 +52,7 @@ it.each(everyStage)("holds nobody's secrets during %s", (weekStage) => {
   giveOrder(gameState, alice, "research-fighter", { targetId: "robert-id" });
   expect(gameState.orders).toHaveLength(1);
   if (weekStage !== "pre-fight-news") {
-    gameState.preFightNews = [{ id: "news-1", headline: "Too early", message: "" }];
+    gameState.newspaperOnShow = { id: "news-1", headline: "Too early", fighter: null, reports: [] };
   }
   gameState.weekStage = weekStage;
 

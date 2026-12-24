@@ -1,6 +1,22 @@
-import type { GameState } from "./game-state";
+import type { FighterNewsEvent, ManagerNewsEvent } from "@/shared-types/game/newspaper";
+import type { Fighter, GameState } from "./game-state";
 
 // Everyone reads this in the pre-fight news. It must never name who is behind a secret crime.
-export function publishNews(gameState: GameState, headline: string, message: string): void {
-  gameState.preFightNews.push({ id: crypto.randomUUID(), headline, message });
+
+// write-newspapers.ts finds the words, once it is known how often the same thing happened.
+export function publishFighterNews(
+  gameState: GameState,
+  event: FighterNewsEvent,
+  fighter: Fighter,
+): void {
+  gameState.preFightNews.push({ event, fighterId: fighter.id });
+}
+
+export function publishManagerNews(
+  gameState: GameState,
+  event: ManagerNewsEvent,
+  headline: string,
+  message: string,
+): void {
+  gameState.preFightNews.push({ event, headline, message });
 }

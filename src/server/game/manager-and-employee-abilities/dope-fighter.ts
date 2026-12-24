@@ -1,7 +1,7 @@
 import { overdoseChances } from "@/shared-game-rules/ability-outcomes";
 import { happensWithPercentage } from "../chance";
 import type { GameState, ManagerOrder } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishFighterNews } from "../publish-news";
 import { exposeCrimeToWatchers } from "./do-surveillance";
 import { killFighter } from "./kill-fighter";
 import { findTargetFighter } from "./order-participants";
@@ -22,7 +22,7 @@ export function dopeFighter(gameState: GameState, order: ManagerOrder): void {
       `${fighter.name} died of an overdose after you doped them.`,
     );
     killFighter(gameState, fighter, "died of an overdose");
-    publishNews(gameState, `${fighter.name} dead!`, `${fighter.name} died of a drug overdose.`);
+    publishFighterNews(gameState, "fighter-died-of-overdose", fighter);
     return;
   }
 
@@ -34,9 +34,5 @@ export function dopeFighter(gameState: GameState, order: ManagerOrder): void {
     `${fighter.name} doped`,
     `${fighter.name} is doped for this week's fight, and is more aggressive for good.`,
   );
-  publishNews(
-    gameState,
-    `${fighter.name} suspected of doping!`,
-    `${fighter.name} has gained massive size in a very short time.`,
-  );
+  publishFighterNews(gameState, "fighter-doped", fighter);
 }

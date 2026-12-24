@@ -1,6 +1,7 @@
 import type { Profession } from "./employee";
 import type { FighterIdentity } from "./fighter";
-import type { FightPlayback, NewsItem, PastFight, Victory } from "./player-game-view";
+import type { Newspaper } from "./newspaper";
+import type { FightPlayback, PastFight, Victory } from "./player-game-view";
 import type { PortraitName } from "./portrait";
 import type {
   FinalTournamentView,
@@ -32,7 +33,7 @@ export type GameDisplayView = { weekNumber: number } & (
   | { weekStage: "manager-options"; board: ManagerOptionsBoard }
   | { weekStage: "victory-attempt"; victoryAttempt: VictoryAttemptPlayback | null }
   | { weekStage: "final-tournament"; finalTournament: FinalTournamentView | null }
-  | { weekStage: "pre-fight-news"; preFightNews: NewsItem[] }
+  | { weekStage: "pre-fight-news"; newspaper: Newspaper | null }
   | {
       weekStage: "fight-day";
       fight: FightPlayback | null;

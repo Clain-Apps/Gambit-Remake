@@ -6,7 +6,7 @@ import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
 import { ManagersArriving } from "./managers-arriving";
-import { PreFightNews } from "./pre-fight-news";
+import { PreFightNews } from "./pre-fight-news/pre-fight-news";
 import { FinalTournament } from "./win-conditions/final-tournament/final-tournament";
 import { VictoryAttemptCinematic } from "./win-conditions/victory-attempt-cinematic";
 
@@ -103,7 +103,11 @@ function CurrentStage({
         )
       );
     case "pre-fight-news":
-      return <PreFightNews preFightNews={gameView.preFightNews} />;
+      return (
+        gameView.newspaper && (
+          <PreFightNews newspaper={gameView.newspaper} weekNumber={gameView.weekNumber} />
+        )
+      );
     case "fight-day":
       return gameView.fight && <FightArena fight={gameView.fight} gameView={gameView} />;
     default:

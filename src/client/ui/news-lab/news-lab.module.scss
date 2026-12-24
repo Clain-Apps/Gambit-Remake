@@ -1,0 +1,36 @@
+@use "../in-game/upright-screen" as screen;
+
+.lab {
+  @include screen.set-game-width;
+
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: var(--game-width);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0.5rem;
+
+  h1 {
+    font-size: 1.1rem;
+  }
+
+  > button,
+  > select {
+    width: auto;
+    min-height: 1.6rem;
+    padding: 0 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}

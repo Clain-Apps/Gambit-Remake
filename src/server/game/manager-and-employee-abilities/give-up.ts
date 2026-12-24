@@ -1,5 +1,5 @@
 import type { GameState, ManagerOrder } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishManagerNews } from "../publish-news";
 import { recordActivity } from "../record-activity";
 import { findOrderingManager } from "./order-participants";
 
@@ -11,9 +11,10 @@ export function giveUp(gameState: GameState, order: ManagerOrder): void {
     subject: "You gave up",
     message: "You have given up. You can keep watching.",
   });
-  publishNews(
+  publishManagerNews(
     gameState,
-    `${manager.name} retired!`,
-    `${manager.name} has no money and has given up.`,
+    "manager-retired",
+    `${manager.name} retires`,
+    `${manager.name} is out of money, and has closed the gym and walked away from the fight business.`,
   );
 }

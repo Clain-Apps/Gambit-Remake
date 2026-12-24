@@ -9,16 +9,17 @@ import { calculateTotalSkill } from "@/shared-game-rules/find-people";
 import { happensWithPercentage } from "../chance";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
 import { identifyProfessional } from "../identify-people";
-import { publishNews } from "../publish-news";
+import { publishManagerNews } from "../publish-news";
 import { recordActivity, referToManager } from "../record-activity";
 import { findOrderingManager, findTargetManager } from "./order-participants";
 
 // The lawsuit is public as soon as the week's news is out. The trial is at the end of the week.
 export function fileLawsuit(gameState: GameState, order: ManagerOrder): void {
   const accused = findTargetManager(gameState, order);
-  publishNews(
+  publishManagerNews(
     gameState,
-    "Lawsuit filed",
+    "manager-prosecuted",
+    `${accused.name} taken to court`,
     `${findOrderingManager(gameState, order).name} has filed a lawsuit against ${accused.name}.`,
   );
 }

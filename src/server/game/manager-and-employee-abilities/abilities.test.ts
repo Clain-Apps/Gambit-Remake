@@ -12,6 +12,7 @@ import {
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
+import { writeNewspapers } from "../write-newspapers";
 import { finishVictoryAttempt } from "./attempt-victory";
 import { answerContractOffers } from "./offer-contract";
 import { resolveWaitingOrders } from "./resolve-orders";
@@ -153,8 +154,9 @@ describe("attacks", () => {
 
     expect(gameState.weekFighters[1].condition.isInjured).toBe(false);
     expect(gameState.preFightNews).toHaveLength(1);
-    expect(gameState.preFightNews[0].headline).toBe("Seth guarded from assailant!");
-    expect(gameState.preFightNews[0].message).not.toMatch(/Alice|Tim|Bob|Bruce/);
+    const [{ headline, reports }] = writeNewspapers(gameState);
+    expect(headline).toBe("Guard blocks attack");
+    expect(reports[0].message).not.toMatch(/Alice|Tim|Bob|Bruce/);
   });
 
   it.each([
@@ -261,7 +263,10 @@ describe("prosecution", () => {
     bob.money = 1000;
     rollEverything(0.5);
     giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
-    expect(gameState.preFightNews[0].message).toBe("Alice has filed a lawsuit against Bob.");
+    expect(gameState.preFightNews[0]).toMatchObject({
+      event: "manager-prosecuted",
+      message: "Alice has filed a lawsuit against Bob.",
+    });
 
     resolveWaitingOrders(gameState, "end-of-week");
     expect(bob.money).toBe(775);
@@ -432,7 +437,10 @@ describe("victories", () => {
     resolveAttempts(gameState);
     expect(gameState.victory).toBeNull();
     expect(alice.money).toBe(500);
-    expect(gameState.preFightNews[0].message).toContain("Alice attempted a Wealth Victory");
+    expect(gameState.preFightNews[0]).toMatchObject({
+      event: "victory-attempt-failed",
+      message: "Alice attempted a Wealth Victory and failed.",
+    });
   });
 
   it("fail with Sinister when only equal to the average rival", () => {

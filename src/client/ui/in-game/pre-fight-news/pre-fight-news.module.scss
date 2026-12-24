@@ -1,0 +1,140 @@
+.preFightNews {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 0 40%, #16454c, transparent 45%),
+    radial-gradient(ellipse at 100% 75%, #4c2427, transparent 45%), #090e12;
+}
+
+// Everything on the paper is measured in hundredths of its width, which is what 1em is here. The
+// paper is as big as fits, also when further reports make it longer than it is wide.
+.pile {
+  --report-height: 19.5;
+  --paper-height: calc(100 + var(--further-reports) * var(--report-height));
+
+  position: relative;
+  width: 100em;
+  font-size: min(0.89cqw, 88cqh / var(--paper-height));
+}
+
+// Only the middle of the picture stretches, so the title and the bottom edge keep their shape.
+.paper,
+.paperUnderneath {
+  border-image-slice: 345 130 130 130 fill;
+  border-image-width: 27.5em 10.4em 10.4em;
+}
+
+.paperUnderneath {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.84) drop-shadow(1px 2px 2px #080706aa);
+}
+
+.paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--paper-height) * 1em);
+  padding: 20.7em 7em 8em;
+  color: #201b19;
+  font-family: var(--font-newspaper), Georgia, serif;
+  font-weight: 700;
+  text-shadow: none;
+  filter: drop-shadow(1px 2px 2px #1b140cbb);
+  transform: rotate(-1.6deg);
+  animation: throw-down 450ms ease-out;
+
+  p {
+    margin: 0;
+  }
+}
+
+@keyframes throw-down {
+  from {
+    opacity: 0;
+    transform: translate(30%, -90%) rotate(-24deg) scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    animation: none;
+  }
+}
+
+.week {
+  font-size: 4em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.headline {
+  margin-top: 0.22em;
+  font-size: 6.2em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: "";
+    display: block;
+    width: 55%;
+    margin: 0.1em auto 0.2em;
+    border-bottom: 1px solid;
+  }
+}
+
+.oneReport,
+.severalReports {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oneReport > li {
+  display: grid;
+  grid-template-rows: 42em auto;
+  align-content: start;
+  gap: 1.2em;
+
+  > div {
+    mask-image:
+      linear-gradient(to right, transparent, #000 5% 95%, transparent),
+      linear-gradient(transparent, #000 7% 92%, transparent);
+    mask-composite: intersect;
+  }
+
+  > p {
+    font-size: 4.4em;
+    line-height: 1.1;
+  }
+}
+
+.severalReports {
+  grid-auto-rows: minmax(calc(var(--report-height) * 1em), auto);
+  align-content: start;
+
+  > li {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 2em;
+    padding-block: 0.9em;
+    border-top: 1px solid #43362c88;
+  }
+
+  p {
+    align-self: center;
+    font-size: 4em;
+    line-height: 1.08;
+  }
+}

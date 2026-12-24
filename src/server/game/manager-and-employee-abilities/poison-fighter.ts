@@ -1,7 +1,7 @@
 import { poisonEffectChances } from "@/shared-game-rules/ability-outcomes";
 import { pickNumber } from "../chance";
 import type { Fighter, GameState, ManagerOrder } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishFighterNews } from "../publish-news";
 import { attemptAttack } from "./attempt-attack";
 import { exposeCrimeToWatchers } from "./do-surveillance";
 import { killFighter } from "./kill-fighter";
@@ -25,11 +25,7 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
       `${fighter.name} was guarded`,
       `${performerName} failed to poison ${fighter.name}, who was guarded.`,
     );
-    publishNews(
-      gameState,
-      `${fighter.name} guarded from assailant!`,
-      `Guards stopped somebody trying to poison ${fighter.name}.`,
-    );
+    publishFighterNews(gameState, "guarded-from-poison", fighter);
     return;
   }
   if (outcome === "failure") {
@@ -51,7 +47,7 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
       `${performerName} poisoned ${fighter.name}, who died.`,
     );
     killFighter(gameState, fighter, "died from poison");
-    publishNews(gameState, `${fighter.name} dead!`, `${fighter.name} died from poisoning.`);
+    publishFighterNews(gameState, "fighter-died-from-poison", fighter);
     return;
   }
   if (!applyPoison(fighter, effect)) {
@@ -70,10 +66,10 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
     `${fighter.name} is ${symptom}`,
     `${performerName} poisoned ${fighter.name}, who is now ${symptom}.`,
   );
-  publishNews(
+  publishFighterNews(
     gameState,
-    `${fighter.name} ${symptom}!`,
-    `${fighter.name} is ${symptom}. Poisoning is suspected.`,
+    effect === "sickness" ? "fighter-sick" : "fighter-hallucinating",
+    fighter,
   );
 }
 

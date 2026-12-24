@@ -6,7 +6,7 @@ import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { pickWholeNumber } from "../chance";
 import { isInThisWeeksFight } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
-import { publishNews } from "../publish-news";
+import { publishFighterNews } from "../publish-news";
 import { findPerformingEmployee, findTargetFighter } from "./order-participants";
 import { reportOnFighter } from "./report-on-fighter";
 
@@ -35,10 +35,6 @@ export function trainFighter(gameState: GameState, order: ManagerOrder): void {
       : `${fighter.name} trained, but needs more before strength or fitness goes up.`,
   );
   if (gains.length > 0 && isInThisWeeksFight(gameState, fighter.id)) {
-    publishNews(
-      gameState,
-      `${fighter.name} training hard`,
-      `${fighter.name} has been training hard for the upcoming fight.`,
-    );
+    publishFighterNews(gameState, "fighter-trained", fighter);
   }
 }

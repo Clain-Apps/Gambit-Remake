@@ -3,6 +3,7 @@ import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
+import type { Newspaper } from "./newspaper";
 import type { PortraitName } from "./portrait";
 import type { FinalTournamentView, VictoryAttemptPlayback } from "./win-conditions";
 
@@ -32,12 +33,6 @@ export type PastFight = {
   fighters: FighterIdentity[];
   // Null when the fight was a draw.
   winner: FighterIdentity | null;
-};
-
-export type NewsItem = {
-  id: string;
-  headline: string;
-  message: string;
 };
 
 export type RevealedBet = Bet & { playerId: string };
@@ -70,8 +65,8 @@ export type PlayerGameView = {
   victoryAttempt: VictoryAttemptPlayback | null;
   // Null except during the final tournament.
   finalTournament: FinalTournamentView | null;
-  // Empty until the pre-fight news stage.
-  preFightNews: NewsItem[];
+  // Null except during the pre-fight news: the one that everybody is reading.
+  newspaper: Newspaper | null;
   // Null except on fight day.
   fight: FightPlayback | null;
   // Empty until fight day.

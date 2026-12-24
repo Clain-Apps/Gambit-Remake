@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createPlayerGameView } from "../create-player-game-view";
 import { gameSettings } from "../game-settings";
 import { setUpGame } from "../game-setup/set-up-game";
+import { publishFighterNews } from "../publish-news";
 import { runManagerOptionsStage } from "./run-manager-options-stage";
 import { runPreFightNewsStage } from "./run-pre-fight-news-stage";
 import { runFightDayStage } from "./run-fight-day-stage";
@@ -29,16 +30,29 @@ describe("week loop", () => {
     expect(stageTools.wait).not.toHaveBeenCalled();
   });
 
-  it("shows the pre-fight news stage when there is news", async () => {
-    const gameState = {
-      ...createTestGame(),
-      preFightNews: [{ id: "news-1", headline: "Headline", message: "Message" }],
-    };
+  it("shows everybody one newspaper after another, longer when there is more to read", async () => {
+    const gameState = createTestGame();
+    const [first, second] = gameState.fighters;
+    publishFighterNews(gameState, "guarded-from-assault", first);
+    publishFighterNews(gameState, "fighter-sick", second);
+    publishFighterNews(gameState, "fighter-assaulted", first);
     const stageTools = createTestStageTools();
+    const seen: (string | undefined)[] = [];
+    stageTools.wait.mockImplementation(async () => {
+      expect(gameState.weekStage).toBe("pre-fight-news");
+      const views = ["alice-id", "bob-id"].map((id) => createPlayerGameView(gameState, id));
+      expect(views[0].newspaper).toEqual(views[1].newspaper);
+      seen.push(views[0].newspaper?.headline);
+    });
     await runPreFightNewsStage(gameState, stageTools);
 
-    expect(gameState.weekStage).toBe("pre-fight-news");
-    expect(stageTools.wait).toHaveBeenCalledOnce();
+    expect(seen).toEqual([`${first.name} attacked`, `${second.name} falls ill`]);
+    const { newspaperSeconds, secondsPerFurtherReport } = gameSettings;
+    expect(stageTools.wait.mock.calls).toEqual([
+      [newspaperSeconds + secondsPerFurtherReport],
+      [newspaperSeconds],
+    ]);
+    expect(gameState.newspaperOnShow).toBeNull();
   });
 
   it("shows the fight before anybody learns the result or is paid", async () => {

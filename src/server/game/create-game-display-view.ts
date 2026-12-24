@@ -26,7 +26,7 @@ export function createGameDisplayView(gameState: GameState): GameDisplayView {
     case "final-tournament":
       return { weekNumber, weekStage, finalTournament: createFinalTournamentView(gameState) };
     case "pre-fight-news":
-      return { weekNumber, weekStage, preFightNews: gameState.preFightNews };
+      return { weekNumber, weekStage, newspaper: gameState.newspaperOnShow };
     case "fight-day":
       return {
         weekNumber,

@@ -8,6 +8,7 @@ export function DevDashboard() {
       <DevPageHeader title="Dev" backTo="/" />
       <Link href="/cinematic-lab">Cinematic lab</Link>
       <Link href="/fight-lab">Fight lab</Link>
+      <Link href="/news-lab">News lab</Link>
     </div>
   );
 }
