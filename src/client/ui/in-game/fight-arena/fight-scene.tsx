@@ -138,8 +138,8 @@ function toPercentage(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-// The same from the moment the arm or leg goes out until it comes back, wherever the other goes. A dodged
-// or missed attack needs no step.
+// The same from the moment the arm or leg goes out until the attack arrives. A dodged or missed attack
+// needs no step.
 function findStepToContact(
   recording: FightRecording,
   { fighter, contact }: FighterAtTime,

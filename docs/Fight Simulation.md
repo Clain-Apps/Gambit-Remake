@@ -133,9 +133,9 @@ In the game and the lab, strength sets one of five sizes and fitness one of five
 
 Ash is the sixth, and about one new fighter in four has his body. All his pictures share one scale, so `fighter-art/fighter-ash/frame-sizes.json` has their exact sizes.
 
-Every fighter follows the same animation rules. During a wind-up they stay in their guard, so nothing gives the attack away. The punch or kick is shown when the arm or leg goes out, and held until the fighter can act again, whether it landed or not. A hit, a block and a dodge are each held in the same way for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
+Every fighter follows the same animation rules. During a wind-up they stay in their guard, so nothing gives the attack away. The punch or kick is shown from when the arm or leg goes out until the attack arrives. After that they are back in their guard, or doubled over when they are low on energy, whether it landed or not. A hit, a block and a dodge are each held for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
 
-During a fight nothing on the screen measures the fighters: no bars, numbers or faces beside the arena. How they are doing shows in their bodies. When they stand or rest with under 40% stamina they hold their ribs, and with under 30% energy they double over. `choose-fighter-frame.ts` decides it.
+During a fight nothing on the screen measures the fighters: no bars, numbers or faces beside the arena. How they are doing shows in their bodies. When they stand or rest with under 40% stamina they hold their ribs, and with under 30% energy they double over. Whoever stands with too little of both doubles over. `choose-fighter-frame.ts` decides it.
 
 ## The fight lab
 

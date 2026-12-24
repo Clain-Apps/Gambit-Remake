@@ -33,8 +33,8 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
     ],
     plays: "looped",
   },
-  // Nothing gives an attack away before the arm or leg goes out, and then it stays out until the fighter
-  // can act again.
+  // Nothing gives an attack away before the arm or leg goes out. It is out until the attack arrives, and
+  // then the fighter is standing again.
   "punch-wind-up": { frames: [["guard", 100]], plays: "once" },
   punching: { frames: [["punch", 100]], plays: "once" },
   "kick-wind-up": { frames: [["guard", 100]], plays: "once" },
@@ -46,7 +46,7 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
     ],
     plays: "once",
   },
-  // The answer to an attack is held in the same way.
+  // The answer to an attack is held until the fighter can act again.
   blocking: { frames: [["block", 100]], plays: "once" },
   dodging: { frames: [["duck", 100]], plays: "once" },
   "taking-hit": { frames: [["hit", 100]], plays: "once" },
@@ -166,8 +166,8 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   }
   // Nothing else on the screen says how a fighter is doing.
   if (pose === "standing" && mood === "normal") {
-    if (stamina < lowStamina) return readMotionFrame(standingHurt, millisecondsInPose);
     if (energy < lowEnergy) return readMotionFrame(standingTired, millisecondsInPose);
+    if (stamina < lowStamina) return readMotionFrame(standingHurt, millisecondsInPose);
   }
   if (pose === "recovering" && stamina < lowStamina) {
     return readMotionFrame(restingHurt, millisecondsInPose);

@@ -46,10 +46,11 @@ export function readFighterAt(
   while (nextPose < moments.length && moments[nextPose].pose === moment.pose) nextPose += 1;
   const poseStartsAt = moments[poseStart].at;
   const poseEndsAt = moments[nextPose]?.at ?? Infinity;
+  // An attack arrives at the moment its pose ends.
   const contact = events.find(
     ({ at, kind, fighterId }) =>
-      at >= poseStartsAt &&
-      at < poseEndsAt &&
+      at > poseStartsAt &&
+      at <= poseEndsAt &&
       fighterId === fighter.id &&
       contactKinds.includes(kind),
   );

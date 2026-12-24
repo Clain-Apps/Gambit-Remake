@@ -10,13 +10,7 @@ import {
 } from "./fighter-capabilities";
 import { isFacing, isWithinReach, readBody } from "./fighter-reach";
 import { findFighter, type AttackKind, type FightingFighter, type FightState } from "./fight-state";
-import {
-  attackPoses,
-  attackTimes,
-  changeSpirit,
-  payForAttack,
-  startStages,
-} from "./perform-action";
+import { attackTimes, changeSpirit, payForAttack, startStages } from "./perform-action";
 import { startRampageIfProvoked } from "./rampage";
 
 // What happens when attacks arrive. Every attack that arrives at the same instant is judged by how
@@ -147,18 +141,16 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   function varyAttackTime(milliseconds: number): number {
     return takeTime(state, attacker, milliseconds) * haste;
   }
-  // The arm or leg stays out until they can act again.
-  const pose = attackPoses[kind];
   // Every exchange changes the picture, so nobody attacks again out of habit.
   attacker.plan.reconsiderAt = now;
   startStages(attacker, "attack", now, [
     {
-      pose,
+      pose: "standing",
       milliseconds: varyAttackTime((hasLanded ? afterHit : afterMiss) * 0.4),
       isExposed: true,
     },
     {
-      pose,
+      pose: "standing",
       milliseconds: varyAttackTime((hasLanded ? afterHit : afterMiss) * 0.6),
       isExposed: true,
     },

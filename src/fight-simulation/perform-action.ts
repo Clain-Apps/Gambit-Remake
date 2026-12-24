@@ -38,11 +38,6 @@ export const attackTimes: Record<
   kick: { windUp: 200, strike: 240, afterHit: 970, afterMiss: 1270 },
 };
 
-export const attackPoses: Record<AttackKind, FighterPose> = {
-  punch: "punching",
-  kick: "kicking",
-};
-
 const movements: Record<MovementAction, { pace: Pace; pose: FighterPose }> = {
   approach: { pace: "normal", pose: "walking" },
   charge: { pace: "fast", pose: "running" },
@@ -118,7 +113,7 @@ function startAttack(
     [
       { pose: `${kind}-wind-up`, milliseconds: scaleActionTime(fighter, windUp, now) * haste },
       {
-        pose: attackPoses[kind],
+        pose: kind === "punch" ? "punching" : "kicking",
         milliseconds: scaleActionTime(fighter, strike, now) * haste,
         strike: kind,
       },

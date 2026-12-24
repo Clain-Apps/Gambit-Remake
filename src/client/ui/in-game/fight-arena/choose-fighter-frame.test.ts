@@ -40,18 +40,23 @@ function readFrames(fighter: RecordedFighter, times: number[]) {
   return times.map((milliseconds) => chooseFighterFrame(readFighterAt(fighter, milliseconds)));
 }
 
-it("shows no wind-up, and holds an attack out until the fighter can act again", () => {
-  const punch = recordFighter([0, "punch-wind-up"], [130, "punching"], [1300, "standing"]);
-  expect(readFrames(punch, [0, 129, 130, 700, 1299, 1300])).toEqual([
+it("shows no wind-up, and is back in the guard as soon as the attack has arrived", () => {
+  const punch = recordFighter([0, "punch-wind-up"], [130, "punching"], [260, "standing"]);
+  expect(readFrames(punch, [0, 129, 130, 259, 260])).toEqual([
     "guard",
     "guard",
-    "punch",
     "punch",
     "punch",
     "guard",
   ]);
-  const kick = recordFighter([0, "kick-wind-up"], [250, "kicking"], [2000, "standing"]);
-  expect(readFrames(kick, [249, 250, 1999])).toEqual(["guard", "kick", "kick"]);
+  const kick = recordFighter([0, "kick-wind-up"], [250, "kicking"], [700, "standing"]);
+  expect(readFrames(kick, [249, 250, 699, 700])).toEqual(["guard", "kick", "kick", "guard"]);
+});
+
+it("doubles over after an attack that left hardly any energy, however hurt the fighter is", () => {
+  const tired = { energy: 0.1, stamina: 0.3 };
+  const punch = recordFighter([0, "punching"], [130, "standing", tired]);
+  expect(readFrames(punch, [129, 130])).toEqual(["punch", "exhausted"]);
 });
 
 it.each([
@@ -145,13 +150,29 @@ it("steps to where a blow meets its target", () => {
 });
 
 it("knows whom a blow meets from the moment the arm goes out, unless it was dodged", () => {
-  const attacker = recordFighter([0, "punch-wind-up"], [130, "punching"], [1300, "standing"]);
+  const attacker = recordFighter([0, "punch-wind-up"], [130, "punching"], [260, "standing"]);
   function readContacts(kind: FightEvent["kind"]) {
     const event: FightEvent = { at: 260, kind, fighterId: "robert-id", otherFighterId: "seth" };
-    return [129, 130, 1299, 1300].map((at) => readFighterAt(attacker, at, [event]).contact);
+    return [129, 130, 259, 260].map((at) => readFighterAt(attacker, at, [event]).contact);
   }
   const contact = { at: 260, struckId: "seth" };
   expect(readContacts("punch-landed")).toEqual([null, contact, contact, null]);
   expect(readContacts("attack-blocked")).toEqual([null, contact, contact, null]);
   expect(readContacts("attack-dodged")).toEqual([null, null, null, null]);
+});
+
+it("shows every blow of a real fight just before it lands", () => {
+  const { recording } = simulateFight({
+    seed: 1,
+    entrants: createStartingContenders(),
+    maximumSeconds: 60,
+  });
+  const landed = recording.events.filter(({ kind }) => /^(punch|kick)-landed$/.test(kind));
+  expect(landed.length).toBeGreaterThan(0);
+  for (const { at, kind, fighterId, otherFighterId } of landed) {
+    const fighter = recording.fighters.find(({ id }) => id === fighterId)!;
+    const attacker = readFighterAt(fighter, at - 1, recording.events);
+    expect(chooseFighterFrame(attacker)).toBe(kind.replace("-landed", ""));
+    expect(attacker.contact).toEqual({ at, struckId: otherFighterId });
+  }
 });
