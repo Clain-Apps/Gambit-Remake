@@ -6,9 +6,7 @@ import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
-import { listCallouts } from "./describe-fight";
 import styles from "./fight-scene.module.scss";
-import { readFighterColour } from "./fighter-colours";
 import {
   fallenFrames,
   FighterFigure,
@@ -16,16 +14,24 @@ import {
   FighterShadowGradient,
   standingHeight,
 } from "./fighter-figure";
-import { followFight, readFightersInVenue } from "./follow-fight";
+import { followFight, readFightersInVenue, type CameraView } from "./follow-fight";
+import { placeNames } from "./place-names";
 import type { FighterAtTime } from "./read-fight-at";
 import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
 import { NearFence } from "./venues/near-fence";
+import { venueSize } from "./venues/painted-pixels";
 import { VenueRoom } from "./venues/venue-room";
 import { WallClock } from "./venues/wall-clock";
 
 // How high the face of a plain figure is, as a share of their height.
 const plainFaceHeight = 0.88;
+
+// As a share of what the camera sees, so that names are as easy to read from far away.
+const nameSize = 0.042;
+
+// How much of the view the room takes to fade into whatever is around it.
+const fadeHeight = 0.1;
 
 // The arena at one moment of a recorded fight. It draws whatever time it is given, and knows nothing
 // about bets, weeks or the server, so anything can use it to show a fight.
@@ -51,14 +57,14 @@ export function FightScene({
     findFighterPortrait(id, identities.find((identity) => identity.id === id)?.portrait),
   );
   const readyPortraits = useFighterArt(portraits);
-  const { centreX, centreY, width, height } = followFight(recording, milliseconds, venue);
+  const camera = followFight(recording, milliseconds, venue);
+  const { centreX, centreY, width, height } = camera;
   // Whoever stands lower on the screen is nearer, so they are drawn last. The fallen lie underneath.
   const fighters = readFightersInVenue(recording, milliseconds, venue)
     .map((fighterAtTime, index) => {
       const isPainted = !showsPlainFigures && readyPortraits.has(portraits[index]);
       return {
         fighterAtTime,
-        colour: readFighterColour(index),
         portrait: isPainted ? portraits[index] : null,
       };
     })
@@ -68,15 +74,20 @@ export function FightScene({
     .join(" ");
 
   return (
-    <svg className={styles.scene} viewBox={viewBox} role="img" aria-label="The fight">
+    <svg
+      className={styles.scene}
+      style={{ maskImage: fadeOutsideRoom(camera) }}
+      viewBox={viewBox}
+      role="img"
+      aria-label="The fight"
+    >
       <FighterShadowGradient />
       <VenueRoom venue={venue} />
       <WallClock venue={venue} milliseconds={milliseconds} />
-      {fighters.map(({ fighterAtTime, colour, portrait }) => (
+      {fighters.map(({ fighterAtTime, portrait }) => (
         <FighterFigure
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
-          colour={colour}
           portrait={portrait}
         />
       ))}
@@ -87,29 +98,37 @@ export function FightScene({
         isFightOn={milliseconds >= 0 && milliseconds < recording.durationMilliseconds}
         seed={crowdSeed}
       />
-      {fighters.map(({ fighterAtTime, colour }) => (
-        <FighterName key={fighterAtTime.fighter.id} fighterAtTime={fighterAtTime} colour={colour} />
+      {placeNames(
+        fighters.map(({ fighterAtTime }) => fighterAtTime),
+        width * nameSize,
+      ).map(({ fighterAtTime, x, y }) => (
+        <FighterName
+          key={fighterAtTime.fighter.id}
+          fighterAtTime={fighterAtTime}
+          x={x}
+          y={y}
+          size={width * nameSize}
+        />
       ))}
-      {listCallouts(recording, milliseconds).map(({ fighterId, word, age, isHit }, index) => {
-        const target = fighters.find(({ fighterAtTime }) => fighterAtTime.fighter.id === fighterId);
-        if (target === undefined) return null;
-        const { x, y } = target.fighterAtTime;
-        return (
-          <text
-            // Two people can land the same blow on one fighter at once.
-            key={`${fighterId}-${word}-${index}`}
-            className={styles.callout}
-            data-hit={isHit || undefined}
-            x={x}
-            y={-y - 62 - age * 22}
-            opacity={1 - age ** 2}
-          >
-            {word}
-          </text>
-        );
-      })}
     </svg>
   );
+}
+
+// Hides everything above and below the picture of the room, with soft edges.
+function fadeOutsideRoom({ centreY, height }: CameraView): string {
+  const start = Math.max(0, 0.5 - (venueSize.height - centreY) / height);
+  const end = Math.min(1, 0.5 + centreY / height);
+  const stops = [
+    `transparent ${toPercentage(start)}`,
+    `black ${toPercentage(start + fadeHeight)}`,
+    `black ${toPercentage(end - fadeHeight)}`,
+    `transparent ${toPercentage(end)}`,
+  ];
+  return `linear-gradient(${stops.join(", ")})`;
+}
+
+function toPercentage(share: number): string {
+  return `${(share * 100).toFixed(1)}%`;
 }
 
 // Nothing for the fallen, who may lie behind the fence.

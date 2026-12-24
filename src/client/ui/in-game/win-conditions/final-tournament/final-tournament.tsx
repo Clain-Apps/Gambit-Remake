@@ -1,5 +1,5 @@
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
-import type { FinalTournamentView, TournamentFighter } from "@/shared-types/game/win-conditions";
+import type { FinalTournamentView } from "@/shared-types/game/win-conditions";
 import { CinematicScreen } from "../cinematics/cinematic-screen";
 import {
   createChampionCinematic,
@@ -38,7 +38,6 @@ export function FinalTournament({
             fight={fight}
             weekNumber={weekNumber}
             identities={fighters}
-            describeSupport={(fighterId) => describeManager(fighters, fighterId)}
           />
         )
       );
@@ -57,9 +56,4 @@ export function FinalTournament({
       );
     }
   }
-}
-
-function describeManager(fighters: TournamentFighter[], fighterId: string): string {
-  const fighter = fighters.find(({ id }) => id === fighterId);
-  return fighter === undefined ? "" : `Fights for ${fighter.manager.name}`;
 }

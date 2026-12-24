@@ -146,9 +146,9 @@ src/
 │           │   ├── news-scenes.ts            # Which picture goes with which news, and where the fighter stands in it
 │           │   └── backgrounds/, guards/     # Registered by news-pictures.ts
 │           ├── fight-arena/                  # Fight day. Art & fight sounds will be co-located here
-│           │   ├── fight-arena.tsx           # The week's fight: who backed whom, and your money afterwards
-│           │   ├── fight-show.tsx            # The countdown, the fight and both fighters' shape. The final tournament uses
-│           │   │                             # it too
+│           │   ├── fight-arena.tsx           # The week's fight, and your money afterwards
+│           │   ├── fight-show.tsx            # The countdown and the fight, with the room out of focus around it. The final
+│           │   │                             # tournament uses it too
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
 │           │   ├── follow-fight.ts           # Where the camera points
@@ -157,7 +157,8 @@ src/
 │           │   │                             # near-fence.tsx, which fades in front of faces, wall-clock.tsx, and crowd/, the
 │           │   │                             # two spectators in front of the fence
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
-│           │   ├── fighter-figure.tsx        # One fighter: shadow, coloured ring, body, stamina and name
+│           │   ├── fighter-figure.tsx        # One fighter: shadow, body and name
+│           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
 │           │   └── placeholder-…             # Plain figures, for when the art is missing

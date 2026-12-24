@@ -8,7 +8,7 @@ import { runFightDayStage } from "@/server/game/week-loop/run-fight-day-stage";
 
 // Draws the real screen from what the server really sends. It lives outside src because it needs
 // both the client and the server.
-it("shows the fight and the bets first, and the result and the money after it", async () => {
+it("shows only the fight first, and the result and the money after it", async () => {
   const { gameState, alice } = createTestGame();
   decide(gameState, alice, { kind: "place-bet", fighterId: "seth-id", size: "large" });
 
@@ -26,8 +26,7 @@ it("shows the fight and the bets first, and the result and the money after it", 
 
   const [duringCountdown, afterwards] = screens;
   for (const name of ["Robert", "Seth"]) expect(duringCountdown).toContain(name);
-  expect(duringCountdown).toContain("Backed by Alice (large)");
-  expect(duringCountdown).not.toMatch(/wins!|draw!|Your money/);
+  expect(duringCountdown).not.toMatch(/wins!|draw!|Your money|Backed by|meter/);
   expect(afterwards).toMatch(/wins!|draw!/);
   expect(afterwards).toContain("Your money");
   expect(afterwards).toContain("Your large bet on Seth");

@@ -1,5 +1,4 @@
 import type { FightCondition, FightEntrant } from "@/fight-simulation/fight-state";
-import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { conditionLabels, statNames } from "./contenders";
 import styles from "./fight-lab.module.scss";
 
@@ -18,7 +17,7 @@ export function ContenderEditor({
 }) {
   const { name, stats, condition } = contender;
   return (
-    <fieldset className={styles.contender} style={{ borderColor: readFighterColour(index) }}>
+    <fieldset className={styles.contender}>
       <legend>Fighter {index + 1}</legend>
       <div className={styles.contenderName}>
         <input

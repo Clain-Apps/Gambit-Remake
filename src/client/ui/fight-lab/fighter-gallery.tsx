@@ -4,7 +4,6 @@ import {
   holdingAnInjury,
   readMotionFrame,
 } from "@/client/ui/in-game/fight-arena/choose-fighter-frame";
-import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import {
   FighterFigure,
   FighterName,
@@ -48,6 +47,7 @@ const unitsPerSecond: Partial<Record<FighterPose, number>> = {
 const moods: FighterMood[] = ["normal", "rampaging", "hallucinating"];
 const highestSpirit = 5;
 const spaceBetweenFighters = 120;
+const nameSize = 11;
 
 type Choice = {
   pose: FighterPose | "injured";
@@ -149,7 +149,6 @@ function PosingFighters({
             <Fragment key={portrait}>
               <FighterFigure
                 fighterAtTime={fighterAtTime}
-                colour={readFighterColour(index)}
                 portrait={readyPortraits.has(portrait) ? portrait : null}
                 frame={
                   choice.pose === "injured"
@@ -157,7 +156,12 @@ function PosingFighters({
                     : chooseFighterFrame(fighterAtTime)
                 }
               />
-              <FighterName fighterAtTime={fighterAtTime} colour={readFighterColour(index)} />
+              <FighterName
+                fighterAtTime={fighterAtTime}
+                x={fighterAtTime.x}
+                y={0}
+                size={nameSize}
+              />
             </Fragment>
           );
         })}

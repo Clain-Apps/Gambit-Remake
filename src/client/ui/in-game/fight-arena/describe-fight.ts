@@ -1,44 +1,7 @@
-import type {
-  FightEvent,
-  FightRecording,
-  RecordedFighter,
-} from "@/shared-types/game/fight-recording";
+import type { FightRecording, RecordedFighter } from "@/shared-types/game/fight-recording";
 import type { FighterAtTime } from "./read-fight-at";
 
-const calloutMilliseconds = 650;
 const commentaryMilliseconds = 5000;
-const counterMilliseconds = 2000;
-
-const calloutWords: Partial<Record<FightEvent["kind"], string>> = {
-  "punch-landed": "Hit!",
-  "kick-landed": "Smash!",
-  "attack-blocked": "Blocked",
-  "attack-dodged": "Dodged",
-};
-
-export type Callout = { fighterId: string; word: string; age: number; isHit: boolean };
-
-// The words that pop up over whoever was just attacked. Age runs from 0 to 1.
-export function listCallouts({ events }: FightRecording, milliseconds: number): Callout[] {
-  return events.flatMap(({ at, kind, fighterId, otherFighterId }) => {
-    const isCounter = kind.endsWith("-landed") && hasJustStoppedAttack(events, fighterId, at);
-    const word = isCounter ? "Counter!" : calloutWords[kind];
-    const age = (milliseconds - at) / calloutMilliseconds;
-    if (word === undefined || otherFighterId === null || age < 0 || age >= 1) return [];
-    return [{ fighterId: otherFighterId, word, age, isHit: kind.endsWith("-landed") }];
-  });
-}
-
-// Blocking or dodging leaves the attacker open for a moment, and clever fighters wait for that.
-function hasJustStoppedAttack(events: FightEvent[], fighterId: string, at: number): boolean {
-  return events.some(
-    (event) =>
-      (event.kind === "attack-blocked" || event.kind === "attack-dodged") &&
-      event.otherFighterId === fighterId &&
-      event.at < at &&
-      at - event.at < counterMilliseconds,
-  );
-}
 
 // The latest thing worth saying aloud, for a few seconds.
 export function readCommentary(

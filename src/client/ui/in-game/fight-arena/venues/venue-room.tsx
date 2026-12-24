@@ -2,28 +2,9 @@ import type { VenueName } from "./fight-venues";
 import { venueSize } from "./painted-pixels";
 import { venuePictures } from "./venue-pictures";
 
-const fadeId = "venue-fade";
-
-// Everything behind the fighters. The camera sees past the top and bottom of the picture when the
-// fighters are far apart, so there the room fades into the dark around it.
+// Everything behind the fighters.
 export function VenueRoom({ venue }: { venue: VenueName }) {
-  return (
-    <>
-      <linearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#060606" />
-        <stop offset="0.12" stopColor="#060606" stopOpacity="0" />
-        <stop offset="0.93" stopColor="#060606" stopOpacity="0" />
-        <stop offset="1" stopColor="#060606" />
-      </linearGradient>
-      <VenueLayer source={venuePictures[venue].room.attributes.src} />
-      <rect
-        y={-venueSize.height}
-        width={venueSize.width}
-        height={venueSize.height}
-        fill={`url(#${fadeId})`}
-      />
-    </>
-  );
+  return <VenueLayer source={venuePictures[venue].room.attributes.src} />;
 }
 
 // A picture that covers the whole venue.

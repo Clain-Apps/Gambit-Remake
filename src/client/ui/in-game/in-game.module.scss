@@ -20,6 +20,8 @@
 }
 
 .topBar {
+  // Said outright, because a fight takes up the same row.
+  grid-area: 1 / 1;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -30,8 +32,8 @@
     max(0.75rem, env(safe-area-inset-left));
   background: #05070f;
 
-  // An ability card has the screen to itself.
-  .inGame:has([data-look="ability"]) > & {
+  // An ability card and a fight have the screen to themselves.
+  .inGame:has(:is([data-look="ability"], [data-look="fight"])) > & {
     visibility: hidden;
   }
 }

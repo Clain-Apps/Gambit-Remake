@@ -1,4 +1,3 @@
-import { betSizeLabels } from "@/shared-game-rules/betting-rules";
 import type { FightPlayback, PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./fight-arena.module.scss";
 import { FightShow } from "./fight-show";
@@ -22,22 +21,10 @@ export function FightArena({
       weekNumber={gameView.weekNumber}
       identities={gameView.weekFighters}
       isDecided={isDecided}
-      describeSupport={(fighterId) => describeBackers(gameView, fighterId)}
     >
       {isDecided && <MoneyResults gameView={gameView} />}
     </FightShow>
   );
-}
-
-// Who has money on a fighter.
-function describeBackers({ players, revealedBets }: PlayerGameView, fighterId: string): string {
-  const backers = revealedBets.flatMap((bet) => {
-    const player = players.find(({ id }) => id === bet.playerId);
-    return bet.fighterId === fighterId && player
-      ? [`${player.name} (${betSizeLabels[bet.size].toLowerCase()})`]
-      : [];
-  });
-  return backers.length === 0 ? "" : `Backed by ${backers.join(", ")}`;
 }
 
 function MoneyResults({ gameView: { office, weekNumber } }: { gameView: PlayerGameView }) {

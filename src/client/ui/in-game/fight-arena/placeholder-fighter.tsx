@@ -9,7 +9,7 @@ const shapes: Record<FighterBuild, { width: number; limb: number }> = {
   muscular: { width: 1.25, limb: 13 },
 };
 
-// A plain figure in the fighter's colour, for when the painted art is missing or not wanted. Drawn
+// A plain figure, for when the painted art is missing or not wanted. Drawn
 // from the middle of the feet, at the size the fight itself uses.
 export function PlaceholderFighter({
   fighterAtTime: { fighter, pose, previousPose, millisecondsInPose, facing },

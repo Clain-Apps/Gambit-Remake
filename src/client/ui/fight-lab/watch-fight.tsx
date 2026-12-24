@@ -4,7 +4,6 @@ import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
-import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import {
   venueLabels,
@@ -78,14 +77,13 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
       </div>
       <div>
         <div className={styles.conditions}>
-          {fighters.map((fighter, index) => {
+          {fighters.map((fighter) => {
             const state = describeFighter(readFighterAt(fighter, milliseconds));
             return (
               <button
                 key={fighter.id}
                 type="button"
                 aria-pressed={fighter.id === watchedId}
-                style={{ color: readFighterColour(index) }}
                 onClick={() => setWatchedId(fighter.id)}
               >
                 {fighter.name}

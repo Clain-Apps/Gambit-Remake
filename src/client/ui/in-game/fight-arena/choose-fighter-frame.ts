@@ -137,6 +137,33 @@ const wornOut: Motion = {
   plays: "looped",
 };
 
+// Still up, but only just. Both start with the worst of it, because nobody stands still for long.
+const standingTired: Motion = {
+  frames: [
+    ["exhausted", 900],
+    ["raise-guard", 600],
+  ],
+  plays: "looped",
+};
+
+const standingHurt: Motion = {
+  frames: [
+    ["hurt-ribs", 800],
+    ["guard", 500],
+    ["hold-ribs", 800],
+    ["guard", 500],
+  ],
+  plays: "looped",
+};
+
+const restingHurt: Motion = {
+  frames: [
+    ["hurt-ribs", 1000],
+    ["hands-on-knees", 700],
+  ],
+  plays: "looped",
+};
+
 const seeingThings: Motion = {
   frames: [
     ["raise-guard", 260],
@@ -160,12 +187,13 @@ export const holdingAnInjury: Motion = {
 };
 
 const lowEnergy = 0.3;
+const lowStamina = 0.4;
 const rampageRoarMilliseconds = 420;
 const followThroughMilliseconds = 120;
 
 export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const { pose, previousPose, millisecondsInPose, poseMilliseconds } = fighterAtTime;
-  const { mood, millisecondsInMood, energy, distanceInPose } = fighterAtTime;
+  const { mood, millisecondsInMood, stamina, energy, distanceInPose } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strides;
 
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
@@ -174,6 +202,14 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   if (isStride(pose)) return readStrideFrame(strides[pose], distanceInPose);
   if (mood === "hallucinating" && pose === "standing") {
     return readMotionFrame(seeingThings, millisecondsInPose);
+  }
+  // Nothing else on the screen says how a fighter is doing.
+  if (pose === "standing" && mood === "normal") {
+    if (stamina < lowStamina) return readMotionFrame(standingHurt, millisecondsInPose);
+    if (energy < lowEnergy) return readMotionFrame(standingTired, millisecondsInPose);
+  }
+  if (pose === "recovering" && stamina < lowStamina) {
+    return readMotionFrame(restingHurt, millisecondsInPose);
   }
   if (pose === "recovering" && energy < lowEnergy) {
     return readMotionFrame(wornOut, millisecondsInPose);

@@ -2,10 +2,10 @@
   display: block;
   width: 100%;
   aspect-ratio: 5 / 4;
-  background: #060606;
 }
 
 .plainFigure {
+  color: #a9a196;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -21,13 +21,6 @@
   stroke: none;
 }
 
-.ring {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  opacity: 0.85;
-}
-
 // Darkened rather than see-through, so that the mat does not show through a body.
 .fighter[data-down] {
   .figure {
@@ -36,7 +29,7 @@
 }
 
 .fighter[data-mood="rampaging"] .figure {
-  filter: drop-shadow(0 0 7px #ff2b2b) drop-shadow(0 0 3px #ff2b2b);
+  filter: drop-shadow(0 0 5px rgb(214 40 30 / 0.75));
 }
 
 .fighter[data-mood="hallucinating"] .figure {
@@ -44,39 +37,16 @@
 }
 
 .fighterName {
-  fill: currentColor;
-  font: 700 11px var(--font-body);
+  fill: #f3efe8;
+  font-family: var(--font-body);
+  font-weight: 600;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: #05070f;
-  stroke-width: 3px;
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 0.2em;
+  stroke-linejoin: round;
 
   &[data-down] {
     opacity: 0.55;
-  }
-}
-
-.staminaTrack {
-  fill: rgb(0 0 0 / 0.7);
-}
-
-.stamina {
-  fill: currentColor;
-}
-
-.callout {
-  fill: var(--gambit-moonlight);
-  font:
-    18px var(--font-headline),
-    Impact,
-    sans-serif;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: #05070f;
-  stroke-width: 4px;
-
-  &[data-hit] {
-    fill: var(--gambit-neon-pink-soft);
-    font-size: 24px;
   }
 }

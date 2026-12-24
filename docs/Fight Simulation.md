@@ -131,6 +131,8 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 
 In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only five of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it. Everybody is drawn at the same height, so only the body tells them apart. The five painted men are the first test faces, and more will follow.
 
+During a fight nothing on the screen measures the fighters: no bars, numbers or faces beside the arena. How they are doing shows in their bodies. When they stand or rest with under 40% stamina they hold their ribs, and with under 30% energy they double over. `choose-fighter-frame.ts` decides it.
+
 ## The fight lab
 
 Press **Dev** on the landing page, then **Fight lab**, or open `/fight-lab`.

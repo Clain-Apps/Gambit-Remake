@@ -99,6 +99,15 @@ it("looks worse when resting with hardly any energy left", () => {
   ]);
 });
 
+it("shows how hurt or tired somebody is while they stand or rest", () => {
+  const hurt = recordFighter([0, "standing", { stamina: 0.3 }]);
+  expect(readFrames(hurt, [100, 900, 1400])).toEqual(["hurt-ribs", "guard", "hold-ribs"]);
+  const resting = recordFighter([0, "recovering", { stamina: 0.3, energy: 0.1 }]);
+  expect(readFrames(resting, [100, 1100])).toEqual(["hurt-ribs", "hands-on-knees"]);
+  const tired = recordFighter([0, "standing", { energy: 0.1 }]);
+  expect(readFrames(tired, [100, 1000])).toEqual(["exhausted", "raise-guard"]);
+});
+
 it("has a frame for every moment of a real fight, whichever way it is wound", () => {
   const { recording } = simulateFight({
     seed: 1,
