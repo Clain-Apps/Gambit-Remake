@@ -1,9 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
-import { isAnyBodyPortrait } from "@/shared-game-rules/fighter-physique";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { fighterFaces, type FighterTemper } from "./fighter-pictures";
-import { readSpiritExpression } from "./jointed-fighter/choose-head-expression";
-import { findHead } from "./jointed-fighter/jointed-fighter-pictures";
 
 // From no spirit at all to the most there is.
 const tempersBySpirit: FighterTemper[] = [
@@ -28,11 +25,7 @@ export function FighterFace({
   const temper = readTemper(spirit);
   return (
     <GamePicture
-      image={
-        isAnyBodyPortrait(portrait)
-          ? findHead(portrait, readSpiritExpression(spirit))
-          : fighterFaces[portrait][temper]
-      }
+      image={fighterFaces[portrait][temper]}
       alt={`Looks ${temper}`}
       className={className}
     />

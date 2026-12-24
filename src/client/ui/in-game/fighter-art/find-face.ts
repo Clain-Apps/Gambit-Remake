@@ -1,8 +1,6 @@
 import type { Facing } from "@/shared-types/game/fight-recording";
-import { isAnyBodyPortrait } from "@/shared-game-rules/fighter-physique";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
 import type { FighterFrame } from "./fighter-frames";
-import type { FighterLook } from "./fighter-look";
-import { findJointedLayout } from "./jointed-fighter/find-jointed-layout";
 import { measureFighterFrame } from "./measure-fighter-frame";
 
 // How far across its picture the face is, from the fighter's back to their front.
@@ -43,14 +41,10 @@ const faceBelowTop = 0.12;
 // Where the face is in a painted frame, measured from the feet in shares of the fighter's standing
 // height. It is near enough to keep something out of the face's way.
 export function findFace(
-  { portrait, physique }: FighterLook,
+  portrait: FighterPortrait,
   frame: FighterFrame,
   facing: Facing,
 ): { across: number; up: number } {
-  if (isAnyBodyPortrait(portrait)) {
-    const { across, up } = findJointedLayout(physique, frame).face;
-    return { across: facing === "left" ? -across : across, up };
-  }
   const { width, height, stepForward } = measureFighterFrame(portrait, frame);
   const forward = stepForward + ((facesAcross[frame] ?? usualFaceAcross) - 0.5) * width;
   return { across: facing === "left" ? -forward : forward, up: height - faceBelowTop };

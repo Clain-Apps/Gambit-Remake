@@ -32,7 +32,6 @@ const fighters = ["Seth", "Robert", "Lee", "Omar", "Victor", "Hugh", "Dexter", "
     id: name.toLowerCase(),
     name,
     portrait: fighterPortraits[index % fighterPortraits.length],
-    physique: { size: index % 5, tone: (index * 2) % 5 },
     manager: managers[index % managers.length],
   }),
 );

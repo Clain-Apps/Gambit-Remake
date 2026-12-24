@@ -1,9 +1,5 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
-import type { FighterLook } from "@/client/ui/in-game/fighter-art/fighter-look";
-import { chooseHeadExpression } from "@/client/ui/in-game/fighter-art/jointed-fighter/choose-head-expression";
-import { JointedFighter } from "@/client/ui/in-game/fighter-art/jointed-fighter/jointed-fighter";
-import { findHead } from "@/client/ui/in-game/fighter-art/jointed-fighter/jointed-fighter-pictures";
-import { isAnyBodyPortrait } from "@/shared-game-rules/fighter-physique";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import { PaintedFighter } from "./painted-fighter";
@@ -34,14 +30,14 @@ export function FighterShadowGradient() {
 // A fighter where they stand: their shadow and their body.
 export function FighterFigure({
   fighterAtTime,
-  look,
+  portrait,
   frame = chooseFighterFrame(fighterAtTime),
   scale = 1,
   stepAcross = 0,
 }: {
   fighterAtTime: FighterAtTime;
   // Null draws the plain figure.
-  look: FighterLook | null;
+  portrait: FighterPortrait | null;
   frame?: FighterFrame;
   // How large they look from where they stand.
   scale?: number;
@@ -71,24 +67,11 @@ export function FighterFigure({
         className={styles.figure}
         transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
-        {look === null ? (
+        {portrait === null ? (
           <PlaceholderFighter fighterAtTime={fighterAtTime} />
-        ) : isAnyBodyPortrait(look.portrait) ? (
-          <g
-            transform={`scale(${facing === "left" ? -standingHeight : standingHeight} ${standingHeight})`}
-          >
-            <JointedFighter
-              physique={look.physique}
-              head={findHead(
-                look.portrait,
-                chooseHeadExpression(frame, fighterAtTime.spirit, mood === "rampaging"),
-              )}
-              frame={frame}
-            />
-          </g>
         ) : (
           <PaintedFighter
-            portrait={look.portrait}
+            portrait={portrait}
             frame={frame}
             facing={facing}
             standingHeight={standingHeight}

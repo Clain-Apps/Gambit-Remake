@@ -1,10 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
 import { fighterFaces } from "@/client/ui/in-game/fighter-art/fighter-pictures";
-import {
-  calmExpression,
-  findHead,
-} from "@/client/ui/in-game/fighter-art/jointed-fighter/jointed-fighter-pictures";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import bodyguard from "./bodyguard.webp";
 import coach from "./coach.webp";
@@ -36,7 +32,6 @@ export const portraitPictures: Record<PortraitName, GameImage> = {
   "fighter-copper": fighterFaces["fighter-copper"].neutral,
   "fighter-violet": fighterFaces["fighter-violet"].neutral,
   "fighter-ash": fighterFaces["fighter-ash"].neutral,
-  "fighter-rook": findHead("fighter-rook", calmExpression),
   bodyguard: registerPortrait(bodyguard),
   coach: registerPortrait(coach),
   detective: registerPortrait(detective),

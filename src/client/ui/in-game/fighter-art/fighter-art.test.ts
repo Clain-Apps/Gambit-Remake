@@ -1,66 +1,18 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { anyBodyPortraits, fighterPortraits, oneBodyPortraits } from "@/shared-types/game/portrait";
+import { fighterPortraits } from "@/shared-types/game/portrait";
 import { readTemper } from "./fighter-face";
 import { fighterFrames, measureFrame } from "./fighter-frames";
 import { fighterTempers } from "./fighter-pictures";
 import { findFighterPortrait } from "./find-fighter-portrait";
-import { chooseHeadExpression } from "./jointed-fighter/choose-head-expression";
-import { headExpressions } from "./jointed-fighter/jointed-fighter-pictures";
-import { layOutJointedFighter } from "./jointed-fighter/lay-out-jointed-fighter";
 
-const steps = [0, 1, 2, 3, 4];
-
-it("has every body and face of every man painted with one body", () => {
+it("has every body and face of every fighter", () => {
   const names = [...fighterFrames, ...fighterTempers.map((temper) => `face-${temper}`)];
-  const missing = oneBodyPortraits
+  const missing = fighterPortraits
     .flatMap((portrait) => names.map((name) => path.join(portrait, `${name}.webp`)))
     .filter((file) => !existsSync(path.join(import.meta.dirname, file)));
   expect(missing).toEqual([]);
-});
-
-it("has every head, and a body for every physique to put it on", () => {
-  const heads = anyBodyPortraits.flatMap((portrait) =>
-    headExpressions.map((expression) => path.join(portrait, `head-${expression}.webp`)),
-  );
-  const bodies = steps.flatMap((size) =>
-    steps.map((tone) => `jointed-fighter/bodies/size-${size + 1}-tone-${tone + 1}.webp`),
-  );
-  const missing = [...heads, ...bodies].filter(
-    (file) => !existsSync(path.join(import.meta.dirname, file)),
-  );
-  expect(missing).toEqual([]);
-});
-
-it("stands every body on the floor in every frame, at one height, with blows that reach equally far", () => {
-  for (const size of steps) {
-    for (const tone of steps) {
-      for (const frame of fighterFrames) {
-        const { bounds } = layOutJointedFighter({ size, tone }, frame, 242);
-        expect(bounds.top + bounds.height).toBeCloseTo(0);
-        expect(bounds.height).toBeGreaterThan(0.2);
-        expect(bounds.height).toBeLessThan(1.35);
-      }
-      const standing = layOutJointedFighter({ size, tone }, "stand-tall", 242);
-      expect(standing.bounds.height).toBeGreaterThan(0.95);
-      expect(standing.bounds.height).toBeLessThan(1.03);
-      const punch = layOutJointedFighter({ size, tone }, "punch", 242);
-      expect(punch.bounds.left + punch.bounds.width).toBeCloseTo(0.48);
-    }
-  }
-});
-
-it("shows spirit in the face, except during a blow or a rampage", () => {
-  expect([-1, 0, 2.4, 5, 9].map((spirit) => chooseHeadExpression("guard", spirit, false))).toEqual([
-    "spirit-0",
-    "spirit-0",
-    "spirit-2",
-    "spirit-5",
-    "spirit-5",
-  ]);
-  expect(chooseHeadExpression("guard", 5, true)).toBe("rampaging");
-  expect(chooseHeadExpression("hit", 5, true)).toBe("flinching");
 });
 
 it("keeps the portrait that was dealt, and otherwise always finds the same one", () => {

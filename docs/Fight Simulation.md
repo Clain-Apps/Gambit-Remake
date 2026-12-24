@@ -129,16 +129,9 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 
 ## How a fighter looks
 
-In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. `shared-game-rules/fighter-physique.ts` decides it. There are two kinds of fighters:
+In the game and the lab, strength sets one of five sizes and fitness one of five tones, with 5 in the middle of both. Only six of those 25 physiques are painted, so each fighter gets the closest one: `shared-game-rules/fighter-physique.ts` has the table. Fighters start with 1 to 4 in both, where five of the six men appear; the most muscular one takes training. Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it. Everybody has the same height, so only the body tells them apart. How large that height looks depends only on where they stand: `measureScaleOnFloor` in `venues/place-on-painted-floor.ts` makes everybody a little smaller towards the back of the room and a little larger towards the front, about as gently as the posts of the painted fence. Whoever is right at the back looks almost three quarters as tall as whoever is right in front. It is the same for every fighter, and also covers their shadow, their reach on the screen and the opening in the fence. The pictures were painted in groups at different scales, and `fighter-art/fighter-frames.ts` evens them out, so nobody grows or shrinks when they change pose. The six painted men are the first test faces, and more will follow.
 
-- **Rook is only a head.** It goes on any of 25 painted bodies, one for every size and tone (stats of 0–2, 3–4, 5–6, 7–8 and 9 or more), and his face shows his spirit from 0 to 5. A rampage or a blow takes over his face for as long as it lasts. He stays Rook for life, while training or an injury for good changes his body. One new fighter in four is him. This is how new fighters should be made: a new man only needs a folder of heads, and a line in `anyBodyPortraits`. The bodies have Rook's skin.
-- **The other six were painted whole**, with one body each. Everybody who is not Rook gets the closest of them, by the table in the same file, and becomes another man when his stats change enough. Fighters start with 1 to 4 in both, where five of the six appear; the most muscular one takes training.
-
-Rook's bodies are painted once each, standing and seen from the front. `fighter-art/jointed-fighter` cuts that picture at the joints and turns the limbs: `body-joints.ts` has where each body bends, and `jointed-poses.ts` the angles of every frame. So he fights with his chest towards us, while the others are seen from the side.
-
-Everybody can see a body, so it hints at stats that are otherwise secret, and training can change it. The fight itself never looks at it. Everybody has the same height, so only the body tells them apart. How large that height looks depends only on where they stand: `measureScaleOnFloor` in `venues/place-on-painted-floor.ts` makes everybody a little smaller towards the back of the room and a little larger towards the front, about as gently as the posts of the painted fence. Whoever is right at the back looks almost three quarters as tall as whoever is right in front. It is the same for every fighter, and also covers their shadow, their reach on the screen and the opening in the fence. The pictures were painted in groups at different scales, and `fighter-art/fighter-frames.ts` evens them out, so nobody grows or shrinks when they change pose. They are all test faces, and more will follow.
-
-Ash is the sixth of the men painted whole. All his pictures share one scale, so `fighter-art/fighter-ash/frame-sizes.json` has their exact sizes.
+Ash is the sixth, and about one new fighter in four has his body. All his pictures share one scale, so `fighter-art/fighter-ash/frame-sizes.json` has their exact sizes.
 
 Every fighter follows the same animation rules. During a wind-up they stay in their guard, so nothing gives the attack away. The punch or kick is shown from when the arm or leg goes out until the attack arrives. After that they are back in their guard, or doubled over when they are low on energy, whether it landed or not. A hit, a block and a dodge are each held for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
 
@@ -150,8 +143,8 @@ Press **Dev** on the landing page, then **Fight lab**, or open `/fight-lab`.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
-- **Drawn as**, under a fighter's stats, chooses who that fighter is: Rook, Ash or the closest painted man. Everybody starts as Rook, so their stats show in their bodies.
-- **Fighter art** shows every painted man, and Rook on all 25 bodies, in any pose, mood and spirit. Nothing in it is simulated.
+- **Drawn as Ash**, under a fighter's stats, shows that fighter as Ash, whatever their body should be. The first two start that way.
+- **Fighter art** shows every painted man in any pose, mood and spirit. Nothing in it is simulated.
 - **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.
 
 To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `winning-chances.test.ts` fails if stats stop mattering, or start deciding everything, and `fighter-behaviour.test.ts` if they stop showing.

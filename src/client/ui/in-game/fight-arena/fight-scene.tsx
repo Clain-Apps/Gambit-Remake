@@ -1,13 +1,10 @@
 import { findFace } from "@/client/ui/in-game/fighter-art/find-face";
-import {
-  findFighterLook,
-  nameLook,
-  type FighterLook,
-} from "@/client/ui/in-game/fighter-art/fighter-look";
+import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import {
@@ -64,22 +61,19 @@ export function FightScene({
   // For comparing the art with the figures it replaced.
   showsPlainFigures?: boolean;
 }) {
-  const looks = recording.fighters.map(({ id }) =>
-    findFighterLook(
-      id,
-      identities.find((identity) => identity.id === id),
-    ),
+  const portraits = recording.fighters.map(({ id }) =>
+    findFighterPortrait(id, identities.find((identity) => identity.id === id)?.portrait),
   );
-  const readyLooks = useFighterArt(looks);
+  const readyPortraits = useFighterArt(portraits);
   const camera = followFight(recording, milliseconds, venue);
   const { centreX, centreY, width, height } = camera;
   // Whoever stands lower on the screen is nearer, so they are drawn last. The fallen lie underneath.
   const fighters = readFightersInVenue(recording, milliseconds, venue)
     .map((fighterAtTime, index) => {
-      const isPainted = !showsPlainFigures && readyLooks.has(nameLook(looks[index]));
+      const isPainted = !showsPlainFigures && readyPortraits.has(portraits[index]);
       return {
         fighterAtTime,
-        look: isPainted ? looks[index] : null,
+        portrait: isPainted ? portraits[index] : null,
       };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
@@ -100,11 +94,11 @@ export function FightScene({
       <FighterShadowGradient />
       <VenueRoom venue={venue} />
       <WallClock venue={venue} milliseconds={milliseconds} />
-      {fighters.map(({ fighterAtTime, look }) => (
+      {fighters.map(({ fighterAtTime, portrait }) => (
         <FighterFigure
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
-          look={look}
+          portrait={portrait}
           scale={fighterAtTime.scale}
           stepAcross={findStepToContact(recording, fighterAtTime, venue)}
         />
@@ -167,17 +161,17 @@ function findStepToContact(
 // Nothing for the fallen, who may lie behind the fence.
 function findFaceInVenue({
   fighterAtTime,
-  look,
+  portrait,
 }: {
   fighterAtTime: FighterInVenue;
-  look: FighterLook | null;
+  portrait: FighterPortrait | null;
 }): FaceInVenue[] {
   const { x, y, facing, scale } = fighterAtTime;
   const height = standingHeight * scale;
   const frame = chooseFighterFrame(fighterAtTime);
   if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
-  if (look === null) return [{ x, y: y + height * plainFaceHeight, scale }];
-  const { across, up } = findFace(look, frame, facing);
+  if (portrait === null) return [{ x, y: y + height * plainFaceHeight, scale }];
+  const { across, up } = findFace(portrait, frame, facing);
   return [{ x: x + across * height, y: y + up * height, scale }];
 }
 

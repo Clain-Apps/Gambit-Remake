@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readPhysique } from "@/shared-game-rules/fighter-physique";
 import { weighOffer } from "@/shared-game-rules/ability-outcomes";
 import { createPlayerGameView } from "../create-player-game-view";
 import type { GameState } from "../game-state";
@@ -81,25 +80,12 @@ describe("training", () => {
   it("changes a fighter's body once their stats have grown enough", () => {
     const { gameState, alice } = createTestGame();
     const seth = gameState.weekFighters[1];
-    const stats = { strength: 6, fitness: 6, trainingProgress: 1000 };
-    Object.assign(seth, { ...stats, portrait: "fighter-curls" });
+    Object.assign(seth, { strength: 6, fitness: 6, trainingProgress: 1000 });
     giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
     expect(seth.strength).toBeGreaterThan(6);
     expect(seth.fitness).toBeGreaterThan(6);
     expect(seth.portrait).toBe("fighter-violet");
-  });
-
-  it("puts the same head on a bigger body when a fighter is only a head", () => {
-    const { gameState, alice } = createTestGame();
-    const seth = gameState.weekFighters[1];
-    const stats = { strength: 6, fitness: 6, trainingProgress: 1000 };
-    Object.assign(seth, { ...stats, portrait: "fighter-rook" });
-    giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
-    resolveWaitingOrders(gameState, "before-fight");
-    expect(seth.portrait).toBe("fighter-rook");
-    expect(seth.physique).toEqual(readPhysique(seth));
-    expect(seth.physique.size).toBeGreaterThan(2);
   });
 
   it("waits for the stage to end, then happens once", () => {

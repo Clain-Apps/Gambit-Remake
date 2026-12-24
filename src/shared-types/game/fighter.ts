@@ -1,22 +1,12 @@
 import type { Contract, RequestedContract } from "./contract";
 import type { PortraitName } from "./portrait";
 
-// What everybody can see of a fighter's strength and fitness. Both are steps from 0 to 4.
-export type Physique = {
-  // From skinny to huge.
-  size: number;
-  // From soft to all muscle.
-  tone: number;
-};
-
 // The part of a fighter that is public.
 export type FighterIdentity = {
   id: string;
   name: string;
-  // Who they look like, which is the same for every player. A fighter painted with only one body gets
-  // another portrait when training or an injury for good changes them. The others keep their head.
+  // The same for every player. It follows from strength and fitness, so training or an injury for good can change it.
   portrait: PortraitName | null;
-  physique: Physique;
 };
 
 // Something a manager learned, and the week they learned it. It may have changed since.

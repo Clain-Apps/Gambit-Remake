@@ -92,19 +92,6 @@
   }
 }
 
-.drawnAs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-
-  select {
-    flex: 1;
-    min-width: 0;
-    background: var(--gambit-night);
-  }
-}
-
 .watch {
   display: grid;
   gap: 1rem;

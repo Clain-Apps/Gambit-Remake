@@ -51,12 +51,7 @@ export function NewsLab() {
           newspaper={{
             id: `${portrait} ${chosenEvents.join(" ")}`,
             headline: "Montgomery in the news",
-            fighter: {
-              id: "montgomery",
-              name: "Montgomery",
-              portrait,
-              physique: { size: 2, tone: 2 },
-            },
+            fighter: { id: "montgomery", name: "Montgomery", portrait },
             reports: chosenEvents.map((event) => ({
               event,
               message:

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { findFighterLook } from "@/client/ui/in-game/fighter-art/fighter-look";
-import { FighterPicture } from "@/client/ui/in-game/fighter-art/fighter-picture";
+import { GamePicture } from "@/client/ui/game-picture";
+import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
 import { isFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
@@ -44,9 +44,8 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
       isNameAbove
       body={
         isFighterPortrait(fighter.portrait) && (
-          <FighterPicture
-            look={findFighterLook(fighterId, fighter)}
-            frame="stand-tall"
+          <GamePicture
+            image={fighterBodies[fighter.portrait]["stand-tall"]}
             className={styles.body}
           />
         )

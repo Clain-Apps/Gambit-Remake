@@ -1,13 +1,6 @@
+import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
-import { findFighterLook } from "@/client/ui/in-game/fighter-art/fighter-look";
 import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
-import { drawJointedFighter } from "@/client/ui/in-game/fighter-art/jointed-fighter/draw-jointed-fighter";
-import { findJointedLayout } from "@/client/ui/in-game/fighter-art/jointed-fighter/find-jointed-layout";
-import {
-  findHead,
-  findJointedBody,
-} from "@/client/ui/in-game/fighter-art/jointed-fighter/jointed-fighter-pictures";
-import { isAnyBodyPortrait } from "@/shared-game-rules/fighter-physique";
 import { cinematicSeconds } from "@/shared-game-rules/cinematic-lengths";
 import type {
   FinalTournamentView,
@@ -37,7 +30,7 @@ export function createTournamentOpening({
   const parade = fighters.map((fighter, index) => ({
     fighter,
     startsAt: paradeStartsAt + index * secondsEach,
-    body: findBody(fighter, paradeFrames[index % paradeFrames.length]),
+    image: findBody(fighter, paradeFrames[index % paradeFrames.length]),
   }));
 
   return {
@@ -55,7 +48,7 @@ export function createTournamentOpening({
         draw: (stage, seconds) =>
           drawManager(stage, seconds, host, "on-phone", { room: "cityOffice", size: 1.3 }),
       },
-      ...parade.map(({ fighter, startsAt, body }, index): Shot => ({
+      ...parade.map(({ fighter, startsAt, image }, index): Shot => ({
         startsAt,
         caption: {
           kind: "name",
@@ -63,7 +56,7 @@ export function createTournamentOpening({
           detail: `Fights for ${fighter.manager.name}`,
         },
         draw: (stage, seconds) =>
-          drawFighter(stage, seconds, body, { isFacingLeft: index % 2 === 1 }),
+          drawFighter(stage, seconds, image, { isFacingLeft: index % 2 === 1 }),
       })),
       {
         startsAt: paradeEndsAt,
@@ -82,7 +75,7 @@ export function createTournamentOpening({
       backdropsImage,
       closeUpsImage,
       ...listManagerImages(host),
-      ...new Set(parade.flatMap(({ body }) => body.pictures)),
+      ...new Set(parade.map(({ image }) => image)),
     ],
     soundAddress: cinematicSounds.tournamentOpening,
   };
@@ -91,7 +84,7 @@ export function createTournamentOpening({
 // The champion, and then the manager who has just won the game.
 export function createChampionCinematic(champion: TournamentFighter): Cinematic {
   const { name, manager } = champion;
-  const body = findBody(champion, "cheer-both-arms");
+  const image = findBody(champion, "cheer-both-arms");
   return {
     description: `${name} is the champion, so ${manager.name} wins the game.`,
     seconds: cinematicSeconds.tournamentChampion,
@@ -99,7 +92,7 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
       {
         startsAt: 0,
         caption: { kind: "name", text: name, detail: "Champion" },
-        draw: (stage, seconds) => drawFighter(stage, seconds, body),
+        draw: (stage, seconds) => drawFighter(stage, seconds, image),
       },
       {
         startsAt: 3,
@@ -120,47 +113,13 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
       },
     ],
     flashes: [0, 0.6, 1.5].map((at) => ({ at, colour: "#ffffff" })),
-    pictures: [backdropsImage, ...body.pictures, ...listManagerImages(manager)],
+    pictures: [backdropsImage, image, ...listManagerImages(manager)],
     soundAddress: cinematicSounds.tournamentChampion,
   };
 }
 
-// A fighter in one frame: the pictures it takes, how wide he is for his height, and how to draw him. He
-// is drawn one unit high, standing on the origin.
-type DrawableBody = {
-  pictures: GameImage[];
-  proportion: number;
-  draw(stage: Stage): void;
-};
-
-function findBody(fighter: TournamentFighter, frame: FighterFrame): DrawableBody {
-  const { portrait, physique } = findFighterLook(fighter.id, fighter);
-  if (isAnyBodyPortrait(portrait)) {
-    // Proud, but for a roar.
-    const head = findHead(portrait, frame === "rampage" ? "rampaging" : "spirit-4");
-    const { width, height } = findJointedLayout(physique, frame).bounds;
-    return {
-      pictures: [findJointedBody(physique), head],
-      proportion: width / height,
-      draw({ context, findPicture }) {
-        context.scale(1 / height, 1 / height);
-        drawJointedFighter(context, { physique, head, frame }, findPicture);
-      },
-    };
-  }
-
-  const image = fighterBodies[portrait][frame];
-  const proportion = image.attributes.width / image.attributes.height;
-  return {
-    pictures: [image],
-    proportion,
-    draw({ context, findPicture }) {
-      const picture = findPicture(image);
-      if (picture !== undefined) {
-        context.drawImage(picture, -proportion / 2, -1, proportion, 1);
-      }
-    },
-  };
+function findBody({ id, portrait }: TournamentFighter, frame: FighterFrame): GameImage {
+  return fighterBodies[findFighterPortrait(id, portrait)][frame];
 }
 
 function listManagerImages({ portrait }: ManagerIdentity): GameImage[] {
@@ -175,16 +134,18 @@ const feetAt = 0.84;
 function drawFighter(
   stage: Stage,
   seconds: number,
-  body: DrawableBody,
+  image: GameImage,
   { isFacingLeft = false }: { isFacingLeft?: boolean } = {},
 ): void {
-  const { context, width, height } = stage;
+  const { context, width, height, findPicture } = stage;
   drawBackdrop(stage, backdrops.garage, { zoom: 1.1 + seconds * 0.05 });
   darken(stage, 0.35);
+  const body = findPicture(image);
+  if (body === undefined) return;
 
   const bodyHeight = height * bodyShare * (1 + seconds * 0.03);
-  const bodyWidth = Math.min(width * 0.98, bodyHeight * body.proportion);
-  const drawnHeight = bodyWidth / body.proportion;
+  const bodyWidth = Math.min(width * 0.98, (bodyHeight * body.naturalWidth) / body.naturalHeight);
+  const drawnHeight = (bodyWidth * body.naturalHeight) / body.naturalWidth;
   const distanceLeft = Math.max(0, 1 - seconds / 0.18) ** 2 * width * 0.4;
   const feetY = height * feetAt;
 
@@ -195,7 +156,6 @@ function drawFighter(
   context.beginPath();
   context.ellipse(0, 0, bodyWidth * 0.55, height * 0.018, 0, 0, Math.PI * 2);
   context.fill();
-  context.scale(drawnHeight, drawnHeight);
-  body.draw(stage);
+  context.drawImage(body, -bodyWidth / 2, -drawnHeight, bodyWidth, drawnHeight);
   context.restore();
 }

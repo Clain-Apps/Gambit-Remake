@@ -1,16 +1,5 @@
 import type { FightCondition, FightEntrant, FighterStats } from "@/fight-simulation/fight-state";
 
-// Who a contender is drawn as: one of these men, or whichever painted man their stats would give them.
-export type DrawnAs = "best-match" | "fighter-ash" | "fighter-rook";
-
-export const usualLook: DrawnAs = "fighter-rook";
-
-export const drawnAsLabels: Record<DrawnAs, string> = {
-  "fighter-rook": "Rook",
-  "fighter-ash": "Ash",
-  "best-match": "Closest painted man",
-};
-
 export const statNames: (keyof FighterStats)[] = [
   "strength",
   "fitness",

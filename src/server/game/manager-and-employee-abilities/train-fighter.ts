@@ -2,7 +2,7 @@ import {
   calculateTrainingProgress,
   trainingProgressPerGain,
 } from "@/shared-game-rules/ability-outcomes";
-import { chooseFighterLook } from "@/shared-game-rules/fighter-physique";
+import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { pickWholeNumber } from "../chance";
 import { isInThisWeeksFight } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
@@ -24,7 +24,7 @@ export function trainFighter(gameState: GameState, order: ManagerOrder): void {
     gains.push(`${stat} went up by 1`);
   }
   // A changed body shows, to every player.
-  Object.assign(fighter, chooseFighterLook(fighter.portrait, fighter));
+  fighter.portrait = choosePortraitForStats(fighter);
 
   reportOnFighter(
     gameState,

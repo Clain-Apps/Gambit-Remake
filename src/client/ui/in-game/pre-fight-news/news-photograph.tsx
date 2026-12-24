@@ -1,5 +1,5 @@
-import { findFighterLook } from "@/client/ui/in-game/fighter-art/fighter-look";
-import { FighterPicture } from "@/client/ui/in-game/fighter-art/fighter-picture";
+import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
+import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { NewsEvent } from "@/shared-types/game/newspaper";
@@ -25,7 +25,9 @@ export function NewsPhotograph({
           data-faces-left={place.facesLeft}
           style={{ left: `${place.centre}%`, top: `${place.top}%`, height: `${place.height}%` }}
         >
-          <FighterPicture look={findFighterLook(fighter.id, fighter)} frame={place.frame} />
+          <GamePicture
+            image={fighterBodies[findFighterPortrait(fighter.id, fighter.portrait)][place.frame]}
+          />
         </div>
       )}
       {guard && (

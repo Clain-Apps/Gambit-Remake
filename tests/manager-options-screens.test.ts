@@ -231,7 +231,7 @@ describe("person cards", () => {
 
     game.alice.rivalFacts.set(game.bob.id, {
       fighters: {
-        value: [{ id: seth.id, name: seth.name, portrait: null, physique: seth.physique }],
+        value: [{ id: seth.id, name: seth.name, portrait: null }],
         observedInWeek: 1,
       },
     });
@@ -529,12 +529,7 @@ describe("fight schedule", () => {
   it("shows earlier fights from the newest, with who won", () => {
     const game = createTestGame();
     const [robert, seth] = game.gameState.weekFighters;
-    const fighters = [robert, seth].map(({ id, name, physique }) => ({
-      id,
-      name,
-      physique,
-      portrait: null,
-    }));
+    const fighters = [robert, seth].map(({ id, name }) => ({ id, name, portrait: null }));
     game.gameState.weekNumber = 3;
     game.gameState.pastFights = [
       { weekNumber: 1, fighters, winner: fighters[0] },
