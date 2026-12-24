@@ -11,9 +11,10 @@ import {
 } from "@/client/ui/in-game/fight-arena/fighter-figure";
 import type { FighterAtTime } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { nameLook, type FighterLook } from "@/client/ui/in-game/fighter-art/fighter-look";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Facing, FighterMood, FighterPose } from "@/shared-types/game/fight-recording";
-import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
+import { fighterPortraits, oneBodyPortraits } from "@/shared-types/game/portrait";
 import styles from "./fight-lab.module.scss";
 import { PlaybackControls, usePlayback } from "./playback";
 
@@ -45,8 +46,34 @@ const unitsPerSecond: Partial<Record<FighterPose, number>> = {
 
 const moods: FighterMood[] = ["normal", "rampaging", "hallucinating"];
 const highestSpirit = 5;
-const spaceBetweenFighters = 120;
 const nameSize = 11;
+
+type PlacedLook = { name: string; look: FighterLook; x: number; y: number };
+
+const spaceBetweenFighters = 120;
+const spaceBetweenRows = 125;
+const steps = [0, 1, 2, 3, 4];
+
+// The men painted with one body at the top. Under them Rook on every body, from skinny to huge going
+// down, and from soft to toned going across.
+const gallery: PlacedLook[] = [
+  ...oneBodyPortraits.map((portrait, column) => ({
+    name: portrait.replace("fighter-", ""),
+    look: { portrait, physique: { size: 2, tone: 2 } },
+    x: column * spaceBetweenFighters,
+    y: 0,
+  })),
+  ...steps.flatMap((size) =>
+    steps.map((tone): PlacedLook => ({
+      name: `size ${size + 1}, tone ${tone + 1}`,
+      look: { portrait: "fighter-rook", physique: { size, tone } },
+      // Halfway between the six above.
+      x: (tone + 0.5) * spaceBetweenFighters,
+      y: -(size + 1) * spaceBetweenRows,
+    })),
+  ),
+];
+const galleryLooks = gallery.map(({ look }) => look);
 
 type Choice = {
   pose: FighterPose | "injured";
@@ -66,7 +93,7 @@ export function FighterGallery() {
     isTired: false,
   });
   const { pose, mood, facing, spirit, isTired } = choice;
-  const readyPortraits = useFighterArt([...fighterPortraits]);
+  const readyLooks = useFighterArt(galleryLooks);
 
   function change(changes: Partial<Choice>): void {
     setChoice({ ...choice, ...changes });
@@ -112,7 +139,7 @@ export function FighterGallery() {
         />
         <output>Spirit {spirit}</output>
       </div>
-      <PosingFighters key={`${pose}-${mood}`} choice={choice} readyPortraits={readyPortraits} />
+      <PosingFighters key={`${pose}-${mood}`} choice={choice} readyLooks={readyLooks} />
       <div className={styles.faces}>
         {fighterPortraits.map((portrait) => (
           <FighterFace key={portrait} portrait={portrait} spirit={spirit} />
@@ -124,10 +151,10 @@ export function FighterGallery() {
 
 function PosingFighters({
   choice,
-  readyPortraits,
+  readyLooks,
 }: {
   choice: Choice;
-  readyPortraits: ReadonlySet<FighterPortrait>;
+  readyLooks: ReadonlySet<string>;
 }) {
   const pose = choice.pose === "injured" ? "standing" : choice.pose;
   const playback = usePlayback(poseMilliseconds[pose]);
@@ -137,30 +164,26 @@ function PosingFighters({
     <>
       <svg
         className={styles.gallery}
-        viewBox={`${-spaceBetweenFighters / 2} -125 ${fighterPortraits.length * spaceBetweenFighters} 150`}
+        viewBox={`${-spaceBetweenFighters / 2} -125 ${oneBodyPortraits.length * spaceBetweenFighters} ${(steps.length + 1) * spaceBetweenRows + 25}`}
         role="img"
         aria-label="All the fighters"
       >
         <FighterShadowGradient />
-        {fighterPortraits.map((portrait, index) => {
-          const fighterAtTime = poseFighter(portrait, index, choice, pose, milliseconds);
+        {gallery.map((placedLook) => {
+          const { name, look, x, y } = placedLook;
+          const fighterAtTime = poseFighter(placedLook, choice, pose, milliseconds);
           return (
-            <Fragment key={portrait}>
+            <Fragment key={name}>
               <FighterFigure
                 fighterAtTime={fighterAtTime}
-                portrait={readyPortraits.has(portrait) ? portrait : null}
+                look={readyLooks.has(nameLook(look)) ? look : null}
                 frame={
                   choice.pose === "injured"
                     ? readMotionFrame(holdingAnInjury, milliseconds)
                     : chooseFighterFrame(fighterAtTime)
                 }
               />
-              <FighterName
-                fighterAtTime={fighterAtTime}
-                x={fighterAtTime.x}
-                y={0}
-                size={nameSize}
-              />
+              <FighterName fighterAtTime={fighterAtTime} x={x} y={y} size={nameSize} />
             </Fragment>
           );
         })}
@@ -171,16 +194,15 @@ function PosingFighters({
 }
 
 function poseFighter(
-  portrait: FighterPortrait,
-  index: number,
+  { name, x, y }: PlacedLook,
   { mood, facing, spirit, isTired }: Choice,
   pose: FighterPose,
   milliseconds: number,
 ): FighterAtTime {
   return {
     fighter: {
-      id: portrait,
-      name: portrait.replace("fighter-", ""),
+      id: name,
+      name,
       build: "ordinary",
       moments: [],
       path: [],
@@ -198,7 +220,7 @@ function poseFighter(
     stamina: 1,
     energy: isTired ? 0.1 : 1,
     spirit,
-    x: index * spaceBetweenFighters,
-    y: 0,
+    x,
+    y,
   };
 }

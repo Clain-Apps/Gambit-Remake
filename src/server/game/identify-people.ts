@@ -3,8 +3,13 @@ import type { FighterIdentity } from "@/shared-types/game/fighter";
 
 // Copies of only who somebody is, without the secrets or contracts that came with them.
 
-export function identifyFighter({ id, name, portrait }: FighterIdentity): FighterIdentity {
-  return { id, name, portrait };
+export function identifyFighter({
+  id,
+  name,
+  portrait,
+  physique,
+}: FighterIdentity): FighterIdentity {
+  return { id, name, portrait, physique };
 }
 
 export function identifyProfessional({

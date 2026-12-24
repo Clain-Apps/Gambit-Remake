@@ -1,8 +1,8 @@
 // The faces in the game, one pool for each kind of person. The server hands them out, and the client
 // has a picture for each name.
 //
-// A fighter's is also their body in the arena, so there are only as many as have been painted.
-export const fighterPortraits = [
+// Each of these fighters was painted with one body, which is part of who they are.
+export const oneBodyPortraits = [
   "fighter-teal",
   "fighter-topknot",
   "fighter-curls",
@@ -10,6 +10,11 @@ export const fighterPortraits = [
   "fighter-violet",
   "fighter-ash",
 ] as const;
+
+// These are only a head. It goes on any of the 25 bodies, whichever suits their strength and fitness.
+export const anyBodyPortraits = ["fighter-rook"] as const;
+
+export const fighterPortraits = [...oneBodyPortraits, ...anyBodyPortraits] as const;
 
 export const professionalPortraits = [
   "bodyguard",
@@ -35,6 +40,8 @@ export const managerPortraits = [
   "manager-08",
 ] as const;
 
+export type OneBodyPortrait = (typeof oneBodyPortraits)[number];
+export type AnyBodyPortrait = (typeof anyBodyPortraits)[number];
 export type FighterPortrait = (typeof fighterPortraits)[number];
 export type ProfessionalPortrait = (typeof professionalPortraits)[number];
 export type ManagerPortrait = (typeof managerPortraits)[number];

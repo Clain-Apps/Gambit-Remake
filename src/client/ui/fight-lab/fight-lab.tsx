@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
 import type { FightSetup } from "@/fight-simulation/fight-state";
 import { ContenderEditor } from "./contender-editor";
-import { createContender, createStartingContenders } from "./contenders";
+import { createContender, createStartingContenders, usualLook, type DrawnAs } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterGallery } from "./fighter-gallery";
 import { MeasureManyFights } from "./measure-many-fights";
@@ -19,10 +19,8 @@ type Experiment = { kind: "watch" | "measure"; number: number; setup: FightSetup
 export function FightLab() {
   const [contenders, setContenders] = useState(createStartingContenders);
   const [addedCount, setAddedCount] = useState(contenders.length);
-  // Two of Ash, so that he can be seen fighting himself.
-  const [idsDrawnAsAsh, setIdsDrawnAsAsh] = useState(() =>
-    contenders.slice(0, 2).map(({ id }) => id),
-  );
+  // Everybody not in here is Rook, whose body shows what strength and fitness do.
+  const [chosenLooks, setChosenLooks] = useState<Record<string, DrawnAs>>({});
   const [seed, setSeed] = useState(1);
   const [showsGallery, setShowsGallery] = useState(false);
   const [experiment, setExperiment] = useState<Experiment>();
@@ -39,11 +37,6 @@ export function FightLab() {
   function addContender(): void {
     setContenders([...contenders, createContender(addedCount)]);
     setAddedCount(addedCount + 1);
-  }
-
-  function drawAsAsh(id: string, isDrawnAsAsh: boolean): void {
-    const otherIds = idsDrawnAsAsh.filter((otherId) => otherId !== id);
-    setIdsDrawnAsAsh(isDrawnAsAsh ? [...otherIds, id] : otherIds);
   }
 
   return (
@@ -79,11 +72,7 @@ export function FightLab() {
 
       {showsGallery && <FighterGallery />}
       {experiment?.kind === "watch" && (
-        <WatchFight
-          key={experiment.number}
-          setup={experiment.setup}
-          idsDrawnAsAsh={idsDrawnAsAsh}
-        />
+        <WatchFight key={experiment.number} setup={experiment.setup} chosenLooks={chosenLooks} />
       )}
       {experiment?.kind === "measure" && (
         <MeasureManyFights key={experiment.number} setup={experiment.setup} />
@@ -96,8 +85,8 @@ export function FightLab() {
             key={contender.id}
             contender={contender}
             index={index}
-            isDrawnAsAsh={idsDrawnAsAsh.includes(contender.id)}
-            onDrawAsAsh={(isDrawnAsAsh) => drawAsAsh(contender.id, isDrawnAsAsh)}
+            drawnAs={chosenLooks[contender.id] ?? usualLook}
+            onDrawAs={(drawnAs) => setChosenLooks({ ...chosenLooks, [contender.id]: drawnAs })}
             onChange={(changed) => setContenders(contenders.with(index, changed))}
             onRemove={() => setContenders(contenders.filter(({ id }) => id !== contender.id))}
           />

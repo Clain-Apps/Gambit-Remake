@@ -15,6 +15,15 @@
   object-fit: cover;
 }
 
+// A picture of only a head, which may not lose its hair or chin.
+.wholeHead {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+
 .initials {
   display: grid;
   place-items: center;

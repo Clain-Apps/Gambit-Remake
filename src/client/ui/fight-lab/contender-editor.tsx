@@ -1,5 +1,5 @@
 import type { FightCondition, FightEntrant } from "@/fight-simulation/fight-state";
-import { conditionLabels, statNames } from "./contenders";
+import { conditionLabels, drawnAsLabels, statNames, type DrawnAs } from "./contenders";
 import styles from "./fight-lab.module.scss";
 
 const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
@@ -7,16 +7,16 @@ const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
 export function ContenderEditor({
   contender,
   index,
-  isDrawnAsAsh,
+  drawnAs,
   onChange,
-  onDrawAsAsh,
+  onDrawAs,
   onRemove,
 }: {
   contender: FightEntrant;
   index: number;
-  isDrawnAsAsh: boolean;
+  drawnAs: DrawnAs;
   onChange(contender: FightEntrant): void;
-  onDrawAsAsh(isDrawnAsAsh: boolean): void;
+  onDrawAs(drawnAs: DrawnAs): void;
   onRemove(): void;
 }) {
   const { name, stats, condition } = contender;
@@ -65,14 +65,17 @@ export function ContenderEditor({
             {conditionLabels[conditionName]}
           </button>
         ))}
-        <button
-          type="button"
-          aria-pressed={isDrawnAsAsh}
-          onClick={() => onDrawAsAsh(!isDrawnAsAsh)}
-        >
-          Drawn as Ash
-        </button>
       </div>
+      <label className={styles.drawnAs}>
+        Drawn as
+        <select value={drawnAs} onChange={({ target }) => onDrawAs(target.value as DrawnAs)}>
+          {Object.entries(drawnAsLabels).map(([name, label]) => (
+            <option key={name} value={name}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
     </fieldset>
   );
 }

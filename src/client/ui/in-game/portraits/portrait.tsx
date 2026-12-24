@@ -1,4 +1,5 @@
 import { GamePicture } from "@/client/ui/game-picture";
+import { isAnyBodyPortrait } from "@/shared-game-rules/fighter-physique";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import { portraitPictures } from "./portrait-pictures";
 import styles from "./portrait.module.scss";
@@ -23,7 +24,11 @@ export function Portrait({
       {picture === undefined ? (
         initials
       ) : (
-        <GamePicture image={picture} className={styles.picture} fallback={initials} />
+        <GamePicture
+          image={picture}
+          className={isAnyBodyPortrait(portrait) ? styles.wholeHead : styles.picture}
+          fallback={initials}
+        />
       )}
     </span>
   );

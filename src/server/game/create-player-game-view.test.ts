@@ -14,9 +14,10 @@ import {
 it("shows fighters' names, and hides their facts until they are learned", () => {
   const { gameState } = createTestGame();
   const view = createPlayerGameView(gameState, aliceId);
+  const [robert, seth] = gameState.weekFighters;
   expect(view.weekFighters).toEqual([
-    { id: "robert-id", name: "Robert", portrait: gameState.weekFighters[0].portrait },
-    { id: "seth-id", name: "Seth", portrait: gameState.weekFighters[1].portrait },
+    { id: "robert-id", name: "Robert", portrait: robert.portrait, physique: robert.physique },
+    { id: "seth-id", name: "Seth", portrait: seth.portrait, physique: seth.physique },
   ]);
   for (const fighter of view.office.fighters) expect(fighter.facts).toEqual({});
 });

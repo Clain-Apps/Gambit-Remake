@@ -31,7 +31,8 @@
   }
 
   // Only in print: everywhere else the fighters keep their colours.
-  img {
+  img,
+  svg {
     width: auto;
     max-width: none;
     height: 100%;

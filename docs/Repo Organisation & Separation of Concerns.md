@@ -106,9 +106,14 @@ src/
 │           │                                 # and when to ask for a phone on its side to be turned
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
 │           ├── fighter-art/                  # The painted fighters, a folder for each man: every frame of his body, and
-│           │                                 # his face in five tempers. Used by the office and the arena.
-│           │                                 # find-fighter-portrait.ts decides who looks like whom, and
-│           │                                 # measure-fighter-frame.ts how big each frame is drawn
+│           │   │                             # his face in five tempers, or only his heads. Used by the office and the arena.
+│           │   │                             # fighter-look.ts is all it takes to draw somebody, and fighter-picture.tsx
+│           │   │                             # shows one outside the arena
+│           │   │                             # find-fighter-portrait.ts decides who looks like whom, and
+│           │   │                             # measure-fighter-frame.ts how big each frame is drawn
+│           │   └── jointed-fighter/          # Any head on any of the 25 bodies. body-joints.ts is where they bend,
+│           │                                 # cut-body.ts cuts the picture there, jointed-poses.ts has the angles of every
+│           │                                 # frame, and lay-out-jointed-fighter.ts puts it together
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
 │           │                                 # The game display shows it too, without a vote

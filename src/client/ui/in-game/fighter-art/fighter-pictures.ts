@@ -1,14 +1,18 @@
 import type { StaticImageData } from "next/image";
 import type { AssetStage } from "@/client/asset-preloading/asset-preloader";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
+import { oneBodyPortraits, type OneBodyPortrait } from "@/shared-types/game/portrait";
 import { fighterFrames, type FighterFrame } from "./fighter-frames";
 
-// Each folder holds one painted man: his body in every frame, and his face in five tempers.
-const sources = import.meta.glob<StaticImageData>("./fighter-*/*.webp", {
-  eager: true,
-  import: "default",
-});
+// The men painted with one body. Each folder holds his body in every frame, and his face in five
+// tempers. Whoever is only a head is in jointed-fighter/jointed-fighter-pictures.ts.
+const sources = import.meta.glob<StaticImageData>(
+  ["./fighter-*/*.webp", "!./fighter-*/head-*.webp"],
+  {
+    eager: true,
+    import: "default",
+  },
+);
 
 export const fighterTempers = ["scared", "worried", "neutral", "confident", "amped"] as const;
 export type FighterTemper = (typeof fighterTempers)[number];
@@ -38,18 +42,18 @@ function registerFace(source: StaticImageData, neededFor: AssetStage): GameImage
 
 function registerForEverybody<Name extends string>(
   names: readonly Name[],
-  register: (portrait: FighterPortrait, name: Name) => GameImage,
-): Record<FighterPortrait, Record<Name, GameImage>> {
+  register: (portrait: OneBodyPortrait, name: Name) => GameImage,
+): Record<OneBodyPortrait, Record<Name, GameImage>> {
   return Object.fromEntries(
-    fighterPortraits.map((portrait) => [
+    oneBodyPortraits.map((portrait) => [
       portrait,
       Object.fromEntries(names.map((name) => [name, register(portrait, name)])),
     ]),
-  ) as Record<FighterPortrait, Record<Name, GameImage>>;
+  ) as Record<OneBodyPortrait, Record<Name, GameImage>>;
 }
 
 export function readFrameSize(
-  portrait: FighterPortrait,
+  portrait: OneBodyPortrait,
   frame: FighterFrame,
 ): { width: number; height: number } {
   return fighterBodies[portrait][frame].attributes;

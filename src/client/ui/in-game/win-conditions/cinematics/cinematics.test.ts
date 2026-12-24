@@ -56,6 +56,7 @@ it("names every fighter and their manager when the tournament opens", () => {
     id: `fighter-${index}`,
     name: `Fighter ${index}`,
     portrait: null,
+    physique: { size: 2, tone: 2 },
     manager,
   }));
   const { shots } = createTournamentOpening({

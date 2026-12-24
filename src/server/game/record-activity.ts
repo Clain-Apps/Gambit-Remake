@@ -16,7 +16,11 @@ export function recordActivity(
   manager.activity.push({ id: manager.activity.length + 1, weekNumber, ...entry, people });
 }
 
-export function referToFighter({ id, name, portrait }: FighterIdentity): PersonReference {
+export function referToFighter({
+  id,
+  name,
+  portrait,
+}: Pick<FighterIdentity, "id" | "name" | "portrait">): PersonReference {
   return { kind: "fighter", id, name, portrait };
 }
 

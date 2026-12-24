@@ -3,6 +3,7 @@ import type { TournamentFighter } from "@/shared-types/game/win-conditions";
 import { findManager } from "../find-in-game";
 import type { Fighter, GameState } from "../game-state";
 import { identifyManager } from "../identify-manager";
+import { identifyFighter } from "../identify-people";
 
 type Candidate = { fighter: Fighter; tournamentFighter: TournamentFighter };
 
@@ -11,9 +12,11 @@ export function listTournamentCandidates(gameState: GameState): Candidate[] {
   return gameState.fighters.flatMap((fighter) => {
     const manager = findManager(gameState, fighter.managerId);
     if (fighter.isDead || manager === undefined || manager.hasGivenUp) return [];
-    const { id, name, portrait } = fighter;
     return [
-      { fighter, tournamentFighter: { id, name, portrait, manager: identifyManager(manager) } },
+      {
+        fighter,
+        tournamentFighter: { ...identifyFighter(fighter), manager: identifyManager(manager) },
+      },
     ];
   });
 }

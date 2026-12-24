@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { FightSetup } from "@/fight-simulation/fight-state";
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
+import { choosePortraitForStats, readPhysique } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
@@ -13,6 +13,7 @@ import {
   type VenueName,
 } from "@/client/ui/in-game/fight-arena/venues/fight-venues";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { usualLook, type DrawnAs } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";
@@ -20,10 +21,10 @@ import { PlaybackControls, usePlayback } from "./playback";
 // Plays one fight, which can be paused, wound back and slowed down, with a look into one head.
 export function WatchFight({
   setup,
-  idsDrawnAsAsh,
+  chosenLooks,
 }: {
   setup: FightSetup;
-  idsDrawnAsAsh: string[];
+  chosenLooks: Record<string, DrawnAs>;
 }) {
   const { recording, decisions } = useMemo(
     () => simulateFight(setup, { keepsDecisions: true }),
@@ -37,12 +38,12 @@ export function WatchFight({
   const [watchedId, setWatchedId] = useState(fighters[0]?.id);
   const identities = useMemo(
     () =>
-      setup.entrants.map(({ id, name, stats }) => ({
-        id,
-        name,
-        portrait: idsDrawnAsAsh.includes(id) ? "fighter-ash" : choosePortraitForStats(stats),
-      })),
-    [setup, idsDrawnAsAsh],
+      setup.entrants.map(({ id, name, stats }) => {
+        const drawnAs = chosenLooks[id] ?? usualLook;
+        const portrait = drawnAs === "best-match" ? choosePortraitForStats(stats) : drawnAs;
+        return { id, name, portrait, physique: readPhysique(stats) };
+      }),
+    [setup, chosenLooks],
   );
   const watchedIdentity = identities.find(({ id }) => id === watchedId);
   const watched = fighters.find(({ id }) => id === watchedId);
