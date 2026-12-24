@@ -10,6 +10,10 @@ import cappedSpectator0 from "./crowd/capped-spectator-0.webp";
 import cappedSpectator1 from "./crowd/capped-spectator-1.webp";
 import cappedSpectator2 from "./crowd/capped-spectator-2.webp";
 import cappedSpectator3 from "./crowd/capped-spectator-3.webp";
+import ponytailSpectator0 from "./crowd/ponytail-spectator-0.webp";
+import ponytailSpectator1 from "./crowd/ponytail-spectator-1.webp";
+import ponytailSpectator2 from "./crowd/ponytail-spectator-2.webp";
+import ponytailSpectator3 from "./crowd/ponytail-spectator-3.webp";
 import type { SpectatorName } from "./crowd/choose-crowd-poses";
 import type { VenueName } from "./fight-venues";
 import underTheAlleyFence from "./under-the-alley-fence.webp";
@@ -27,12 +31,15 @@ export const venuePictures: Record<VenueName, { room: GameImage; nearFence: Game
   },
 };
 
-// Every pose of the two men who watch from in front of the fence. The first is sitting still.
+// Every pose of the three spectators who watch from in front of the fence. The first is sitting still.
 export const spectatorPictures: Record<SpectatorName, GameImage[]> = {
   capped: [cappedSpectator0, cappedSpectator1, cappedSpectator2, cappedSpectator3].map(
     registerVenuePicture,
   ),
   bald: [baldSpectator0, baldSpectator1, baldSpectator2, baldSpectator3].map(registerVenuePicture),
+  ponytail: [ponytailSpectator0, ponytailSpectator1, ponytailSpectator2, ponytailSpectator3].map(
+    registerVenuePicture,
+  ),
 };
 
 function registerVenuePicture(source: StaticImageData): GameImage {

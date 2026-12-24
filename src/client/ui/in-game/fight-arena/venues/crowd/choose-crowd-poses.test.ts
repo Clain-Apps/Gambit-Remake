@@ -20,10 +20,11 @@ describe("the crowd in front of the fence", () => {
     expect(nextWeek).not.toEqual(thisWeek);
   });
 
-  it("lets both men react, one at a time", () => {
+  it("lets all three spectators react, one at a time", () => {
     const poses = everyMoment.map((moment) => chooseCrowdPoses(moment, 3));
     expect(poses.some(({ capped }) => capped > 0)).toBe(true);
     expect(poses.some(({ bald }) => bald > 0)).toBe(true);
-    expect(poses.every(({ capped, bald }) => capped === 0 || bald === 0)).toBe(true);
+    expect(poses.some(({ ponytail }) => ponytail > 0)).toBe(true);
+    expect(poses.every((pose) => Object.values(pose).filter(Boolean).length <= 1)).toBe(true);
   });
 });

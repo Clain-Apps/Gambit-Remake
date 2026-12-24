@@ -1,19 +1,20 @@
-export type SpectatorName = "capped" | "bald";
+export type SpectatorName = "capped" | "bald" | "ponytail";
 
 // Which picture shows each spectator.
 export type CrowdPoses = Record<SpectatorName, number>;
 
-export const stillCrowd: CrowdPoses = { capped: 0, bald: 0 };
+export const stillCrowd: CrowdPoses = { capped: 0, bald: 0, ponytail: 0 };
 
-const millisecondsBetweenReactions = 4900;
-const millisecondsPerPose = 145;
+const millisecondsBetweenReactions = 4300;
+const millisecondsPerPose = 160;
 const shortestWait = 850;
 const longestExtraWait = 2350;
 
 const reactions: { spectator: SpectatorName; poses: number[] }[] = [
   // Pumps his fist.
-  { spectator: "capped", poses: [1, 2, 3, 2, 3, 1] },
-  { spectator: "capped", poses: [1, 3, 2, 3, 1] },
+  { spectator: "capped", poses: [1, 2, 3, 1] },
+  { spectator: "capped", poses: [1, 3, 1] },
+  { spectator: "ponytail", poses: [1, 2, 3, 2, 3, 1] },
   // Calls out.
   { spectator: "bald", poses: [1, 1, 1, 1] },
   // Grabs his head and slumps.

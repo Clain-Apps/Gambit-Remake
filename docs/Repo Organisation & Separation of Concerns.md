@@ -159,7 +159,7 @@ src/
 │           │   ├── venues/                   # The rooms fights are held in, which take turns by week: their pictures, and
 │           │   │                             # place-on-painted-floor.ts, which fits the arena to each painted floor
 │           │   │                             # near-fence.tsx, which fades in front of faces, wall-clock.tsx, and crowd/, the
-│           │   │                             # two spectators in front of the fence
+│           │   │                             # three spectators in front of the fence
 │           │   ├── fight-sounds/             # Which sound each blow makes, playing them in time, and the switch on phones.
 │           │   │                             # Phones start silent while a game display shows the game
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment

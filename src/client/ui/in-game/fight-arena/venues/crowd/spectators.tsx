@@ -9,18 +9,50 @@ type Seat = { x: number; y: number; width: number; height: number };
 
 const seats: Record<VenueName, Record<SpectatorName, Seat>> = {
   "bookies-cellar": {
-    capped: { x: 190, y: 730, width: 260, height: 254 },
-    bald: { x: 1250, y: 747, width: 252, height: 247 },
+    capped: {
+      x: 258,
+      y: 880,
+      width: 74,
+      height: 74,
+    },
+    bald: {
+      x: 1320,
+      y: 880,
+      width: 77,
+      height: 77,
+    },
+    ponytail: {
+      x: 397,
+      y: 882,
+      width: 73,
+      height: 73,
+    },
   },
   "under-the-alley": {
-    capped: { x: 115, y: 730, width: 260, height: 254 },
-    bald: { x: 1300, y: 747, width: 252, height: 247 },
+    capped: {
+      x: 217,
+      y: 879,
+      width: 74,
+      height: 74,
+    },
+    bald: {
+      x: 1391,
+      y: 879,
+      width: 77,
+      height: 77,
+    },
+    ponytail: {
+      x: 353,
+      y: 882,
+      width: 73,
+      height: 73,
+    },
   },
 };
 
 const pictureEdgeId = "venue-picture-edge";
 
-// Two men who watch from in front of the fence, with their backs to whoever is looking.
+// Three spectators who watch from in front of the fence, with their backs to whoever is looking.
 export function Spectators({
   venue,
   milliseconds,
@@ -44,7 +76,7 @@ export function Spectators({
         <rect width={paintedSize.width} height={paintedSize.height} />
       </clipPath>
       <g clipPath={`url(#${pictureEdgeId})`}>
-        {(["capped", "bald"] as const).map((name) => (
+        {(["capped", "bald", "ponytail"] as const).map((name) => (
           <image
             key={name}
             href={spectatorPictures[name][poses[name]].attributes.src}
