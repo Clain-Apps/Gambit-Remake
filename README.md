@@ -18,7 +18,7 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 | `src/fight-simulation`             | How a fight is decided, for the game and the fight lab     |
 | `src/server/server.ts`             | Where the back end starts: puts the parts below together   |
 | `src/server/client-communications` | What any client needs: who they are, and whether they left |
-| `src/server/matchmaking-lobby`     | Players online, games being created, global chat           |
+| `src/server/matchmaking-lobby`     | Players online, games being created                        |
 | `src/server/game`                  | Running games and the game rules                           |
 | `src/shared-types`                 | Types used by both the client and the server               |
 | `src/shared-game-rules`            | Rules the client explains and the server enforces          |

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BackButton } from "@/client/ui/back-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
+import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { AlleyScene } from "./alley-scene";
 import styles from "./matchmaking-lobby.module.scss";
@@ -10,6 +11,7 @@ import { PlayersAndChat } from "./players-and-chat";
 // What the lobby looks like to everybody in it, whether they play or are a screen for the whole room.
 export function LobbyScreen({
   lobbyState,
+  globalChat,
   isConnected,
   createGameButton,
   managerPicker,
@@ -19,6 +21,7 @@ export function LobbyScreen({
 }: {
   // Undefined until the server has answered.
   lobbyState: LobbyState | undefined;
+  globalChat: ChatMessage[];
   isConnected: boolean;
   createGameButton?: ReactNode;
   // Only for players.
@@ -61,7 +64,7 @@ export function LobbyScreen({
 
         <PlayersAndChat
           onlinePlayers={lobbyState?.onlinePlayers ?? []}
-          globalChat={lobbyState?.globalChat ?? []}
+          globalChat={globalChat}
           isConnected={isConnected}
           onSendMessage={onSendMessage}
         />

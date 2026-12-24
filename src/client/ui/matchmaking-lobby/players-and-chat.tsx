@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-state";
+import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { Player } from "@/shared-types/player";
 import { GlobalChat } from "./global-chat";
 import styles from "./players-and-chat.module.scss";

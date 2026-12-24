@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
+import type { ManagerPortrait } from "@/shared-types/game/portrait";
+import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { GamePanel } from "./game-panel";
@@ -15,21 +17,25 @@ import { OutlineButton } from "./outline-button";
 export function MatchmakingLobby({
   player,
   lobbyState,
+  globalChat,
   gamesBeingPlayed,
   isConnected,
   sendToServer,
+  onChooseManager,
 }: {
   player: Player;
   lobbyState: LobbyState | undefined;
+  globalChat: ChatMessage[];
   gamesBeingPlayed: GameBeingPlayed[];
   isConnected: boolean;
   sendToServer: SendToServer;
+  onChooseManager(manager: ManagerPortrait | null): void;
 }) {
   const gamesBeingCreated = lobbyState?.gamesBeingCreated ?? [];
   const joinedGame = gamesBeingCreated.find((game) =>
     game.players.some(({ id }) => id === player.id),
   );
-  // They closed the app during a game, and it is still going on.
+  // They closed or refreshed the app during a game, and it is still going on.
   const gameToRejoin = gamesBeingPlayed.find((game) =>
     game.players.some(({ id }) => id === player.id),
   );
@@ -40,6 +46,7 @@ export function MatchmakingLobby({
   return (
     <LobbyScreen
       lobbyState={lobbyState}
+      globalChat={globalChat}
       isConnected={isConnected}
       onLeave={() => sendToServer("leaveLobby")}
       onSendMessage={(message) => sendToServer("sendGlobalChatMessage", message)}
@@ -50,7 +57,7 @@ export function MatchmakingLobby({
           }
           takenManagers={othersInGame.flatMap(({ chosenManager }) => chosenManager ?? [])}
           isConnected={isConnected}
-          onChooseManager={(manager) => sendToServer("chooseManager", manager)}
+          onChooseManager={onChooseManager}
         />
       }
       createGameButton={

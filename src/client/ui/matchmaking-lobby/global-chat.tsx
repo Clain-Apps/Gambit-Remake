@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type FormEvent } from "react";
-import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-state";
+import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import styles from "./players-and-chat.module.scss";
 

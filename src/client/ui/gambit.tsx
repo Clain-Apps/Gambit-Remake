@@ -38,10 +38,12 @@ function PlayerScreens() {
     isConnected,
     player,
     lobbyState,
+    globalChat,
     gamesBeingPlayed,
     gameView,
     sendToServer,
     enterLobby,
+    chooseManager,
     sendManagerCommand,
     closeGame,
   } = useServerConnection();
@@ -83,9 +85,11 @@ function PlayerScreens() {
       <MatchmakingLobby
         player={player}
         lobbyState={lobbyState}
+        globalChat={globalChat}
         gamesBeingPlayed={gamesBeingPlayed}
         isConnected={isConnected}
         sendToServer={sendToServer}
+        onChooseManager={chooseManager}
       />
     </SceneProgression>
   );

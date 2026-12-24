@@ -50,7 +50,7 @@ function createServer() {
   return { activeGames, rooms, connect, listMissingPlayers };
 }
 
-it("leaves whoever opens the app again in the lobby, with the game waiting until they rejoin", () => {
+it("leaves whoever opens or refreshes the app in the lobby, with the game waiting until they rejoin", () => {
   const { rooms, connect, listMissingPlayers } = createServer();
   connect(alice.id, true);
   connect(bob.id, true).disconnect();
@@ -73,7 +73,7 @@ it("leaves whoever opens the app again in the lobby, with the game waiting until
   );
 });
 
-it("goes straight back into the game after a refresh or a lost connection", () => {
+it("goes straight back into the game after a lost connection", () => {
   const { connect, listMissingPlayers } = createServer();
   connect(alice.id, true);
   connect(bob.id, true).disconnect();

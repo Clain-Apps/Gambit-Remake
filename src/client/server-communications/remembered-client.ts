@@ -1,23 +1,17 @@
 import type { ClientIdentity } from "@/shared-types/communications/client-identity";
+import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import { createRandomId } from "./create-random-id";
 
 const secretKeyStorageKey = "gambit-secret-key";
 const playerNameStorageKey = "gambit-player-name";
-const isInGameStorageKey = "gambit-is-in-game";
+const managerStorageKey = "gambit-manager";
 
 // The browser remembers who this client is, so refreshing or coming back later needs no login.
-export function readRememberedClient(): ClientIdentity {
+export function readRememberedClient(): Omit<ClientIdentity, "isInGame"> {
   return {
     secretKey: localStorage.getItem(secretKeyStorageKey) ?? createSecretKey(),
     playerName: localStorage.getItem(playerNameStorageKey) ?? undefined,
-    isInGame: sessionStorage.getItem(isInGameStorageKey) !== null,
   };
-}
-
-// Lasts through a refresh, but not through closing the app: whoever opens it again starts in the lobby.
-export function rememberIsInGame(isInGame: boolean): void {
-  if (isInGame) sessionStorage.setItem(isInGameStorageKey, "yes");
-  else sessionStorage.removeItem(isInGameStorageKey);
 }
 
 export function rememberPlayerName(playerName: string): void {
@@ -26,6 +20,16 @@ export function rememberPlayerName(playerName: string): void {
 
 export function forgetPlayerName(): void {
   localStorage.removeItem(playerNameStorageKey);
+}
+
+export function readRememberedManager(): ManagerPortrait | undefined {
+  const rememberedManager = localStorage.getItem(managerStorageKey);
+  return managerPortraits.find((manager) => manager === rememberedManager);
+}
+
+export function rememberManager(manager: ManagerPortrait | null): void {
+  if (manager === null) localStorage.removeItem(managerStorageKey);
+  else localStorage.setItem(managerStorageKey, manager);
 }
 
 function createSecretKey(): string {

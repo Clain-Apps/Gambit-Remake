@@ -10,6 +10,7 @@ import { OutlineButton } from "@/client/ui/matchmaking-lobby/outline-button";
 export function LobbyOnDisplay({
   isConnected,
   lobbyState,
+  globalChat,
   gamesBeingPlayed,
   watchedGameId,
   watchGame,
@@ -22,7 +23,12 @@ export function LobbyOnDisplay({
   const watched = gamesToWatch.find(({ game }) => game.id === watchedGameId);
 
   return (
-    <LobbyScreen lobbyState={lobbyState} isConnected={isConnected} onLeave={stopBeingGameDisplay}>
+    <LobbyScreen
+      lobbyState={lobbyState}
+      globalChat={globalChat}
+      isConnected={isConnected}
+      onLeave={stopBeingGameDisplay}
+    >
       {lobbyState !== undefined && gamesToWatch.length === 0 && (
         <LobbyMessage>No games yet. Create one on a phone, and it appears here.</LobbyMessage>
       )}

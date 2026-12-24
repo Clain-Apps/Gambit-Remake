@@ -1,12 +1,6 @@
-import type {
-  ChatMessage,
-  GameBeingCreated,
-  LobbyState,
-} from "@/shared-types/matchmaking-lobby/lobby-state";
+import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
-
-const globalChatHistoryLimit = 100;
 
 export type MatchmakingLobby = {
   enter(player: Player): void;
@@ -22,16 +16,14 @@ export type MatchmakingLobby = {
   setGameOnDisplay(displayId: string, gameId: string | undefined): void;
   // Also for a game that has started.
   isGameOnDisplay(gameId: string): boolean;
-  addGlobalChatMessage(playerId: string, message: string): void;
   readLobbyState(): LobbyState;
 };
 
-// Where players meet before a game: who is online, the games being created, and the global chat.
+// Where players meet before a game: who is online, and the games being created.
 export function createMatchmakingLobby(): MatchmakingLobby {
   const onlinePlayers = new Map<string, Player>();
   let gamesBeingCreated: GameBeingCreated[] = [];
   const gameIdsByDisplay = new Map<string, string>();
-  let globalChat: ChatMessage[] = [];
 
   function findGameWithPlayer(playerId: string): GameBeingCreated | undefined {
     return gamesBeingCreated.find((game) => game.players.some((player) => player.id === playerId));
@@ -122,15 +114,6 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     return [...gameIdsByDisplay.values()].includes(gameId);
   }
 
-  function addGlobalChatMessage(playerId: string, message: string): void {
-    const player = findPlayer(playerId);
-    if (player === undefined) return;
-    globalChat = [
-      ...globalChat,
-      { id: crypto.randomUUID(), playerName: player.name, message },
-    ].slice(-globalChatHistoryLimit);
-  }
-
   function readLobbyState(): LobbyState {
     return {
       onlinePlayers: [...onlinePlayers.values()],
@@ -139,7 +122,6 @@ export function createMatchmakingLobby(): MatchmakingLobby {
       gameIdsOnDisplays: [...gameIdsByDisplay.values()].filter((gameId) =>
         gamesBeingCreated.some(({ id }) => id === gameId),
       ),
-      globalChat,
     };
   }
 
@@ -154,7 +136,6 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     startGame,
     setGameOnDisplay,
     isGameOnDisplay,
-    addGlobalChatMessage,
     readLobbyState,
   };
 }

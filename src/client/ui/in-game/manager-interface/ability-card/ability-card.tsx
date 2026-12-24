@@ -56,7 +56,13 @@ export function AbilityCard({
   roleBeingChosen: ParticipantRole | null;
   onChooseRole(role: ParticipantRole | null): void;
 }) {
-  const { gameView: latestGameView, returnToDesk, leaveForFighter, sendDecision } = useOffice();
+  const {
+    gameView: latestGameView,
+    openPageNames,
+    returnToDesk,
+    leaveForFighter,
+    sendDecision,
+  } = useOffice();
   // While the server decides, the card stays as it was sent: an accepted order makes its own source
   // busy, which would otherwise look like a problem.
   const [gameViewWhenSent, setGameViewWhenSent] = useState<PlayerGameView | null>(null);
@@ -161,9 +167,15 @@ export function AbilityCard({
     // The player may have left this card in the meantime.
     if (contentReference.current === null) return;
     isWaitingForAnswer.current = false;
-    if (answer.isAccepted && abilityName === "research-fighter" && targetPerson !== undefined) {
-      // What they learned is on the fighter's own page.
-      leaveForFighter(targetPerson.id);
+    const isFromFighterCard = openPageNames.at(-2) === "fighter";
+    // What research taught them is on the fighter's own card, however they got here.
+    const fighterId = isFromFighterCard
+      ? initialTargetId
+      : abilityName === "research-fighter"
+        ? targetPerson?.id
+        : undefined;
+    if (answer.isAccepted && fighterId !== undefined) {
+      leaveForFighter(fighterId);
     } else if (answer.isAccepted) {
       returnToDesk(
         `Accepted: ${orderInWords}. ${ability.timing === "immediately" ? "The result is on your phone." : `${timingDescriptions[ability.timing]}.`}`,

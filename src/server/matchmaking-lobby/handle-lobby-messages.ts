@@ -80,9 +80,13 @@ export function handleLobbyMessages(
 
   socket.on("sendGlobalChatMessage", (value: unknown) => {
     const message = readText(value, textLengthLimits.chatMessage);
-    if (message === undefined) return;
-    matchmakingLobby.addGlobalChatMessage(clientId, message);
-    announceLobbyState();
+    const player = matchmakingLobby.findPlayer(clientId);
+    if (message === undefined || player === undefined) return;
+    clientSockets.emit("globalChatMessageSent", {
+      id: crypto.randomUUID(),
+      playerName: player.name,
+      message,
+    });
   });
 
   whenClientHasGone(socket, clientSockets, clientId, secondsToReconnect, () => {

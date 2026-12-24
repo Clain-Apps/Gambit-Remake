@@ -2,14 +2,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessagesToServer } from "@/shared-types/communications/messages";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
+import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
+import { addChatMessage } from "./add-chat-message";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
 import {
   forgetPlayerName,
   readRememberedClient,
-  rememberIsInGame,
+  readRememberedManager,
+  rememberManager,
   rememberPlayerName,
 } from "./remembered-client";
 
@@ -25,11 +29,14 @@ export type ServerConnection = {
   // Undefined until the server has answered, then null when the client has not set their name.
   player: Player | null | undefined;
   lobbyState: LobbyState | undefined;
+  globalChat: ChatMessage[];
   gamesBeingPlayed: GameBeingPlayed[];
   gameView: PlayerGameView | null;
   sendToServer: SendToServer;
   // Waits a while for a lost connection, and then answers false.
   enterLobby(playerName: string): Promise<boolean>;
+  // Null leaves it to the game.
+  chooseManager(manager: ManagerPortrait | null): void;
   sendManagerCommand(command: ManagerCommand): Promise<CommandAnswer>;
   closeGame(): void;
 };
@@ -37,25 +44,42 @@ export type ServerConnection = {
 // Connects as soon as the app opens, before the client has a name, and reconnects by itself.
 export function useServerConnection(): ServerConnection {
   const socketReference = useRef<ServerSocket>(null);
+  // Only this page knows it, so a lost connection leads back into the game and a refresh does not.
+  const isInGame = useRef(false);
   const [isConnected, setIsConnected] = useState(false);
   const [player, setPlayer] = useState<Player | null>();
   const [lobbyState, setLobbyState] = useState<LobbyState>();
+  const [globalChat, setGlobalChat] = useState<ChatMessage[]>([]);
   const [gamesBeingPlayed, setGamesBeingPlayed] = useState<GameBeingPlayed[]>([]);
   const [gameView, setGameView] = useState<PlayerGameView | null>(null);
 
   useEffect(() => {
-    const socket = connectToServer(readRememberedClient, setIsConnected);
+    const socket = connectToServer(
+      () => ({ ...readRememberedClient(), isInGame: isInGame.current }),
+      setIsConnected,
+    );
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
+    socket.on("globalChatMessageSent", (chatMessage) => {
+      setGlobalChat((messages) => addChatMessage(messages, chatMessage));
+    });
     socket.on("gamesBeingPlayedUpdated", setGamesBeingPlayed);
     socket.on("gameViewUpdated", (updatedGameView) => {
-      rememberIsInGame(updatedGameView !== null);
+      isInGame.current = updatedGameView !== null;
       setGameView(updatedGameView);
     });
     socket.on("playerUpdated", (updatedPlayer) => {
       setPlayer(updatedPlayer);
-      if (updatedPlayer === null) forgetPlayerName();
-      else rememberPlayerName(updatedPlayer.name);
+      if (updatedPlayer === null) {
+        forgetPlayerName();
+        return;
+      }
+      rememberPlayerName(updatedPlayer.name);
+      // They have just entered the lobby, which does not know who they were last time.
+      const rememberedManager = readRememberedManager();
+      if (updatedPlayer.chosenManager === undefined && rememberedManager !== undefined) {
+        socket.emit("chooseManager", rememberedManager);
+      }
     });
 
     return () => {
@@ -77,6 +101,11 @@ export function useServerConnection(): ServerConnection {
     }
   }
 
+  function chooseManager(manager: ManagerPortrait | null): void {
+    rememberManager(manager);
+    sendToServer("chooseManager", manager);
+  }
+
   // Always answers. A command that got no answer can be sent again with the same request id.
   const sendManagerCommand = useCallback(
     async (command: ManagerCommand): Promise<CommandAnswer> => {
@@ -94,7 +123,7 @@ export function useServerConnection(): ServerConnection {
   );
 
   function closeGame(): void {
-    rememberIsInGame(false);
+    isInGame.current = false;
     setGameView(null);
   }
 
@@ -102,10 +131,12 @@ export function useServerConnection(): ServerConnection {
     isConnected,
     player,
     lobbyState,
+    globalChat,
     gamesBeingPlayed,
     gameView,
     sendToServer,
     enterLobby,
+    chooseManager,
     sendManagerCommand,
     closeGame,
   };

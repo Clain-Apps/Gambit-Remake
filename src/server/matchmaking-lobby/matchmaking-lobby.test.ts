@@ -135,14 +135,4 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.leaveGame(alice.id);
     expect(matchmakingLobby.readLobbyState().gameIdsOnDisplays).toEqual([]);
   });
-
-  it("shares global chat messages from online players only", () => {
-    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
-    matchmakingLobby.addGlobalChatMessage(bob.id, "Ready when you are");
-    matchmakingLobby.addGlobalChatMessage("unknown-id", "Hello?");
-
-    expect(matchmakingLobby.readLobbyState().globalChat).toEqual([
-      { id: expect.any(String), playerName: "Bob", message: "Ready when you are" },
-    ]);
-  });
 });

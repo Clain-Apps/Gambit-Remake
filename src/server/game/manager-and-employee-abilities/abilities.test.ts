@@ -227,6 +227,35 @@ describe("surveillance", () => {
     expect(readMessages(bob)).not.toContain("Adam");
   });
 
+  it.each([
+    ["assault-fighter", "Thug"],
+    ["dope-fighter", null],
+    ["poison-fighter", "Hitman"],
+    ["murder-fighter", "Hitman"],
+    ["sell-drugs", "Drug Dealer"],
+  ] as const)("puts a watched manager's %s in the evidence folder", (crime, profession) => {
+    const { gameState, alice, bob } = createTestGame();
+    bob.money = 5000;
+    const dealerId = hireForTest(bob, "Dave", "Drug Dealer");
+    const performerId =
+      profession === null
+        ? bobId
+        : profession === "Drug Dealer"
+          ? dealerId
+          : hireForTest(bob, "Bruce", profession);
+    const agentId = hireForTest(alice, "Adam", "Private Agent");
+    rollEverything(0.5);
+    const targetId = crime === "sell-drugs" ? null : "seth-id";
+    expect(giveOrder(gameState, bob, crime, { performerId, targetId }).isAccepted).toBe(true);
+    giveOrder(gameState, alice, "do-surveillance", { performerId: agentId, targetId: bobId });
+    resolveWaitingOrders(gameState, "before-fight");
+    resolveWaitingOrders(gameState, "end-of-week");
+
+    expect(createPlayerGameView(gameState, aliceId).office.evidence).toEqual([
+      expect.objectContaining({ accusedId: bobId, crime }),
+    ]);
+  });
+
   it("does not collect evidence of a manager's own crimes", () => {
     const { gameState, alice } = createTestGame();
     const thugId = hireForTest(alice, "Tim", "Thug");
