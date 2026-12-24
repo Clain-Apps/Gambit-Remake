@@ -14,9 +14,11 @@ import { PassageScene } from "./passage-scene";
 export function LandingPage({
   isConnected,
   onEnterLobby,
+  onBecomeGameDisplay,
 }: {
   isConnected: boolean;
   onEnterLobby(playerName: string): Promise<boolean>;
+  onBecomeGameDisplay(): void;
 }) {
   const visibleScreenArea = useVisibleScreenArea();
   const wayToPlay = useSyncExternalStore(
@@ -62,8 +64,11 @@ export function LandingPage({
             <>
               <p className={styles.or}>or</p>
 
-              {/* Does nothing yet: game displays are still to be built. */}
-              <button type="button" className={`${styles.displayButton} ${styles.wideButton}`}>
+              <button
+                type="button"
+                className={`${styles.displayButton} ${styles.wideButton}`}
+                onClick={onBecomeGameDisplay}
+              >
                 This is a game display
               </button>
             </>

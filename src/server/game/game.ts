@@ -1,7 +1,9 @@
 import { setTimeout as waitMilliseconds } from "node:timers/promises";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
+import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
+import { createGameDisplayView } from "./create-game-display-view";
 import { createPlayerGameView } from "./create-player-game-view";
 import { findManager } from "./find-in-game";
 import { setUpGame } from "./game-setup/set-up-game";
@@ -10,10 +12,13 @@ import { waitForManagersToArrive } from "./wait-for-managers-to-arrive";
 import { runWeekLoop } from "./week-loop/run-week-loop";
 
 export type SendGameView = (playerId: string, gameView: PlayerGameView) => void;
+export type ShowOnDisplays = (gameDisplayView: GameDisplayView) => void;
 
 export type Game = {
   hasPlayer(playerId: string): boolean;
+  listPlayerNames(): string[];
   readGameView(playerId: string): PlayerGameView;
+  readGameDisplayView(): GameDisplayView;
   runUntilGameOver(): Promise<void>;
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
@@ -21,7 +26,12 @@ export type Game = {
   stop(playerId: string): void;
 };
 
-export function createGame(hostId: string, players: Player[], sendGameView: SendGameView): Game {
+export function createGame(
+  hostId: string,
+  players: Player[],
+  sendGameView: SendGameView,
+  showOnDisplays: ShowOnDisplays,
+): Game {
   const gameState = setUpGame(hostId, players);
   const stopController = new AbortController();
   const { signal } = stopController;
@@ -34,8 +44,17 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
     return createPlayerGameView(gameState, playerId);
   }
 
+  function listPlayerNames(): string[] {
+    return gameState.managers.map(({ name }) => name);
+  }
+
+  function readGameDisplayView(): GameDisplayView {
+    return createGameDisplayView(gameState);
+  }
+
   function announceGameState(): void {
     for (const { id } of gameState.managers) sendGameView(id, readGameView(id));
+    showOnDisplays(readGameDisplayView());
   }
 
   async function wait(seconds: number): Promise<void> {
@@ -83,7 +102,9 @@ export function createGame(hostId: string, players: Player[], sendGameView: Send
 
   return {
     hasPlayer,
+    listPlayerNames,
     readGameView,
+    readGameDisplayView,
     runUntilGameOver,
     arrive,
     setReady,

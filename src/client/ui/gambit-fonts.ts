@@ -1,4 +1,14 @@
-import { Anton, Barlow, Caveat, Courier_Prime, Figtree, Tinos, Zilla_Slab } from "next/font/google";
+import localFont from "next/font/local";
+import {
+  Anton,
+  Barlow,
+  Barlow_Condensed,
+  Caveat,
+  Courier_Prime,
+  Figtree,
+  Tinos,
+  Zilla_Slab,
+} from "next/font/google";
 
 // Gambit's voices, self-hosted by Next.js. Each sets a CSS variable that globals.css uses.
 // Heavy condensed type for headlines and signs.
@@ -50,6 +60,21 @@ const lobbyFont = Figtree({
   variable: "--font-lobby",
 });
 
+// The interface's voice, condensed for the shared screen, where it is read from across the room.
+const displayBoardFont = Barlow_Condensed({
+  weight: "600",
+  subsets: ["latin"],
+  variable: "--font-display-board",
+  preload: false,
+});
+
+// The lit digits of the shared screen's clock. It has only digits and a colon.
+const timerFont = localFont({
+  src: "./game-display/timer.woff",
+  variable: "--font-timer",
+  preload: false,
+});
+
 export const gambitFontVariables = [
   headlineFont,
   interfaceFont,
@@ -58,6 +83,8 @@ export const gambitFontVariables = [
   newspaperFont,
   handwritingFont,
   lobbyFont,
+  displayBoardFont,
+  timerFont,
 ]
   .map(({ variable }) => variable)
   .join(" ");

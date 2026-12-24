@@ -12,7 +12,7 @@ function runWithEveryoneArrived(game: Game): Promise<void> {
 describe("game", () => {
   it("sends each player their own view", async () => {
     const sendGameView = vi.fn();
-    const game = createGame(alice.id, [alice, bob], sendGameView);
+    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn());
     game.stop(alice.id);
     await game.runUntilGameOver();
 
@@ -21,7 +21,7 @@ describe("game", () => {
   });
 
   it("only lets players ready up during the manager options stage", async () => {
-    const game = createGame(alice.id, [alice, bob], vi.fn());
+    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
     game.setReady(bob.id, true, 1);
     expect(game.readGameView(bob.id).players[1].isReady).toBe(false);
 
@@ -35,7 +35,7 @@ describe("game", () => {
   });
 
   it("ignores a ready message meant for another week", async () => {
-    const game = createGame(alice.id, [alice, bob], vi.fn());
+    const game = createGame(alice.id, [alice, bob], vi.fn(), vi.fn());
     const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
     game.setReady(bob.id, true, 0);
@@ -47,7 +47,7 @@ describe("game", () => {
 
   it("lets only the host stop the game", async () => {
     const sendGameView = vi.fn();
-    const game = createGame(alice.id, [alice, bob], sendGameView);
+    const game = createGame(alice.id, [alice, bob], sendGameView, vi.fn());
     const gameOver = runWithEveryoneArrived(game);
     await vi.waitFor(() => expect(game.readGameView(bob.id).weekStage).toBe("manager-options"));
 

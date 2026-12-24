@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { professionalPortraits } from "@/shared-types/game/portrait";
+import { managerPortraits, professionalPortraits } from "@/shared-types/game/portrait";
 import { createPlayerGameView } from "./create-player-game-view";
-import { dealProfessionalPortrait } from "./deal-portraits";
+import { dealManagerPortraits, dealProfessionalPortrait } from "./deal-portraits";
 import { setUpGame } from "./game-setup/set-up-game";
 import { setUpNewWeek } from "./week-loop/set-up-new-week";
 
@@ -47,4 +47,8 @@ it("keeps every face while nobody trains, and shows every player the same one", 
     }
   }
   expect(facesSeen.get("alice-id")).not.toBe(facesSeen.get("bob-id"));
+});
+
+it("gives eight managers eight different faces", () => {
+  expect(dealManagerPortraits(8).toSorted()).toEqual([...managerPortraits]);
 });

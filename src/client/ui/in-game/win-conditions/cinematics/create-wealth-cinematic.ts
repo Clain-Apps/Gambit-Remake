@@ -7,7 +7,7 @@ import {
   backdropsImage,
   closeUps,
   closeUpsImage,
-  findManagerSheet,
+  findManagerImage,
 } from "./cinematic-pictures";
 import { cinematicSounds } from "./cinematic-sounds";
 import { drawManager } from "./draw-managers";
@@ -110,7 +110,7 @@ export function createWealthCinematic({ caller, rivals, isSuccessful }: VictoryA
       closeUpsImage,
       portraitPictures.lawyer,
       ...[caller, firstRival].flatMap(
-        (manager) => findManagerSheet(manager?.portrait ?? null) ?? [],
+        (manager) => findManagerImage(manager?.portrait ?? null) ?? [],
       ),
     ],
     soundAddress: isSuccessful ? cinematicSounds.wealthSuccess : cinematicSounds.wealthFailure,

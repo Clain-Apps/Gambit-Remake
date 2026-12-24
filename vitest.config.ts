@@ -9,7 +9,7 @@ function importPicturesLikeNext(): Plugin {
     name: "import-pictures-like-next",
     enforce: "pre",
     load(id) {
-      if (!/\.(png|jpe?g|webp|avif|gif)$/.test(id)) return null;
+      if (!/\.(png|jpe?g|webp|avif|gif|svg)$/.test(id)) return null;
       const src = `/${path.basename(id)}`;
       return `export default ${JSON.stringify({ src, width: 100, height: 100 })};`;
     },

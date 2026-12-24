@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { getRealtimeServer, handleRealtimeConnections } from "@app-framework/realtime/server";
 import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
+import type { ClientSockets } from "./client-communications/client-socket";
 import { identifyClient } from "./client-communications/identify-client";
 import { createActiveGames } from "./game/active-games";
 import { handleGameMessages } from "./game/handle-game-messages";
+import { handleDisplayMessages, sendGameDisplayView } from "./game-display/handle-display-messages";
 import { handleLobbyMessages } from "./matchmaking-lobby/handle-lobby-messages";
 import { createMatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 
@@ -12,13 +14,23 @@ import { createMatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 export function startServer(): void {
   const serverStartId = randomUUID();
   const matchmakingLobby = createMatchmakingLobby();
-  const activeGames = createActiveGames((playerId, gameView) => {
-    getRealtimeServer<MessagesToServer, MessagesToClient>()
-      .to(playerId)
-      .emit("gameViewUpdated", gameView);
-  });
+  const activeGames = createActiveGames(
+    (playerId, gameView) => {
+      readClientSockets().to(playerId).emit("gameViewUpdated", gameView);
+    },
+    (gameId, gameDisplayView) => {
+      sendGameDisplayView(readClientSockets(), gameId, gameDisplayView);
+    },
+  );
 
   handleRealtimeConnections<MessagesToServer, MessagesToClient>((socket, clientSockets) => {
+    // A display is not a client: it never gets as far as the messages that players can send.
+    if (socket.handshake.auth.isGameDisplay === true) {
+      socket.emit("serverIdentified", serverStartId);
+      handleDisplayMessages(socket, matchmakingLobby, activeGames);
+      return;
+    }
+
     const clientId = identifyClient(socket.handshake.auth);
     if (clientId === undefined) {
       socket.disconnect(true);
@@ -36,4 +48,8 @@ export function startServer(): void {
     handleGameMessages(socket, clientId, activeGames);
     handleLobbyMessages(socket, clientSockets, clientId, matchmakingLobby, activeGames);
   });
+}
+
+function readClientSockets(): ClientSockets {
+  return getRealtimeServer<MessagesToServer, MessagesToClient>();
 }

@@ -1,4 +1,5 @@
 import { GamePicture } from "@/client/ui/game-picture";
+import { formatClock } from "@/client/ui/in-game/format-clock";
 import { useOffice } from "./office-context";
 import styles from "./office-status.module.scss";
 import { officeIcons } from "./pictures/office-pictures";
@@ -68,10 +69,4 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
       )}
     </section>
   );
-}
-
-function formatClock(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }

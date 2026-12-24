@@ -23,7 +23,8 @@ const managers: ManagerIdentity[] = [
   { id: "vesper", name: "Vesper", portrait: "manager-02" },
   { id: "bruno", name: "Bruno", portrait: "manager-01" },
   { id: "nico", name: "Nico", portrait: "manager-03" },
-  { id: "sol", name: "Sol", portrait: "manager-04" },
+  // Has no pose art yet, so the films show his portrait.
+  { id: "sol", name: "Sol", portrait: "manager-08" },
 ];
 
 const fighters = ["Seth", "Robert", "Lee", "Omar", "Victor", "Hugh", "Dexter", "Ivan"].map(

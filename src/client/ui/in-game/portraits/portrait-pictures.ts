@@ -12,6 +12,10 @@ import manager01 from "./manager-01.webp";
 import manager02 from "./manager-02.webp";
 import manager03 from "./manager-03.webp";
 import manager04 from "./manager-04.webp";
+import manager05 from "./manager-05.webp";
+import manager06 from "./manager-06.webp";
+import manager07 from "./manager-07.webp";
+import manager08 from "./manager-08.webp";
 import medic from "./medic.webp";
 import pharmacist from "./pharmacist.webp";
 import promoter from "./promoter.webp";
@@ -42,6 +46,10 @@ export const portraitPictures: Record<PortraitName, GameImage> = {
   "manager-02": registerPortrait(manager02),
   "manager-03": registerPortrait(manager03),
   "manager-04": registerPortrait(manager04),
+  "manager-05": registerPortrait(manager05),
+  "manager-06": registerPortrait(manager06),
+  "manager-07": registerPortrait(manager07),
+  "manager-08": registerPortrait(manager08),
 };
 
 // Everybody owes the same man.

@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
+import { portraitPictures } from "@/client/ui/in-game/portraits/portrait-pictures";
 import type { ManagerPortrait, PortraitName } from "@/shared-types/game/portrait";
 import backdropsSheet from "./pictures/backdrops.webp";
 import closeUpsSheet from "./pictures/close-ups.webp";
@@ -59,7 +60,8 @@ export function findCrewPicture(member: CrewMember, pose: CrewPose): SheetPictur
   };
 }
 
-const managerSheets: Record<ManagerPortrait, GameImage> = {
+// Only the managers who have been painted in every pose.
+const managerSheets: Partial<Record<ManagerPortrait, GameImage>> = {
   "manager-01": registerSheet(manager01),
   "manager-02": registerSheet(manager02),
   "manager-03": registerSheet(manager03),
@@ -69,14 +71,17 @@ const managerSheets: Record<ManagerPortrait, GameImage> = {
 export type ManagerPose = "at-desk" | "on-phone" | "alarmed" | "toasting";
 const managerPoses: ManagerPose[] = ["at-desk", "on-phone", "alarmed", "toasting"];
 
-export function findManagerSheet(portrait: PortraitName | null): GameImage | undefined {
-  return managerSheets[portrait as ManagerPortrait];
+// The one picture a film needs of a manager: every pose, or else just their portrait.
+export function findManagerImage(portrait: PortraitName | null): GameImage | undefined {
+  if (portrait === null) return undefined;
+  return managerSheets[portrait as ManagerPortrait] ?? portraitPictures[portrait];
 }
 
+// Undefined for a manager who has only a portrait.
 export function findManagerPicture(
   portrait: PortraitName | null,
   pose: ManagerPose,
 ): SheetPicture | undefined {
-  const sheet = findManagerSheet(portrait);
+  const sheet = managerSheets[portrait as ManagerPortrait];
   return sheet && cutIntoFour(sheet)[managerPoses.indexOf(pose)];
 }

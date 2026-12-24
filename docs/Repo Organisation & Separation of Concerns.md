@@ -14,7 +14,7 @@
 
 The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
 
-The landing page's “This is a game display” button does nothing yet. Phones do not show it; `landing-page/could-be-game-display.ts` decides.
+The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It asks which game to show, and remembers the answer through a refresh. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent a `GameDisplayView`, which holds nobody's secrets. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
 
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
@@ -49,6 +49,8 @@ src/
 │   │                                         # side of it), Fighter, Employee, Contract, Order, ManagerCommand, Activity
 │   │                                         # win-conditions.ts: an attempt to win, and the final tournament
 │   │                                         # game-messages.ts: what a player in a game and the server tell each other
+│   │                                         # GameDisplayView: all that the shared screen may see
+│   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   └── communications/                       # How a client identifies itself; the full list of messages
 │
@@ -70,7 +72,9 @@ src/
 │   │                                         # receiving broadcasts, updating client state, syncing fight start time,
 │   │                                         # refreshing the page when the server has restarted
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
-│       ├── gambit.tsx                        # Chooses the screen: landing page, lobby or game
+│       ├── gambit.tsx                        # Chooses the screen: game display, landing page, lobby or game
+│       ├── game-display/                     # The screen the whole room watches. game-on-display.tsx chooses what to show;
+│       │                                     # only manager-options-board.tsx is made for a television so far
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
@@ -168,6 +172,7 @@ src/
     ├── matchmaking-lobby/
     │   ├── matchmaking-lobby.ts              # Online players, games being created, global chat
     │   └── handle-lobby-messages.ts          # Connects lobby messages to the lobby
+    ├── game-display/                         # Serves the shared screens: which games they can show, and the chosen one
     └── game/
         ├── active-games.ts                   # The entry: which games are running, and who is in which
         ├── handle-game-messages.ts           # Connects game messages to the player's game
@@ -178,6 +183,8 @@ src/
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
         ├── deal-portraits.ts                 # Gives managers and professionals a face that they keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
+        ├── create-game-display-view.ts       # Picks what the whole room is allowed to see
+        ├── create-playbacks.ts               # How far along the fight, film or tournament on show is
         ├── identify-manager.ts               # Copies only who a manager is, without their secrets
         ├── identify-people.ts                # The same for fighters and professionals, without their secrets or contract
         ├── final-tournament/                 # Who fights in it, and the bracket

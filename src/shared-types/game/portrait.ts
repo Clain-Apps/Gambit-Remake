@@ -23,7 +23,16 @@ export const professionalPortraits = [
   "trainer",
 ] as const;
 
-export const managerPortraits = ["manager-01", "manager-02", "manager-03", "manager-04"] as const;
+export const managerPortraits = [
+  "manager-01",
+  "manager-02",
+  "manager-03",
+  "manager-04",
+  "manager-05",
+  "manager-06",
+  "manager-07",
+  "manager-08",
+] as const;
 
 export type FighterPortrait = (typeof fighterPortraits)[number];
 export type ProfessionalPortrait = (typeof professionalPortraits)[number];

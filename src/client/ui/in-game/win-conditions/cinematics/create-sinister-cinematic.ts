@@ -7,7 +7,7 @@ import {
   closeUpsImage,
   crewImage,
   findCrewPicture,
-  findManagerSheet,
+  findManagerImage,
   type CrewPose,
 } from "./cinematic-pictures";
 import { cinematicSounds } from "./cinematic-sounds";
@@ -138,7 +138,7 @@ export function createSinisterCinematic({
       backdropsImage,
       closeUpsImage,
       crewImage,
-      ...[caller, ...rivals].flatMap(({ portrait }) => findManagerSheet(portrait) ?? []),
+      ...[caller, ...rivals].flatMap(({ portrait }) => findManagerImage(portrait) ?? []),
     ],
     soundAddress: isSuccessful ? cinematicSounds.sinisterSuccess : cinematicSounds.sinisterFailure,
   };

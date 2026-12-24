@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { connectRealtime, type RealtimeClientSocket } from "@app-framework/realtime/client";
-import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
+import type { MessagesToServer } from "@/shared-types/communications/messages";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
+import { connectToServer, type ServerSocket } from "./connect-to-server";
 import { forgetPlayerName, readRememberedClient, rememberPlayerName } from "./remembered-client";
-import { createServerRestartCheck } from "./server-restart-check";
 
 const answerTimeoutMilliseconds = 5000;
 
@@ -30,27 +29,15 @@ export type ServerConnection = {
 
 // Connects as soon as the app opens, before the client has a name, and reconnects by itself.
 export function useServerConnection(): ServerConnection {
-  const socketReference = useRef<RealtimeClientSocket<MessagesToClient, MessagesToServer>>(null);
+  const socketReference = useRef<ServerSocket>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [player, setPlayer] = useState<Player | null>();
   const [lobbyState, setLobbyState] = useState<LobbyState>();
   const [gameView, setGameView] = useState<PlayerGameView | null>(null);
 
   useEffect(() => {
-    const socket = connectRealtime<MessagesToClient, MessagesToServer>({
-      // Read again on every reconnection, so a name set since the page opened is included.
-      auth: (sendIdentity) => sendIdentity(readRememberedClient()),
-    });
+    const socket = connectToServer(readRememberedClient, setIsConnected);
     socketReference.current = socket;
-    const hasServerRestarted = createServerRestartCheck();
-
-    socket.on("connect", () => setIsConnected(true));
-    socket.on("disconnect", () => setIsConnected(false));
-    // A restarted server may be a newer version, which this page's older code would not understand.
-    // Games do not survive a restart, so refreshing loses nothing.
-    socket.on("serverIdentified", (serverStartId) => {
-      if (hasServerRestarted(serverStartId)) window.location.reload();
-    });
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("gameViewUpdated", setGameView);
     socket.on("playerUpdated", (updatedPlayer) => {

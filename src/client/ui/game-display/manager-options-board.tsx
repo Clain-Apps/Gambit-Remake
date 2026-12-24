@@ -1,0 +1,90 @@
+import { GamePicture } from "@/client/ui/game-picture";
+import { formatClock } from "@/client/ui/in-game/format-clock";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import type {
+  DisplayedManager,
+  ManagerOptionsBoard as Board,
+} from "@/shared-types/game/game-display-view";
+import type { PortraitName } from "@/shared-types/game/portrait";
+import { DisplayPanel, FittedList } from "./display-panel";
+import { readyLampPictures } from "./display-pictures";
+import styles from "./manager-options-board.module.scss";
+
+const managersPerRow = 4;
+const mostRowsOfManagers = 3;
+
+// What the room sees while the managers are busy on their phones.
+export function ManagerOptionsBoard({ board }: { board: Board }) {
+  const { nextFight, jobSeekers, managers, secondsRemaining } = board;
+  const rowsOfManagers = Math.min(
+    mostRowsOfManagers,
+    Math.max(1, Math.ceil(managers.length / managersPerRow)),
+  );
+
+  return (
+    <div className={styles.board}>
+      <DisplayPanel title="Next fight">
+        <FittedList numberOfItems={nextFight.length} columns={chooseColumns(nextFight.length)}>
+          {nextFight.map(({ id, name, portrait }) => (
+            <PersonRow key={id} portrait={portrait} words={name} />
+          ))}
+        </FittedList>
+      </DisplayPanel>
+
+      <DisplayPanel title="Job seekers">
+        <FittedList numberOfItems={jobSeekers.length} columns={chooseColumns(jobSeekers.length)}>
+          {jobSeekers.map(({ id, portrait, role }) => (
+            <PersonRow key={id} portrait={portrait} words={role} />
+          ))}
+        </FittedList>
+      </DisplayPanel>
+
+      <footer className={styles.footer}>
+        <DisplayPanel title="Managers">
+          <FittedList
+            numberOfItems={managers.length}
+            columns={Math.max(1, Math.ceil(managers.length / rowsOfManagers))}
+            className={styles.managers}
+          >
+            {managers.map((manager) => (
+              <ManagerCell key={manager.id} manager={manager} />
+            ))}
+          </FittedList>
+        </DisplayPanel>
+
+        <DisplayPanel title="Time left">
+          <time className={styles.timer}>{formatClock(secondsRemaining)}</time>
+        </DisplayPanel>
+      </footer>
+    </div>
+  );
+}
+
+// Never more than three, or the words would be too small to read from a sofa.
+function chooseColumns(numberOfPeople: number): number {
+  if (numberOfPeople <= 5) return 1;
+  return numberOfPeople <= 12 ? 2 : 3;
+}
+
+function PersonRow({ portrait, words }: { portrait: PortraitName | null; words: string }) {
+  return (
+    <li className={styles.person}>
+      <Portrait portrait={portrait} name={words} className={styles.face} />
+      <span className={styles.words}>{words}</span>
+    </li>
+  );
+}
+
+function ManagerCell({ manager: { name, portrait, isReady } }: { manager: DisplayedManager }) {
+  return (
+    <li className={styles.manager}>
+      <Portrait portrait={portrait} name={name} className={styles.face} />
+      <span className={styles.words}>{name}</span>
+      <GamePicture
+        image={isReady ? readyLampPictures.on : readyLampPictures.off}
+        alt={isReady ? "Ready" : "Waiting"}
+        className={styles.lamp}
+      />
+    </li>
+  );
+}

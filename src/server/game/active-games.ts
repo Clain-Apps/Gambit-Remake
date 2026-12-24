@@ -1,32 +1,44 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
+import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
 import { createGame, type Game, type SendGameView } from "./game";
 
 export type ActiveGames = {
-  startGame(hostId: string, players: Player[]): Promise<void>;
+  startGame(gameId: string, hostId: string, players: Player[]): Promise<void>;
+  listGames(): { id: string; playerNames: string[] }[];
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
   stopGame(playerId: string): void;
   findGameView(playerId: string): PlayerGameView | undefined;
+  findGameDisplayView(gameId: string): GameDisplayView | undefined;
 };
 
 // The entry to the games: code outside server/game starts and reaches a game only through this.
 // It tracks which games are running, and passes each player's requests to the game they are in.
-export function createActiveGames(sendGameView: SendGameView): ActiveGames {
-  const activeGames = new Set<Game>();
+export function createActiveGames(
+  sendGameView: SendGameView,
+  sendGameDisplayView: (gameId: string, gameDisplayView: GameDisplayView) => void,
+): ActiveGames {
+  const activeGames = new Map<string, Game>();
 
   function findActiveGame(playerId: string): Game | undefined {
-    return [...activeGames].find((game) => game.hasPlayer(playerId));
+    return [...activeGames.values()].find((game) => game.hasPlayer(playerId));
   }
 
   // Resolves when the game is over.
-  async function startGame(hostId: string, players: Player[]): Promise<void> {
-    const game = createGame(hostId, players, sendGameView);
-    activeGames.add(game);
+  async function startGame(gameId: string, hostId: string, players: Player[]): Promise<void> {
+    const game = createGame(hostId, players, sendGameView, (gameDisplayView) =>
+      sendGameDisplayView(gameId, gameDisplayView),
+    );
+    activeGames.set(gameId, game);
     await game.runUntilGameOver();
-    activeGames.delete(game);
+    activeGames.delete(gameId);
+  }
+
+  function listGames(): { id: string; playerNames: string[] }[] {
+    return [...activeGames].map(([id, game]) => ({ id, playerNames: game.listPlayerNames() }));
   }
 
   function arrive(playerId: string): void {
@@ -54,5 +66,18 @@ export function createActiveGames(sendGameView: SendGameView): ActiveGames {
     return findActiveGame(playerId)?.readGameView(playerId);
   }
 
-  return { startGame, arrive, setReady, carryOutCommand, stopGame, findGameView };
+  function findGameDisplayView(gameId: string): GameDisplayView | undefined {
+    return activeGames.get(gameId)?.readGameDisplayView();
+  }
+
+  return {
+    startGame,
+    listGames,
+    arrive,
+    setReady,
+    carryOutCommand,
+    stopGame,
+    findGameView,
+    findGameDisplayView,
+  };
 }

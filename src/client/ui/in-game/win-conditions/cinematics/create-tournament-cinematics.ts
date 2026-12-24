@@ -9,7 +9,7 @@ import type {
 } from "@/shared-types/game/win-conditions";
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { Cinematic, Shot, Stage } from "./cinematic";
-import { backdrops, backdropsImage, closeUpsImage, findManagerSheet } from "./cinematic-pictures";
+import { backdrops, backdropsImage, closeUpsImage, findManagerImage } from "./cinematic-pictures";
 import { cinematicSounds } from "./cinematic-sounds";
 import { drawManager } from "./draw-managers";
 import { darken, drawBackdrop, drawClub } from "./draw-scenery";
@@ -74,7 +74,7 @@ export function createTournamentOpening({
     pictures: [
       backdropsImage,
       closeUpsImage,
-      ...listManagerSheets(host),
+      ...listManagerImages(host),
       ...new Set(parade.map(({ image }) => image)),
     ],
     soundAddress: cinematicSounds.tournamentOpening,
@@ -113,7 +113,7 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
       },
     ],
     flashes: [0, 0.6, 1.5].map((at) => ({ at, colour: "#ffffff" })),
-    pictures: [backdropsImage, image, ...listManagerSheets(manager)],
+    pictures: [backdropsImage, image, ...listManagerImages(manager)],
     soundAddress: cinematicSounds.tournamentChampion,
   };
 }
@@ -122,9 +122,9 @@ function findBody({ id, portrait }: TournamentFighter, frame: FighterFrame): Gam
   return fighterBodies[findFighterPortrait(id, portrait)][frame];
 }
 
-function listManagerSheets({ portrait }: ManagerIdentity): GameImage[] {
-  const sheet = findManagerSheet(portrait);
-  return sheet === undefined ? [] : [sheet];
+function listManagerImages({ portrait }: ManagerIdentity): GameImage[] {
+  const image = findManagerImage(portrait);
+  return image === undefined ? [] : [image];
 }
 
 const bodyShare = 0.7;
