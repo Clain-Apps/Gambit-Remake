@@ -21,14 +21,16 @@ export type FighterNewsEvent = (typeof fighterNewsEvents)[number];
 export type ManagerNewsEvent =
   "manager-prosecuted" | "manager-retired" | "victory-attempt-failed" | "tournament-called-off";
 
-export type NewsEvent = FighterNewsEvent | ManagerNewsEvent;
+export type FightNewsEvent = "battle-royale-announced";
+
+export type NewsEvent = FighterNewsEvent | ManagerNewsEvent | FightNewsEvent;
 
 export type NewsReport = {
   event: NewsEvent;
   message: string;
 };
 
-// One newspaper, about one fighter or one piece of news about a manager.
+// One newspaper, about one fighter, or one piece of news about a manager or a coming fight.
 export type Newspaper = {
   id: string;
   headline: string;

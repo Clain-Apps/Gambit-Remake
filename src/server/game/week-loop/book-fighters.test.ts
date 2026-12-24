@@ -15,7 +15,7 @@ function measureBookedShare(publicity: number): number {
   const weeks = 20_000;
   let timesBooked = 0;
   for (let week = 0; week < weeks; week += 1) {
-    if (bookFighters(gameState).includes(promoted)) timesBooked += 1;
+    if (bookFighters(gameState, 2).includes(promoted)) timesBooked += 1;
   }
   return timesBooked / weeks;
 }
@@ -33,14 +33,14 @@ it("rests whoever fought last week, and never books the dead", () => {
   gameState.weekFighters = [first, second];
   first.publicity = 50;
   for (const fighter of others) fighter.isDead = true;
-  expect(new Set(bookFighters(gameState))).toEqual(new Set([third, fourth]));
+  expect(new Set(bookFighters(gameState, 2))).toEqual(new Set([third, fourth]));
 
   fourth.isDead = true;
-  const booked = bookFighters(gameState);
+  const booked = bookFighters(gameState, 2);
   expect(new Set(booked).size).toBe(2);
   expect(booked).not.toContain(fourth);
 
   second.isDead = true;
   third.isDead = true;
-  expect(bookFighters(gameState)).toEqual([first]);
+  expect(bookFighters(gameState, 2)).toEqual([first]);
 });

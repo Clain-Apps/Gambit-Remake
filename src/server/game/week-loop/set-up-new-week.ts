@@ -1,3 +1,4 @@
+import { battleRoyaleRules, countFightersInWeek } from "@/shared-game-rules/fight-sizes";
 import { hearOfFighter } from "../fighter-knowledge";
 import { gameSettings } from "../game-settings";
 import { createFreshCondition } from "../game-setup/create-fighter";
@@ -5,6 +6,7 @@ import type { GameState, Manager } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { bookFighters } from "./book-fighters";
 import { findJobSeekers } from "./find-job-seekers";
+import { planBattleRoyales } from "./plan-battle-royales";
 
 export function setUpNewWeek(gameState: GameState): void {
   gameState.weekNumber += 1;
@@ -14,7 +16,12 @@ export function setUpNewWeek(gameState: GameState): void {
   gameState.tournamentHost = null;
   for (const fighter of gameState.fighters) fighter.condition = createFreshCondition();
 
-  gameState.weekFighters = bookFighters(gameState);
+  const isBattleRoyaleWeek = gameState.battleRoyaleWeek === gameState.weekNumber;
+  gameState.weekFighters = bookFighters(
+    gameState,
+    isBattleRoyaleWeek ? battleRoyaleRules.fighterCount : countFightersInWeek(gameState.weekNumber),
+  );
+  planBattleRoyales(gameState);
   findJobSeekers(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);

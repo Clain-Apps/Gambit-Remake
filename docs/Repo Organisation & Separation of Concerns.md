@@ -216,7 +216,9 @@ src/
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
         ├── week-loop/                        # week-stages.ts holds the order; one file per stage:
-        │                                     # - set-up-new-week: job seekers, and book-fighters: who fights, by publicity
+        │                                     # - set-up-new-week: job seekers, book-fighters: who fights, by
+        │                                     #   publicity, and plan-battle-royales: the big fights. How many
+        │                                     #   fight in which week is in shared-game-rules/fight-sizes.ts
         │                                     # - last week report
         │                                     # - manager options: wait until all are ready or time is up
         │                                     # - resolve orders before the fight

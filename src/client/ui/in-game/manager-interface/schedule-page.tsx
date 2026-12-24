@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
+import { battleRoyaleRules, isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import sharedStyles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -22,7 +23,11 @@ export function SchedulePage() {
 
       <section className={sharedStyles.cardSection}>
         <h3>Coming weeks</h3>
-        <p>Drawn at the start of each week.</p>
+        <p>
+          Drawn at the start of each week. Three fight at once from week 6, and four from week 11.
+          From week {battleRoyaleRules.firstWeekToAnnounce}, the news sometimes announces a battle
+          royale of {battleRoyaleRules.fighterCount} for the next week.
+        </p>
       </section>
 
       <section className={sharedStyles.cardSection}>
@@ -82,9 +87,10 @@ function HowBetsPay({ fighterCount }: { fighterCount: number }) {
         then. A win pays ${winningsRules.baseAmount} plus {winningsRules.stakeMultiplier} times the
         stake plus ${winningsRules.amountPerPublicity} per point of the fighters&rsquo; total
         publicity, all multiplied by {Number(calculateFighterMultiplier(fighterCount).toFixed(2))}{" "}
-        for this week&rsquo;s {fighterCount} fighters. Managing the winner earns at least $
-        {winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you backed and the
-        size on fight day, but never the amount.
+        for this week&rsquo;s {fighterCount} fighters
+        {isBattleRoyale(fighterCount) && ", double in a battle royale"}. Managing the winner earns
+        at least ${winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you
+        backed and the size on fight day, but never the amount.
       </p>
     </details>
   );

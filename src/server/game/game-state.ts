@@ -8,7 +8,12 @@ import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
 import type { PortraitName } from "@/shared-types/game/portrait";
-import type { FighterNewsEvent, ManagerNewsEvent, Newspaper } from "@/shared-types/game/newspaper";
+import type {
+  FighterNewsEvent,
+  FightNewsEvent,
+  ManagerNewsEvent,
+  Newspaper,
+} from "@/shared-types/game/newspaper";
 import type { PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
 import type {
   ManagerIdentity,
@@ -81,6 +86,7 @@ export type ManagerOrder = Order & { managerId: string };
 
 export type FighterNews = { event: FighterNewsEvent; fighterId: string };
 export type ManagerNews = { event: ManagerNewsEvent; headline: string; message: string };
+export type FightNews = { event: FightNewsEvent; headline: string; message: string };
 
 // Times such as startsAt are the game's own, from game-clock.ts.
 export type FightOnShow = { recording: FightRecording; startsAt: number };
@@ -116,13 +122,15 @@ export type GameState = {
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: Fighter[];
+  // The latest week to be promised a battle royale: next week, this week or one gone by.
+  battleRoyaleWeek: number | null;
   // Only during fight day. It was decided in full before it started.
   fight: FightOnShow | null;
   managerOptionsSecondsRemaining: number;
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];
   // Everything that made the news this week, in the order it happened.
-  preFightNews: (FighterNews | ManagerNews)[];
+  preFightNews: (FighterNews | ManagerNews | FightNews)[];
   // The newspaper everybody is reading.
   newspaperOnShow: Newspaper | null;
   // This week's attempts to win, decided but not yet shown. Nobody hears of the outcome before the end

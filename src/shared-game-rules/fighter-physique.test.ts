@@ -9,6 +9,7 @@ it("gives a fighter a body that suits their strength and fitness", () => {
     [10, 0],
     [5, 10],
     [0, 5],
+    [0, 0],
   ].map(([strength, fitness]) => choosePortraitForStats({ strength, fitness }));
   expect(bodies).toEqual([
     "fighter-curls",
@@ -16,8 +17,21 @@ it("gives a fighter a body that suits their strength and fitness", () => {
     "fighter-violet",
     "fighter-copper",
     "fighter-topknot",
+    "fighter-topknot",
     "fighter-teal",
   ]);
+});
+
+it("gives new fighters, with 1 to 4 in both stats, four different bodies, none of them rare", () => {
+  const startingStats = [1, 2, 3, 4];
+  const bodies = startingStats.flatMap((strength) =>
+    startingStats.map((fitness) => choosePortraitForStats({ strength, fitness })),
+  );
+  const timesSeen = Object.groupBy(bodies, (body) => body);
+  expect(Object.keys(timesSeen)).toHaveLength(4);
+  for (const sameBodies of Object.values(timesSeen)) {
+    expect(sameBodies.length).toBeGreaterThanOrEqual(3);
+  }
 });
 
 it("puts a stat of 5 in the middle of five steps, and 10 at the top", () => {

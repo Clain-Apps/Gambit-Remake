@@ -1,4 +1,8 @@
-import type { FighterNewsEvent, ManagerNewsEvent } from "@/shared-types/game/newspaper";
+import type {
+  FighterNewsEvent,
+  FightNewsEvent,
+  ManagerNewsEvent,
+} from "@/shared-types/game/newspaper";
 import type { Fighter, GameState } from "./game-state";
 
 // Everyone reads this in the pre-fight news. It must never name who is behind a secret crime.
@@ -15,6 +19,15 @@ export function publishFighterNews(
 export function publishManagerNews(
   gameState: GameState,
   event: ManagerNewsEvent,
+  headline: string,
+  message: string,
+): void {
+  gameState.preFightNews.push({ event, headline, message });
+}
+
+export function publishFightNews(
+  gameState: GameState,
+  event: FightNewsEvent,
   headline: string,
   message: string,
 ): void {

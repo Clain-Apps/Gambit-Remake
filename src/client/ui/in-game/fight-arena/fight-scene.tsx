@@ -2,6 +2,7 @@ import { findFace } from "@/client/ui/in-game/fighter-art/find-face";
 import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Point } from "@/fight-simulation/arena";
+import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
@@ -30,6 +31,8 @@ const plainFaceHeight = 0.88;
 
 // As a share of what the camera sees, so that names are as easy to read from far away.
 const nameSize = 0.042;
+// With so many fighters, larger names would cover each other.
+const battleRoyaleNameSize = 0.03;
 
 // How much of the view the room takes to fade into whatever is around it.
 const fadeHeight = 0.1;
@@ -74,6 +77,8 @@ export function FightScene({
     .map((value) => value.toFixed(1))
     .join(" ");
 
+  const nameHeight = width * (isBattleRoyale(fighters.length) ? battleRoyaleNameSize : nameSize);
+
   return (
     <svg
       className={styles.scene}
@@ -110,14 +115,14 @@ export function FightScene({
       />
       {placeNames(
         fighters.map(({ fighterAtTime }) => fighterAtTime),
-        width * nameSize,
+        nameHeight,
       ).map(({ fighterAtTime, x, y }) => (
         <FighterName
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
           x={x}
           y={y}
-          size={width * nameSize}
+          size={nameHeight}
         />
       ))}
     </svg>

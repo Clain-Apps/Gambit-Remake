@@ -15,6 +15,7 @@ export const gameSettings = {
   fightCountdownSeconds: 4,
   // The original game's. A fight that lasts longer is a draw.
   maximumFightSeconds: 120,
+  maximumBattleRoyaleSeconds: 180,
   // How long the result stays up once the fight is over.
   fightResultSeconds: 9,
   // How long the final tournament's board is up before each fight, and each result after it.

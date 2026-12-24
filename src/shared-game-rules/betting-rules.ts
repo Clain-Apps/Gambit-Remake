@@ -1,4 +1,5 @@
 import type { BetSize } from "@/shared-types/game/manager-command";
+import { isBattleRoyale } from "./fight-sizes";
 
 export const betSizes: BetSize[] = ["small", "medium", "large"];
 
@@ -20,6 +21,7 @@ export const winningsRules = {
   stakeMultiplier: 1.2,
   increasePerFighter: 0.2,
   ownedWinnerAmount: 400,
+  battleRoyaleMultiplier: 2,
 };
 
 // The stake is taken when the fight ends, from the money the manager has then. Before that it is an
@@ -29,7 +31,9 @@ export function calculateStake(money: number, size: BetSize): number {
 }
 
 export function calculateFighterMultiplier(numberOfFighters: number): number {
-  return 1 + winningsRules.increasePerFighter * numberOfFighters;
+  const { increasePerFighter, battleRoyaleMultiplier } = winningsRules;
+  const multiplier = 1 + increasePerFighter * numberOfFighters;
+  return isBattleRoyale(numberOfFighters) ? multiplier * battleRoyaleMultiplier : multiplier;
 }
 
 export function calculateBetWinnings(

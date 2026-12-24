@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { betSizeLabels, betSizes, calculateStake } from "@/shared-game-rules/betting-rules";
+import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
@@ -20,7 +21,9 @@ export function NextFight() {
   return (
     <section className={styles.nextFight} data-layout={layout} aria-label="Next fight">
       <header className={styles.siteHeader}>
-        <h2 className={styles.siteTitle}>Next Fight Fighters</h2>
+        <h2 className={styles.siteTitle}>
+          {isBattleRoyale(weekFighters.length) ? "Battle Royale" : "Next Fight Fighters"}
+        </h2>
         <button
           type="button"
           className={styles.scheduleLink}

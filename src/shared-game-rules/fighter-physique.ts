@@ -2,10 +2,12 @@ import type { FighterPortrait } from "@/shared-types/game/portrait";
 
 // The closest painted body for every physique. Each row is a size, from the smallest to the largest,
 // and goes from the least toned to the most. Only five bodies are painted, so neighbours share one.
+// Fighters start with 1 to 4 in both stats, which is the first three rows and columns, so those hold as
+// many different bodies as fit.
 const bodiesBySizeAndTone: FighterPortrait[][] = [
-  ["fighter-teal", "fighter-teal", "fighter-teal", "fighter-topknot", "fighter-topknot"],
-  ["fighter-teal", "fighter-teal", "fighter-teal", "fighter-topknot", "fighter-topknot"],
-  ["fighter-curls", "fighter-curls", "fighter-curls", "fighter-topknot", "fighter-topknot"],
+  ["fighter-teal", "fighter-teal", "fighter-topknot", "fighter-topknot", "fighter-topknot"],
+  ["fighter-teal", "fighter-curls", "fighter-topknot", "fighter-topknot", "fighter-topknot"],
+  ["fighter-copper", "fighter-copper", "fighter-curls", "fighter-topknot", "fighter-topknot"],
   ["fighter-copper", "fighter-copper", "fighter-violet", "fighter-violet", "fighter-violet"],
   ["fighter-copper", "fighter-copper", "fighter-violet", "fighter-violet", "fighter-violet"],
 ];

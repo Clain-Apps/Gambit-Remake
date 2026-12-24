@@ -128,7 +128,7 @@ describe("week loop", () => {
     expect(stageTools.wait).not.toHaveBeenCalled();
   });
 
-  it("advances one week at a time for as long as nobody wins, with two different fighters", async () => {
+  it("advances one week at a time for as long as nobody wins, with different fighters in every fight", async () => {
     const gameState = createTestGame();
     const stageTools = createTestStageTools();
     stageTools.wait.mockImplementation(async () => {
@@ -141,7 +141,8 @@ describe("week loop", () => {
       expectedWeekNumbers,
     );
     for (const { fighters } of gameState.pastFights) {
-      expect(new Set(fighters.map((fighter) => fighter.id)).size).toBe(2);
+      expect([2, 3, 4, 8]).toContain(fighters.length);
+      expect(new Set(fighters.map((fighter) => fighter.id)).size).toBe(fighters.length);
     }
   });
 

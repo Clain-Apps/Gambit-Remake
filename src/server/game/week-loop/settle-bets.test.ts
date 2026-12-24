@@ -58,7 +58,7 @@ it("ignores a bet from somebody who ran out of money", () => {
 it.each([
   { numberOfFighters: 2, winnings: 1330 },
   { numberOfFighters: 4, winnings: 1710 },
-  { numberOfFighters: 10, winnings: 2850 },
+  { numberOfFighters: 8, winnings: 4940 },
 ])("pays more in a fight of $numberOfFighters", ({ numberOfFighters, winnings }) => {
   const { gameState, alice } = createTestGame();
   for (let number = 3; number <= numberOfFighters; number += 1) {

@@ -1,6 +1,7 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { formatClock } from "@/client/ui/in-game/format-clock";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type {
   DisplayedManager,
   ManagerOptionsBoard as Board,
@@ -23,7 +24,7 @@ export function ManagerOptionsBoard({ board }: { board: Board }) {
 
   return (
     <div className={styles.board}>
-      <DisplayPanel title="Next fight">
+      <DisplayPanel title={isBattleRoyale(nextFight.length) ? "Battle royale" : "Next fight"}>
         <FittedList numberOfItems={nextFight.length} columns={chooseColumns(nextFight.length)}>
           {nextFight.map(({ id, name, portrait }) => (
             <PersonRow key={id} portrait={portrait} words={name} />
