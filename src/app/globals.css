@@ -70,6 +70,11 @@ body {
   overflow: hidden;
 }
 
+/* Hidden means hidden, whatever layout an element is given elsewhere. */
+[hidden] {
+  display: none !important;
+}
+
 h1,
 h2,
 h3,
