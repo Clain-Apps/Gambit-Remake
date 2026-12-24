@@ -79,7 +79,7 @@ export type ManagerOrder = Order & { managerId: string };
 export type FighterNews = { event: FighterNewsEvent; fighterId: string };
 export type ManagerNews = { event: ManagerNewsEvent; headline: string; message: string };
 
-// startsAt is this server's clock, in milliseconds.
+// Times such as startsAt are the game's own, from game-clock.ts.
 export type FightOnShow = { recording: FightRecording; startsAt: number };
 
 export type VictoryAttemptOnShow = { attempt: VictoryAttempt; startedAt: number };
@@ -94,9 +94,16 @@ export type FinalTournament = {
   fight: FightOnShow | null;
 };
 
+// A player the game is waiting for, and which of the others want to go on without them.
+export type PlayerBeingWaitedFor = { id: string; votersToDrop: Set<string> };
+
 // The full truth of one game, including anything players must not see.
 export type GameState = {
-  hostId: string;
+  // Nobody was there to beat from the start, so being the last one left wins nothing.
+  hasStartedAlone: boolean;
+  // Read it through game-clock.ts. pausedAt is null while the game goes on.
+  clock: { pausedAt: number | null; millisecondsPaused: number };
+  disconnectedPlayers: PlayerBeingWaitedFor[];
   managers: Manager[];
   fighters: Fighter[];
   // Professionals nobody employs and who are not looking for work this week.

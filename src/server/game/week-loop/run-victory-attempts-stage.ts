@@ -1,4 +1,5 @@
 import { cinematicSeconds } from "@/shared-game-rules/cinematic-lengths";
+import { readGameTime } from "../game-clock";
 import type { GameState } from "../game-state";
 import { finishVictoryAttempt } from "../manager-and-employee-abilities/attempt-victory";
 import type { StageTools } from "./week-stage-runner";
@@ -10,7 +11,7 @@ export async function runVictoryAttemptsStage(
   { wait, announceGameState }: StageTools,
 ): Promise<void> {
   for (const attempt of gameState.victoryAttempts) {
-    gameState.victoryAttemptOnShow = { attempt, startedAt: Date.now() };
+    gameState.victoryAttemptOnShow = { attempt, startedAt: readGameTime(gameState) };
     gameState.weekStage = "victory-attempt";
     announceGameState();
     await wait(cinematicSeconds[attempt.kind]);

@@ -1,13 +1,12 @@
 import type { ClientSocket, ClientSockets } from "./client-socket";
 
-const secondsToReconnect = 5;
-
 // Refreshing the page closes the connection and opens a new one a moment later, and a client can have
-// several tabs open. They have only gone when they still have no connection after a short wait.
+// several tabs open. They have only gone when they still have no connection after this many seconds.
 export function whenClientHasGone(
   socket: ClientSocket,
   clientSockets: ClientSockets,
   clientId: string,
+  secondsToReconnect: number,
   handleClientGone: () => void,
 ): void {
   socket.on("disconnect", () => {

@@ -8,6 +8,8 @@ import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-l
 import type { MatchmakingLobby } from "./matchmaking-lobby";
 
 const gameIdMaximumLength = 64;
+// Enough to refresh the page without losing a seat.
+const secondsToReconnect = 5;
 
 // Passes one client's messages to the lobby, and tells every client when the lobby changes.
 export function handleLobbyMessages(
@@ -87,8 +89,10 @@ export function handleLobbyMessages(
     announceLobbyState();
   });
 
-  whenClientHasGone(socket, clientSockets, clientId, () => {
+  whenClientHasGone(socket, clientSockets, clientId, secondsToReconnect, () => {
     matchmakingLobby.leave(clientId);
+    // Their game may have started after they had already lost their connection.
+    activeGames.disconnect(clientId);
     announceLobbyState();
   });
 }

@@ -11,7 +11,9 @@ export type ActiveGames = {
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
-  stopGame(playerId: string): void;
+  disconnect(playerId: string): void;
+  reconnect(playerId: string): void;
+  voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void;
   findGameView(playerId: string): PlayerGameView | undefined;
   findGameDisplayView(gameId: string): GameDisplayView | undefined;
 };
@@ -59,8 +61,16 @@ export function createActiveGames(
     );
   }
 
-  function stopGame(playerId: string): void {
-    findActiveGame(playerId)?.stop(playerId);
+  function disconnect(playerId: string): void {
+    findActiveGame(playerId)?.disconnect(playerId);
+  }
+
+  function reconnect(playerId: string): void {
+    findActiveGame(playerId)?.reconnect(playerId);
+  }
+
+  function voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void {
+    findActiveGame(voterId)?.voteToDrop(voterId, playerId, isInFavour);
   }
 
   function findGameView(playerId: string): PlayerGameView | undefined {
@@ -77,7 +87,9 @@ export function createActiveGames(
     arrive,
     setReady,
     carryOutCommand,
-    stopGame,
+    disconnect,
+    reconnect,
+    voteToDrop,
     findGameView,
     findGameDisplayView,
   };

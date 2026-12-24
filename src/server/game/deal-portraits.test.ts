@@ -7,7 +7,7 @@ import { setUpGame } from "./game-setup/set-up-game";
 import { setUpNewWeek } from "./week-loop/set-up-new-week";
 
 function createGame() {
-  return setUpGame("alice-id", [
+  return setUpGame([
     { id: "alice-id", name: "Alice" },
     { id: "bob-id", name: "Bob" },
   ]);

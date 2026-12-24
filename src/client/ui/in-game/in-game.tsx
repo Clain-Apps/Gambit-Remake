@@ -1,5 +1,6 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { DisconnectedPlayerModal } from "./disconnected-player-modal/disconnected-player-modal";
 import { FightArena } from "./fight-arena/fight-arena";
 import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
@@ -16,6 +17,7 @@ type InGameProperties = {
   onArrive(): void;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
+  onVoteToDropPlayer(playerId: string, isInFavour: boolean): void;
   onReturnToLobby(): void;
 };
 
@@ -25,6 +27,7 @@ export function InGame({
   onArrive,
   onSetReady,
   onSendCommand,
+  onVoteToDropPlayer,
   onReturnToLobby,
 }: InGameProperties) {
   return (
@@ -37,6 +40,13 @@ export function InGame({
         <p role="alert" className={styles.connectionAlert}>
           Disconnected, reconnecting. Your place is kept.
         </p>
+      )}
+      {gameView.pause !== null && (
+        <DisconnectedPlayerModal
+          pause={gameView.pause}
+          playerId={gameView.playerId}
+          onVoteToDropPlayer={onVoteToDropPlayer}
+        />
       )}
       {gameView.results !== null ? (
         <PostGameResults

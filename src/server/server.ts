@@ -45,7 +45,7 @@ export function startServer(): void {
     socket.emit("serverIdentified", serverStartId);
 
     // The game goes first, so a client returning to their game is not shown the lobby on the way.
-    handleGameMessages(socket, clientId, activeGames);
+    handleGameMessages(socket, clientSockets, clientId, activeGames);
     handleLobbyMessages(socket, clientSockets, clientId, matchmakingLobby, activeGames);
   });
 }

@@ -54,6 +54,9 @@ function PlayerScreens() {
           onArrive={() => sendToServer("arriveInGame")}
           onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
           onSendCommand={sendManagerCommand}
+          onVoteToDropPlayer={(playerId, isInFavour) =>
+            sendToServer("voteToDropPlayer", playerId, isInFavour)
+          }
           onReturnToLobby={closeGame}
         />
       </SceneProgression>

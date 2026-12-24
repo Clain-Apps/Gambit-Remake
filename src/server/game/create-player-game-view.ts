@@ -6,6 +6,7 @@ import {
   createFinalTournamentView,
   createVictoryAttemptPlayback,
 } from "./create-playbacks";
+import { createGamePause } from "./disconnected-players";
 import { gameSettings } from "./game-settings";
 import type { GameState } from "./game-state";
 import { identifyFighter } from "./identify-people";
@@ -16,7 +17,7 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
   const { managers, weekStage } = gameState;
   return {
     playerId,
-    isHost: gameState.hostId === playerId,
+    pause: createGamePause(gameState),
     players: managers.map(({ id, name, portrait, hasArrived, isReady, hasGivenUp }) => ({
       id,
       name,
@@ -37,7 +38,7 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
     newspaper: weekStage === "pre-fight-news" ? gameState.newspaperOnShow : null,
     fight:
       weekStage === "fight-day" && gameState.fight !== null
-        ? createFightPlayback(gameState.fight)
+        ? createFightPlayback(gameState, gameState.fight)
         : null,
     // Rivals see who you backed and how heavily, but only once bets are closed.
     revealedBets:

@@ -5,11 +5,22 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { GameRoster, Player } from "@/shared-types/player";
 import { createGameDisplayView } from "./create-game-display-view";
 import { createPlayerGameView } from "./create-player-game-view";
+import {
+  disconnectPlayer,
+  hasEverybodyLeft,
+  reconnectPlayer,
+  voteToDropPlayer,
+} from "./disconnected-players";
 import { findManager } from "./find-in-game";
+import { isGamePaused, readGameTime, resumeGameClock } from "./game-clock";
+import { gameSettings } from "./game-settings";
 import { setUpGame } from "./game-setup/set-up-game";
 import { carryOutCommand } from "./manager-decisions/carry-out-command";
 import { waitForManagersToArrive } from "./wait-for-managers-to-arrive";
 import { runWeekLoop } from "./week-loop/run-week-loop";
+
+// How often a paused game looks whether it can go on.
+const pauseCheckMilliseconds = 250;
 
 export type SendGameView = (playerId: string, gameView: PlayerGameView) => void;
 export type ShowOnDisplays = (gameDisplayView: GameDisplayView) => void;
@@ -24,7 +35,11 @@ export type Game = {
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
-  stop(playerId: string): void;
+  disconnect(playerId: string): void;
+  reconnect(playerId: string): void;
+  voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void;
+  // Ends the game early.
+  stop(): void;
 };
 
 export function createGame(
@@ -33,9 +48,10 @@ export function createGame(
   sendGameView: SendGameView,
   showOnDisplays: ShowOnDisplays,
 ): Game {
-  const gameState = setUpGame(hostId, players);
+  const gameState = setUpGame(players);
   const stopController = new AbortController();
   const { signal } = stopController;
+  let abandonmentTimer: NodeJS.Timeout | undefined;
 
   function hasPlayer(playerId: string): boolean {
     return findManager(gameState, playerId) !== undefined;
@@ -59,8 +75,15 @@ export function createGame(
     showOnDisplays(readGameDisplayView());
   }
 
+  // Waits in the game's own time, so a pause makes it longer.
   async function wait(seconds: number): Promise<void> {
-    await waitMilliseconds(seconds * 1000, undefined, { signal });
+    const endsAt = readGameTime(gameState) + seconds * 1000;
+    let millisecondsLeft = seconds * 1000;
+    while (millisecondsLeft > 0) {
+      const milliseconds = isGamePaused(gameState) ? pauseCheckMilliseconds : millisecondsLeft;
+      await waitMilliseconds(milliseconds, undefined, { signal });
+      millisecondsLeft = endsAt - readGameTime(gameState);
+    }
   }
 
   async function runUntilGameOver(): Promise<void> {
@@ -72,7 +95,11 @@ export function createGame(
       // Stopping a game rejects its current wait, which is how the week loop ends early.
       if (!signal.aborted) console.error("A game ended because its week loop failed.", error);
     }
+    clearTimeout(abandonmentTimer);
     gameState.weekStage = "game-over";
+    // Nobody has to be waited for any more.
+    gameState.disconnectedPlayers = [];
+    resumeGameClock(gameState);
     announceGameState();
   }
 
@@ -85,21 +112,43 @@ export function createGame(
 
   function setReady(playerId: string, isReady: boolean, weekNumber: number): void {
     const manager = findManager(gameState, playerId);
-    if (manager === undefined || manager.hasGivenUp) return;
+    if (manager === undefined || manager.hasGivenUp || isGamePaused(gameState)) return;
     if (gameState.weekStage !== "manager-options" || gameState.weekNumber !== weekNumber) return;
     manager.isReady = isReady;
     announceGameState();
   }
 
   function carryOutPlayerCommand(playerId: string, command: ManagerCommand): CommandAnswer {
+    if (isGamePaused(gameState)) return { isAccepted: false, reason: "The game is paused." };
     const answer = carryOutCommand(gameState, playerId, command);
     if (answer.isAccepted) announceGameState();
     return answer;
   }
 
-  // Only the host can stop the game.
-  function stop(playerId: string): void {
-    if (playerId === gameState.hostId) stopController.abort();
+  function disconnect(playerId: string): void {
+    disconnectPlayer(gameState, playerId);
+    if (hasEverybodyLeft(gameState)) {
+      abandonmentTimer ??= setTimeout(stop, gameSettings.abandonedGameSeconds * 1000);
+    }
+    announceGameState();
+  }
+
+  function reconnect(playerId: string): void {
+    reconnectPlayer(gameState, playerId);
+    if (!hasEverybodyLeft(gameState)) {
+      clearTimeout(abandonmentTimer);
+      abandonmentTimer = undefined;
+    }
+    announceGameState();
+  }
+
+  function voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void {
+    voteToDropPlayer(gameState, voterId, playerId, isInFavour);
+    announceGameState();
+  }
+
+  function stop(): void {
+    stopController.abort();
   }
 
   return {
@@ -111,6 +160,9 @@ export function createGame(
     arrive,
     setReady,
     carryOutCommand: carryOutPlayerCommand,
+    disconnect,
+    reconnect,
+    voteToDrop,
     stop,
   };
 }

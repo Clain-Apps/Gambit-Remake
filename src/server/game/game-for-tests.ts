@@ -16,7 +16,7 @@ export type TestGame = { gameState: GameState; alice: Manager; bob: Manager };
 
 // Alice and Bob in the manager options stage of week 1, with Robert and Seth in the fight.
 export function createTestGame(): TestGame {
-  const gameState = setUpGame(aliceId, [
+  const gameState = setUpGame([
     { id: aliceId, name: "Alice" },
     { id: bobId, name: "Bob" },
   ]);

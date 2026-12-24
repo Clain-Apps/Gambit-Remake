@@ -10,6 +10,7 @@ import type {
 import { chooseTournamentFighters } from "../final-tournament/choose-tournament-fighters";
 import { advanceWinner, createTournamentBracket } from "../final-tournament/tournament-bracket";
 import { findFighter, findManager } from "../find-in-game";
+import { readGameTime } from "../game-clock";
 import { gameSettings } from "../game-settings";
 import type { FinalTournament, GameState } from "../game-state";
 import { publishManagerNews } from "../publish-news";
@@ -35,7 +36,7 @@ export async function runFinalTournamentStage(
     matches: createTournamentBracket(fighters),
     currentMatchIndex: 0,
     moment: "opening",
-    momentStartedAt: Date.now(),
+    momentStartedAt: readGameTime(gameState),
     fight: null,
   };
   gameState.finalTournament = tournament;
@@ -43,7 +44,7 @@ export async function runFinalTournamentStage(
 
   async function show(moment: TournamentMoment, seconds: number): Promise<void> {
     tournament.moment = moment;
-    tournament.momentStartedAt = Date.now();
+    tournament.momentStartedAt = readGameTime(gameState);
     stageTools.announceGameState();
     await stageTools.wait(seconds);
   }
@@ -56,7 +57,10 @@ export async function runFinalTournamentStage(
       await show("bracket", gameSettings.tournamentBracketSeconds);
       const recording = simulateMatch(gameState, one, other);
       const { fightCountdownSeconds, tournamentFightResultSeconds } = gameSettings;
-      tournament.fight = { recording, startsAt: Date.now() + fightCountdownSeconds * 1000 };
+      tournament.fight = {
+        recording,
+        startsAt: readGameTime(gameState) + fightCountdownSeconds * 1000,
+      };
       await show(
         "fight",
         fightCountdownSeconds +
@@ -100,6 +104,8 @@ function readFinalStamina({ fighters }: FightRecording, fighterId: string): numb
 
 function declareDominationVictory(gameState: GameState, champion: TournamentFighter): void {
   const { id, name } = champion.manager;
+  // They were dropped during the tournament, so there is nobody to give it to.
+  if (findManager(gameState, id) === undefined) return;
   gameState.victory = { kind: "domination", playerId: id, playerName: name };
   for (const manager of gameState.managers) {
     const hasWon = manager.id === id;

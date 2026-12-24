@@ -1,13 +1,19 @@
-import type { ClientSocket } from "@/server/client-communications/client-socket";
+import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
+import { readText } from "@/server/client-communications/read-text";
+import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
 import type { ActiveGames } from "./active-games";
 import { readManagerCommand } from "./manager-decisions/read-manager-command";
+
+const playerIdMaximumLength = 64;
 
 // Passes one client's messages to the game they are in.
 export function handleGameMessages(
   socket: ClientSocket,
+  clientSockets: ClientSockets,
   clientId: string,
   activeGames: ActiveGames,
 ): void {
+  activeGames.reconnect(clientId);
   socket.emit("gameViewUpdated", activeGames.findGameView(clientId) ?? null);
 
   socket.on("arriveInGame", () => activeGames.arrive(clientId));
@@ -26,5 +32,12 @@ export function handleGameMessages(
     if (typeof onAnswer === "function") onAnswer(answer);
   });
 
-  socket.on("stopGame", () => activeGames.stopGame(clientId));
+  socket.on("voteToDropPlayer", (value: unknown, isInFavour: unknown) => {
+    const playerId = readText(value, playerIdMaximumLength);
+    if (playerId === undefined || typeof isInFavour !== "boolean") return;
+    activeGames.voteToDrop(clientId, playerId, isInFavour);
+  });
+
+  // At once, so that nobody loses time or misses a fight, however soon they are back.
+  whenClientHasGone(socket, clientSockets, clientId, 0, () => activeGames.disconnect(clientId));
 }

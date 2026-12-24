@@ -15,7 +15,10 @@ export type VictoryAttempt = {
   isSuccessful: boolean;
 };
 
-export type VictoryAttemptPlayback = VictoryAttempt & { millisecondsSinceStart: number };
+export type VictoryAttemptPlayback = VictoryAttempt & {
+  millisecondsSinceStart: number;
+  isPaused: boolean;
+};
 
 // Whoever manages the champion wins the game, so everybody learns who manages whom.
 export type TournamentFighter = FighterIdentity & { manager: ManagerIdentity };
@@ -37,6 +40,7 @@ export type FinalTournamentView = {
   host: ManagerIdentity;
   moment: TournamentMoment;
   millisecondsSinceMomentStarted: number;
+  isPaused: boolean;
   // The four quarter finals, the two semi finals and the final, in the order they are fought.
   matches: TournamentMatch[];
   // The match that is next, or being fought.

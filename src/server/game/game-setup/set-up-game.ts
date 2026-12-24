@@ -9,7 +9,7 @@ import { createManager } from "./create-manager";
 import { createProfessionals } from "./create-professionals";
 import { names } from "./names";
 
-export function setUpGame(hostId: string, players: Player[]): GameState {
+export function setUpGame(players: Player[]): GameState {
   const { fighterCount, professionalCount, fightsOfHistoryPerFighter } = gameSettings;
   const availableNames = shuffle(
     names.filter((name) => !players.some((player) => player.name === name)),
@@ -19,7 +19,9 @@ export function setUpGame(hostId: string, players: Player[]): GameState {
   const portraits = dealManagerPortraits(players);
 
   return {
-    hostId,
+    hasStartedAlone: players.length === 1,
+    clock: { pausedAt: null, millisecondsPaused: 0 },
+    disconnectedPlayers: [],
     managers: players.map((player, index) => createManager(player, players, portraits[index])),
     fighters,
     professionals: createProfessionals(

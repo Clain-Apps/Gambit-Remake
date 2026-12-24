@@ -1,6 +1,7 @@
 import type {
   DisplayedJobSeeker,
   GameDisplayView,
+  GameStageView,
   ManagerOptionsBoard,
 } from "@/shared-types/game/game-display-view";
 import { createGameResults } from "./create-game-results";
@@ -9,6 +10,7 @@ import {
   createFinalTournamentView,
   createVictoryAttemptPlayback,
 } from "./create-playbacks";
+import { createGamePause } from "./disconnected-players";
 import type { GameState } from "./game-state";
 import { identifyManager } from "./identify-manager";
 import { identifyFighter } from "./identify-people";
@@ -16,6 +18,10 @@ import { identifyFighter } from "./identify-people";
 // What the shared screen shows. The whole room sees it, so it never holds anything that belongs to one
 // player until the game is over: no bets, orders, money, evidence or research. Fields are listed one by one for that reason.
 export function createGameDisplayView(gameState: GameState): GameDisplayView {
+  return { ...createStageView(gameState), pause: createGamePause(gameState) };
+}
+
+function createStageView(gameState: GameState): GameStageView {
   const { weekNumber, weekStage, pastFights } = gameState;
   switch (weekStage) {
     case "last-week-report":
@@ -32,7 +38,7 @@ export function createGameDisplayView(gameState: GameState): GameDisplayView {
       return {
         weekNumber,
         weekStage,
-        fight: gameState.fight && createFightPlayback(gameState.fight),
+        fight: gameState.fight && createFightPlayback(gameState, gameState.fight),
         fighters: gameState.weekFighters.map(identifyFighter),
         isDecided: pastFights.at(-1)?.weekNumber === weekNumber,
       };

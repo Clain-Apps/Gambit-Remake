@@ -13,7 +13,7 @@ function createTestGame() {
     { id: "alice-id", name: "Alice" },
     { id: "bob-id", name: "Bob" },
   ];
-  return setUpGame("alice-id", players);
+  return setUpGame(players);
 }
 
 function createTestStageTools() {

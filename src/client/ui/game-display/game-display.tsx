@@ -3,6 +3,7 @@ import {
   type DisplayConnection,
 } from "@/client/server-communications/use-display-connection";
 import { GamePicture } from "@/client/ui/game-picture";
+import { DisconnectedPlayerModal } from "@/client/ui/in-game/disconnected-player-modal/disconnected-player-modal";
 import { displayBackgroundPicture } from "./display-pictures";
 import styles from "./game-display.module.scss";
 import { GameOnDisplay } from "./game-on-display";
@@ -33,6 +34,7 @@ function DisplayContents(connection: DisplayConnection) {
     <>
       <GamePicture image={displayBackgroundPicture} className={styles.background} />
       <GameOnDisplay view={gameDisplayView} onReturnToLobby={() => watchGame(null)} />
+      {gameDisplayView.pause !== null && <DisconnectedPlayerModal pause={gameDisplayView.pause} />}
       {!isConnected && (
         <p role="alert" className={styles.reconnecting}>
           Reconnecting…

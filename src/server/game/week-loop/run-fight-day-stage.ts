@@ -1,4 +1,5 @@
 import { simulateFight } from "@/fight-simulation/simulate-fight";
+import { readGameTime } from "../game-clock";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
 import { identifyFighter } from "../identify-people";
@@ -16,7 +17,7 @@ export async function runFightDayStage(
   const livingFighters = gameState.weekFighters.filter(({ isDead }) => !isDead);
   const { recording, winnerId } = simulateFight(setUpFight(livingFighters));
 
-  gameState.fight = { recording, startsAt: Date.now() + fightCountdownSeconds * 1000 };
+  gameState.fight = { recording, startsAt: readGameTime(gameState) + fightCountdownSeconds * 1000 };
   gameState.weekStage = "fight-day";
   announceGameState();
   await wait(fightCountdownSeconds + recording.durationMilliseconds / 1000);

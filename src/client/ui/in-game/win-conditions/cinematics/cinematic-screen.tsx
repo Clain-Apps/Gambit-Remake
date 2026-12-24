@@ -10,19 +10,25 @@ const flashSeconds = 0.145;
 const flashStrength = 0.4;
 const reducedFlashStrength = 0.04;
 
-// Plays one cinematic from wherever everybody else already is in it. It cannot be paused or skipped,
-// because the server moves everybody on together. To play another, give it another key.
+// Plays one cinematic from wherever everybody else already is in it. Nobody can pause or skip it by
+// themselves, because the server moves everybody on together. To play another, give it another key.
 export function CinematicScreen({
   cinematic,
   millisecondsSinceStart,
+  isPaused = false,
 }: {
   cinematic: Cinematic;
   millisecondsSinceStart: number;
+  isPaused?: boolean;
 }) {
   const canvasReference = useRef<HTMLCanvasElement>(null);
-  // A later message about the same cinematic must not make it jump.
+  // A later message about the same cinematic must not make it jump, unless it was paused or goes on.
   const [{ shots, flashes, pictures, soundAddress, description }] = useState(cinematic);
-  const [firstMilliseconds] = useState(millisecondsSinceStart);
+  const [playback, setPlayback] = useState({ firstMilliseconds: millisecondsSinceStart, isPaused });
+  if (playback.isPaused !== isPaused) {
+    setPlayback({ firstMilliseconds: millisecondsSinceStart, isPaused });
+  }
+  const { firstMilliseconds } = playback;
   const [shotIndex, setShotIndex] = useState(() => findShotIndex(shots, firstMilliseconds / 1000));
 
   useEffect(() => {
@@ -38,11 +44,11 @@ export function CinematicScreen({
         () => undefined,
       );
     }
-    const stopSound = playCinematicSound(soundAddress, startedAt);
+    const stopSound = isPaused ? undefined : playCinematicSound(soundAddress, startedAt);
 
     function showNextFrame(): void {
       if (!canvas || !context) return;
-      const seconds = (performance.now() - startedAt) / 1000;
+      const seconds = (isPaused ? firstMilliseconds : performance.now() - startedAt) / 1000;
       const index = findShotIndex(shots, seconds);
       setShotIndex(index);
       fitToScreen(canvas);
@@ -75,9 +81,9 @@ export function CinematicScreen({
     let frame = requestAnimationFrame(showNextFrame);
     return () => {
       cancelAnimationFrame(frame);
-      stopSound();
+      stopSound?.();
     };
-  }, [shots, flashes, pictures, soundAddress, firstMilliseconds]);
+  }, [shots, flashes, pictures, soundAddress, firstMilliseconds, isPaused]);
 
   return (
     <section className={styles.cinematic} aria-label={description}>

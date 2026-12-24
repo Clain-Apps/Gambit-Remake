@@ -15,7 +15,8 @@ export function FinalTournament({
   tournament: FinalTournamentView;
   weekNumber: number;
 }) {
-  const { moment, millisecondsSinceMomentStarted, matches, currentMatchIndex, fight } = tournament;
+  const { moment, millisecondsSinceMomentStarted, isPaused, matches, currentMatchIndex, fight } =
+    tournament;
   const currentMatch = matches[currentMatchIndex];
 
   switch (moment) {
@@ -25,6 +26,7 @@ export function FinalTournament({
           key="opening"
           cinematic={createTournamentOpening(tournament)}
           millisecondsSinceStart={millisecondsSinceMomentStarted}
+          isPaused={isPaused}
         />
       );
     case "bracket":
@@ -51,6 +53,7 @@ export function FinalTournament({
             key="champion"
             cinematic={createChampionCinematic(champion)}
             millisecondsSinceStart={millisecondsSinceMomentStarted}
+            isPaused={isPaused}
           />
         )
       );

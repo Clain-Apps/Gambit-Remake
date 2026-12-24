@@ -23,6 +23,7 @@ export function VictoryAttemptCinematic({
       key={victoryAttempt.id}
       cinematic={cinematicCreators[victoryAttempt.kind](victoryAttempt)}
       millisecondsSinceStart={victoryAttempt.millisecondsSinceStart}
+      isPaused={victoryAttempt.isPaused}
     />
   );
 }

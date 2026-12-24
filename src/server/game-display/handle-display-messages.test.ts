@@ -67,16 +67,17 @@ it("tells the lobby when it joins a game, and when it has gone", () => {
   );
 });
 
-it("goes straight back to its game after losing the connection", async () => {
+it("goes straight back to its game after losing the connection", () => {
+  // The game is left waiting for Alice.
+  vi.useFakeTimers();
   const { activeGames, socket, connect } = connectDisplay("game-id");
-  const gameOver = activeGames.startGame("game-id", alice.id, [alice]);
+  void activeGames.startGame("game-id", alice.id, [alice]);
   connect();
   expect(socket.emit).toHaveBeenCalledWith(
     "gameDisplayViewUpdated",
     expect.objectContaining({ weekStage: "managers-arriving" }),
   );
-  activeGames.stopGame(alice.id);
-  await gameOver;
+  vi.useRealTimers();
 });
 
 it("shows nothing for a game that is not there, or that makes no sense", () => {

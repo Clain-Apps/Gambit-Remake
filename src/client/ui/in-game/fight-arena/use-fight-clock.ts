@@ -7,6 +7,7 @@ export function useFightClock(playback: FightPlayback): number {
   const [milliseconds, setMilliseconds] = useState(playback.millisecondsSinceStart);
 
   useEffect(() => {
+    if (playback.isPaused) return;
     const startedAt = performance.now() - playback.millisecondsSinceStart;
     function showNextFrame(): void {
       setMilliseconds(performance.now() - startedAt);
@@ -17,5 +18,5 @@ export function useFightClock(playback: FightPlayback): number {
     return () => cancelAnimationFrame(frame);
   }, [playback]);
 
-  return milliseconds;
+  return playback.isPaused ? playback.millisecondsSinceStart : milliseconds;
 }

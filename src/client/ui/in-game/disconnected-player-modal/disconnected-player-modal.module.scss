@@ -1,0 +1,85 @@
+.disconnectedPlayerModal {
+  width: min(100% - 1.5rem, 26rem);
+  max-height: calc(100% - 1.5rem);
+  margin: auto;
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 0;
+  background: var(--gambit-paper);
+  color: var(--gambit-ink);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.6);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+
+  h2 {
+    margin-bottom: 0.5rem;
+    font:
+      italic 2em/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+}
+
+// Only when many are missing at once.
+.votes {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.5em;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    border-bottom: 2px solid var(--gambit-ink);
+    background: var(--gambit-paper-shade);
+  }
+
+  [data-is-you="true"] {
+    background: #c9dcf2;
+  }
+}
+
+.vote {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 6.5em;
+  min-height: 2.75em;
+  padding: 0.25em 0.5em;
+  border: 0;
+  border-radius: 0.4em;
+  background: #7ac576;
+  color: #143f12;
+  font: inherit;
+  font-weight: 700;
+
+  &[data-drop="true"] {
+    background: #a8393f;
+    color: #fff;
+  }
+}
+
+button.vote {
+  box-shadow: inset 0 -0.25em 0 rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+
+// Readable from across the room.
+[data-landscape] .disconnectedPlayerModal {
+  width: min(70vw, 110vh);
+  font-size: 3.4vmin;
+}

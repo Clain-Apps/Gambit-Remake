@@ -1,6 +1,7 @@
 import type { Player } from "../player";
 import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity } from "./fighter";
+import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
@@ -49,12 +50,14 @@ export type Victory = {
 export type FightPlayback = {
   recording: FightRecording;
   millisecondsSinceStart: number;
+  isPaused: boolean;
 };
 
 // Everything one player is allowed to see. The server's full game state never leaves the server.
 export type PlayerGameView = {
   playerId: string;
-  isHost: boolean;
+  // Null while the game goes on.
+  pause: GamePause | null;
   players: GamePlayer[];
   pastFights: PastFight[];
   weekNumber: number;

@@ -109,7 +109,8 @@ src/
 │           │                                 # find-fighter-portrait.ts decides who looks like whom
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── last-week-report              # Last week report & activity log
-│           ├── disconnected-player-modal/
+│           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
+│           │                                 # The game display shows it too, without a vote
 │           ├── manager-interface/            # The manager options stage
 │           │   ├── manager-interface.tsx     # The office scene, which is home: the status bar, the wall sign, the next
 │           │   │                             # fight on the monitor and the desk, with one dialog over it
@@ -190,10 +191,12 @@ src/
     └── game/
         ├── active-games.ts                   # The entry: which games are running, and who is in which
         ├── handle-game-messages.ts           # Connects game messages to the player's game
-        │                                     # Later: pause/rejoin, synchronise fight start time
         │                                     # Everything below is pure rules & simulation (no transport/UI code)
         ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser
+        ├── game-clock.ts                     # The game's own time, which stands still during a pause
+        ├── disconnected-players.ts           # Pausing for somebody who is missing, and the vote to drop them
+        ├── drop-manager.ts                   # Takes a manager out: their staff and fighters are free again
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
         ├── deal-portraits.ts                 # Gives managers the face they chose, or any, and professionals one to keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
