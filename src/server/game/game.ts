@@ -7,6 +7,7 @@ import { createGameDisplayView } from "./create-game-display-view";
 import { createPlayerGameView } from "./create-player-game-view";
 import {
   disconnectPlayer,
+  dropPlayer,
   hasEverybodyLeft,
   reconnectPlayer,
   voteToDropPlayer,
@@ -39,6 +40,8 @@ export type Game = {
   disconnect(playerId: string): void;
   reconnect(playerId: string): void;
   voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void;
+  // For good, because they play in another game now.
+  leave(playerId: string): void;
   // Ends the game early.
   stop(): void;
 };
@@ -129,19 +132,30 @@ export function createGame(
 
   function disconnect(playerId: string): void {
     disconnectPlayer(gameState, playerId);
-    if (hasEverybodyLeft(gameState)) {
-      abandonmentTimer ??= setTimeout(stop, gameSettings.abandonedGameSeconds * 1000);
-    }
+    stopOnceAbandoned();
     announceGameState();
   }
 
   function reconnect(playerId: string): void {
     reconnectPlayer(gameState, playerId);
-    if (!hasEverybodyLeft(gameState)) {
-      clearTimeout(abandonmentTimer);
-      abandonmentTimer = undefined;
-    }
+    stopOnceAbandoned();
     announceGameState();
+  }
+
+  function leave(playerId: string): void {
+    dropPlayer(gameState, playerId);
+    if (gameState.managers.length === 0) stop();
+    else stopOnceAbandoned();
+    announceGameState();
+  }
+
+  function stopOnceAbandoned(): void {
+    if (hasEverybodyLeft(gameState)) {
+      abandonmentTimer ??= setTimeout(stop, gameSettings.abandonedGameSeconds * 1000);
+      return;
+    }
+    clearTimeout(abandonmentTimer);
+    abandonmentTimer = undefined;
   }
 
   function voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void {
@@ -166,6 +180,7 @@ export function createGame(
     disconnect,
     reconnect,
     voteToDrop,
+    leave,
     stop,
   };
 }

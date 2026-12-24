@@ -1,7 +1,6 @@
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import { readText } from "@/server/client-communications/read-text";
 import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
-import { announceGamesBeingPlayed } from "@/server/game-display/handle-display-messages";
 import type { ActiveGames } from "@/server/game/active-games";
 import { managerPortraits } from "@/shared-types/game/portrait";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
@@ -75,10 +74,7 @@ export function handleLobbyMessages(
     const game = matchmakingLobby.startGame(clientId);
     if (game === undefined) return;
     // The players hear about their game first, so they never see a lobby that has lost it.
-    void activeGames
-      .startGame(game.id, game.creator.id, game.players)
-      .then(() => announceGamesBeingPlayed(clientSockets, activeGames));
-    announceGamesBeingPlayed(clientSockets, activeGames);
+    void activeGames.startGame(game.id, game.creator.id, game.players);
     announceLobbyState();
   });
 

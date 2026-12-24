@@ -1,11 +1,12 @@
 import { expect, it, vi } from "vitest";
 import { createActiveGames } from "./active-games";
+import { createTestAnnouncements } from "./game-for-tests";
 import { gameSettings } from "./game-settings";
 
 it("finds a player's game only while it is running, which is not long once everybody has left", async () => {
   vi.useFakeTimers();
   const alice = { id: "alice-id", name: "Alice" };
-  const activeGames = createActiveGames(vi.fn(), vi.fn(), () => false);
+  const activeGames = createActiveGames(createTestAnnouncements());
   const gameOver = activeGames.startGame("game-id", alice.id, [alice]);
 
   expect(activeGames.findGameView(alice.id)).toBeDefined();

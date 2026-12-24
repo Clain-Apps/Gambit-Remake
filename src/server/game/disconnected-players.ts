@@ -38,6 +38,11 @@ export function voteToDropPlayer(
   else votersToDrop.delete(voterId);
   if (!voters.every(({ id }) => votersToDrop.has(id))) return;
 
+  dropPlayer(gameState, playerId);
+}
+
+// Takes a player out of the game for good, and goes on without them.
+export function dropPlayer(gameState: GameState, playerId: string): void {
   dropManager(gameState, playerId);
   stopWaitingFor(gameState, playerId);
 }

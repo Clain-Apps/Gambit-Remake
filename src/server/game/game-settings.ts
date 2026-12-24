@@ -4,8 +4,8 @@ import { loadGameTimingConfig } from "@/configuration";
 export const gameSettings = {
   // How long the first week waits for a manager whose browser is still downloading pictures.
   maximumArrivalSeconds: 20,
-  // How long a game that everybody has left waits for one of them to come back.
-  abandonedGameSeconds: 30,
+  // How long a game that everybody has left waits for one of them to rejoin.
+  abandonedGameSeconds: 600,
   // 120 (2 minutes) unless MANAGER_OPTIONS_SECONDS says otherwise, which is meant for unhurried playtests.
   managerOptionsSeconds: loadGameTimingConfig().MANAGER_OPTIONS_SECONDS,
   // How long each newspaper in the pre-fight news is up.

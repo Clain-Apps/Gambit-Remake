@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import type { Profession } from "@/shared-types/game/employee";
 import type { CommandAnswer, ManagerDecision } from "@/shared-types/game/manager-command";
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
@@ -114,4 +115,14 @@ export function giveOrder(
 
 export function readMessages(manager: Manager): string {
   return manager.activity.map(({ message }) => message).join("\n");
+}
+
+export function createTestAnnouncements() {
+  return {
+    bringPlayersIntoGame: vi.fn(),
+    sendGameView: vi.fn(),
+    sendGameDisplayView: vi.fn(),
+    announceGamesBeingPlayed: vi.fn(),
+    readIsOnGameDisplay: () => false,
+  };
 }

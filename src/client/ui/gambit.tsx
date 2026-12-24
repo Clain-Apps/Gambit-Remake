@@ -38,6 +38,7 @@ function PlayerScreens() {
     isConnected,
     player,
     lobbyState,
+    gamesBeingPlayed,
     gameView,
     sendToServer,
     enterLobby,
@@ -82,6 +83,7 @@ function PlayerScreens() {
       <MatchmakingLobby
         player={player}
         lobbyState={lobbyState}
+        gamesBeingPlayed={gamesBeingPlayed}
         isConnected={isConnected}
         sendToServer={sendToServer}
       />

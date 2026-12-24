@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import { createActiveGames } from "@/server/game/active-games";
+import { createTestAnnouncements } from "@/server/game/game-for-tests";
 import { createMatchmakingLobby } from "@/server/matchmaking-lobby/matchmaking-lobby";
 import { handleDisplayMessages } from "./handle-display-messages";
 
@@ -9,7 +10,11 @@ const alice = { id: "alice-id", name: "Alice" };
 function connectDisplay(watchedGameId?: string) {
   const matchmakingLobby = createMatchmakingLobby();
   const sendGameView = vi.fn();
-  const activeGames = createActiveGames(sendGameView, vi.fn(), matchmakingLobby.isGameOnDisplay);
+  const activeGames = createActiveGames({
+    ...createTestAnnouncements(),
+    sendGameView,
+    readIsOnGameDisplay: matchmakingLobby.isGameOnDisplay,
+  });
   const handlers = new Map<string, (...details: unknown[]) => void>();
   const clientSockets = { emit: vi.fn() };
   const socket = {

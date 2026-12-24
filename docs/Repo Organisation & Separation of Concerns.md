@@ -16,7 +16,7 @@ The landing page asks for a name only when Gambit is open as an installed app, o
 
 The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It shows the same lobby as the phones, where somebody joins the game it should show. Everybody in the lobby then sees that a display has joined that game. It remembers the answer through a refresh. Every stage looks the same as on the phones but is laid out for a wide screen; only the manager options have a screen of their own. Those layouts sit in each feature's own styles, under `[data-landscape]`, which `game-display.tsx` sets. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent what everybody in the lobby sees and a `GameDisplayView`, which holds nobody's secrets. Once a game is over nothing in it is secret: `server/game/create-game-results.ts` then tells every player and display the same `GameResults`. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
 
-A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
+A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place and waits for them. Refreshing the page or losing the connection for a moment leads straight back into the game. Whoever closes the app and opens it again starts in the lobby, which shows their game with a Rejoin button. Starting another game instead takes them out of the old one. A game that everybody has left ends after 10 minutes.
 
 ---
 
@@ -195,7 +195,8 @@ src/
     ├── game-display/                         # Serves the shared screens: which games they can show, and the chosen one
     └── game/
         ├── active-games.ts                   # The entry: which games are running, and who is in which
-        ├── handle-game-messages.ts           # Connects game messages to the player's game
+        ├── handle-game-messages.ts           # Connects game messages to the player's game, and knows which of
+        │                                     # a player's connections are in it instead of in the lobby
         │                                     # Everything below is pure rules & simulation (no transport/UI code)
         ├── game.ts                           # One game
         ├── game-state.ts                     # The full truth of a game; never sent to a browser

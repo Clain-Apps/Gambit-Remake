@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessagesToServer } from "@/shared-types/communications/messages";
+import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
-import { forgetPlayerName, readRememberedClient, rememberPlayerName } from "./remembered-client";
+import {
+  forgetPlayerName,
+  readRememberedClient,
+  rememberIsInGame,
+  rememberPlayerName,
+} from "./remembered-client";
 
 const answerTimeoutMilliseconds = 5000;
 
@@ -19,6 +25,7 @@ export type ServerConnection = {
   // Undefined until the server has answered, then null when the client has not set their name.
   player: Player | null | undefined;
   lobbyState: LobbyState | undefined;
+  gamesBeingPlayed: GameBeingPlayed[];
   gameView: PlayerGameView | null;
   sendToServer: SendToServer;
   // Waits a while for a lost connection, and then answers false.
@@ -33,13 +40,18 @@ export function useServerConnection(): ServerConnection {
   const [isConnected, setIsConnected] = useState(false);
   const [player, setPlayer] = useState<Player | null>();
   const [lobbyState, setLobbyState] = useState<LobbyState>();
+  const [gamesBeingPlayed, setGamesBeingPlayed] = useState<GameBeingPlayed[]>([]);
   const [gameView, setGameView] = useState<PlayerGameView | null>(null);
 
   useEffect(() => {
     const socket = connectToServer(readRememberedClient, setIsConnected);
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
-    socket.on("gameViewUpdated", setGameView);
+    socket.on("gamesBeingPlayedUpdated", setGamesBeingPlayed);
+    socket.on("gameViewUpdated", (updatedGameView) => {
+      rememberIsInGame(updatedGameView !== null);
+      setGameView(updatedGameView);
+    });
     socket.on("playerUpdated", (updatedPlayer) => {
       setPlayer(updatedPlayer);
       if (updatedPlayer === null) forgetPlayerName();
@@ -82,6 +94,7 @@ export function useServerConnection(): ServerConnection {
   );
 
   function closeGame(): void {
+    rememberIsInGame(false);
     setGameView(null);
   }
 
@@ -89,6 +102,7 @@ export function useServerConnection(): ServerConnection {
     isConnected,
     player,
     lobbyState,
+    gamesBeingPlayed,
     gameView,
     sendToServer,
     enterLobby,

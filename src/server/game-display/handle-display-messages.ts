@@ -4,7 +4,6 @@ import type { ActiveGames } from "@/server/game/active-games";
 import type { MatchmakingLobby } from "@/server/matchmaking-lobby/matchmaking-lobby";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 
-const everyDisplayRoom = "game-displays";
 const gameIdMaximumLength = 64;
 
 // Serves one game display: a screen the whole room watches. It is not a player, so it takes no seat,
@@ -37,20 +36,12 @@ export function handleDisplayMessages(
     announceGameOnDisplay(watchedGameId, previousGameId);
   }
 
-  void socket.join(everyDisplayRoom);
   // A display that lost its connection goes straight back to its game.
   watchGame(socket.handshake.auth.watchedGameId);
   socket.emit("gamesBeingPlayedUpdated", activeGames.listGames());
 
   socket.on("watchGame", watchGame);
   socket.on("disconnect", () => announceGameOnDisplay(undefined, watchedGameId));
-}
-
-export function announceGamesBeingPlayed(
-  clientSockets: ClientSockets,
-  activeGames: ActiveGames,
-): void {
-  clientSockets.to(everyDisplayRoom).emit("gamesBeingPlayedUpdated", activeGames.listGames());
 }
 
 export function sendGameDisplayView(

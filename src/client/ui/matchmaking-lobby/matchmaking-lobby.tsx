@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
+import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
 import { GamePanel } from "./game-panel";
@@ -14,16 +15,22 @@ import { OutlineButton } from "./outline-button";
 export function MatchmakingLobby({
   player,
   lobbyState,
+  gamesBeingPlayed,
   isConnected,
   sendToServer,
 }: {
   player: Player;
   lobbyState: LobbyState | undefined;
+  gamesBeingPlayed: GameBeingPlayed[];
   isConnected: boolean;
   sendToServer: SendToServer;
 }) {
   const gamesBeingCreated = lobbyState?.gamesBeingCreated ?? [];
   const joinedGame = gamesBeingCreated.find((game) =>
+    game.players.some(({ id }) => id === player.id),
+  );
+  // They closed the app during a game, and it is still going on.
+  const gameToRejoin = gamesBeingPlayed.find((game) =>
     game.players.some(({ id }) => id === player.id),
   );
   const othersInGame = joinedGame?.players.filter(({ id }) => id !== player.id) ?? [];
@@ -59,6 +66,18 @@ export function MatchmakingLobby({
         )
       }
     >
+      {gameToRejoin !== undefined && !isInGame && (
+        <GamePanel game={gameToRejoin} playerId={player.id} rosterHeading="Playing now">
+          <NeonButton
+            colour="pink"
+            aria-label={`Rejoin ${gameToRejoin.creator.name}’s game`}
+            disabled={!isConnected}
+            onClick={() => sendToServer("rejoinGame")}
+          >
+            Rejoin
+          </NeonButton>
+        </GamePanel>
+      )}
       {(joinedGame === undefined ? gamesBeingCreated : [joinedGame]).map((game) => (
         <GamePanel
           key={game.id}

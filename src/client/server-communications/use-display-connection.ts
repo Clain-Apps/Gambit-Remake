@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
-import type { GameBeingPlayed } from "@/shared-types/game-display/display-messages";
+import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
 import {

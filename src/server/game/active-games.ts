@@ -1,9 +1,20 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
-import type { GameBeingPlayed } from "@/shared-types/game-display/display-messages";
+import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
 import { createGame, type Game, type SendGameView } from "./game";
+
+// How the games reach the players and the displays.
+export type GameAnnouncements = {
+  // Before anything is sent to them.
+  bringPlayersIntoGame(players: Player[]): void;
+  sendGameView: SendGameView;
+  sendGameDisplayView(gameId: string, gameDisplayView: GameDisplayView): void;
+  // Whenever a game starts or ends, or a player leaves one for good.
+  announceGamesBeingPlayed(games: GameBeingPlayed[]): void;
+  readIsOnGameDisplay(gameId: string): boolean;
+};
 
 export type ActiveGames = {
   startGame(gameId: string, hostId: string, players: Player[]): Promise<void>;
@@ -22,19 +33,31 @@ export type ActiveGames = {
 
 // The entry to the games: code outside server/game starts and reaches a game only through this.
 // It tracks which games are running, and passes each player's requests to the game they are in.
-export function createActiveGames(
-  sendGameView: SendGameView,
-  sendGameDisplayView: (gameId: string, gameDisplayView: GameDisplayView) => void,
-  readIsOnGameDisplay: (gameId: string) => boolean,
-): ActiveGames {
+export function createActiveGames({
+  bringPlayersIntoGame,
+  sendGameView,
+  sendGameDisplayView,
+  announceGamesBeingPlayed,
+  readIsOnGameDisplay,
+}: GameAnnouncements): ActiveGames {
   const activeGames = new Map<string, Game>();
 
   function findActiveGame(playerId: string): Game | undefined {
     return [...activeGames.values()].find((game) => game.hasPlayer(playerId));
   }
 
+  // Nobody plays two games at once.
+  function leaveCurrentGame(playerId: string): void {
+    for (const [gameId, game] of activeGames) {
+      if (!game.hasPlayer(playerId)) continue;
+      game.leave(playerId);
+      if (game.readRoster().players.length === 0) activeGames.delete(gameId);
+    }
+  }
+
   // Resolves when the game is over.
   async function startGame(gameId: string, hostId: string, players: Player[]): Promise<void> {
+    for (const { id } of players) leaveCurrentGame(id);
     const game = createGame(
       hostId,
       players,
@@ -43,8 +66,11 @@ export function createActiveGames(
       () => readIsOnGameDisplay(gameId),
     );
     activeGames.set(gameId, game);
+    bringPlayersIntoGame(players);
+    announceGamesBeingPlayed(listGames());
     await game.runUntilGameOver();
     activeGames.delete(gameId);
+    announceGamesBeingPlayed(listGames());
   }
 
   function listGames(): GameBeingPlayed[] {
@@ -78,6 +104,8 @@ export function createActiveGames(
 
   function voteToDrop(voterId: string, playerId: string, isInFavour: boolean): void {
     findActiveGame(voterId)?.voteToDrop(voterId, playerId, isInFavour);
+    // Whoever was dropped cannot rejoin any more.
+    announceGamesBeingPlayed(listGames());
   }
 
   function findGameView(playerId: string): PlayerGameView | undefined {

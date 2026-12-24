@@ -4,6 +4,9 @@ export type ClientIdentity = {
   secretKey: string;
   // Missing until the client has set their name.
   playerName?: string;
+  // This page was showing their game, so a refresh or a lost connection goes straight back to it.
+  // Missing when the app was closed: then they choose to rejoin in the lobby.
+  isInGame?: boolean;
 };
 
 // What a game display says instead. It is nobody, so it has no key and no name.
