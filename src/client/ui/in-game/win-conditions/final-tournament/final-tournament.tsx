@@ -1,4 +1,5 @@
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
+import type { VenueName } from "@/client/ui/in-game/fight-arena/venues/fight-venues";
 import type { FinalTournamentView, TournamentFighter } from "@/shared-types/game/win-conditions";
 import { CinematicScreen } from "../cinematics/cinematic-screen";
 import {
@@ -8,7 +9,13 @@ import {
 import { describeRound, TournamentBracket } from "./tournament-bracket";
 
 // A Domination Victory: the opening, then the board and a fight for every match, then the champion.
-export function FinalTournament({ tournament }: { tournament: FinalTournamentView }) {
+export function FinalTournament({
+  tournament,
+  venue,
+}: {
+  tournament: FinalTournamentView;
+  venue: VenueName;
+}) {
   const { moment, millisecondsSinceMomentStarted, matches, currentMatchIndex, fight } = tournament;
   const currentMatch = matches[currentMatchIndex];
 
@@ -30,6 +37,7 @@ export function FinalTournament({ tournament }: { tournament: FinalTournamentVie
           <FightShow
             label={describeRound(currentMatch.round)}
             fight={fight}
+            venue={venue}
             identities={fighters}
             describeSupport={(fighterId) => describeManager(fighters, fighterId)}
           />

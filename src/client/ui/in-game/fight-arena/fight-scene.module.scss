@@ -2,27 +2,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 5 / 4;
-  background: radial-gradient(ellipse at 50% 35%, #1b2347, #05070f 75%);
-}
-
-.apron {
-  fill: #05070f;
-  stroke: var(--gambit-neon-pink);
-  stroke-width: 9;
-  stroke-linejoin: round;
-  opacity: 0.85;
-}
-
-.mat {
-  fill: #232a4d;
-}
-
-.matCentre {
-  fill: none;
-  stroke: var(--gambit-neon-blue);
-  stroke-width: 2;
-  opacity: 0.35;
-  transform: translate(392px, -177.5px) scale(0.45) translate(-392px, 177.5px);
+  background: #060606;
 }
 
 .plainFigure {
@@ -53,10 +33,6 @@
   .figure {
     filter: brightness(0.7);
   }
-
-  .fighterName {
-    opacity: 0.55;
-  }
 }
 
 .fighter[data-mood="rampaging"] .figure {
@@ -74,6 +50,10 @@
   paint-order: stroke;
   stroke: #05070f;
   stroke-width: 3px;
+
+  &[data-down] {
+    opacity: 0.55;
+  }
 }
 
 .staminaTrack {

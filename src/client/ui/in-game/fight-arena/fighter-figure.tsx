@@ -26,8 +26,8 @@ export function FighterShadowGradient() {
   );
 }
 
-// A fighter where they stand: shadow, body, stamina and name. The ring at their feet, the bar and the
-// name are in their own colour, because two fighters can look alike.
+// A fighter where they stand: shadow, body and stamina. The ring at their feet, the bar and their name
+// are in their own colour, because two fighters can look alike.
 export function FighterFigure({
   fighterAtTime,
   colour,
@@ -40,7 +40,7 @@ export function FighterFigure({
   portrait: FighterPortrait | null;
   frame?: FighterFrame;
 }) {
-  const { fighter, pose, facing, mood, stamina, x, y } = fighterAtTime;
+  const { pose, facing, mood, stamina, x, y } = fighterAtTime;
   const isDown = pose === "knocked-out";
   const isLying = fallenFrames.includes(frame);
 
@@ -78,9 +78,27 @@ export function FighterFigure({
           <rect className={styles.stamina} x={-20} y={-3} width={40 * stamina} height={4} />
         </g>
       )}
-      <text className={styles.fighterName} y={17}>
-        {fighter.name}
-      </text>
     </g>
+  );
+}
+
+// Apart from the figure, so that it can go on top of whatever stands in front of the fighter.
+export function FighterName({
+  fighterAtTime: { fighter, pose, x, y },
+  colour,
+}: {
+  fighterAtTime: FighterAtTime;
+  colour: string;
+}) {
+  return (
+    <text
+      className={styles.fighterName}
+      data-down={pose === "knocked-out" || undefined}
+      style={{ color: colour }}
+      x={x.toFixed(1)}
+      y={(17 - y).toFixed(1)}
+    >
+      {fighter.name}
+    </text>
   );
 }

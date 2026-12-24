@@ -1,6 +1,7 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { FightArena } from "./fight-arena/fight-arena";
+import { chooseVenueForWeek } from "./fight-arena/venues/fight-venues";
 import { GameOver } from "./game-over";
 import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
@@ -97,7 +98,14 @@ function CurrentStage({
         )
       );
     case "final-tournament":
-      return gameView.finalTournament && <FinalTournament tournament={gameView.finalTournament} />;
+      return (
+        gameView.finalTournament && (
+          <FinalTournament
+            tournament={gameView.finalTournament}
+            venue={chooseVenueForWeek(gameView.weekNumber)}
+          />
+        )
+      );
     case "pre-fight-news":
       return <PreFightNews preFightNews={gameView.preFightNews} />;
     case "fight-day":

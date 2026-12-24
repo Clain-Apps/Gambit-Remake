@@ -137,6 +137,8 @@ src/
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
 │           │   ├── follow-fight.ts           # Where the camera points
+│           │   ├── venues/                   # The rooms fights are held in, which take turns by week: their pictures, and
+│           │   │                             # place-on-painted-floor.ts, which fits the arena to each painted floor
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
 │           │   ├── fighter-figure.tsx        # One fighter: shadow, coloured ring, body, stamina and name
 │           │   ├── painted-fighter.tsx       # The painted body

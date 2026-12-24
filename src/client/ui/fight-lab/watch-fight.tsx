@@ -6,6 +6,11 @@ import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
 import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
+import {
+  venueLabels,
+  venueNames,
+  type VenueName,
+} from "@/client/ui/in-game/fight-arena/venues/fight-venues";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
@@ -34,6 +39,7 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
   const watched = fighters.find(({ id }) => id === watchedId);
   const watchedFighter = watched && readFighterAt(watched, milliseconds);
   const [showsPlainFigures, setShowsPlainFigures] = useState(false);
+  const [venue, setVenue] = useState<VenueName>(venueNames[0]);
 
   return (
     <div className={styles.watch}>
@@ -41,6 +47,7 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
         <FightScene
           recording={recording}
           milliseconds={milliseconds}
+          venue={venue}
           identities={identities}
           showsPlainFigures={showsPlainFigures}
         />
@@ -56,6 +63,16 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
           >
             Plain figures
           </button>
+          {venueNames.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === venue}
+              onClick={() => setVenue(name)}
+            >
+              {venueLabels[name]}
+            </button>
+          ))}
         </div>
       </div>
       <div>

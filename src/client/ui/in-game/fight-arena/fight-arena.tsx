@@ -2,6 +2,7 @@ import { betSizeLabels } from "@/shared-game-rules/betting-rules";
 import type { FightPlayback, PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./fight-arena.module.scss";
 import { FightShow } from "./fight-show";
+import { chooseVenueForWeek } from "./venues/fight-venues";
 
 // Fight day: everybody watches the same fight at the same time, and then learns what it did to
 // their money.
@@ -19,6 +20,7 @@ export function FightArena({
     <FightShow
       label="Fight day"
       fight={fight}
+      venue={chooseVenueForWeek(gameView.weekNumber)}
       identities={gameView.weekFighters}
       isDecided={isDecided}
       describeSupport={(fighterId) => describeBackers(gameView, fighterId)}

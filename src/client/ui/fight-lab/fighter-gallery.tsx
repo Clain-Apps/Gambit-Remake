@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   chooseFighterFrame,
   holdingAnInjury,
@@ -7,6 +7,7 @@ import {
 import { readFighterColour } from "@/client/ui/in-game/fight-arena/fighter-colours";
 import {
   FighterFigure,
+  FighterName,
   FighterShadowGradient,
 } from "@/client/ui/in-game/fight-arena/fighter-figure";
 import type { FighterAtTime } from "@/client/ui/in-game/fight-arena/read-fight-at";
@@ -145,17 +146,19 @@ function PosingFighters({
         {fighterPortraits.map((portrait, index) => {
           const fighterAtTime = poseFighter(portrait, index, choice, pose, milliseconds);
           return (
-            <FighterFigure
-              key={portrait}
-              fighterAtTime={fighterAtTime}
-              colour={readFighterColour(index)}
-              portrait={readyPortraits.has(portrait) ? portrait : null}
-              frame={
-                choice.pose === "injured"
-                  ? readMotionFrame(holdingAnInjury, milliseconds)
-                  : chooseFighterFrame(fighterAtTime)
-              }
-            />
+            <Fragment key={portrait}>
+              <FighterFigure
+                fighterAtTime={fighterAtTime}
+                colour={readFighterColour(index)}
+                portrait={readyPortraits.has(portrait) ? portrait : null}
+                frame={
+                  choice.pose === "injured"
+                    ? readMotionFrame(holdingAnInjury, milliseconds)
+                    : chooseFighterFrame(fighterAtTime)
+                }
+              />
+              <FighterName fighterAtTime={fighterAtTime} colour={readFighterColour(index)} />
+            </Fragment>
           );
         })}
       </svg>
