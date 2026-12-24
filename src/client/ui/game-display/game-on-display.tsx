@@ -63,7 +63,6 @@ export function GameOnDisplay({
               weekNumber={view.weekNumber}
               identities={view.fighters}
               isDecided={view.isDecided}
-              describeSupport={() => ""}
             />
           </div>
         )

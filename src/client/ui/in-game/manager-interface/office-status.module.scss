@@ -21,7 +21,7 @@
     white-space: nowrap;
   }
 
-  > * + :is(p, button, ul) {
+  > :not(h2) + :is(p, button, ul) {
     border-left: 1px solid rgb(255 255 255 / 0.16);
   }
 

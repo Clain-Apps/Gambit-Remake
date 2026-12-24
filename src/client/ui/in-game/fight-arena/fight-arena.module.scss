@@ -90,12 +90,13 @@
 
 // The game display: the fight as large as it goes, with the result over the bottom of it.
 [data-landscape] .fightArena {
-  grid-template-rows: minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 
   .screen {
-    grid-row: 1;
+    grid-area: 1 / 1;
     place-self: center;
     width: min(100vw, 125dvh);
+    mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
   }
 
   .aftermath {
