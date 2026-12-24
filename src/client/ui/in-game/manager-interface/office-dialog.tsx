@@ -23,12 +23,10 @@ import type { OfficePages } from "./use-office-pages";
 // all the way back to the desk, and choosing somebody for one goes back to the ability.
 export function OfficeDialog({
   officePages,
-  notice,
   onBack,
   onReturnToDesk,
 }: {
   officePages: OfficePages;
-  notice: string;
   onBack(): void;
   onReturnToDesk(): void;
 }) {
@@ -85,9 +83,6 @@ export function OfficeDialog({
         {describeWayOut()}
       </button>
       <OfficeSheet pageName={currentPage?.name} scrollReference={scrollReference}>
-        <p role="status" className={styles.notice}>
-          {openPages.length > 0 && notice}
-        </p>
         {openPages.map(({ key, page }, index) => {
           const isCurrent = index === openPages.length - 1;
           return (

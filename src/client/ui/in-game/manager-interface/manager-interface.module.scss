@@ -342,18 +342,6 @@ button.personButton {
   }
 }
 
-.notice {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem;
-  border-left: 4px solid var(--accent);
-  background: rgb(0 0 0 / 0.06);
-  font-weight: 700;
-
-  &:empty {
-    display: none;
-  }
-}
-
 // ---------------------------------------------------------------- Lifted from the desk
 
 // On its way back to the desk.

@@ -12,8 +12,8 @@ export type Office = {
   // Which page each paper is turned to, counting from 0.
   turnedPages: Record<PaperWithPages, number>;
   turnToPage(paper: PaperWithPages, pageIndex: number): void;
-  // Returns to the previous page, or to the office, and says what happened there.
-  goBack(notice?: string): void;
+  // Closes every open page, and says in the office what happened.
+  returnToDesk(notice?: string): void;
   // Use the same request id when sending the same decision again.
   sendDecision(decision: ManagerDecision, requestId: string): Promise<CommandAnswer>;
 };

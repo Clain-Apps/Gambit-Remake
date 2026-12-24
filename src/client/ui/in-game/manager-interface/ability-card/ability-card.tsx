@@ -56,7 +56,7 @@ export function AbilityCard({
   roleBeingChosen: ParticipantRole | null;
   onChooseRole(role: ParticipantRole | null): void;
 }) {
-  const { gameView: latestGameView, goBack, sendDecision } = useOffice();
+  const { gameView: latestGameView, returnToDesk, sendDecision } = useOffice();
   // While the server decides, the card stays as it was sent: an accepted order makes its own source
   // busy, which would otherwise look like a problem.
   const [gameViewWhenSent, setGameViewWhenSent] = useState<PlayerGameView | null>(null);
@@ -162,7 +162,7 @@ export function AbilityCard({
     if (contentReference.current === null) return;
     isWaitingForAnswer.current = false;
     if (answer.isAccepted) {
-      goBack(
+      returnToDesk(
         `Accepted: ${orderInWords}. ${ability.timing === "immediately" ? "The result is on your phone." : `${timingDescriptions[ability.timing]}.`}`,
       );
     } else {

@@ -48,13 +48,13 @@ export function ManagerInterface({
     [onSendCommand, weekNumber],
   );
 
-  function goBack(newNotice = ""): void {
-    setNotice(newNotice);
+  function goBack(): void {
+    setNotice("");
     void officePages.goBack();
   }
 
-  function returnToDesk(): void {
-    setNotice("");
+  function returnToDesk(newNotice = ""): void {
+    setNotice(newNotice);
     officePages.closeAll();
   }
 
@@ -63,7 +63,7 @@ export function ManagerInterface({
       value={{
         gameView,
         sendDecision,
-        goBack,
+        returnToDesk,
         openPage(page) {
           setNotice("");
           officePages.openPage(page);
@@ -111,16 +111,15 @@ export function ManagerInterface({
               <Desk />
             </div>
             <p role="status" className={styles.passingNotice}>
-              {officePages.openPages.length === 0 && notice}
+              {notice}
             </p>
           </div>
         </div>
 
         <OfficeDialog
           officePages={officePages}
-          notice={notice}
-          onBack={() => goBack()}
-          onReturnToDesk={returnToDesk}
+          onBack={goBack}
+          onReturnToDesk={() => returnToDesk()}
         />
       </div>
     </OfficeContext>
