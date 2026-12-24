@@ -29,17 +29,22 @@ export function InGame({
   onStopGame,
   onReturnToLobby,
 }: InGameProperties) {
-  const isGameOver = gameView.weekStage === "game-over";
+  // The office has its own place for this, in its status strip.
+  const showsStopButton =
+    gameView.isHost && !["game-over", "manager-options"].includes(gameView.weekStage);
+
+  function stopGame(): void {
+    if (window.confirm("Stop the game for everybody?")) onStopGame();
+  }
 
   return (
     <section className={styles.inGame}>
-      <header className={styles.weekHeader}>
-        <h1 className={styles.weekTitle}>
-          <span className={styles.gameName}>Gambit</span>
-          {gameView.weekNumber > 0 && <> Week {gameView.weekNumber}</>}
+      <header className={styles.topBar}>
+        <h1 className="visually-hidden">
+          Gambit{gameView.weekNumber > 0 && `, week ${gameView.weekNumber}`}
         </h1>
-        {gameView.isHost && !isGameOver && (
-          <button type="button" className={styles.stopButton} onClick={onStopGame}>
+        {showsStopButton && (
+          <button type="button" className={styles.stopButton} onClick={stopGame}>
             Stop game
           </button>
         )}
@@ -65,6 +70,7 @@ export function InGame({
           onArrive={onArrive}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
+          onStopGame={stopGame}
         />
       )}
     </section>
@@ -77,9 +83,10 @@ function CurrentStage({
   onArrive,
   onSetReady,
   onSendCommand,
+  onStopGame,
 }: Pick<
   InGameProperties,
-  "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand"
+  "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand" | "onStopGame"
 >) {
   const latestFight = gameView.pastFights.at(-1);
 
@@ -94,6 +101,7 @@ function CurrentStage({
           gameView={gameView}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
+          onStopGame={onStopGame}
         />
       );
     case "victory-attempt":

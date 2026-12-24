@@ -63,6 +63,7 @@ function drawHome({ gameState, alice }: TestGame): string {
     createElement(ManagerInterface, {
       gameView: createPlayerGameView(gameState, alice.id),
       onSetReady() {},
+      onStopGame() {},
       onSendCommand: async () => ({ isAccepted: true }) as const,
     }),
   );

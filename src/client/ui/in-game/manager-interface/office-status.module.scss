@@ -1,25 +1,17 @@
-// The strip along the top: your own time, money and choice, then everybody else's.
+// One line along the top: your own time, money and choice, with everybody else's lamps among them.
 .officeStatus {
   display: flex;
-  flex-wrap: wrap;
+  align-items: stretch;
+  padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-right));
   background: linear-gradient(#0d1117, #07090d);
   border-bottom: 1px solid rgb(255 255 255 / 0.14);
   box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.55);
-  font: 600 1rem/1 var(--font-body);
-}
+  font: 600 0.95rem/1 var(--font-body);
 
-.yourLine,
-.rivalLamps {
-  display: flex;
-  flex: 1 1 22rem;
-  align-items: stretch;
-  padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-right));
-}
-
-.yourLine {
-  > * {
+  > p,
+  > button {
     display: grid;
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     place-items: center;
     min-height: 2.75rem;
     margin: 0;
@@ -29,8 +21,14 @@
     white-space: nowrap;
   }
 
-  > * + * {
+  > * + :is(p, button, ul) {
     border-left: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  > .stopButton {
+    flex-grow: 0;
+    min-width: 2rem;
+    color: var(--gambit-street-grey);
   }
 }
 
@@ -47,53 +45,38 @@
   color: var(--gambit-ink);
 }
 
-// One lamp for each rival: lit when they are ready, dark while they think, faint when they gave up.
+// More than two lamps stand in two rows, and a crowd scrolls sideways, so the strip stays one line.
 .rivalLamps {
-  gap: 0.75rem;
-  min-width: 0;
+  display: grid;
+  flex: 1 1 2rem;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: safe center;
+  min-width: 2rem;
+  max-height: 2.75rem;
   margin: 0;
-  padding-block: 0.25rem;
+  padding: 0 0.25rem;
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
-}
 
-.rivalLamp {
-  flex: none;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 0.3rem;
-  min-width: 0;
-  font-size: 0.75rem;
+  &:has(> :nth-child(3)) {
+    grid-template-rows: repeat(2, auto);
+
+    .lamp {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
 }
 
 .lamp {
-  grid-row: span 2;
-  width: 1.5rem;
-  height: 1.5rem;
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
   object-fit: contain;
 
   [data-state="gave up"] > & {
     opacity: 0.35;
-  }
-}
-
-.lampName {
-  max-width: 7rem;
-  overflow: hidden;
-  line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lampState {
-  color: var(--gambit-street-grey);
-  font-weight: 500;
-  font-size: 0.7rem;
-  white-space: nowrap;
-
-  [data-state="ready"] > & {
-    color: var(--gambit-neon-green);
   }
 }

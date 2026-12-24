@@ -111,9 +111,9 @@ button.personButton {
 // ---------------------------------------------------------------- The dialog
 
 .officeDialog {
-  // Pages open below the week bar and the office status strip, which stay in view.
+  // Pages open below the office status strip, which stays in view.
   --dialog-top: calc(
-    env(safe-area-inset-top) + var(--week-bar-height, 0px) + var(--office-status-height, 0px)
+    env(safe-area-inset-top) + var(--top-bar-height, 0px) + var(--office-status-height, 0px)
   );
   --page-background: var(--gambit-paper);
   --page-ink: var(--gambit-ink);

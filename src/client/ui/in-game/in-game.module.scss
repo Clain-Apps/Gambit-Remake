@@ -3,8 +3,12 @@
 .inGame {
   @include screen.set-game-width;
 
-  // The week bar stays at the top; the manager interface docks its status strip just below it.
-  --week-bar-height: 2.5rem;
+  // Only the host has anything in this bar, and only outside the office.
+  --top-bar-height: 0px;
+
+  &:has(.stopButton) {
+    --top-bar-height: 2.5rem;
+  }
 
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -15,40 +19,21 @@
     radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
 }
 
-.weekHeader {
+.topBar {
   z-index: 3;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-end;
   box-sizing: content-box;
-  height: var(--week-bar-height);
+  height: var(--top-bar-height);
   padding: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) 0
     max(0.75rem, env(safe-area-inset-left));
   background: #05070f;
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
 
   // An ability card has the screen to itself.
   .inGame:has([data-look="ability"]) > & {
     visibility: hidden;
   }
-}
-
-.weekTitle {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  font:
-    1.15rem/1 var(--font-headline),
-    Impact,
-    sans-serif;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.gameName {
-  color: var(--gambit-neon-pink);
-  font-style: italic;
 }
 
 .stopButton {
