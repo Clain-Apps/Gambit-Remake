@@ -1,21 +1,38 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import boilerRoomFence from "./boiler-room-fence.webp";
-import boilerRoom from "./boiler-room.webp";
-import bookmakersVaultFence from "./bookmakers-vault-fence.webp";
-import bookmakersVault from "./bookmakers-vault.webp";
+import bookiesCellarFence from "./bookies-cellar-fence.webp";
+import bookiesCellar from "./bookies-cellar.webp";
+import baldSpectator0 from "./crowd/bald-spectator-0.webp";
+import baldSpectator1 from "./crowd/bald-spectator-1.webp";
+import baldSpectator2 from "./crowd/bald-spectator-2.webp";
+import baldSpectator3 from "./crowd/bald-spectator-3.webp";
+import cappedSpectator0 from "./crowd/capped-spectator-0.webp";
+import cappedSpectator1 from "./crowd/capped-spectator-1.webp";
+import cappedSpectator2 from "./crowd/capped-spectator-2.webp";
+import cappedSpectator3 from "./crowd/capped-spectator-3.webp";
+import type { SpectatorName } from "./crowd/choose-crowd-poses";
 import type { VenueName } from "./fight-venues";
+import underTheAlleyFence from "./under-the-alley-fence.webp";
+import underTheAlley from "./under-the-alley.webp";
 
 // The room goes behind the fighters, and the near side of the fence in front of them.
 export const venuePictures: Record<VenueName, { room: GameImage; nearFence: GameImage }> = {
-  "boiler-room": {
-    room: registerVenuePicture(boilerRoom),
-    nearFence: registerVenuePicture(boilerRoomFence),
+  "bookies-cellar": {
+    room: registerVenuePicture(bookiesCellar),
+    nearFence: registerVenuePicture(bookiesCellarFence),
   },
-  "bookmakers-vault": {
-    room: registerVenuePicture(bookmakersVault),
-    nearFence: registerVenuePicture(bookmakersVaultFence),
+  "under-the-alley": {
+    room: registerVenuePicture(underTheAlley),
+    nearFence: registerVenuePicture(underTheAlleyFence),
   },
+};
+
+// Every pose of the two men who watch from in front of the fence. The first is sitting still.
+export const spectatorPictures: Record<SpectatorName, GameImage[]> = {
+  capped: [cappedSpectator0, cappedSpectator1, cappedSpectator2, cappedSpectator3].map(
+    registerVenuePicture,
+  ),
+  bald: [baldSpectator0, baldSpectator1, baldSpectator2, baldSpectator3].map(registerVenuePicture),
 };
 
 function registerVenuePicture(source: StaticImageData): GameImage {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { arenaCentre, arenaCorners } from "@/fight-simulation/arena";
+import { arenaCentre, arenaCorners, measureDistance } from "@/fight-simulation/arena";
 import { chooseVenueForWeek, venueNames } from "./fight-venues";
-import { placeOnPaintedFloor, venueSize } from "./place-on-painted-floor";
+import { readPixel, venueSize } from "./painted-pixels";
+import { placeOnPaintedFloor } from "./place-on-painted-floor";
 
 describe.each(venueNames)("the floor of the %s", (venue) => {
   it("keeps every corner of the arena inside the picture", () => {
@@ -30,8 +31,46 @@ describe.each(venueNames)("the floor of the %s", (venue) => {
 
 it("moves the fight to the other venue every week", () => {
   expect([1, 2, 3].map(chooseVenueForWeek)).toEqual([
-    "boiler-room",
-    "bookmakers-vault",
-    "boiler-room",
+    "bookies-cellar",
+    "under-the-alley",
+    "bookies-cellar",
   ]);
+});
+
+// Clockwise from the left, like the corners of the arena.
+it.each([
+  {
+    venue: "bookies-cellar" as const,
+    pixels: [
+      [304, 529],
+      [579, 441],
+      [1064, 441],
+      [1360, 529],
+      [1560, 633],
+      [1330, 875],
+      [342, 875],
+      [100, 633],
+    ],
+  },
+  {
+    venue: "under-the-alley" as const,
+    pixels: [
+      [237, 544],
+      [558, 439],
+      [1101, 439],
+      [1426, 544],
+      [1627, 639],
+      [1377, 876],
+      [295, 876],
+      [42, 639],
+    ],
+  },
+])("puts all eight corners at the painted fence of the $venue", ({ venue, pixels }) => {
+  arenaCorners.forEach((corner, index) => {
+    const placed = placeOnPaintedFloor(venue, corner);
+    const painted = readPixel(pixels[index][0], pixels[index][1]);
+    // The far right corner of the arena is a little higher than its left one, which moves it along
+    // the fence. The others fit exactly.
+    expect(measureDistance(placed, painted)).toBeLessThan(index === 3 ? 8 : 0.01);
+  });
 });

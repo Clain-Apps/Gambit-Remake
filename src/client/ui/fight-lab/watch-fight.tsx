@@ -48,6 +48,7 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
           recording={recording}
           milliseconds={milliseconds}
           venue={venue}
+          crowdSeed={setup.seed}
           identities={identities}
           showsPlainFigures={showsPlainFigures}
         />

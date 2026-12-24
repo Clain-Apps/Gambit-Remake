@@ -1,11 +1,6 @@
 import { arenaCorners, type Point } from "@/fight-simulation/arena";
 import type { VenueName } from "./fight-venues";
-
-// How large a venue's picture is drawn, in the units of the arena. This makes its floor about as wide
-// as the arena, so that fighters fit the room.
-export const venueSize = { width: 860, height: 484 };
-
-const paintedSize = { width: 1672, height: 941 };
+import { readPixel } from "./painted-pixels";
 
 // The two sides of a floor, each from its nearest corner to its farthest.
 type FloorSides = { left: Point[]; right: Point[] };
@@ -16,13 +11,13 @@ const arenaSides: FloorSides = {
 };
 
 const paintedFloors: Record<VenueName, FloorSides> = {
-  "boiler-room": {
-    left: [readPixel(450, 853), readPixel(72, 567), readPixel(222, 378), readPixel(555, 277)],
-    right: [readPixel(1220, 853), readPixel(1602, 567), readPixel(1450, 378), readPixel(1118, 277)],
+  "bookies-cellar": {
+    left: [readPixel(342, 875), readPixel(100, 633), readPixel(304, 529), readPixel(579, 441)],
+    right: [readPixel(1330, 875), readPixel(1560, 633), readPixel(1360, 529), readPixel(1064, 441)],
   },
-  "bookmakers-vault": {
-    left: [readPixel(445, 852), readPixel(47, 623), readPixel(105, 383), readPixel(512, 221)],
-    right: [readPixel(1224, 852), readPixel(1625, 623), readPixel(1567, 383), readPixel(1155, 221)],
+  "under-the-alley": {
+    left: [readPixel(295, 876), readPixel(42, 639), readPixel(237, 544), readPixel(558, 439)],
+    right: [readPixel(1377, 876), readPixel(1627, 639), readPixel(1426, 544), readPixel(1101, 439)],
   },
 };
 
@@ -44,14 +39,6 @@ export function placeOnPaintedFloor(venue: VenueName, { x, y }: Point): Point {
   return { x: paintedLeft + (paintedRight - paintedLeft) * shareAcross, y: paintedY };
 }
 
-// Turns a pixel of the picture, counted from its top, into arena units, counted from its bottom.
-function readPixel(pixelX: number, pixelY: number): Point {
-  return {
-    x: (pixelX / paintedSize.width) * venueSize.width,
-    y: (1 - pixelY / paintedSize.height) * venueSize.height,
-  };
-}
-
 function readAcross(side: Point[], y: number): number {
   return interpolate(
     side.map((corner) => ({ from: corner.y, to: corner.x })),
@@ -59,7 +46,8 @@ function readAcross(side: Point[], y: number): number {
   );
 }
 
-function interpolate(steps: { from: number; to: number }[], value: number): number {
+// The steps go from low to high.
+export function interpolate(steps: { from: number; to: number }[], value: number): number {
   const nextIndex = steps.findIndex(({ from }, index) => index > 0 && value <= from);
   const next = steps.at(nextIndex)!;
   const previous = steps.at(nextIndex === -1 ? -2 : nextIndex - 1)!;

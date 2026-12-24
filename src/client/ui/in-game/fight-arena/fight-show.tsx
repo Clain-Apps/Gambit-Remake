@@ -9,7 +9,7 @@ import { FightScene } from "./fight-scene";
 import { readFighterColour } from "./fighter-colours";
 import { readFightersAt } from "./read-fight-at";
 import { useFightClock } from "./use-fight-clock";
-import type { VenueName } from "./venues/fight-venues";
+import { chooseVenueForWeek } from "./venues/fight-venues";
 
 const fightCallMilliseconds = 900;
 
@@ -18,7 +18,7 @@ const fightCallMilliseconds = 900;
 export function FightShow({
   label,
   fight,
-  venue,
+  weekNumber,
   identities,
   isDecided = false,
   describeSupport,
@@ -26,7 +26,8 @@ export function FightShow({
 }: {
   label: string;
   fight: FightPlayback;
-  venue: VenueName;
+  // Decides which room it is in, and what the crowd does.
+  weekNumber: number;
   identities: FighterIdentity[];
   // The result is known, so there is nothing left to play.
   isDecided?: boolean;
@@ -47,7 +48,8 @@ export function FightShow({
         <FightScene
           recording={recording}
           milliseconds={shownMilliseconds}
-          venue={venue}
+          venue={chooseVenueForWeek(weekNumber)}
+          crowdSeed={weekNumber}
           identities={identities}
         />
         {announcement !== "" && !isDecided && (

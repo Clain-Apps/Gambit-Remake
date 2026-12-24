@@ -1,14 +1,31 @@
+import { findFace } from "@/client/ui/in-game/fighter-art/find-face";
 import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
+import type { Point } from "@/fight-simulation/arena";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
+import type { FighterPortrait } from "@/shared-types/game/portrait";
+import { chooseFighterFrame } from "./choose-fighter-frame";
 import { listCallouts } from "./describe-fight";
 import styles from "./fight-scene.module.scss";
 import { readFighterColour } from "./fighter-colours";
-import { FighterFigure, FighterName, FighterShadowGradient } from "./fighter-figure";
+import {
+  fallenFrames,
+  FighterFigure,
+  FighterName,
+  FighterShadowGradient,
+  standingHeight,
+} from "./fighter-figure";
 import { followFight, readFightersInVenue } from "./follow-fight";
+import type { FighterAtTime } from "./read-fight-at";
+import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
-import { VenueNearFence, VenueRoom } from "./venues/venue-room";
+import { NearFence } from "./venues/near-fence";
+import { VenueRoom } from "./venues/venue-room";
+import { WallClock } from "./venues/wall-clock";
+
+// How high the face of a plain figure is, as a share of their height.
+const plainFaceHeight = 0.88;
 
 // The arena at one moment of a recorded fight. It draws whatever time it is given, and knows nothing
 // about bets, weeks or the server, so anything can use it to show a fight.
@@ -16,12 +33,15 @@ export function FightScene({
   recording,
   milliseconds,
   venue,
+  crowdSeed,
   identities = [],
   showsPlainFigures = false,
 }: {
   recording: FightRecording;
   milliseconds: number;
   venue: VenueName;
+  // Decides when the crowd reacts. Everybody who watches together needs the same one.
+  crowdSeed: number;
   // Who looks like whom. Anybody who is not in here gets a look that follows from their id.
   identities?: FighterIdentity[];
   // For comparing the art with the figures it replaced.
@@ -51,6 +71,7 @@ export function FightScene({
     <svg className={styles.scene} viewBox={viewBox} role="img" aria-label="The fight">
       <FighterShadowGradient />
       <VenueRoom venue={venue} />
+      <WallClock venue={venue} milliseconds={milliseconds} />
       {fighters.map(({ fighterAtTime, colour, portrait }) => (
         <FighterFigure
           key={fighterAtTime.fighter.id}
@@ -59,7 +80,13 @@ export function FightScene({
           portrait={portrait}
         />
       ))}
-      <VenueNearFence venue={venue} />
+      <NearFence venue={venue} faces={fighters.flatMap(findFaceInVenue)} />
+      <Spectators
+        venue={venue}
+        milliseconds={milliseconds}
+        isFightOn={milliseconds >= 0 && milliseconds < recording.durationMilliseconds}
+        seed={crowdSeed}
+      />
       {fighters.map(({ fighterAtTime, colour }) => (
         <FighterName key={fighterAtTime.fighter.id} fighterAtTime={fighterAtTime} colour={colour} />
       ))}
@@ -83,6 +110,22 @@ export function FightScene({
       })}
     </svg>
   );
+}
+
+// Nothing for the fallen, who may lie behind the fence.
+function findFaceInVenue({
+  fighterAtTime,
+  portrait,
+}: {
+  fighterAtTime: FighterAtTime;
+  portrait: FighterPortrait | null;
+}): Point[] {
+  const { x, y, facing } = fighterAtTime;
+  const frame = chooseFighterFrame(fighterAtTime);
+  if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
+  if (portrait === null) return [{ x, y: y + standingHeight * plainFaceHeight }];
+  const { across, up } = findFace(portrait, frame, facing);
+  return [{ x: x + across * standingHeight, y: y + up * standingHeight }];
 }
 
 function readDepth({ y, pose }: { y: number; pose: string }): number {

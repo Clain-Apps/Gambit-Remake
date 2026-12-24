@@ -1,7 +1,8 @@
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import { readFightersAt, type FighterAtTime } from "./read-fight-at";
 import type { VenueName } from "./venues/fight-venues";
-import { placeOnPaintedFloor, venueSize } from "./venues/place-on-painted-floor";
+import { venueSize } from "./venues/painted-pixels";
+import { placeOnPaintedFloor } from "./venues/place-on-painted-floor";
 
 // Where the camera points: at everybody still standing, close enough to make out on a phone. The
 // height is measured upwards from the bottom of the venue's picture.

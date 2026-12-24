@@ -7,9 +7,9 @@ import { PlaceholderFighter } from "./placeholder-fighter";
 import type { FighterAtTime } from "./read-fight-at";
 
 // The same for everybody: strength and fitness show in the painted body, never in its size on screen.
-const standingHeight = 90;
+export const standingHeight = 90;
 
-const fallenFrames: FighterFrame[] = ["fall-back", "lying-down"];
+export const fallenFrames: readonly FighterFrame[] = ["fall-back", "lying-down"];
 
 const shadowId = "fighter-shadow";
 
