@@ -177,6 +177,7 @@ src/
         ├── deal-portraits.ts                 # Gives managers and professionals a face that they keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
         ├── identify-manager.ts               # Copies only who a manager is, without their secrets
+        ├── identify-people.ts                # The same for fighters and professionals, without their secrets or contract
         ├── final-tournament/                 # Who fights in it, and the bracket
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
@@ -198,7 +199,9 @@ src/
                                               # assault-fighter, murder-fighter, guard-fighter, do-surveillance,
                                               # investigate-manager, prosecute-manager, research-fighter,
                                               # promote-fighter, sell-drugs, take-a-dive, wealth-victory,
-                                              # domination-victory, sinister-victory, give-up
+                                              # domination-victory, sinister-victory, give-up.
+                                              # What several share: attempt-attack, kill-fighter,
+                                              # report-on-fighter, order-participants
 ```
 
 ---
@@ -211,7 +214,7 @@ To add one, put the file beside the screen that shows it, register it in that fe
 
 Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Other media can join the same queue: call `gambitAssets.register` with a `download` function, as `cinematic-sounds.ts` does.
 
-A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits` a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
+A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each.
 
 ---
 

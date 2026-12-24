@@ -119,8 +119,8 @@ export function calculateDrugIncome(dealerSkill: number, numberOfSellers: number
 
 // ---------------------------------------------------------------- Contract offers
 
-// The least a candidate accepts, as a share of what they ask, and how likely each share is. The server
-// rounds a number from 5 to 10, which makes both ends half as likely as the shares between.
+// The least a candidate accepts, as a share of what they ask, and how likely each share is. As
+// in the original game, both ends are half as likely as the shares between.
 export const lowestAcceptableShares = [
   { share: 0.5, percentage: 10 },
   { share: 0.6, percentage: 20 },

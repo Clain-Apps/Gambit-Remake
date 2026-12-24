@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Point } from "./arena";
+import { movePoint, type Point } from "./arena";
 import { chooseAction, type ActionName } from "./choose-action";
-import {
-  chooseHeadingToBetterPosition,
-  measureStandingBetween,
-  movePoint,
-} from "./choose-direction";
+import { chooseHeadingToBetterPosition, measureStandingBetween } from "./choose-direction";
 import { chooseIntention } from "./choose-intention";
 import { decideWhatToDo } from "./decide-what-to-do";
 import { placeFighters } from "./enter-arena";

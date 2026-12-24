@@ -26,7 +26,12 @@ import {
 } from "@/shared-game-rules/ability-outcomes";
 import { calculateOwnerWinnings, winningsRules } from "@/shared-game-rules/betting-rules";
 import { countFactsLeftToLearn } from "@/shared-game-rules/explain-order-block";
-import { calculateTotalSkill, type Performer, type Target } from "@/shared-game-rules/find-people";
+import {
+  calculateSinisterStrength,
+  calculateTotalSkill,
+  type Performer,
+  type Target,
+} from "@/shared-game-rules/find-people";
 import type { RequestedContract } from "@/shared-types/game/contract";
 import type { Evidence } from "@/shared-types/game/manager-office";
 import type { AbilityName } from "@/shared-types/game/order";
@@ -432,10 +437,7 @@ function describeGameEnding(
     "sinister-victory": [
       {
         label: "Your strength",
-        value: String(
-          calculateTotalSkill(office.employees, "Thug") +
-            2 * calculateTotalSkill(office.employees, "Hitman"),
-        ),
+        value: String(calculateSinisterStrength(office.employees)),
       },
     ],
     "domination-victory": [],

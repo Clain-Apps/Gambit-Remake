@@ -62,10 +62,6 @@ function HowBetsPay({ fighterCount }: { fighterCount: number }) {
         {winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you backed and the
         size on fight day, but never the amount.
       </p>
-      <p>
-        The fight is still a placeholder that picks a living fighter at random, so nobody is a
-        favourite.
-      </p>
     </details>
   );
 }

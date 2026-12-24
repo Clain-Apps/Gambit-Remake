@@ -1,6 +1,5 @@
 import type { FightingFighter, FightState } from "./fight-state";
-import { readCapabilities } from "./fighter-capabilities";
-import { readMissingStamina } from "./read-situation";
+import { calculateMaximumStamina, readCapabilities } from "./fighter-capabilities";
 
 // A rampage: some seconds of fury with no guard, no retreat, and no thought for energy.
 const rampageMilliseconds = 5000;
@@ -13,7 +12,8 @@ export function startRampageIfProvoked(
 ): void {
   const { aggression, isRampaging, isHallucinating } = readCapabilities(fighter, now);
   if (isRampaging || fighter.isKnockedOut) return;
-  let percentage = aggression * fighter.spirit * 1.5 - readMissingStamina(fighter);
+  const missingStamina = calculateMaximumStamina(fighter) - fighter.stamina;
+  let percentage = aggression * fighter.spirit * 1.5 - missingStamina;
   if (now - fighter.lastLandedAttackAt < 1000) percentage += 10;
   if (isHallucinating) percentage += 10;
   if (hasKnockedSomebodyOut) percentage += 15;

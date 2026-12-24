@@ -1,5 +1,5 @@
-import { Gambit } from "@/client/ui/gambit";
 import type { Metadata } from "next";
+import { Gambit } from "@/client/ui/gambit";
 import { loadAppConfig } from "@/configuration";
 
 export function generateMetadata(): Metadata {

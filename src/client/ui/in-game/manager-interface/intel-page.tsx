@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fighterFactCount, rivalFactCount } from "@/shared-game-rules/fact-labels";
 import type { FighterRecord } from "@/shared-types/game/fighter";
 import { describeContract } from "./contract-text";
 import { FinalWeekStamp } from "./final-week-stamp";
@@ -57,7 +58,8 @@ export function IntelPage({ initialSection }: { initialSection: IntelSection }) 
           {office.rivals.filter(matchesFilter).map(({ id, name, portrait, hasGivenUp, facts }) => (
             <li key={id}>
               <PersonButton kind="manager" id={id} name={name} portrait={portrait} />{" "}
-              {Object.keys(facts).length} of 6 facts learned.{hasGivenUp && " Has given up."}
+              {Object.keys(facts).length} of {rivalFactCount} facts learned.
+              {hasGivenUp && " Has given up."}
             </li>
           ))}
         </ul>
@@ -95,7 +97,7 @@ function FighterLists({ fighters }: { fighters: FighterRecord[] }) {
         {otherFighters.map(({ id, name, portrait, isDead, facts }) => (
           <li key={id}>
             <PersonButton kind="fighter" id={id} name={name} portrait={portrait} />{" "}
-            {Object.keys(facts).length} of 8 facts learned.{isDead && " Dead."}
+            {Object.keys(facts).length} of {fighterFactCount} facts learned.{isDead && " Dead."}
             {describeFight(id)}
           </li>
         ))}

@@ -2,15 +2,11 @@ import { poisonEffectChances } from "@/shared-game-rules/ability-outcomes";
 import { pickNumber } from "../chance";
 import type { Fighter, GameState, ManagerOrder } from "../game-state";
 import { publishNews } from "../publish-news";
-import { recordActivity, referToFighter } from "../record-activity";
-import { attemptAttack } from "./attack-chance";
+import { attemptAttack } from "./attempt-attack";
 import { exposeCrimeToWatchers } from "./do-surveillance";
-import { killFighter } from "./fighter-death";
-import {
-  findOrderingManager,
-  findPerformingEmployee,
-  findTargetFighter,
-} from "./order-participants";
+import { killFighter } from "./kill-fighter";
+import { findPerformingEmployee, findTargetFighter } from "./order-participants";
+import { reportOnFighter } from "./report-on-fighter";
 
 type PoisonEffect = "death" | "hallucination" | "sickness";
 
@@ -18,21 +14,14 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
 
-  function report(subject: string, message: string): void {
-    recordActivity(gameState, findOrderingManager(gameState, order), {
-      kind: "result",
-      subject,
-      message,
-      people: [referToFighter(fighter)],
-    });
-  }
-
-  exposeCrimeToWatchers(gameState, { ...order, abilityName: "poison-fighter" });
+  exposeCrimeToWatchers(gameState, order, "poison-fighter");
   const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
   const outcome = attemptAttack("poison-fighter", fighter, skill);
 
   if (outcome === "stopped-by-guards") {
-    report(
+    reportOnFighter(
+      gameState,
+      order,
       `${fighter.name} was guarded`,
       `${performerName} failed to poison ${fighter.name}, who was guarded.`,
     );
@@ -44,26 +33,40 @@ export function poisonFighter(gameState: GameState, order: ManagerOrder): void {
     return;
   }
   if (outcome === "failure") {
-    report("Poisoning failed", `${performerName} failed to poison ${fighter.name}.`);
+    reportOnFighter(
+      gameState,
+      order,
+      "Poisoning failed",
+      `${performerName} failed to poison ${fighter.name}.`,
+    );
     return;
   }
 
   const effect = pickPoisonEffect();
   if (effect === "death") {
-    report(`${fighter.name} died`, `${performerName} poisoned ${fighter.name}, who died.`);
+    reportOnFighter(
+      gameState,
+      order,
+      `${fighter.name} died`,
+      `${performerName} poisoned ${fighter.name}, who died.`,
+    );
     killFighter(gameState, fighter, "died from poison");
     publishNews(gameState, `${fighter.name} dead!`, `${fighter.name} died from poisoning.`);
     return;
   }
   if (!applyPoison(fighter, effect)) {
-    report(
+    reportOnFighter(
+      gameState,
+      order,
       `${fighter.name} already ill`,
       `${performerName} poisoned ${fighter.name}, who already had the same symptoms.`,
     );
     return;
   }
   const symptom = effect === "sickness" ? "sick" : "hallucinating";
-  report(
+  reportOnFighter(
+    gameState,
+    order,
     `${fighter.name} is ${symptom}`,
     `${performerName} poisoned ${fighter.name}, who is now ${symptom}.`,
   );

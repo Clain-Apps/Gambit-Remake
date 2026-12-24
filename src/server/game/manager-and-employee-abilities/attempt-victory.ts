@@ -1,4 +1,4 @@
-import { calculateTotalSkill } from "@/shared-game-rules/find-people";
+import { calculateSinisterStrength, calculateTotalSkill } from "@/shared-game-rules/find-people";
 import type { VictoryAttempt } from "@/shared-types/game/win-conditions";
 import { findManager } from "../find-in-game";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
@@ -23,19 +23,15 @@ export function attemptSinisterVictory(gameState: GameState, order: ManagerOrder
   const manager = findOrderingManager(gameState, order);
   const rivalStrengths = listRivals(gameState, manager)
     .filter(({ hasGivenUp, isInJail }) => !hasGivenUp && !isInJail)
-    .map(calculateSinisterStrength);
+    .map(({ employees }) => calculateSinisterStrength(employees));
   const totalRivalStrength = rivalStrengths.reduce((total, strength) => total + strength, 0);
   const averageRivalStrength = totalRivalStrength / Math.max(1, rivalStrengths.length);
-  const isVictory = calculateSinisterStrength(manager) > averageRivalStrength;
+  const isVictory = calculateSinisterStrength(manager.employees) > averageRivalStrength;
   addVictoryAttempt(gameState, manager, "sinister", isVictory);
 }
 
 function listRivals({ managers }: GameState, manager: Manager): Manager[] {
   return managers.filter(({ id }) => id !== manager.id);
-}
-
-function calculateSinisterStrength({ employees }: Manager): number {
-  return calculateTotalSkill(employees, "Thug") + 2 * calculateTotalSkill(employees, "Hitman");
 }
 
 function addVictoryAttempt(

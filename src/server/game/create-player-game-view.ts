@@ -1,9 +1,9 @@
-import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FightPlayback, PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { FinalTournamentView } from "@/shared-types/game/win-conditions";
 import { createManagerOffice } from "./create-manager-office";
 import { gameSettings } from "./game-settings";
 import type { FightOnShow, GameState } from "./game-state";
+import { identifyFighter } from "./identify-people";
 
 // Fields are listed one by one so that new game state stays hidden until it is added here. Never send
 // a fighter, manager or order from the game state whole: they hold secrets.
@@ -65,8 +65,4 @@ function createFinalTournamentView({ finalTournament }: GameState): FinalTournam
     currentMatchIndex,
     fight: fight && createFightPlayback(fight),
   };
-}
-
-export function identifyFighter({ id, name, portrait }: FighterIdentity): FighterIdentity {
-  return { id, name, portrait };
 }

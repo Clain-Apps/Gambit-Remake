@@ -28,18 +28,20 @@ export function doSurveillance(gameState: GameState, order: ManagerOrder): void 
 // Gives anyone watching the criminal or the victim a chance to collect evidence.
 export function exposeCrimeToWatchers(
   gameState: GameState,
-  order: ManagerOrder & { abilityName: Crime },
+  order: ManagerOrder,
+  crime: Crime,
 ): void {
   const criminal = findOrderingManager(gameState, order);
   const victim = findFighter(gameState, order.targetId);
   for (const watcher of [criminal.watcher, victim?.condition.watcher]) {
-    if (watcher) collectEvidence(gameState, order, watcher);
+    if (watcher) collectEvidence(gameState, order, crime, watcher);
   }
 }
 
 function collectEvidence(
   gameState: GameState,
-  order: ManagerOrder & { abilityName: Crime },
+  order: ManagerOrder,
+  crime: Crime,
   watcher: Watcher,
 ): void {
   // Evidence against yourself is no use to anyone.
@@ -55,9 +57,9 @@ function collectEvidence(
     id: crypto.randomUUID(),
     accusedId: accused.id,
     accusedName: accused.name,
-    crime: order.abilityName,
+    crime,
     weekNumber: gameState.weekNumber,
-    description: describeCrime(order, accused.name),
+    description: describeCrime(order, crime, accused.name),
   };
   watchingManager.evidence.push(evidence);
   recordActivity(gameState, watchingManager, {
@@ -68,11 +70,11 @@ function collectEvidence(
   });
 }
 
-function describeCrime(order: ManagerOrder, accusedName: string): string {
+function describeCrime(order: ManagerOrder, crime: Crime, accusedName: string): string {
   const criminal =
     order.performerId === order.managerId
       ? accusedName
       : `${order.performerName}, who works for ${accusedName},`;
   const victim = order.targetName === null ? "" : ` on ${order.targetName}`;
-  return `${criminal} was seen doing "${abilityDefinitions[order.abilityName].label}"${victim}.`;
+  return `${criminal} was seen doing "${abilityDefinitions[crime].label}"${victim}.`;
 }

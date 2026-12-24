@@ -5,7 +5,6 @@ import {
   type RetreatDirection,
 } from "./choose-direction";
 import {
-  calculateMaximumStamina,
   maximumEnergy,
   readAttackHaste,
   readCapabilities,
@@ -384,8 +383,4 @@ function readRiskFromBehind(
     risk = Math.max(risk, doubt * (1 - 0.5 * limitToShare(gap / 400)));
   }
   return risk;
-}
-
-export function readMissingStamina(fighter: FightingFighter): number {
-  return calculateMaximumStamina(fighter) - fighter.stamina;
 }

@@ -1,13 +1,13 @@
 import { countFighterFactsLearned } from "@/shared-game-rules/ability-outcomes";
+import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
+import { learnFighterFacts } from "../fighter-knowledge";
 import type { GameState, ManagerOrder } from "../game-state";
 import {
-  findPerformingEmployee,
   findOrderingManager,
+  findPerformingEmployee,
   findTargetFighter,
 } from "./order-participants";
-import { learnFighterFacts } from "../fighter-knowledge";
-import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
-import { recordActivity, referToFighter } from "../record-activity";
+import { reportOnFighter } from "./report-on-fighter";
 
 export function researchFighter(gameState: GameState, order: ManagerOrder): void {
   const manager = findOrderingManager(gameState, order);
@@ -20,10 +20,10 @@ export function researchFighter(gameState: GameState, order: ManagerOrder): void
     fighter,
     countFighterFactsLearned(employee ?? null),
   );
-  recordActivity(gameState, manager, {
-    kind: "result",
-    subject: `Learned: ${fighter.name}`,
-    message: `Learned about ${fighter.name}: ${learnedNames.map((name) => fighterFactLabels[name].toLowerCase()).join(", ")}.`,
-    people: [referToFighter(fighter)],
-  });
+  reportOnFighter(
+    gameState,
+    order,
+    `Learned: ${fighter.name}`,
+    `Learned about ${fighter.name}: ${learnedNames.map((name) => fighterFactLabels[name].toLowerCase()).join(", ")}.`,
+  );
 }

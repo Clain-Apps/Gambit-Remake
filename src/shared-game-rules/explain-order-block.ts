@@ -1,6 +1,7 @@
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
+import { fighterFactCount, rivalFactCount } from "./fact-labels";
 import {
   explainWrongKindOfTarget,
   findPerformer,
@@ -16,8 +17,6 @@ export type Remedy = "job-seekers" | "loan-shark" | "staff";
 
 export type Block = { reason: string; remedy?: Remedy };
 
-const numberOfFighterFacts = 8;
-const numberOfRivalFacts = 6;
 export const maximumWeeklyPay = 10_000;
 
 // These functions only look at what the player is allowed to see. The browser uses them to explain
@@ -187,7 +186,7 @@ export function countFactsLeftToLearn({ weekNumber }: PlayerGameView, target: Ta
     target.kind === "fighter" ? target.fighter.facts : target.rival.facts,
   );
   const learnedThisWeek = facts.filter(({ observedInWeek }) => observedInWeek === weekNumber);
-  const numberOfFacts = target.kind === "fighter" ? numberOfFighterFacts : numberOfRivalFacts;
+  const numberOfFacts = target.kind === "fighter" ? fighterFactCount : rivalFactCount;
   return numberOfFacts - learnedThisWeek.length;
 }
 

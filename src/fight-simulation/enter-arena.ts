@@ -1,5 +1,5 @@
 import { arenaCentre } from "./arena";
-import type { FightEntrant, FightingFighter } from "./fight-state";
+import { countNoTimeYet, type FightEntrant, type FightingFighter } from "./fight-state";
 import {
   calculateMaximumStamina,
   chooseBuild,
@@ -74,14 +74,7 @@ function createFightingFighter(
       looksBehind: 0,
       rampages: 0,
       knockouts: 0,
-      millisecondsByIntention: {
-        engage: 0,
-        defend: 0,
-        observe: 0,
-        reposition: 0,
-        escape: 0,
-        recover: 0,
-      },
+      millisecondsByIntention: countNoTimeYet(),
     },
   };
 }

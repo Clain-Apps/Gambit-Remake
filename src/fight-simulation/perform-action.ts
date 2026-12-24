@@ -3,7 +3,6 @@ import type { ActionName } from "./choose-action";
 import {
   calculateRecovery,
   maximumEnergy,
-  maximumSpirit,
   readAttackCost,
   readAttackHaste,
   readCapabilities,
@@ -206,6 +205,5 @@ export function payForAttack(fighter: FightingFighter, kind: AttackKind): void {
 }
 
 export function changeSpirit(fighter: FightingFighter, change: number): void {
-  const highest = Math.min(maximumSpirit, readMaximumSpirit(fighter));
-  fighter.spirit = limit(fighter.spirit + change, 0, highest);
+  fighter.spirit = limit(fighter.spirit + change, 0, readMaximumSpirit(fighter));
 }

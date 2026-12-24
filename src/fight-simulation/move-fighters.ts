@@ -1,5 +1,4 @@
-import { keepInsideArena, measureDistance, type Point } from "./arena";
-import { movePoint } from "./choose-direction";
+import { keepInsideArena, measureDistance, movePoint, type Point } from "./arena";
 import { maximumEnergy, readCapabilities, readPace } from "./fighter-capabilities";
 import { isWithinReach, measureStrikingDistance, readBody, readSideOf } from "./fighter-reach";
 import {

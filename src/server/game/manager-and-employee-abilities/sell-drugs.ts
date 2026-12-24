@@ -6,7 +6,7 @@ import { findOrderingManager, findPerformingEmployee } from "./order-participant
 
 export function sellDrugs(gameState: GameState, order: ManagerOrder): void {
   const manager = findOrderingManager(gameState, order);
-  exposeCrimeToWatchers(gameState, { ...order, abilityName: "sell-drugs" });
+  exposeCrimeToWatchers(gameState, order, "sell-drugs");
 
   const numberOfSellers = gameState.orders.filter(
     ({ abilityName }) => abilityName === "sell-drugs",

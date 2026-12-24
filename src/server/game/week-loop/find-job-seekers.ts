@@ -4,6 +4,7 @@ import { pickWholeNumber } from "../chance";
 import { dealProfessionalPortrait } from "../deal-portraits";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
+import { identifyFighter, identifyProfessional } from "../identify-people";
 import { shuffle } from "../shuffle";
 
 type ContractTerms = {
@@ -60,9 +61,7 @@ export function findJobSeekers(gameState: GameState): void {
     }),
     ...fighters.map((fighter): JobSeeker => ({
       kind: "fighter",
-      id: fighter.id,
-      name: fighter.name,
-      portrait: fighter.portrait,
+      ...identifyFighter(fighter),
       requestedContract: decideFighterTerms(fighter),
     })),
   ];
@@ -71,8 +70,7 @@ export function findJobSeekers(gameState: GameState): void {
 function returnUnhiredProfessionals(gameState: GameState): void {
   for (const jobSeeker of gameState.jobSeekers) {
     if (jobSeeker.kind === "fighter") continue;
-    const { id, name, portrait, profession, skill } = jobSeeker;
-    gameState.professionals.push({ id, name, portrait, profession, skill });
+    gameState.professionals.push(identifyProfessional(jobSeeker));
   }
 }
 

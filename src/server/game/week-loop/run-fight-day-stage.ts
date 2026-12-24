@@ -1,7 +1,7 @@
 import { simulateFight } from "@/fight-simulation/simulate-fight";
-import { identifyFighter } from "../create-player-game-view";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
+import { identifyFighter } from "../identify-people";
 import { settleBets } from "./settle-bets";
 import { setUpFight } from "./set-up-fight";
 import type { StageTools } from "./week-stage-runner";

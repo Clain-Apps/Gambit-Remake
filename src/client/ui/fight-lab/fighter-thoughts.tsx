@@ -1,6 +1,7 @@
 import type { LoggedDecision } from "@/fight-simulation/decision-log";
 import type { WeightedChoice } from "@/fight-simulation/weighted-choice";
 import type { FighterAtTime } from "@/client/ui/in-game/fight-arena/read-fight-at";
+import { asPercentage } from "./as-percentage";
 import styles from "./fight-lab.module.scss";
 
 // What one fighter knew, wanted and weighed up at their latest decision.
@@ -94,8 +95,4 @@ function ChoiceList({ title, choice }: { title: string; choice: WeightedChoice<s
       ))}
     </section>
   );
-}
-
-function asPercentage(share: number): string {
-  return `${Math.round(share * 100)}%`;
 }

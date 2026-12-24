@@ -20,3 +20,6 @@ export const rivalFactLabels: Record<RivalFactName, string> = {
   evidence: "Evidence they hold",
   recentActivity: "Recent activity",
 };
+
+export const fighterFactCount = Object.keys(fighterFactLabels).length;
+export const rivalFactCount = Object.keys(rivalFactLabels).length;

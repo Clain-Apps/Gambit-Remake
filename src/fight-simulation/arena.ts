@@ -1,8 +1,6 @@
 // The octagon the fight happens in. x grows to the right and y grows upwards.
 export type Point = { x: number; y: number };
 
-export const arenaSize = { width: 793, height: 355 };
-
 // The corners, clockwise from the left. These are the original game's.
 export const arenaCorners: readonly Point[] = [
   { x: 16, y: 261 },
@@ -34,6 +32,10 @@ const arenaEdges: Edge[] = arenaCorners.map((corner, index) => {
 export function measureDistance(from: Point, to: Point): number {
   // Fights ask this so often that Math.hypot, which is much slower, would double their cost.
   return Math.sqrt((to.x - from.x) ** 2 + (to.y - from.y) ** 2);
+}
+
+export function movePoint({ x, y }: Point, heading: number, distance: number): Point {
+  return { x: x + Math.cos(heading) * distance, y: y + Math.sin(heading) * distance };
 }
 
 // How much room there is before the nearest edge stops a fighter. Below zero is out of bounds.

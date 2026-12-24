@@ -73,7 +73,7 @@ export function FighterFigure({
         )}
       </g>
       {!isDown && pose !== "victorious" && (
-        <g transform={"translate(0 -100)"}>
+        <g transform="translate(0 -100)">
           <rect className={styles.staminaTrack} x={-20} y={-3} width={40} height={4} />
           <rect className={styles.stamina} x={-20} y={-3} width={40 * stamina} height={4} />
         </g>

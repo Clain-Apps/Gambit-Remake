@@ -1,6 +1,7 @@
 import { listFightersOfManager } from "../find-in-game";
 import { rememberFormerFighter } from "../fighter-knowledge";
 import type { GameState, Manager } from "../game-state";
+import { identifyProfessional } from "../identify-people";
 import { recordActivity, referToFighter, referToProfessional } from "../record-activity";
 import { decideFighterTerms } from "./find-job-seekers";
 import { updateLoan } from "./update-loan";
@@ -21,8 +22,9 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     ({ contract }) => contract.weeksRemaining === 0,
   );
   manager.employees = manager.employees.filter((employee) => !leavingEmployees.includes(employee));
-  for (const { id, name, portrait, profession, skill } of leavingEmployees) {
-    gameState.professionals.push({ id, name, portrait, profession, skill });
+  for (const employee of leavingEmployees) {
+    const { name, profession } = employee;
+    gameState.professionals.push(identifyProfessional(employee));
     recordActivity(gameState, manager, {
       kind: "result",
       subject: `${name} left`,

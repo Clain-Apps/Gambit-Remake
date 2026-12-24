@@ -3,6 +3,7 @@ import {
   keepInsideArena,
   measureDistance,
   measureRoomToEdge,
+  movePoint,
   type Point,
 } from "./arena";
 import type { FightingFighter } from "./fight-state";
@@ -134,10 +135,6 @@ export function readHeadingToTheMiddle({ x, y }: Point, opponents: Point[]): num
           y: opponents.reduce((sum, opponent) => sum + opponent.y, 0) / opponents.length,
         };
   return Math.atan2(middle.y - y, middle.x - x);
-}
-
-export function movePoint({ x, y }: Point, heading: number, distance: number): Point {
-  return { x: x + Math.cos(heading) * distance, y: y + Math.sin(heading) * distance };
 }
 
 function measureGain(

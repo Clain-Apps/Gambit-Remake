@@ -1,4 +1,4 @@
-import type { FightEntrant, FightSetup, Intention } from "./fight-state";
+import { countNoTimeYet, type FightEntrant, type FightSetup, type Intention } from "./fight-state";
 import { simulateFight } from "./simulate-fight";
 
 // Runs many fights between the same fighters, to see whether stats matter as much as they should.
@@ -129,14 +129,7 @@ function createEmptyTotals(): FighterTotals {
     hitsFromBehind: 0,
     hitsWhileResting: 0,
     millisecondsFlanked: 0,
-    millisecondsByIntention: {
-      engage: 0,
-      defend: 0,
-      observe: 0,
-      reposition: 0,
-      escape: 0,
-      recover: 0,
-    },
+    millisecondsByIntention: countNoTimeYet(),
   };
 }
 

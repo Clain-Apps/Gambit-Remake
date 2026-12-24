@@ -8,6 +8,7 @@ import {
 import { calculateTotalSkill } from "@/shared-game-rules/find-people";
 import { happensWithPercentage } from "../chance";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
+import { identifyProfessional } from "../identify-people";
 import { publishNews } from "../publish-news";
 import { recordActivity, referToManager } from "../record-activity";
 import { findOrderingManager, findTargetManager } from "./order-participants";
@@ -88,15 +89,7 @@ function sendToJail(gameState: GameState, accused: Manager, weeksInJail: number)
     professionsLostToJail.includes(profession),
   );
   accused.employees = accused.employees.filter((employee) => !lostEmployees.includes(employee));
-  gameState.professionals.push(
-    ...lostEmployees.map(({ id, name, portrait, profession, skill }) => ({
-      id,
-      name,
-      portrait,
-      profession,
-      skill,
-    })),
-  );
+  gameState.professionals.push(...lostEmployees.map(identifyProfessional));
   return lostEmployees.map(({ name, profession }) => `${name} (${profession})`);
 }
 

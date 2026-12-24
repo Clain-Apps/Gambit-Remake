@@ -141,6 +141,10 @@ export type FighterTally = {
   millisecondsByIntention: Record<Intention, number>;
 };
 
+export function countNoTimeYet(): Record<Intention, number> {
+  return { engage: 0, defend: 0, observe: 0, reposition: 0, escape: 0, recover: 0 };
+}
+
 export type FightingFighter = FightEntrant & {
   build: FighterBuild;
   position: Point;

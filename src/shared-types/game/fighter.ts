@@ -5,7 +5,7 @@ import type { PortraitName } from "./portrait";
 export type FighterIdentity = {
   id: string;
   name: string;
-  // The same for every player. It follows from strength and fitness, so training can change it.
+  // The same for every player. It follows from strength and fitness, so training or an injury for good can change it.
   portrait: PortraitName | null;
 };
 

@@ -1,49 +1,42 @@
 import type { GameState, ManagerOrder } from "../game-state";
 import { publishNews } from "../publish-news";
-import { recordActivity, referToFighter } from "../record-activity";
-import { attemptAttack } from "./attack-chance";
+import { attemptAttack } from "./attempt-attack";
 import { exposeCrimeToWatchers } from "./do-surveillance";
-import {
-  findOrderingManager,
-  findPerformingEmployee,
-  findTargetFighter,
-} from "./order-participants";
+import { findPerformingEmployee, findTargetFighter } from "./order-participants";
+import { reportOnFighter } from "./report-on-fighter";
 
 export function assaultFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
   const { performerName } = order;
 
-  function report(subject: string, message: string): void {
-    recordActivity(gameState, findOrderingManager(gameState, order), {
-      kind: "result",
-      subject,
-      message,
-      people: [referToFighter(fighter)],
-    });
-  }
-
   if (fighter.condition.isInjured) {
-    report(
+    reportOnFighter(
+      gameState,
+      order,
       `${fighter.name} already hurt`,
       `${fighter.name} was already injured when ${performerName} got there.`,
     );
     return;
   }
 
-  exposeCrimeToWatchers(gameState, { ...order, abilityName: "assault-fighter" });
+  exposeCrimeToWatchers(gameState, order, "assault-fighter");
   const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
 
   switch (attemptAttack("assault-fighter", fighter, skill)) {
     case "success":
       fighter.condition.isInjured = true;
-      report(
+      reportOnFighter(
+        gameState,
+        order,
         `${fighter.name} injured`,
         `${performerName} assaulted ${fighter.name}, who goes into the fight injured.`,
       );
       publishNews(gameState, `${fighter.name} assaulted!`, `${fighter.name} has been injured.`);
       break;
     case "stopped-by-guards":
-      report(
+      reportOnFighter(
+        gameState,
+        order,
         `${fighter.name} was guarded`,
         `${performerName} failed to assault ${fighter.name}, who was guarded.`,
       );
@@ -54,6 +47,11 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
       );
       break;
     case "failure":
-      report("Assault failed", `${performerName} failed to assault ${fighter.name}.`);
+      reportOnFighter(
+        gameState,
+        order,
+        "Assault failed",
+        `${performerName} failed to assault ${fighter.name}.`,
+      );
   }
 }

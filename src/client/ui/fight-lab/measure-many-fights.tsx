@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FightSetup, Intention } from "@/fight-simulation/fight-state";
 import { createFightMeasurer, type FightMeasurements } from "@/fight-simulation/measure-fights";
+import { asPercentage } from "./as-percentage";
 import styles from "./fight-lab.module.scss";
 
 const fightCount = 1000;
@@ -87,8 +88,4 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
       </p>
     </div>
   );
-}
-
-function asPercentage(share: number): string {
-  return `${Math.round(share * 100)}%`;
 }

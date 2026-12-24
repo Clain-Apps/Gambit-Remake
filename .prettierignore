@@ -3,3 +3,4 @@ out
 coverage
 pnpm-lock.yaml
 .github/workflows/
+.claude/settings.local.json

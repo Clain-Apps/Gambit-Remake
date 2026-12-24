@@ -15,7 +15,6 @@ import { forgetOpponent, lookAround } from "./fighter-awareness";
 import {
   calculateEnergyRegainedPerSecond,
   maximumEnergy,
-  readMaximumSpirit,
   steadySpirit,
 } from "./fighter-capabilities";
 import { landStrikes, type Strike } from "./land-strikes";
@@ -102,10 +101,9 @@ function passTime(fighter: FightingFighter, { now, chance }: FightState): void {
   );
   // Away from the fighting, spirit slowly settles, up or down.
   const isOutOfCombat = now - Math.max(0, fighter.lastCombatAt) > secondsUntilNervesSettle * 1000;
-  const settledSpirit = Math.min(steadySpirit, readMaximumSpirit(fighter));
-  if (isOutOfCombat && fighter.spirit !== settledSpirit) {
-    const change = Math.min(seconds * 0.5, Math.abs(settledSpirit - fighter.spirit));
-    changeSpirit(fighter, Math.sign(settledSpirit - fighter.spirit) * change);
+  if (isOutOfCombat && fighter.spirit !== steadySpirit) {
+    const change = Math.min(seconds * 0.5, Math.abs(steadySpirit - fighter.spirit));
+    changeSpirit(fighter, Math.sign(steadySpirit - fighter.spirit) * change);
   }
   sufferAfflictions(fighter, now, stepMilliseconds, chance);
   fighter.tally.millisecondsByIntention[fighter.plan.intention] += stepMilliseconds;
@@ -115,10 +113,10 @@ const flankingDistance = 110;
 
 function countTimeFlanked(state: FightState): void {
   const standingFighters = listStandingFighters(state);
-  for (const { position, tally } of standingFighters) {
+  for (const fighter of standingFighters) {
+    const { position, tally } = fighter;
     const closeOpponents = standingFighters.filter(
-      (other) =>
-        other.position !== position && measureDistance(position, other.position) < flankingDistance,
+      (other) => other !== fighter && measureDistance(position, other.position) < flankingDistance,
     );
     const isFlanked =
       closeOpponents.some((other) => other.position.x < position.x) &&

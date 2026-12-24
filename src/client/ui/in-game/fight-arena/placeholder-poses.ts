@@ -1,8 +1,7 @@
 import type { FighterPose } from "@/shared-types/game/fight-recording";
 
 // Where the joints of a placeholder fighter are in each pose, measured from the middle of the feet.
-// The figure faces right, and y grows upwards. The painted fighters do not
-// use this.
+// The figure faces right, and y grows upwards. The painted fighters do not use this.
 type Joint = readonly [x: number, y: number];
 
 export type Joints = {

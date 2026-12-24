@@ -1,7 +1,8 @@
-import { isOfferTooLow } from "@/shared-game-rules/ability-outcomes";
-import { pickOne, pickWholeNumber } from "../chance";
+import { isOfferTooLow, lowestAcceptableShares } from "@/shared-game-rules/ability-outcomes";
+import { pickByWeight, pickOne } from "../chance";
 import { findFighter } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
+import { identifyProfessional } from "../identify-people";
 import { recordActivity, referToFighter, referToProfessional } from "../record-activity";
 import { findOrderingManager } from "./order-participants";
 
@@ -44,9 +45,9 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
 
   const acceptableOffers: ManagerOrder[] = [];
   for (const order of offers) {
-    // Between 50% and 100% of what they asked for, decided separately for each offer.
-    const lowestAcceptableShare = pickWholeNumber(5, 10) / 10;
-    if (isOfferTooLow(readWeeklyPay(order), requestedContract.weeklyPay, lowestAcceptableShare)) {
+    // Decided separately for each offer.
+    const { share } = pickByWeight(lowestAcceptableShares, ({ percentage }) => percentage);
+    if (isOfferTooLow(readWeeklyPay(order), requestedContract.weeklyPay, share)) {
       report(
         order,
         "declined",
@@ -87,13 +88,8 @@ function signContract(gameState: GameState, offer: ManagerOrder, numberOfWeeks: 
   gameState.jobSeekers = gameState.jobSeekers.filter((other) => other !== jobSeeker);
 
   if (jobSeeker?.kind === "professional") {
-    const { id, name, portrait, profession, skill } = jobSeeker;
     findOrderingManager(gameState, offer).employees.push({
-      id,
-      name,
-      portrait,
-      profession,
-      skill,
+      ...identifyProfessional(jobSeeker),
       contract,
       actionPoints: 1,
     });

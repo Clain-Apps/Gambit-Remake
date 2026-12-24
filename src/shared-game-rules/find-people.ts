@@ -73,6 +73,13 @@ export function calculateTotalSkill(
     .reduce((total, { skill }) => total + skill, 0);
 }
 
+// What counts towards a Sinister Victory.
+export function calculateSinisterStrength(professionals: readonly Professional[]): number {
+  return (
+    calculateTotalSkill(professionals, "Thug") + 2 * calculateTotalSkill(professionals, "Hitman")
+  );
+}
+
 export type Target = { id: string; name: string; portrait: PortraitName | null } & (
   | { kind: "fighter"; fighter: FighterRecord }
   | { kind: "rival"; rival: RivalRecord }

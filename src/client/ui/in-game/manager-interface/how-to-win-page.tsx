@@ -6,7 +6,7 @@ import {
   victoryAbilityNames,
 } from "@/shared-game-rules/ability-definitions";
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
-import { calculateTotalSkill } from "@/shared-game-rules/find-people";
+import { calculateSinisterStrength, calculateTotalSkill } from "@/shared-game-rules/find-people";
 import type { ManagerOffice } from "@/shared-types/game/manager-office";
 import styles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
@@ -97,7 +97,7 @@ function describeProgress(abilityName: VictoryAbilityName, office: ManagerOffice
     case "wealth-victory":
       return `Your total lawyer skill: ${calculateTotalSkill(office.employees, "Lawyer")}`;
     case "sinister-victory":
-      return `Your strength: ${calculateTotalSkill(office.employees, "Thug") + 2 * calculateTotalSkill(office.employees, "Hitman")}`;
+      return `Your strength: ${calculateSinisterStrength(office.employees)}`;
     case "domination-victory":
       return `At least ${tournamentFighterCount} fighters under contract across all managers: ${office.hasEnoughFightersForTournament ? "met" : "not yet"}. You have ${office.fighters.filter(({ isYours }) => isYours).length}`;
   }
