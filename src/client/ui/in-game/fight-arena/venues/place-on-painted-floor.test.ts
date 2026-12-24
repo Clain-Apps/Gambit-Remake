@@ -28,15 +28,16 @@ describe.each(venueNames)("the floor of the %s", (venue) => {
     expect(farther.y).toBeGreaterThan(left.y);
   });
 
-  it("makes everybody smaller the farther away they stand, like the floor itself", () => {
+  it("makes everybody a little smaller the farther away they stand", () => {
     const [nearest, middle, farthest] = [0, 177.5, 355].map((y) =>
       measureScaleOnFloor(venue, placeOnPaintedFloor(venue, { x: 392, y }).y),
     );
     expect(nearest).toBeGreaterThan(middle);
     expect(middle).toBeGreaterThan(farthest);
     expect((nearest + farthest) / 2).toBeCloseTo(1);
-    // The painted edge at the back is about half as long as the one in front.
-    expect(farthest / nearest).toBeCloseTo(0.5, 1);
+    // Any stronger, and they look like giants in front and dwarfs at the back.
+    expect(farthest / nearest).toBeGreaterThan(0.7);
+    expect(farthest / nearest).toBeLessThan(0.75);
   });
 });
 

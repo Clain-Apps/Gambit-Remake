@@ -39,21 +39,22 @@ export function placeOnPaintedFloor(venue: VenueName, { x, y }: Point): Point {
   return { x: paintedLeft + (paintedRight - paintedLeft) * shareAcross, y: paintedY };
 }
 
-// How large to draw whoever stands this high in the picture: 1 in the middle of the floor, more in
-// front and less at the back. The nearest and the farthest edge are as long as each other in a real
-// octagon, so the painted ones show how much smaller everything gets with distance.
+// How large fighters look at the front and at the back of the floor. The posts of the painted fence are
+// all equally high, and show how gently things shrink with distance. The edges of the floor are painted
+// much steeper, and fighters who followed those looked like giants and dwarfs.
+const scaleAtFront = 1.16;
+const scaleAtBack = 0.84;
+
+// How large to draw whoever stands this high in the picture: 1 in the middle of the floor.
 export function measureScaleOnFloor(venue: VenueName, paintedY: number): number {
-  const { left, right } = paintedFloors[venue];
-  const nearestEdge = right[0].x - left[0].x;
-  const farthestEdge = right[3].x - left[3].x;
-  const edgeLength = interpolate(
+  const [front, , , back] = paintedFloors[venue].left;
+  return interpolate(
     [
-      { from: left[0].y, to: nearestEdge },
-      { from: left[3].y, to: farthestEdge },
+      { from: front.y, to: scaleAtFront },
+      { from: back.y, to: scaleAtBack },
     ],
     paintedY,
   );
-  return edgeLength / ((nearestEdge + farthestEdge) / 2);
 }
 
 function readAcross(side: Point[], y: number): number {
