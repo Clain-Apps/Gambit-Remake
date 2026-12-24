@@ -112,9 +112,7 @@ button.personButton {
 
 .officeDialog {
   // Pages open below the office status strip, which stays in view.
-  --dialog-top: calc(
-    env(safe-area-inset-top) + var(--top-bar-height, 0px) + var(--office-status-height, 0px)
-  );
+  --dialog-top: calc(env(safe-area-inset-top) + var(--office-status-height, 0px));
   --page-background: var(--gambit-paper);
   --page-ink: var(--gambit-ink);
   --page-rule: rgb(23 18 13 / 0.35);

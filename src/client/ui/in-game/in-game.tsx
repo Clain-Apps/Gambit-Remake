@@ -29,26 +29,15 @@ export function InGame({
   onStopGame,
   onReturnToLobby,
 }: InGameProperties) {
-  // The office has its own place for this, in its status strip.
-  const showsStopButton =
-    gameView.isHost && !["game-over", "manager-options"].includes(gameView.weekStage);
-
   function stopGame(): void {
     if (window.confirm("Stop the game for everybody?")) onStopGame();
   }
 
   return (
     <section className={styles.inGame}>
-      <header className={styles.topBar}>
-        <h1 className="visually-hidden">
-          Gambit{gameView.weekNumber > 0 && `, week ${gameView.weekNumber}`}
-        </h1>
-        {showsStopButton && (
-          <button type="button" className={styles.stopButton} onClick={stopGame}>
-            Stop game
-          </button>
-        )}
-      </header>
+      <h1 className="visually-hidden">
+        Gambit{gameView.weekNumber > 0 && `, week ${gameView.weekNumber}`}
+      </h1>
       <p className={styles.turnUpright}>Turn your phone upright to play</p>
       {!isConnected && (
         <p role="alert" className={styles.connectionAlert}>

@@ -3,46 +3,14 @@
 .inGame {
   @include screen.set-game-width;
 
-  // Only the host has anything in this bar, and only outside the office.
-  --top-bar-height: 0px;
-
-  &:has(.stopButton) {
-    --top-bar-height: 2.5rem;
-  }
-
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   width: var(--game-width);
   height: 100%;
+  padding-top: env(safe-area-inset-top);
   margin-inline: auto;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
-}
-
-.topBar {
-  // Said outright, because a fight takes up the same row.
-  grid-area: 1 / 1;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  box-sizing: content-box;
-  height: var(--top-bar-height);
-  padding: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) 0
-    max(0.75rem, env(safe-area-inset-left));
-  background: #05070f;
-
-  // An ability card and a fight have the screen to themselves.
-  .inGame:has(:is([data-look="ability"], [data-look="fight"])) > & {
-    visibility: hidden;
-  }
-}
-
-.stopButton {
-  min-height: 2rem;
-  padding-inline: 0.75rem;
-  border-color: rgb(255 255 255 / 0.3);
-  font-size: 0.85rem;
 }
 
 .turnUpright {

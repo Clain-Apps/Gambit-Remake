@@ -3,8 +3,8 @@
 .fightArena {
   position: relative;
   display: grid;
-  // All of the screen, with the top bar hidden behind it.
-  grid-area: 1 / 1 / -1 / -1;
+  // Up behind the top of the phone's screen too.
+  margin-top: calc(-1 * env(safe-area-inset-top));
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
