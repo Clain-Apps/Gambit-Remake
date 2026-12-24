@@ -30,7 +30,7 @@ export function FighterShadowGradient() {
 export function FighterFigure({
   fighterAtTime,
   portrait,
-  frame = chooseFighterFrame(fighterAtTime, portrait),
+  frame = chooseFighterFrame(fighterAtTime),
   stepAcross = 0,
 }: {
   fighterAtTime: FighterAtTime;

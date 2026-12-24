@@ -90,18 +90,6 @@ const joints: Record<FighterPose, Joints> = {
     backKnee: [-4, 21],
     backFoot: [-6, 0],
   },
-  "off-balance": {
-    ...standing,
-    head: [13, 72],
-    neck: [9, 61],
-    hip: [0, 38],
-    frontElbow: [19, 47],
-    frontHand: [25, 34],
-    backElbow: [1, 46],
-    backHand: [8, 32],
-    frontKnee: [12, 20],
-    frontFoot: [15, 0],
-  },
   defending: guarding,
   blocking: { ...guarding, frontHand: [14, 72], backHand: [13, 62], frontElbow: [13, 49] },
   dodging: {

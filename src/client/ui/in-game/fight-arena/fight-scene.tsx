@@ -6,7 +6,7 @@ import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
-import { chooseFighterFrame, strikesInstantly } from "./choose-fighter-frame";
+import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import {
   fallenFrames,
@@ -95,15 +95,7 @@ export function FightScene({
           key={fighterAtTime.fighter.id}
           fighterAtTime={fighterAtTime}
           portrait={portrait}
-          stepAcross={
-            strikesInstantly(portrait) && isStriking(fighterAtTime, portrait)
-              ? measureStepToContact(
-                  fighterAtTime,
-                  fighters.map((other) => other.fighterAtTime),
-                  standingHeight,
-                )
-              : 0
-          }
+          stepAcross={findStepToContact(recording, fighterAtTime, venue)}
         />
       ))}
       <NearFence venue={venue} faces={fighters.flatMap(findFaceInVenue)} />
@@ -146,8 +138,19 @@ function toPercentage(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-function isStriking(fighterAtTime: FighterAtTime, portrait: FighterPortrait | null): boolean {
-  return ["punch", "kick"].includes(chooseFighterFrame(fighterAtTime, portrait));
+// The same from the moment the arm or leg goes out until it comes back, wherever the other goes. A dodged
+// or missed attack needs no step.
+function findStepToContact(
+  recording: FightRecording,
+  { fighter, contact }: FighterAtTime,
+  venue: VenueName,
+): number {
+  if (contact === null) return 0;
+  const fightersAtContact = readFightersInVenue(recording, contact.at, venue);
+  const attacker = fightersAtContact.find((other) => other.fighter.id === fighter.id);
+  const target = fightersAtContact.find((other) => other.fighter.id === contact.struckId);
+  if (attacker === undefined || target === undefined) return 0;
+  return measureStepToContact(attacker, target, standingHeight);
 }
 
 // Nothing for the fallen, who may lie behind the fence.
@@ -159,7 +162,7 @@ function findFaceInVenue({
   portrait: FighterPortrait | null;
 }): Point[] {
   const { x, y, facing } = fighterAtTime;
-  const frame = chooseFighterFrame(fighterAtTime, portrait);
+  const frame = chooseFighterFrame(fighterAtTime);
   if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
   if (portrait === null) return [{ x, y: y + standingHeight * plainFaceHeight }];
   const { across, up } = findFace(portrait, frame, facing);

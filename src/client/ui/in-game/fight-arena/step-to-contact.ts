@@ -8,15 +8,12 @@ const distanceAtContact = 0.465;
 const longestStep = 0.3;
 
 // How far to draw an attacker from where they really stand, so that their blow meets whoever it was
-// for. Positive is to the right. A dodged or missed attack, or one that is over, needs no step.
+// for. Positive is to the right. Both are given as they stood when it did.
 export function measureStepToContact(
-  attacker: FighterAtTime,
-  fighters: FighterAtTime[],
+  attacker: Pick<FighterAtTime, "x" | "facing">,
+  target: Pick<FighterAtTime, "x">,
   standingHeight: number,
 ): number {
-  const { millisecondsSinceAttack, millisecondsInPose, struckId } = attacker;
-  const target = fighters.find(({ fighter }) => fighter.id === struckId);
-  if (target === undefined || millisecondsSinceAttack > millisecondsInPose) return 0;
   const direction = attacker.facing === "right" ? 1 : -1;
   const distance = (target.x - attacker.x) * direction;
   const longest = longestStep * standingHeight;

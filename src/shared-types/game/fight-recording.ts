@@ -9,7 +9,6 @@ export type FighterPose =
   | "punching"
   | "kick-wind-up"
   | "kicking"
-  | "off-balance"
   | "defending"
   | "blocking"
   | "dodging"

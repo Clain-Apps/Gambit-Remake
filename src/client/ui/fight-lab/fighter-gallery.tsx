@@ -26,7 +26,6 @@ const poseMilliseconds: Record<FighterPose, number> = {
   punching: 450,
   "kick-wind-up": 250,
   kicking: 610,
-  "off-balance": 720,
   defending: 700,
   blocking: 720,
   dodging: 700,
@@ -153,7 +152,7 @@ function PosingFighters({
                 frame={
                   choice.pose === "injured"
                     ? readMotionFrame(holdingAnInjury, milliseconds)
-                    : chooseFighterFrame(fighterAtTime, portrait)
+                    : chooseFighterFrame(fighterAtTime)
                 }
               />
               <FighterName
@@ -192,10 +191,7 @@ function poseFighter(
     millisecondsInPose: milliseconds,
     poseMilliseconds: poseMilliseconds[pose],
     millisecondsInMood: milliseconds,
-    // Every attack arrives, and every blow lands, as the pose starts.
-    millisecondsSinceAttack: milliseconds,
-    millisecondsSinceHit: milliseconds,
-    struckId: null,
+    contact: null,
     distanceInPose: ((unitsPerSecond[pose] ?? 0) * milliseconds) / 1000,
     facing,
     mood,

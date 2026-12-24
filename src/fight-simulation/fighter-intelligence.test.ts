@@ -91,9 +91,7 @@ function letTheOthersFight({ opponent, third }: Moment): void {
 }
 
 function leaveOpen(fighter: FightingFighter): void {
-  startStages(fighter, "attack", now, [
-    { pose: "off-balance", milliseconds: 900, isExposed: true },
-  ]);
+  startStages(fighter, "attack", now, [{ pose: "punching", milliseconds: 900, isExposed: true }]);
 }
 
 describe("saving energy for the right moment", () => {
@@ -128,7 +126,7 @@ describe("countering", () => {
   it("clever fighters strike back while the opponent recovers from an attack", () => {
     const { clever } = compareWants(({ opponent }) =>
       startStages(opponent, "attack", now, [
-        { pose: "off-balance", milliseconds: 900, isExposed: true },
+        { pose: "punching", milliseconds: 900, isExposed: true },
       ]),
     );
     expect(clever.engage).toBeGreaterThan(0.75);
@@ -137,7 +135,7 @@ describe("countering", () => {
   it("but not once it is too late to get there in time", () => {
     const { clever } = compareWants(({ opponent }) =>
       startStages(opponent, "attack", now, [
-        { pose: "off-balance", milliseconds: 100, isExposed: true },
+        { pose: "punching", milliseconds: 100, isExposed: true },
       ]),
     );
     expect(clever.defend).toBeGreaterThan(clever.engage);
@@ -172,7 +170,7 @@ describe("countering", () => {
     function readChanceOfKicking(millisecondsLeft: number): number {
       const moment = createMoment(cleverIntelligence, ({ opponent }) =>
         startStages(opponent, "attack", now, [
-          { pose: "off-balance", milliseconds: millisecondsLeft, isExposed: true },
+          { pose: "punching", milliseconds: millisecondsLeft, isExposed: true },
         ]),
       );
       return readChanceOfDoing(moment, "engage", "kick");
