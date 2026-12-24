@@ -1,6 +1,6 @@
 import type { Victory } from "@/shared-types/game/player-game-view";
 
-// Follows "won by".
+// Follows "by".
 export const victoryDescriptions: Record<Victory["kind"], string> = {
   wealth: "a Wealth Victory",
   sinister: "a Sinister Victory",

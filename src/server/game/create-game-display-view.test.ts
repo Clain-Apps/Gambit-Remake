@@ -29,7 +29,8 @@ it("shows the next fight, the job seekers, the managers and the time left", () =
   expect(secondsRemaining).toBe(61);
 });
 
-const everyStage: WeekStage[] = [
+// Once the game is over, nothing is a secret any more.
+const stagesWithSecrets: WeekStage[] = [
   "managers-arriving",
   "new-week-setup",
   "last-week-report",
@@ -38,10 +39,9 @@ const everyStage: WeekStage[] = [
   "final-tournament",
   "pre-fight-news",
   "fight-day",
-  "game-over",
 ];
 
-it.each(everyStage)("holds nobody's secrets during %s", (weekStage) => {
+it.each(stagesWithSecrets)("holds nobody's secrets during %s", (weekStage) => {
   const { gameState, alice, bob } = createTestGame();
   hireForTest(alice, "Secretagent", "Private Agent", 3);
   giveEvidenceForTest(alice, bob);
@@ -56,7 +56,11 @@ it.each(everyStage)("holds nobody's secrets during %s", (weekStage) => {
   }
   gameState.weekStage = weekStage;
 
-  const sentToDisplay = JSON.stringify(createGameDisplayView(gameState));
+  // Random ids can hold any digits by chance.
+  const sentToDisplay = JSON.stringify(createGameDisplayView(gameState)).replaceAll(
+    /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
+    "random-id",
+  );
   for (const secret of [
     "Secretagent",
     "evidence",

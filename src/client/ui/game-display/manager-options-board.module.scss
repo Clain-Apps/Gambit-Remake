@@ -7,6 +7,10 @@
   width: min(88vw, 156vh);
   aspect-ratio: 1.8;
   container-type: inline-size;
+  color: #f4dfbd;
+  font-family: var(--font-display-board), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  text-shadow: 0 2px 3px black;
 }
 
 .footer {

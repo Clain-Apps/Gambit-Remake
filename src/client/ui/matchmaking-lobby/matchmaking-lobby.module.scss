@@ -60,7 +60,7 @@
   scrollbar-width: none;
 }
 
-.joiningMessage {
+.message {
   margin: 0;
   text-align: center;
   text-shadow: 0 1px 5px black;
@@ -79,4 +79,27 @@
   .withoutCreateGame {
     grid-template-rows: scaled(58) 0 minmax(0, 1fr);
   }
+}
+
+// The game display: every game side by side, over the whole width, with the players and chat beside them.
+[data-landscape] .interface {
+  --screen-unit: calc(100cqh / 510);
+
+  grid-template:
+    "header header" #{scaled(84)}
+    "games social" minmax(0, 1fr)
+    / minmax(0, 64fr) minmax(0, 36fr);
+  width: 100%;
+  padding-inline: scaled(24);
+}
+
+[data-landscape] .games {
+  flex-flow: row wrap;
+  align-content: safe center;
+  justify-content: center;
+}
+
+[data-landscape] .message {
+  flex-basis: 100%;
+  font-size: scaled(15);
 }

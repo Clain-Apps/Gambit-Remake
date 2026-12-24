@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
-import type { GameToWatch } from "@/shared-types/game-display/display-messages";
+import type { GameBeingPlayed } from "@/shared-types/game-display/display-messages";
+import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
 import {
   readGameDisplayIdentity,
@@ -11,7 +12,8 @@ import {
 export type DisplayConnection = {
   isConnected: boolean;
   // Undefined until the server has answered.
-  gamesToWatch: GameToWatch[] | undefined;
+  lobbyState: LobbyState | undefined;
+  gamesBeingPlayed: GameBeingPlayed[];
   watchedGameId: string | null;
   // Null when the chosen game has not started.
   gameDisplayView: GameDisplayView | null;
@@ -22,14 +24,16 @@ export type DisplayConnection = {
 export function useDisplayConnection(): DisplayConnection {
   const socketReference = useRef<ServerSocket>(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [gamesToWatch, setGamesToWatch] = useState<GameToWatch[]>();
+  const [lobbyState, setLobbyState] = useState<LobbyState>();
+  const [gamesBeingPlayed, setGamesBeingPlayed] = useState<GameBeingPlayed[]>([]);
   const [watchedGameId, setWatchedGameId] = useState(readWatchedGame);
   const [gameDisplayView, setGameDisplayView] = useState<GameDisplayView | null>(null);
 
   useEffect(() => {
     const socket = connectToServer(readGameDisplayIdentity, setIsConnected);
     socketReference.current = socket;
-    socket.on("gamesToWatchUpdated", setGamesToWatch);
+    socket.on("lobbyStateUpdated", setLobbyState);
+    socket.on("gamesBeingPlayedUpdated", setGamesBeingPlayed);
     socket.on("gameDisplayViewUpdated", setGameDisplayView);
     return () => {
       socket.disconnect();
@@ -44,5 +48,12 @@ export function useDisplayConnection(): DisplayConnection {
     socketReference.current?.emit("watchGame", gameId);
   }
 
-  return { isConnected, gamesToWatch, watchedGameId, gameDisplayView, watchGame };
+  return {
+    isConnected,
+    lobbyState,
+    gamesBeingPlayed,
+    watchedGameId,
+    gameDisplayView,
+    watchGame,
+  };
 }

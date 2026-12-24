@@ -1,11 +1,8 @@
 import type { GameDisplayView } from "../game/game-display-view";
+import type { GameRoster } from "../player";
 
-// A game that a display can show, whether it is still in the lobby or already being played.
-export type GameToWatch = {
-  id: string;
-  playerNames: string[];
-  hasStarted: boolean;
-};
+// A display sees the lobby like everybody in it, and these games besides.
+export type GameBeingPlayed = GameRoster & { id: string };
 
 // All that a display can ask for. It has no player, so it can change nothing in a game.
 export type MessagesFromDisplay = {
@@ -14,7 +11,7 @@ export type MessagesFromDisplay = {
 };
 
 export type MessagesToDisplay = {
-  gamesToWatchUpdated: (gamesToWatch: GameToWatch[]) => void;
+  gamesBeingPlayedUpdated: (gamesBeingPlayed: GameBeingPlayed[]) => void;
   // Null when the game has not started, or is gone.
   gameDisplayViewUpdated: (gameDisplayView: GameDisplayView | null) => void;
 };

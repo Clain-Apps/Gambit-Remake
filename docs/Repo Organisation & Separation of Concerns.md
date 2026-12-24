@@ -14,7 +14,7 @@
 
 The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
 
-The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It asks which game to show, and remembers the answer through a refresh. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent a `GameDisplayView`, which holds nobody's secrets. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
+The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It shows the same lobby as the phones, where somebody chooses which game to show, and it remembers the answer through a refresh. Every stage looks the same as on the phones but is laid out for a wide screen; only the manager options have a screen of their own. Those layouts sit in each feature's own styles, under `[data-landscape]`, which `game-display.tsx` sets. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent what everybody in the lobby sees and a `GameDisplayView`, which holds nobody's secrets. Once a game is over nothing in it is secret: `server/game/create-game-results.ts` then tells every player and display the same `GameResults`. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
 
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
@@ -51,6 +51,7 @@ src/
 │   │                                         # win-conditions.ts: an attempt to win, and the final tournament
 │   │                                         # game-messages.ts: what a player in a game and the server tell each other
 │   │                                         # GameDisplayView: all that the shared screen may see
+│   │                                         # GameResults: what was hidden, once the game is over
 │   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   └── communications/                       # How a client identifies itself; the full list of messages
@@ -74,8 +75,8 @@ src/
 │   │                                         # refreshing the page when the server has restarted
 │   └── ui/                                   # React components, SCSS, and co-located images/sounds/videos
 │       ├── gambit.tsx                        # Chooses the screen: game display, landing page, lobby or game
-│       ├── game-display/                     # The screen the whole room watches. game-on-display.tsx chooses what to show;
-│       │                                     # only manager-options-board.tsx is made for a television so far
+│       ├── game-display/                     # The screen the whole room watches. game-on-display.tsx chooses what to show.
+│       │                                     # Only manager-options-board.tsx is a screen of its own
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
@@ -95,6 +96,7 @@ src/
 │       │                                     # the open passage into the club; its art and rain scene are here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, and the music, co-located here
+│       │                                     # lobby-screen.tsx is what players and game displays both see
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
@@ -168,7 +170,8 @@ src/
 │           │       ├── create-…-cinematic.ts # The shot list of each
 │           │       ├── draw-…                # Rooms, people, rain and the car
 │           │       └── pictures/, sounds/    # Registered by cinematic-pictures.ts and cinematic-sounds.ts
-│           └── post-game-stats/
+│           └── post-game-results/            # The end, for phones and the game display: who won, how every manager was
+│                                             # doing, and what every fighter was really made of
 │
 └── server/                                   # Everything that runs on the server
     ├── server.ts                             # Where the back end starts: creates the lobby and the active games,

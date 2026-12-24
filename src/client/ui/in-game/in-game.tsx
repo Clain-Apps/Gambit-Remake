@@ -1,11 +1,11 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { FightArena } from "./fight-arena/fight-arena";
-import { GameOver } from "./game-over";
 import styles from "./in-game.module.scss";
 import { LastWeekReport } from "./last-week-report";
 import { ManagerInterface } from "./manager-interface/manager-interface";
 import { ManagersArriving } from "./managers-arriving";
+import { PostGameResults } from "./post-game-results/post-game-results";
 import { PreFightNews } from "./pre-fight-news/pre-fight-news";
 import { FinalTournament } from "./win-conditions/final-tournament/final-tournament";
 import { VictoryAttemptCinematic } from "./win-conditions/victory-attempt-cinematic";
@@ -50,8 +50,14 @@ export function InGame({
           Disconnected, reconnecting. Your place is kept.
         </p>
       )}
-      {isGameOver ? (
-        <GameOver gameView={gameView} onReturnToLobby={onReturnToLobby} />
+      {gameView.results !== null ? (
+        <PostGameResults
+          victory={gameView.victory}
+          results={gameView.results}
+          weekNumber={gameView.weekNumber}
+          playerId={gameView.playerId}
+          onReturnToLobby={onReturnToLobby}
+        />
       ) : (
         <CurrentStage
           gameView={gameView}

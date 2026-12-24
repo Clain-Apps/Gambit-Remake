@@ -1,6 +1,7 @@
 import type { Player } from "../player";
 import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity } from "./fighter";
+import type { GameResults } from "./game-results";
 import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
 import type { Newspaper } from "./newspaper";
@@ -72,5 +73,7 @@ export type PlayerGameView = {
   // Empty until fight day.
   revealedBets: RevealedBet[];
   victory: Victory | null;
+  // Null until the game is over.
+  results: GameResults | null;
   office: ManagerOffice;
 };

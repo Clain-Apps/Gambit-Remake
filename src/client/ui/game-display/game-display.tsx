@@ -1,63 +1,43 @@
-import { stopBeingGameDisplay } from "@/client/server-communications/remembered-display";
-import { useDisplayConnection } from "@/client/server-communications/use-display-connection";
+import {
+  useDisplayConnection,
+  type DisplayConnection,
+} from "@/client/server-communications/use-display-connection";
 import { GamePicture } from "@/client/ui/game-picture";
-import { ChooseGameToWatch } from "./choose-game-to-watch";
 import { displayBackgroundPicture } from "./display-pictures";
 import styles from "./game-display.module.scss";
 import { GameOnDisplay } from "./game-on-display";
+import { LobbyOnDisplay } from "./lobby-on-display";
 
-// A screen the whole room watches, such as a television. It is not a player.
+// A screen the whole room watches, such as a television. It is not a player. It shows what the phones
+// show, laid out for a wide screen: styles that differ there look for data-landscape.
 export function GameDisplay() {
   const connection = useDisplayConnection();
 
   return (
-    <div className={styles.gameDisplay}>
-      <GamePicture image={displayBackgroundPicture} className={styles.background} />
+    <div className={styles.gameDisplay} data-landscape>
       <DisplayContents {...connection} />
-      {!connection.isConnected && connection.gamesToWatch !== undefined && (
-        <p role="alert" className={styles.reconnecting}>
-          Reconnecting…
-        </p>
-      )}
     </div>
   );
 }
 
-function DisplayContents({
-  gamesToWatch,
-  watchedGameId,
-  gameDisplayView,
-  watchGame,
-}: ReturnType<typeof useDisplayConnection>) {
-  if (gamesToWatch === undefined) {
+function DisplayContents(connection: DisplayConnection) {
+  const { gameDisplayView, isConnected, watchGame } = connection;
+  if (gameDisplayView === null) {
     return (
-      <p role="status" className={styles.message}>
-        Connecting…
-      </p>
-    );
-  }
-  if (gameDisplayView !== null) {
-    return <GameOnDisplay view={gameDisplayView} onChooseAnotherGame={() => watchGame(null)} />;
-  }
-
-  // A game that was called off is no longer in the list, so the choice comes back.
-  const watchedGame = gamesToWatch.find(({ id }) => id === watchedGameId);
-  if (watchedGame === undefined) {
-    return (
-      <ChooseGameToWatch
-        gamesToWatch={gamesToWatch}
-        onChoose={watchGame}
-        onLeave={stopBeingGameDisplay}
-      />
+      <div className={styles.stage}>
+        <LobbyOnDisplay {...connection} />
+      </div>
     );
   }
   return (
-    <section className={styles.message}>
-      <h1>Waiting for the game to start</h1>
-      <p>{watchedGame.playerNames.join(", ")}</p>
-      <button type="button" onClick={() => watchGame(null)}>
-        Show another game
-      </button>
-    </section>
+    <>
+      <GamePicture image={displayBackgroundPicture} className={styles.background} />
+      <GameOnDisplay view={gameDisplayView} onReturnToLobby={() => watchGame(null)} />
+      {!isConnected && (
+        <p role="alert" className={styles.reconnecting}>
+          Reconnecting…
+        </p>
+      )}
+    </>
   );
 }

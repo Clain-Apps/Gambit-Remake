@@ -1,18 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
-import { BackButton } from "@/client/ui/back-button";
-import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
-import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
-import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
+import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
-import { AlleyScene } from "./alley-scene";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
-import styles from "./matchmaking-lobby.module.scss";
+import { LobbyScreen } from "./lobby-screen";
+import { NeonButton } from "./neon-button";
 import { NeonSignButton } from "./neon-sign-button";
-import { PlayersAndChat } from "./players-and-chat";
-import { useLobbyMusic } from "./use-lobby-music";
+import { OutlineButton } from "./outline-button";
 
+// The lobby for a player, who can create, join, leave and start games.
 export function MatchmakingLobby({
   player,
   lobbyState,
@@ -24,72 +21,92 @@ export function MatchmakingLobby({
   isConnected: boolean;
   sendToServer: SendToServer;
 }) {
-  const visibleScreenArea = useVisibleScreenArea();
-  useLobbyMusic();
-
   const gamesBeingCreated = lobbyState?.gamesBeingCreated ?? [];
   const joinedGame = gamesBeingCreated.find((game) =>
     game.players.some(({ id }) => id === player.id),
   );
   const isInGame = joinedGame !== undefined;
-  const canCreateGame = lobbyState !== undefined && !isInGame;
   const { createGameButtonReference, joinedGameHeadingReference } = useFocusAfterJoining(isInGame);
 
   return (
-    <div className={styles.matchmakingLobby} style={visibleScreenArea}>
-      <AlleyScene />
+    <LobbyScreen
+      lobbyState={lobbyState}
+      isConnected={isConnected}
+      onLeave={() => sendToServer("leaveLobby")}
+      onSendMessage={(message) => sendToServer("sendGlobalChatMessage", message)}
+      createGameButton={
+        lobbyState !== undefined &&
+        !isInGame && (
+          <NeonSignButton
+            ref={createGameButtonReference}
+            sign={createGameSignPicture}
+            words="Create Game"
+            disabled={!isConnected}
+            onClick={() => sendToServer("createGame")}
+          />
+        )
+      }
+    >
+      {(joinedGame === undefined ? gamesBeingCreated : [joinedGame]).map((game) => (
+        <GamePanel
+          key={game.id}
+          game={game}
+          playerId={player.id}
+          headingReference={game === joinedGame ? joinedGameHeadingReference : undefined}
+        >
+          <GameButtons
+            game={game}
+            playerId={player.id}
+            isConnected={isConnected}
+            sendToServer={sendToServer}
+          />
+        </GamePanel>
+      ))}
+    </LobbyScreen>
+  );
+}
 
-      <div className={`${styles.interface} ${canCreateGame ? "" : styles.withoutCreateGame}`}>
-        <header className={styles.header}>
-          <GambitLogo />
-          <div className={styles.navigation}>
-            <BackButton disabled={!isConnected} onClick={() => sendToServer("leaveLobby")} />
-            <p role="status" className={styles.connectionStatus}>
-              {isConnected ? "" : "Reconnecting…"}
-            </p>
-          </div>
-        </header>
-
-        {canCreateGame && (
-          <div className={styles.createGame}>
-            <NeonSignButton
-              ref={createGameButtonReference}
-              sign={createGameSignPicture}
-              words="Create Game"
-              disabled={!isConnected}
-              onClick={() => sendToServer("createGame")}
-            />
-          </div>
-        )}
-
-        <section className={styles.games} aria-label="Games">
-          {lobbyState === undefined && (
-            <p role="status" className={styles.joiningMessage}>
-              Joining the lobby…
-            </p>
-          )}
-          {(joinedGame === undefined ? gamesBeingCreated : [joinedGame]).map((game) => (
-            <GamePanel
-              key={game.id}
-              game={game}
-              playerId={player.id}
-              isConnected={isConnected}
-              headingReference={game === joinedGame ? joinedGameHeadingReference : undefined}
-              onJoinGame={() => sendToServer("joinGame", game.id)}
-              onLeaveGame={() => sendToServer("leaveGame")}
-              onStartGame={() => sendToServer("startGame")}
-            />
-          ))}
-        </section>
-
-        <PlayersAndChat
-          onlinePlayers={lobbyState?.onlinePlayers ?? []}
-          globalChat={lobbyState?.globalChat ?? []}
-          isConnected={isConnected}
-          onSendMessage={(message) => sendToServer("sendGlobalChatMessage", message)}
-        />
-      </div>
-    </div>
+// The host can start or cancel their game, a player who has joined can leave it, and anybody else can
+// join it.
+function GameButtons({
+  game,
+  playerId,
+  isConnected,
+  sendToServer,
+}: {
+  game: GameBeingCreated;
+  playerId: string;
+  isConnected: boolean;
+  sendToServer: SendToServer;
+}) {
+  if (game.creator.id === playerId) {
+    return (
+      <>
+        <OutlineButton disabled={!isConnected} onClick={() => sendToServer("leaveGame")}>
+          Cancel
+        </OutlineButton>
+        <NeonButton colour="pink" disabled={!isConnected} onClick={() => sendToServer("startGame")}>
+          Start
+        </NeonButton>
+      </>
+    );
+  }
+  if (game.players.some(({ id }) => id === playerId)) {
+    return (
+      <OutlineButton isAlone disabled={!isConnected} onClick={() => sendToServer("leaveGame")}>
+        Leave
+      </OutlineButton>
+    );
+  }
+  return (
+    <NeonButton
+      colour="blue"
+      aria-label={`Join ${game.creator.name}’s game`}
+      disabled={!isConnected}
+      onClick={() => sendToServer("joinGame", game.id)}
+    >
+      Join
+    </NeonButton>
   );
 }
 

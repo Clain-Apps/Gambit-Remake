@@ -9,7 +9,7 @@ it("finds a player's game only while it is running", async () => {
   expect(activeGames.findGameView(alice.id)).toBeDefined();
   expect(activeGames.findGameView("bob-id")).toBeUndefined();
 
-  expect(activeGames.listGames()).toEqual([{ id: "game-id", playerNames: ["Alice"] }]);
+  expect(activeGames.listGames()).toEqual([{ id: "game-id", creator: alice, players: [alice] }]);
   expect(activeGames.findGameDisplayView("game-id")).toBeDefined();
 
   activeGames.stopGame(alice.id);

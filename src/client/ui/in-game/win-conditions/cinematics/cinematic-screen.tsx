@@ -5,7 +5,7 @@ import styles from "./cinematic-screen.module.scss";
 import { playCinematicSound } from "./cinematic-sounds";
 import { drawVignette } from "./draw-scenery";
 
-const canvasWidth = 720;
+const shorterSide = 720;
 const flashSeconds = 0.145;
 const flashStrength = 0.4;
 const reducedFlashStrength = 0.04;
@@ -81,7 +81,7 @@ export function CinematicScreen({
 
   return (
     <section className={styles.cinematic} aria-label={description}>
-      <canvas ref={canvasReference} className={styles.picture} width={canvasWidth} height={1200} />
+      <canvas ref={canvasReference} className={styles.picture} width={shorterSide} height={1200} />
       <div className={styles.words} aria-live="polite">
         <CaptionWords key={shotIndex} caption={shots[shotIndex].caption} />
       </div>
@@ -89,10 +89,14 @@ export function CinematicScreen({
   );
 }
 
-// Always as many pixels across, and as tall as the screen's shape asks for.
+// Always as many pixels along the shorter side, in the screen's own shape.
 function fitToScreen(canvas: HTMLCanvasElement): void {
-  if (canvas.clientWidth === 0) return;
-  const height = Math.round((canvasWidth * canvas.clientHeight) / canvas.clientWidth);
+  const { clientWidth, clientHeight } = canvas;
+  if (clientWidth === 0 || clientHeight === 0) return;
+  const scale = shorterSide / Math.min(clientWidth, clientHeight);
+  const width = Math.round(clientWidth * scale);
+  const height = Math.round(clientHeight * scale);
+  if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
 }
 

@@ -10,14 +10,15 @@ export function GlobalChat({
 }: {
   globalChat: ChatMessage[];
   isConnected: boolean;
-  onSendMessage(message: string): void;
+  // Without it, the chat can only be read.
+  onSendMessage?(message: string): void;
 }) {
   const { messagesReference, followNewMessages, noticeScrolling } = useNewestMessages(globalChat);
 
   // The message box stays usable while reconnecting, so nothing typed is lost. Only sending waits.
   function sendMessage(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!isConnected) return;
+    if (!isConnected || onSendMessage === undefined) return;
     const form = event.currentTarget;
     const message = String(new FormData(form).get("message") ?? "").trim();
     if (message === "") return;
@@ -45,29 +46,31 @@ export function GlobalChat({
           </li>
         ))}
       </ol>
-      <form className={styles.messageForm} onSubmit={sendMessage}>
-        <input
-          name="message"
-          type="text"
-          maxLength={textLengthLimits.chatMessage}
-          placeholder="Message…"
-          aria-label="Chat message"
-          autoComplete="off"
-          enterKeyHint="send"
-        />
-        <button type="submit" aria-label="Send message" disabled={!isConnected}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M22 2 2 9.5l7.5 3.5M22 2l-7.5 20-5-9M22 2 9.5 13"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </form>
+      {onSendMessage && (
+        <form className={styles.messageForm} onSubmit={sendMessage}>
+          <input
+            name="message"
+            type="text"
+            maxLength={textLengthLimits.chatMessage}
+            placeholder="Message…"
+            aria-label="Chat message"
+            autoComplete="off"
+            enterKeyHint="send"
+          />
+          <button type="submit" aria-label="Send message" disabled={!isConnected}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M22 2 2 9.5l7.5 3.5M22 2l-7.5 20-5-9M22 2 9.5 13"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </form>
+      )}
     </section>
   );
 }

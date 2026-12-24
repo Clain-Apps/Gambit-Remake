@@ -87,3 +87,28 @@
     opacity: 0;
   }
 }
+
+// Readable from across the room.
+[data-landscape] {
+  .speech {
+    font-size: 5vmin;
+  }
+
+  .name {
+    font-size: 10vmin;
+
+    span {
+      font-size: 4vmin;
+    }
+  }
+
+  .title {
+    h2 {
+      font-size: 14vmin;
+    }
+
+    p {
+      font-size: 5vmin;
+    }
+  }
+}

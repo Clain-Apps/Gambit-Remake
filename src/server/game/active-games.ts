@@ -1,4 +1,5 @@
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
+import type { GameBeingPlayed } from "@/shared-types/game-display/display-messages";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
@@ -6,7 +7,7 @@ import { createGame, type Game, type SendGameView } from "./game";
 
 export type ActiveGames = {
   startGame(gameId: string, hostId: string, players: Player[]): Promise<void>;
-  listGames(): { id: string; playerNames: string[] }[];
+  listGames(): GameBeingPlayed[];
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
   carryOutCommand(playerId: string, command: ManagerCommand): CommandAnswer;
@@ -37,8 +38,8 @@ export function createActiveGames(
     activeGames.delete(gameId);
   }
 
-  function listGames(): { id: string; playerNames: string[] }[] {
-    return [...activeGames].map(([id, game]) => ({ id, playerNames: game.listPlayerNames() }));
+  function listGames(): GameBeingPlayed[] {
+    return [...activeGames].map(([id, game]) => ({ id, ...game.readRoster() }));
   }
 
   function arrive(playerId: string): void {

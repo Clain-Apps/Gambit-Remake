@@ -49,7 +49,8 @@ export function drawBackdrop(
   drawFilling(stage, backdrop, { x: 0, y: 0, width: stage.width, height: stage.height }, options);
 }
 
-// A wide picture on an upright screen: a panel across the middle, over a dark copy of itself.
+// A wide picture: all of a wide screen. On an upright one, a panel across the middle, over a dark copy
+// of itself.
 export function drawPanel(
   stage: Stage,
   picture: SheetPicture,
@@ -61,6 +62,10 @@ export function drawPanel(
   }: { zoom?: number; focus?: number; middle?: number; share?: number } = {},
 ): void {
   const { width, height } = stage;
+  if (width > height) {
+    drawBackdrop(stage, picture, { zoom, focus });
+    return;
+  }
   drawBackdrop(stage, picture, { zoom: 1.15, focus });
   darken(stage, 0.82);
   const panelHeight = height * share;
@@ -111,15 +116,17 @@ export function drawPortraitPanel(
   darken(stage, 0.6);
   const picture = stage.findPicture(portrait);
   if (picture === undefined) return;
-  const top = height * 0.46 - width / 2;
-  const size = width * zoom;
+  const panelSize = Math.min(width, height * 0.8);
+  const left = (width - panelSize) / 2;
+  const top = height * 0.46 - panelSize / 2;
+  const size = panelSize * zoom;
   context.save();
   context.beginPath();
-  context.rect(0, top, width, width);
+  context.rect(left, top, panelSize, panelSize);
   context.clip();
-  context.drawImage(picture, (width - size) / 2, top + (width - size) / 2, size, size);
+  context.drawImage(picture, (width - size) / 2, top + (panelSize - size) / 2, size, size);
   context.restore();
-  drawPanelEdges(stage, top, width);
+  drawPanelEdges(stage, top, panelSize);
 }
 
 function drawPanelEdges({ context, width }: Stage, top: number, panelHeight: number): void {
@@ -128,9 +135,18 @@ function drawPanelEdges({ context, width }: Stage, top: number, panelHeight: num
   context.fillRect(0, top + panelHeight, width, 4);
 }
 
-// Two people one above the other, each in their own half.
+// Two people, each in their own half: side by side on a wide screen, and otherwise one above the other.
 export function drawPair(stage: Stage, people: [SheetPicture, SheetPicture], zoom: number): void {
   const { context, width, height } = stage;
+  if (width > height) {
+    const half = width / 2;
+    for (const [index, person] of people.entries()) {
+      drawFilling(stage, person, { x: index * half, y: 0, width: half, height }, { zoom });
+    }
+    context.fillStyle = "#ff4a94";
+    context.fillRect(half - 3, 0, 6, height);
+    return;
+  }
   const half = height / 2;
   for (const [index, person] of people.entries()) {
     drawFilling(stage, person, { x: 0, y: index * half, width, height: half }, { zoom });

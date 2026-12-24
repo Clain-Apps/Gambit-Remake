@@ -100,3 +100,32 @@
     font: 1rem var(--font-body);
   }
 }
+
+// Readable from across the room.
+[data-landscape] .board {
+  gap: 2vmin;
+  padding: 4vmin 6vmin;
+  font-size: 2.8vmin;
+
+  h2,
+  .nextFight {
+    font-size: 6vmin;
+  }
+
+  .rounds {
+    gap: 4vmin;
+  }
+
+  .fighter {
+    min-height: 6.6vmin;
+    padding-inline: 1.5vmin;
+
+    span {
+      font-size: 0.8em;
+    }
+  }
+
+  .nextFight :is(span, small) {
+    font-size: 3vmin;
+  }
+}

@@ -11,6 +11,8 @@ import { drawBackdrop, drawPerson, drawPortraitPanel, drawRain } from "./draw-sc
 export type Room = "cityOffice" | "redOffice" | "garage";
 
 const slowZoomPerSecond = 0.035;
+// Keeps a head in view on a wide screen.
+const widestPersonShare = 0.62;
 
 // A manager in a room, while the camera slowly moves in. With nobody, the room is empty.
 // Somebody who has not been painted in poses appears as their portrait.
@@ -31,7 +33,7 @@ export function drawManager(
   drawBackdrop(stage, backdrops[room], { zoom, focus: room === "cityOffice" ? 0.5 : 0.45 });
   if (room === "cityOffice") drawRain(stage, seconds, 90);
   drawPerson(stage, posedPicture, {
-    size: stage.width * size * zoom,
+    size: Math.min(stage.width, stage.height * widestPersonShare) * size * zoom,
     middle,
     bottom: 0.97,
   });

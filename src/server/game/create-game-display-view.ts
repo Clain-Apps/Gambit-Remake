@@ -3,6 +3,7 @@ import type {
   GameDisplayView,
   ManagerOptionsBoard,
 } from "@/shared-types/game/game-display-view";
+import { createGameResults } from "./create-game-results";
 import {
   createFightPlayback,
   createFinalTournamentView,
@@ -13,7 +14,7 @@ import { identifyManager } from "./identify-manager";
 import { identifyFighter } from "./identify-people";
 
 // What the shared screen shows. The whole room sees it, so it never holds anything that belongs to one
-// player: no bets, orders, money, evidence or research. Fields are listed one by one for that reason.
+// player until the game is over: no bets, orders, money, evidence or research. Fields are listed one by one for that reason.
 export function createGameDisplayView(gameState: GameState): GameDisplayView {
   const { weekNumber, weekStage, pastFights } = gameState;
   switch (weekStage) {
@@ -36,7 +37,12 @@ export function createGameDisplayView(gameState: GameState): GameDisplayView {
         isDecided: pastFights.at(-1)?.weekNumber === weekNumber,
       };
     case "game-over":
-      return { weekNumber, weekStage, victory: gameState.victory };
+      return {
+        weekNumber,
+        weekStage,
+        victory: gameState.victory,
+        results: createGameResults(gameState),
+      };
     default:
       return { weekNumber, weekStage };
   }

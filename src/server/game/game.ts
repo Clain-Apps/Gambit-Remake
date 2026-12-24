@@ -2,7 +2,7 @@ import { setTimeout as waitMilliseconds } from "node:timers/promises";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
-import type { Player } from "@/shared-types/player";
+import type { GameRoster, Player } from "@/shared-types/player";
 import { createGameDisplayView } from "./create-game-display-view";
 import { createPlayerGameView } from "./create-player-game-view";
 import { findManager } from "./find-in-game";
@@ -16,7 +16,8 @@ export type ShowOnDisplays = (gameDisplayView: GameDisplayView) => void;
 
 export type Game = {
   hasPlayer(playerId: string): boolean;
-  listPlayerNames(): string[];
+  // Who plays, with whoever started it.
+  readRoster(): GameRoster;
   readGameView(playerId: string): PlayerGameView;
   readGameDisplayView(): GameDisplayView;
   runUntilGameOver(): Promise<void>;
@@ -44,8 +45,9 @@ export function createGame(
     return createPlayerGameView(gameState, playerId);
   }
 
-  function listPlayerNames(): string[] {
-    return gameState.managers.map(({ name }) => name);
+  function readRoster(): GameRoster {
+    const players = gameState.managers.map(({ id, name }) => ({ id, name }));
+    return { creator: players.find(({ id }) => id === hostId) ?? players[0], players };
   }
 
   function readGameDisplayView(): GameDisplayView {
@@ -102,7 +104,7 @@ export function createGame(
 
   return {
     hasPlayer,
-    listPlayerNames,
+    readRoster,
     readGameView,
     readGameDisplayView,
     runUntilGameOver,

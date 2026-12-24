@@ -28,7 +28,7 @@ it.each(fighterNewsEvents)(
         const view = createGameDisplayView(gameState);
         screens.push([
           renderToStaticMarkup(createElement(PreFightNews, { newspaper, weekNumber })),
-          renderToStaticMarkup(createElement(GameOnDisplay, { view, onChooseAnotherGame() {} })),
+          renderToStaticMarkup(createElement(GameOnDisplay, { view, onReturnToLobby() {} })),
         ]);
       },
       async wait() {},
@@ -36,10 +36,15 @@ it.each(fighterNewsEvents)(
 
     expect(screens).toHaveLength(1);
     const [onPhone, onDisplay] = screens[0];
-    expect(onDisplay).toBe(onPhone);
+    expect(readNewspaper(onDisplay)).toBe(readNewspaper(onPhone));
     const { background, fighter, guard } = newsScenes[event];
     const pictures = [background, guard?.picture].flatMap((image) => image?.attributes.src ?? []);
     if (fighter) pictures.push(`/${fighter.frame}.webp`);
     for (const words of ["Seth", "Week 1", ...pictures]) expect(onPhone).toContain(words);
   },
 );
+
+// Without what the screen puts around it.
+function readNewspaper(screen: string): string {
+  return screen.slice(screen.indexOf("<section"), screen.lastIndexOf("</section>"));
+}

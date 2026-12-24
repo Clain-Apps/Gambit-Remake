@@ -1,5 +1,6 @@
 import type { Profession } from "./employee";
 import type { FighterIdentity } from "./fighter";
+import type { GameResults } from "./game-results";
 import type { Newspaper } from "./newspaper";
 import type { FightPlayback, PastFight, Victory } from "./player-game-view";
 import type { PortraitName } from "./portrait";
@@ -25,7 +26,8 @@ export type ManagerOptionsBoard = {
   secondsRemaining: number;
 };
 
-// Everything the shared screen is sent: only what the whole room may see. Each stage has its own part,
+// Everything the shared screen is sent: only what the whole room may see. Once the game is over, that
+// is everything. Each stage has its own part,
 // so nothing goes out before its time.
 export type GameDisplayView = { weekNumber: number } & (
   | { weekStage: "managers-arriving" | "new-week-setup" }
@@ -40,5 +42,5 @@ export type GameDisplayView = { weekNumber: number } & (
       fighters: FighterIdentity[];
       isDecided: boolean;
     }
-  | { weekStage: "game-over"; victory: Victory | null }
+  | { weekStage: "game-over"; victory: Victory | null; results: GameResults }
 );

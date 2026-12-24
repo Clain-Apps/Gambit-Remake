@@ -94,7 +94,7 @@
   text-align: center;
 }
 
-// Last week's report and the end: a printed sheet on the dark.
+// Last week's report: a printed sheet on the dark.
 .stageSheet {
   --focus-colour: var(--gambit-pine-bright);
   --accent: var(--gambit-pine);
@@ -138,5 +138,15 @@
 
   li + li {
     margin-top: 0.3rem;
+  }
+}
+
+// Readable from across the room.
+[data-landscape] .stageSheet {
+  width: min(80vw, 110vh);
+  font-size: 4vmin;
+
+  h2 {
+    font-size: 2em;
   }
 }

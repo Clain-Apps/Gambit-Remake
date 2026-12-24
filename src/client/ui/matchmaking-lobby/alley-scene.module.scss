@@ -95,3 +95,18 @@ $alley-shape: calc(898 / 1752);
     --artwork-top: calc((100cqh - var(--artwork-width) / #{$alley-shape}) * 0.45);
   }
 }
+
+// The game display is all alley, from the lamp down to the bouncer's boots.
+[data-landscape] {
+  .artwork {
+    --artwork-width: 100cqw;
+    --artwork-left: 0px;
+    --artwork-top: calc((100cqh - var(--artwork-width) / #{$alley-shape}) * 0.45);
+
+    mask-image: none;
+  }
+
+  .surroundings {
+    display: none;
+  }
+}

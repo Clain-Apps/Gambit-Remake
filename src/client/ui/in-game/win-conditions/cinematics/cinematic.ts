@@ -1,7 +1,7 @@
 import type { GameImage } from "@/client/asset-preloading/game-image";
 
-// What a shot is drawn on. Every length is in the canvas's own pixels, and its height follows the
-// screen's shape.
+// What a shot is drawn on. Every length is in the canvas's own pixels, and its shape is the
+// screen's: upright on a phone, and wide on a game display.
 export type Stage = {
   context: CanvasRenderingContext2D;
   width: number;

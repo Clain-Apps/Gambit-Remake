@@ -29,17 +29,16 @@ it("listens to nothing but the choice of a game, so a display cannot play", () =
   expect([...handlers.keys()]).toEqual(["watchGame"]);
 });
 
-it("takes no seat in the lobby, and offers the games in it", () => {
+it("takes no seat in the lobby, and sees what everybody in it sees", () => {
   const { matchmakingLobby, socket, connect } = connectDisplay();
   matchmakingLobby.enter(alice);
   matchmakingLobby.createGame(alice.id);
   connect();
-  const { onlinePlayers, gamesBeingCreated } = matchmakingLobby.readLobbyState();
-  expect(onlinePlayers).toEqual([alice]);
-  expect(gamesBeingCreated[0].players).toEqual([alice]);
-  expect(socket.emit).toHaveBeenCalledWith("gamesToWatchUpdated", [
-    { id: gamesBeingCreated[0].id, playerNames: ["Alice"], hasStarted: false },
-  ]);
+  const lobbyState = matchmakingLobby.readLobbyState();
+  expect(lobbyState.onlinePlayers).toEqual([alice]);
+  expect(lobbyState.gamesBeingCreated[0].players).toEqual([alice]);
+  expect(socket.emit).toHaveBeenCalledWith("lobbyStateUpdated", lobbyState);
+  expect(socket.emit).toHaveBeenCalledWith("gamesBeingPlayedUpdated", []);
 });
 
 it("goes straight back to its game after losing the connection", async () => {

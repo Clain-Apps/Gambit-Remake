@@ -3,7 +3,6 @@ import { readText } from "@/server/client-communications/read-text";
 import type { ActiveGames } from "@/server/game/active-games";
 import type { MatchmakingLobby } from "@/server/matchmaking-lobby/matchmaking-lobby";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
-import type { GameToWatch } from "@/shared-types/game-display/display-messages";
 
 const everyDisplayRoom = "game-displays";
 const gameIdMaximumLength = 64;
@@ -29,19 +28,18 @@ export function handleDisplayMessages(
   void socket.join(everyDisplayRoom);
   // A display that lost its connection goes straight back to its game.
   watchGame(socket.handshake.auth.watchedGameId);
-  socket.emit("gamesToWatchUpdated", listGamesToWatch(matchmakingLobby, activeGames));
+  // The lobby tells every connection about its changes, and so displays too.
+  socket.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
+  socket.emit("gamesBeingPlayedUpdated", activeGames.listGames());
 
   socket.on("watchGame", watchGame);
 }
 
-export function announceGamesToWatch(
+export function announceGamesBeingPlayed(
   clientSockets: ClientSockets,
-  matchmakingLobby: MatchmakingLobby,
   activeGames: ActiveGames,
 ): void {
-  clientSockets
-    .to(everyDisplayRoom)
-    .emit("gamesToWatchUpdated", listGamesToWatch(matchmakingLobby, activeGames));
+  clientSockets.to(everyDisplayRoom).emit("gamesBeingPlayedUpdated", activeGames.listGames());
 }
 
 export function sendGameDisplayView(
@@ -54,21 +52,4 @@ export function sendGameDisplayView(
 
 function nameDisplayRoom(gameId: string): string {
   return `displays-of-game:${gameId}`;
-}
-
-function listGamesToWatch(
-  matchmakingLobby: MatchmakingLobby,
-  activeGames: ActiveGames,
-): GameToWatch[] {
-  const gamesInLobby = matchmakingLobby.readLobbyState().gamesBeingCreated;
-  return [
-    ...gamesInLobby.map(({ id, players }) => ({
-      id,
-      playerNames: players.map(({ name }) => name),
-      hasStarted: false,
-    })),
-    ...activeGames
-      .listGames()
-      .map(({ id, playerNames }) => ({ id, playerNames, hasStarted: true })),
-  ];
 }

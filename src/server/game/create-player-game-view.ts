@@ -1,4 +1,5 @@
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { createGameResults } from "./create-game-results";
 import { createManagerOffice } from "./create-manager-office";
 import {
   createFightPlayback,
@@ -44,6 +45,7 @@ export function createPlayerGameView(gameState: GameState, playerId: string): Pl
         ? managers.flatMap(({ id, bet }) => (bet === null ? [] : [{ playerId: id, ...bet }]))
         : [],
     victory: gameState.victory,
+    results: weekStage === "game-over" ? createGameResults(gameState) : null,
     office: createManagerOffice(gameState, playerId),
   };
 }

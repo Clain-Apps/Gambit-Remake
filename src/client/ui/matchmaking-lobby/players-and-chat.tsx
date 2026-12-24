@@ -13,7 +13,8 @@ export function PlayersAndChat({
   onlinePlayers: Player[];
   globalChat: ChatMessage[];
   isConnected: boolean;
-  onSendMessage(message: string): void;
+  // Without it, the chat can only be read.
+  onSendMessage?(message: string): void;
 }) {
   return (
     <div className={styles.playersAndChat}>

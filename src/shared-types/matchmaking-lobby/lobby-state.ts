@@ -1,10 +1,6 @@
-import type { Player } from "../player";
+import type { GameRoster, Player } from "../player";
 
-export type GameBeingCreated = {
-  id: string;
-  creator: Player;
-  players: Player[];
-};
+export type GameBeingCreated = GameRoster & { id: string };
 
 export type ChatMessage = {
   id: string;

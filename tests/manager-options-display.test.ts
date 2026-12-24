@@ -8,7 +8,7 @@ import type { GameState } from "@/server/game/game-state";
 
 function drawDisplay(gameState: GameState): string {
   const view = createGameDisplayView(gameState);
-  return renderToStaticMarkup(createElement(GameOnDisplay, { view, onChooseAnotherGame() {} }));
+  return renderToStaticMarkup(createElement(GameOnDisplay, { view, onReturnToLobby() {} }));
 }
 
 // Draws the real screen from what the server really sends.
