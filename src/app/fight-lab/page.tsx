@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// A tool for developing the game. Nothing in the game links here.
+// A tool for developing the game. The dev dashboard links here.
 export default function FightLabPage() {
   return (
     <main id="main">

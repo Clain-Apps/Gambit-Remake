@@ -1,0 +1,32 @@
+.dashboard {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  height: 100%;
+  margin-inline: auto;
+  padding: 1.25rem;
+
+  h1 {
+    font:
+      2.4rem/1 var(--font-headline),
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    min-height: 4rem;
+    border: 1px solid var(--accent);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+}

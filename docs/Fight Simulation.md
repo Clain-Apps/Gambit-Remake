@@ -133,7 +133,7 @@ In the game and the lab, strength sets one of five sizes and fitness one of five
 
 ## The fight lab
 
-Open `/fight-lab` on the site. Nothing in the game links to it.
+Press **Dev** on the landing page, then **Fight lab**, or open `/fight-lab`.
 
 - **Watch** any match-up. Pause, wind back or slow down, pick a fighter, and read what they knew, wanted and weighed up. Open an option to see every reason behind its number.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.

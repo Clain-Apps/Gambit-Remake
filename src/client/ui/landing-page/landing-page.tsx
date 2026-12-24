@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
@@ -75,6 +76,10 @@ export function LandingPage({
           </p>
         </div>
       </div>
+
+      <Link href="/dashboard" className={styles.devButton}>
+        Dev
+      </Link>
     </div>
   );
 }

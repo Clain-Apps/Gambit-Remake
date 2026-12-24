@@ -73,6 +73,37 @@
   }
 }
 
+// In the corner, out of the way of the controls.
+.devButton {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 36px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 9px;
+  background: rgb(16 20 25 / 0.88);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: white;
+  }
+
+  [data-leaving-for] & {
+    opacity: 0;
+  }
+
+  // An open keyboard, or a phone on its side, leaves no room below the controls.
+  @container (max-height: 440px) {
+    display: none;
+  }
+}
+
 .wayIn {
   margin-top: drawn(14);
 }
