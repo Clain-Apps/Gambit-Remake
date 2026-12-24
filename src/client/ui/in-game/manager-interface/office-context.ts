@@ -14,6 +14,8 @@ export type Office = {
   turnToPage(paper: PaperWithPages, pageIndex: number): void;
   // Closes every open page, and says in the office what happened.
   returnToDesk(notice?: string): void;
+  // Swaps the current page for a fighter's record.
+  leaveForFighter(fighterId: string): void;
   // Use the same request id when sending the same decision again.
   sendDecision(decision: ManagerDecision, requestId: string): Promise<CommandAnswer>;
 };

@@ -53,6 +53,7 @@ function drawPage({ gameState, alice }: TestGame, page: ReactNode): string {
     turnedPages: { newspaper: 0, clipboard: 0 },
     turnToPage() {},
     returnToDesk() {},
+    leaveForFighter() {},
     sendDecision: async () => ({ isAccepted: true }) as const,
   };
   return renderToStaticMarkup(createElement(OfficeContext, { value: office }, page));

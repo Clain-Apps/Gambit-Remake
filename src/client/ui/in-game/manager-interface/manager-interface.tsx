@@ -66,6 +66,7 @@ export function ManagerInterface({
         gameView,
         sendDecision,
         returnToDesk,
+        leaveForFighter: officePages.leaveForFighter,
         openPage(page) {
           setNotice("");
           officePages.openPage(page);

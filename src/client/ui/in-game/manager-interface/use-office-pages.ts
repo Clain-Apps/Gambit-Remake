@@ -18,6 +18,8 @@ export type OfficePages = {
   openPage(page: OfficePage): void;
   // Shows the page underneath, or puts whatever is in the hand back on the desk.
   goBack(): Promise<void>;
+  // Leaves the current page for a fighter's, at its top. One that is already open is returned to.
+  leaveForFighter(fighterId: string): void;
   closeAll(): void;
 };
 
@@ -57,6 +59,26 @@ export function useOfficePages(): OfficePages {
     setOpenPages((pages) => pages.slice(0, -1));
   }
 
+  function leaveForFighter(fighterId: string): void {
+    const key = nextKey.current;
+    nextKey.current += 1;
+    // The album is already in the hand, so it is not lifted from the desk again.
+    isReturning.current = true;
+    setOpenPages((pages) => {
+      const earlierPages = pages.slice(0, -1);
+      const openIndex = earlierPages.findLastIndex(
+        ({ page }) => page.name === "fighter" && page.fighterId === fighterId,
+      );
+      const fighterPage: OpenPage = {
+        key: earlierPages[openIndex]?.key ?? key,
+        page: { name: "fighter", fighterId },
+        scrollTop: 0,
+        focusedElement: null,
+      };
+      return [...(openIndex === -1 ? earlierPages : earlierPages.slice(0, openIndex)), fighterPage];
+    });
+  }
+
   function closeAll(): void {
     setOpenPages([]);
   }
@@ -86,5 +108,13 @@ export function useOfficePages(): OfficePages {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentKey]);
 
-  return { dialogReference, scrollReference, openPages, openPage, goBack, closeAll };
+  return {
+    dialogReference,
+    scrollReference,
+    openPages,
+    openPage,
+    goBack,
+    leaveForFighter,
+    closeAll,
+  };
 }
