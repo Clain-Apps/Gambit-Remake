@@ -250,7 +250,7 @@ To add one, put the file beside the screen that shows it, register it in that fe
 
 Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Register sounds with `registerSound`. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
-A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each. Without a place in the table, like Ash, only the labs show him.
+A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each. Without a place in the table, only the labs show him.
 
 ---
 

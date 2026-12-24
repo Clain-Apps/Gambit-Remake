@@ -19,7 +19,7 @@ type Experiment = { kind: "watch" | "measure"; number: number; setup: FightSetup
 export function FightLab() {
   const [contenders, setContenders] = useState(createStartingContenders);
   const [addedCount, setAddedCount] = useState(contenders.length);
-  // Only the lab shows Ash. Two of him, so that he can be seen fighting himself.
+  // Two of Ash, so that he can be seen fighting himself.
   const [idsDrawnAsAsh, setIdsDrawnAsAsh] = useState(() =>
     contenders.slice(0, 2).map(({ id }) => id),
   );
