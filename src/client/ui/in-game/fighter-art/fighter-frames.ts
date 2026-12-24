@@ -68,13 +68,21 @@ const uprightFrames: Partial<Record<FighterFrame, FighterFrame>> = {
   "hurt-ribs": "disoriented",
 };
 
+// How tall to draw the upright frame of a group whose people were painted with bigger heads and limbs,
+// as a share of a standing fighter. Drawn at full height, a fighter would grow whenever he used one.
+const uprightHeights: Partial<Record<FighterFrame, number>> = {
+  guard: 0.93,
+  "punch-wind-up": 0.93,
+  disoriented: 0.85,
+};
+
 // Frames without a fair one to compare with, such as raised arms, as shares of a standing fighter.
 const fixedHeights: Partial<Record<FighterFrame, number>> = {
   "cheer-one-arm": 1.11,
   "cheer-both-arms": 1.11,
-  "kick-wind-up": 1.01,
-  kick: 1.01,
-  rampage: 0.83,
+  "kick-wind-up": 0.94,
+  kick: 0.94,
+  rampage: 0.75,
 };
 
 const lengthLyingDown = 1.06;
@@ -98,10 +106,12 @@ export function measureFrame(
   readSize: (frame: FighterFrame) => PictureSize,
 ): PictureSize & { stepForward: number } {
   const size = readSize(frame);
+  const uprightFrame = uprightFrames[frame] ?? frame;
   const height =
     frame === "lying-down"
       ? (lengthLyingDown * size.height) / size.width
-      : (fixedHeights[frame] ?? size.height / readSize(uprightFrames[frame] ?? frame).height);
+      : (fixedHeights[frame] ??
+        ((uprightHeights[uprightFrame] ?? 1) * size.height) / readSize(uprightFrame).height);
   return {
     height,
     width: (height * size.width) / size.height,

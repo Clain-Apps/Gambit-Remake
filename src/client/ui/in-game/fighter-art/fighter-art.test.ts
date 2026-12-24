@@ -49,6 +49,8 @@ it("draws somebody lying down as long as they are tall, and a crouch lower than 
     "lying-down": { width: 300, height: 100 },
     duck: { width: 150, height: 210 },
     "fighting-stance": { width: 140, height: 280 },
+    disoriented: { width: 150, height: 250 },
+    exhausted: { width: 150, height: 225 },
   };
   function readSize(frame: string): { width: number; height: number } {
     return sizes[frame as keyof typeof sizes];
@@ -56,4 +58,6 @@ it("draws somebody lying down as long as they are tall, and a crouch lower than 
   expect(measureFrame("lying-down", readSize).width).toBeCloseTo(1.06);
   expect(measureFrame("duck", readSize)).toMatchObject({ height: 0.75 });
   expect(measureFrame("fighting-stance", readSize)).toMatchObject({ height: 1, width: 0.5 });
+  // Painted larger than the rest, and so drawn smaller.
+  expect(measureFrame("exhausted", readSize).height).toBeCloseTo(0.765);
 });
