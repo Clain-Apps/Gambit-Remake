@@ -95,6 +95,22 @@ describe("matchmaking lobby", () => {
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toHaveLength(1);
   });
 
+  it("shows which games have a display, until the display leaves or the game is gone", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.setGameOnDisplay("television", game.id);
+    matchmakingLobby.setGameOnDisplay("projector", game.id);
+    matchmakingLobby.setGameOnDisplay("lost-display", "unknown-game");
+    expect(matchmakingLobby.readLobbyState().gameIdsOnDisplays).toEqual([game.id, game.id]);
+
+    matchmakingLobby.setGameOnDisplay("projector", undefined);
+    expect(matchmakingLobby.readLobbyState().gameIdsOnDisplays).toEqual([game.id]);
+
+    matchmakingLobby.leaveGame(alice.id);
+    expect(matchmakingLobby.readLobbyState().gameIdsOnDisplays).toEqual([]);
+  });
+
   it("shares global chat messages from online players only", () => {
     const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
     matchmakingLobby.addGlobalChatMessage(bob.id, "Ready when you are");

@@ -52,6 +52,7 @@ export function MatchmakingLobby({
           key={game.id}
           game={game}
           playerId={player.id}
+          gameIdsOnDisplays={lobbyState?.gameIdsOnDisplays}
           headingReference={game === joinedGame ? joinedGameHeadingReference : undefined}
         >
           <GameButtons

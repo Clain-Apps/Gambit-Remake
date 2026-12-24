@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { ClientSocket } from "@/server/client-communications/client-socket";
+import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import { createActiveGames } from "@/server/game/active-games";
 import { createMatchmakingLobby } from "@/server/matchmaking-lobby/matchmaking-lobby";
 import { handleDisplayMessages } from "./handle-display-messages";
@@ -10,7 +10,9 @@ function connectDisplay(watchedGameId?: string) {
   const matchmakingLobby = createMatchmakingLobby();
   const activeGames = createActiveGames(vi.fn(), vi.fn());
   const handlers = new Map<string, (...details: unknown[]) => void>();
+  const clientSockets = { emit: vi.fn() };
   const socket = {
+    id: "television",
     handshake: { auth: { isGameDisplay: true, watchedGameId } },
     join: vi.fn(),
     leave: vi.fn(),
@@ -18,27 +20,51 @@ function connectDisplay(watchedGameId?: string) {
     on: (name: string, handler: (...details: unknown[]) => void) => handlers.set(name, handler),
   };
   function connect(): void {
-    handleDisplayMessages(socket as unknown as ClientSocket, matchmakingLobby, activeGames);
+    handleDisplayMessages(
+      socket as unknown as ClientSocket,
+      clientSockets as unknown as ClientSockets,
+      matchmakingLobby,
+      activeGames,
+    );
   }
-  return { matchmakingLobby, activeGames, handlers, socket, connect };
+  return { matchmakingLobby, activeGames, handlers, clientSockets, socket, connect };
 }
 
 it("listens to nothing but the choice of a game, so a display cannot play", () => {
   const { handlers, connect } = connectDisplay();
   connect();
-  expect([...handlers.keys()]).toEqual(["watchGame"]);
+  expect([...handlers.keys()]).toEqual(["watchGame", "disconnect"]);
 });
 
 it("takes no seat in the lobby, and sees what everybody in it sees", () => {
-  const { matchmakingLobby, socket, connect } = connectDisplay();
+  const { matchmakingLobby, clientSockets, socket, connect } = connectDisplay();
   matchmakingLobby.enter(alice);
   matchmakingLobby.createGame(alice.id);
   connect();
   const lobbyState = matchmakingLobby.readLobbyState();
   expect(lobbyState.onlinePlayers).toEqual([alice]);
   expect(lobbyState.gamesBeingCreated[0].players).toEqual([alice]);
-  expect(socket.emit).toHaveBeenCalledWith("lobbyStateUpdated", lobbyState);
+  expect(clientSockets.emit).toHaveBeenCalledWith("lobbyStateUpdated", lobbyState);
   expect(socket.emit).toHaveBeenCalledWith("gamesBeingPlayedUpdated", []);
+});
+
+it("tells the lobby when it joins a game, and when it has gone", () => {
+  const { matchmakingLobby, handlers, clientSockets, connect } = connectDisplay();
+  matchmakingLobby.enter(alice);
+  matchmakingLobby.createGame(alice.id);
+  const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+  connect();
+
+  handlers.get("watchGame")!(game.id);
+  expect(clientSockets.emit).toHaveBeenLastCalledWith(
+    "lobbyStateUpdated",
+    expect.objectContaining({ gameIdsOnDisplays: [game.id] }),
+  );
+  handlers.get("disconnect")!();
+  expect(clientSockets.emit).toHaveBeenLastCalledWith(
+    "lobbyStateUpdated",
+    expect.objectContaining({ gameIdsOnDisplays: [] }),
+  );
 });
 
 it("goes straight back to its game after losing the connection", async () => {

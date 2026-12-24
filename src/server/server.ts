@@ -27,7 +27,7 @@ export function startServer(): void {
     // A display is not a client: it never gets as far as the messages that players can send.
     if (socket.handshake.auth.isGameDisplay === true) {
       socket.emit("serverIdentified", serverStartId);
-      handleDisplayMessages(socket, matchmakingLobby, activeGames);
+      handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames);
       return;
     }
 

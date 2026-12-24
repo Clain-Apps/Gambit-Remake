@@ -11,5 +11,7 @@ export type ChatMessage = {
 export type LobbyState = {
   onlinePlayers: Player[];
   gamesBeingCreated: GameBeingCreated[];
+  // The game that each display has joined, so a game with two displays is here twice.
+  gameIdsOnDisplays: string[];
   globalChat: ChatMessage[];
 };

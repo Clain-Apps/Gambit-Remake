@@ -14,7 +14,7 @@
 
 The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
 
-The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It shows the same lobby as the phones, where somebody chooses which game to show, and it remembers the answer through a refresh. Every stage looks the same as on the phones but is laid out for a wide screen; only the manager options have a screen of their own. Those layouts sit in each feature's own styles, under `[data-landscape]`, which `game-display.tsx` sets. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent what everybody in the lobby sees and a `GameDisplayView`, which holds nobody's secrets. Once a game is over nothing in it is secret: `server/game/create-game-results.ts` then tells every player and display the same `GameResults`. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
+The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It shows the same lobby as the phones, where somebody joins the game it should show. Everybody in the lobby then sees that a display has joined that game. It remembers the answer through a refresh. Every stage looks the same as on the phones but is laid out for a wide screen; only the manager options have a screen of their own. Those layouts sit in each feature's own styles, under `[data-landscape]`, which `game-display.tsx` sets. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent what everybody in the lobby sees and a `GameDisplayView`, which holds nobody's secrets. Once a game is over nothing in it is secret: `server/game/create-game-results.ts` then tells every player and display the same `GameResults`. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
 
 A player who loses their connection has 5 seconds to come back before the lobby treats them as gone. A running game keeps their place.
 
@@ -95,7 +95,7 @@ src/
 │       ├── landing-page/                     # Install Gambit or set your name, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
-│       │                                     # name; alley, bouncer and sign art, and the music, co-located here
+│       │                                     # name; alley, bouncer and sign art, co-located here
 │       │                                     # lobby-screen.tsx is what players and game displays both see
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/

@@ -6,7 +6,6 @@ import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { AlleyScene } from "./alley-scene";
 import styles from "./matchmaking-lobby.module.scss";
 import { PlayersAndChat } from "./players-and-chat";
-import { useLobbyMusic } from "./use-lobby-music";
 
 // What the lobby looks like to everybody in it, whether they play or are a screen for the whole room.
 export function LobbyScreen({
@@ -28,7 +27,6 @@ export function LobbyScreen({
   children: ReactNode;
 }) {
   const visibleScreenArea = useVisibleScreenArea();
-  useLobbyMusic();
 
   return (
     <div className={styles.matchmakingLobby} style={visibleScreenArea}>

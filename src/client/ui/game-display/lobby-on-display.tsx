@@ -5,7 +5,7 @@ import { LobbyMessage, LobbyScreen } from "@/client/ui/matchmaking-lobby/lobby-s
 import { NeonButton } from "@/client/ui/matchmaking-lobby/neon-button";
 import { OutlineButton } from "@/client/ui/matchmaking-lobby/outline-button";
 
-// The same lobby as on the phones. The only thing to do here is to say which game to show, which can
+// The same lobby as on the phones. The only thing to do here is to join a game to show it, which can
 // also be one that has already started.
 export function LobbyOnDisplay({
   isConnected,
@@ -27,15 +27,20 @@ export function LobbyOnDisplay({
         <LobbyMessage>No games yet. Create one on a phone, and it appears here.</LobbyMessage>
       )}
       {(watched === undefined ? gamesToWatch : [watched]).map(({ game, heading }) => (
-        <GamePanel key={game.id} game={game} rosterHeading={heading}>
+        <GamePanel
+          key={game.id}
+          game={game}
+          rosterHeading={heading}
+          gameIdsOnDisplays={lobbyState?.gameIdsOnDisplays}
+        >
           {watched === undefined ? (
             <NeonButton
               colour="blue"
-              aria-label={`Show ${game.creator.name}’s game`}
+              aria-label={`Join ${game.creator.name}’s game`}
               disabled={!isConnected}
               onClick={() => watchGame(game.id)}
             >
-              Show
+              Join
             </NeonButton>
           ) : (
             <OutlineButton isAlone disabled={!isConnected} onClick={() => watchGame(null)}>

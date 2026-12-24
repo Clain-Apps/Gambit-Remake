@@ -2,6 +2,17 @@
 
 $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%, transparent);
 
+@mixin roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: scaled(8);
+  min-height: scaled(29);
+  padding: scaled(4) scaled(8);
+  background: $separator bottom / 100% 1px no-repeat;
+  line-height: 1.25;
+}
+
 .gamePanel {
   @include smoked-glass(0.76);
 
@@ -60,14 +71,21 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   text-align: left;
 
   li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: scaled(8);
-    min-height: scaled(29);
-    padding: scaled(4) scaled(8);
-    background: $separator bottom / 100% 1px no-repeat;
-    line-height: 1.25;
+    @include roster-row;
+  }
+}
+
+// Below the roster rather than in it, so a long roster never scrolls it out of view.
+.displays {
+  @include roster-row;
+
+  flex: none;
+  margin: 0;
+  font-size: scaled(13.25);
+  font-weight: 500;
+
+  &:empty {
+    display: none;
   }
 }
 
@@ -76,7 +94,8 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   overflow-wrap: anywhere;
 }
 
-.hostBadge {
+.hostBadge,
+.joinedBadge {
   flex: none;
   padding: scaled(2) scaled(8);
   border: scaled(1.25) solid #2ba9ea;
@@ -85,6 +104,11 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   font-size: scaled(9.5);
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.joinedBadge {
+  border-color: #3fd67a;
+  color: #5fe895;
 }
 
 .actions {

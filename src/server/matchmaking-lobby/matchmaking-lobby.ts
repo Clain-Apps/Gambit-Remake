@@ -15,6 +15,8 @@ export type MatchmakingLobby = {
   joinGame(playerId: string, gameId: string): void;
   leaveGame(playerId: string): void;
   startGame(playerId: string): GameBeingCreated | undefined;
+  // Undefined when the display leaves its game.
+  setGameOnDisplay(displayId: string, gameId: string | undefined): void;
   addGlobalChatMessage(playerId: string, message: string): void;
   readLobbyState(): LobbyState;
 };
@@ -23,6 +25,7 @@ export type MatchmakingLobby = {
 export function createMatchmakingLobby(): MatchmakingLobby {
   const onlinePlayers = new Map<string, Player>();
   let gamesBeingCreated: GameBeingCreated[] = [];
+  const gameIdsByDisplay = new Map<string, string>();
   let globalChat: ChatMessage[] = [];
 
   function findGameWithPlayer(playerId: string): GameBeingCreated | undefined {
@@ -81,6 +84,11 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     return game;
   }
 
+  function setGameOnDisplay(displayId: string, gameId: string | undefined): void {
+    if (gameId === undefined) gameIdsByDisplay.delete(displayId);
+    else gameIdsByDisplay.set(displayId, gameId);
+  }
+
   function addGlobalChatMessage(playerId: string, message: string): void {
     const player = findPlayer(playerId);
     if (player === undefined) return;
@@ -94,6 +102,10 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     return {
       onlinePlayers: [...onlinePlayers.values()],
       gamesBeingCreated,
+      // A display can still be on a game that has started or was called off.
+      gameIdsOnDisplays: [...gameIdsByDisplay.values()].filter((gameId) =>
+        gamesBeingCreated.some(({ id }) => id === gameId),
+      ),
       globalChat,
     };
   }
@@ -106,6 +118,7 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     joinGame,
     leaveGame,
     startGame,
+    setGameOnDisplay,
     addGlobalChatMessage,
     readLobbyState,
   };

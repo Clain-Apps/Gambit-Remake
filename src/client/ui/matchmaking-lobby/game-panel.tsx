@@ -7,19 +7,23 @@ export function GamePanel({
   game,
   playerId,
   rosterHeading = "Joined players",
+  gameIdsOnDisplays = [],
   headingReference,
   children,
 }: {
-  game: GameRoster;
+  game: GameRoster & { id: string };
   // Whoever is looking, when they are a player.
   playerId?: string;
   rosterHeading?: string;
+  // The game that each display has joined.
+  gameIdsOnDisplays?: string[];
   headingReference?: RefObject<HTMLHeadingElement | null>;
   // The buttons.
   children: ReactNode;
 }) {
   const { creator, players } = game;
   const gameName = `${creator.name}’s game`;
+  const numberOfDisplays = gameIdsOnDisplays.filter((gameId) => gameId === game.id).length;
 
   return (
     <article className={styles.gamePanel} aria-label={gameName}>
@@ -38,6 +42,14 @@ export function GamePanel({
           </li>
         ))}
       </ul>
+      <p role="status" className={styles.displays}>
+        {numberOfDisplays > 0 && (
+          <>
+            {numberOfDisplays === 1 ? "Game display" : `${numberOfDisplays} game displays`}
+            <span className={styles.joinedBadge}>JOINED</span>
+          </>
+        )}
+      </p>
       <div className={styles.actions}>{children}</div>
     </article>
   );
