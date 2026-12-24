@@ -16,7 +16,6 @@ type InGameProperties = {
   onArrive(): void;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
-  onStopGame(): void;
   onReturnToLobby(): void;
 };
 
@@ -26,13 +25,8 @@ export function InGame({
   onArrive,
   onSetReady,
   onSendCommand,
-  onStopGame,
   onReturnToLobby,
 }: InGameProperties) {
-  function stopGame(): void {
-    if (window.confirm("Stop the game for everybody?")) onStopGame();
-  }
-
   return (
     <section className={styles.inGame}>
       <h1 className="visually-hidden">
@@ -59,7 +53,6 @@ export function InGame({
           onArrive={onArrive}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
-          onStopGame={stopGame}
         />
       )}
     </section>
@@ -72,10 +65,9 @@ function CurrentStage({
   onArrive,
   onSetReady,
   onSendCommand,
-  onStopGame,
 }: Pick<
   InGameProperties,
-  "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand" | "onStopGame"
+  "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand"
 >) {
   const latestFight = gameView.pastFights.at(-1);
 
@@ -90,7 +82,6 @@ function CurrentStage({
           gameView={gameView}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
-          onStopGame={onStopGame}
         />
       );
     case "victory-attempt":

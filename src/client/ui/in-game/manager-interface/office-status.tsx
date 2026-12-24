@@ -8,13 +8,7 @@ import { officeIcons } from "./pictures/office-pictures";
 const runningLowSeconds = 15;
 
 // Time, money, your own time and who is ready: one line along the top of the office, always in view.
-export function OfficeStatus({
-  onSetReady,
-  onStopGame,
-}: {
-  onSetReady(isReady: boolean): void;
-  onStopGame(): void;
-}) {
+export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): void }) {
   const { gameView, openPage } = useOffice();
   const { playerId, players, office, managerOptionsSecondsRemaining } = gameView;
   const { remaining, capacity } = office.personalTime;
@@ -26,17 +20,6 @@ export function OfficeStatus({
         Manager options
       </h2>
 
-      {gameView.isHost && (
-        <button
-          type="button"
-          className={styles.stopButton}
-          aria-label="Stop game"
-          title="Stop game"
-          onClick={onStopGame}
-        >
-          ✕
-        </button>
-      )}
       <p
         className={styles.timer}
         data-running-low={managerOptionsSecondsRemaining <= runningLowSeconds || undefined}

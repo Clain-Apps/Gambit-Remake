@@ -54,7 +54,6 @@ function PlayerScreens() {
           onArrive={() => sendToServer("arriveInGame")}
           onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
           onSendCommand={sendManagerCommand}
-          onStopGame={() => sendToServer("stopGame")}
           onReturnToLobby={closeGame}
         />
       </SceneProgression>

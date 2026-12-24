@@ -24,12 +24,6 @@
   > :not(h2) + :is(p, button, ul) {
     border-left: 1px solid rgb(255 255 255 / 0.16);
   }
-
-  > .stopButton {
-    flex-grow: 0;
-    min-width: 2rem;
-    color: var(--gambit-street-grey);
-  }
 }
 
 .timer {

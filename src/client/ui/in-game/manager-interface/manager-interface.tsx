@@ -30,12 +30,10 @@ export function ManagerInterface({
   gameView,
   onSetReady,
   onSendCommand,
-  onStopGame,
 }: {
   gameView: PlayerGameView;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
-  onStopGame(): void;
 }) {
   const officePages = useOfficePages();
   const [notice, setNotice] = useState("");
@@ -83,7 +81,7 @@ export function ManagerInterface({
         style={{ "--office-status-height": `${statusHeight}px` } as CSSProperties}
       >
         <div ref={statusReference} className={styles.statusDock}>
-          <OfficeStatus onSetReady={onSetReady} onStopGame={onStopGame} />
+          <OfficeStatus onSetReady={onSetReady} />
           <div className={styles.notices}>
             {office.hasGivenUp && (
               <p className={styles.notice}>You have given up. You can look around, but not act.</p>
