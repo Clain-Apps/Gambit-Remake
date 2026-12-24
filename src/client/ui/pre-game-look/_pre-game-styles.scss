@@ -1,9 +1,9 @@
 // Shared by the landing page and the lobby, so that they look and measure the same.
 
 // These screens are drawn for a phone 390 pixels wide, and everything on them grows with the screen.
-// The interface mixin below sets the unit.
+// The interface mixin below sets the unit. Elsewhere, sizes are the design's own.
 @function scaled($pixels) {
-  @return calc(#{$pixels} * var(--screen-unit));
+  @return calc(#{$pixels} * var(--screen-unit, 1px));
 }
 
 // The widths keep an upright phone upright when its keyboard makes the screen shorter.

@@ -15,14 +15,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.5rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0.5rem;
 
   h1 {
-    width: 100%;
     font-size: 1.1rem;
   }
 
-  button {
+  > button {
     min-height: 2rem;
     padding-inline: 0.5rem;
     font-size: 0.8rem;

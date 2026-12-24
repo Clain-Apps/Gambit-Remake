@@ -1,0 +1,16 @@
+@use "./pre-game-look/pre-game-styles" as *;
+
+.backButton {
+  gap: scaled(7);
+  min-height: 44px;
+  padding: 0 scaled(4);
+  border: 0;
+  font-family: var(--font-lobby), sans-serif;
+  font-size: scaled(17);
+  font-weight: 500;
+  text-shadow: 0 1px 5px black;
+
+  svg {
+    width: scaled(9);
+  }
+}

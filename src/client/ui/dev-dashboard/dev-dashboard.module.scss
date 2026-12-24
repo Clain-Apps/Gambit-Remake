@@ -1,11 +1,11 @@
 .dashboard {
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: 1rem;
   width: min(100%, 24rem);
   height: 100%;
   margin-inline: auto;
-  padding: 1.25rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 1.25rem;
 
   h1 {
     font:

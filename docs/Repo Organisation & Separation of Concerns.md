@@ -78,7 +78,9 @@ src/
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
 │       │                                     # …-rain-scene.ts file
-│       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to both labs
+│       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to both labs.
+│       │                                     # dev-page-header.tsx tops all three pages, with the way back
+│       ├── back-button.tsx                   # The one Back button, in the lobby and on the dev pages
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
 │       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic

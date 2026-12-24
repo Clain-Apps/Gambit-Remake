@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
 import type { Cinematic } from "@/client/ui/in-game/win-conditions/cinematics/cinematic";
 import { CinematicScreen } from "@/client/ui/in-game/win-conditions/cinematics/cinematic-screen";
 import { createSinisterCinematic } from "@/client/ui/in-game/win-conditions/cinematics/create-sinister-cinematic";
@@ -63,7 +64,7 @@ export function CinematicLab() {
   return (
     <div className={styles.lab}>
       <div className={styles.controls}>
-        <h1>Cinematic lab</h1>
+        <DevPageHeader title="Cinematic lab" backTo="/dashboard" />
         {Object.keys(cinematics).map((name) => (
           <button
             key={name}

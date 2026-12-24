@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
 import type { FightSetup } from "@/fight-simulation/fight-state";
 import { ContenderEditor } from "./contender-editor";
 import { createContender, createStartingContenders } from "./contenders";
@@ -38,7 +39,7 @@ export function FightLab() {
 
   return (
     <div className={styles.lab}>
-      <h1>Fight lab</h1>
+      <DevPageHeader title="Fight lab" backTo="/dashboard" />
       <div className={styles.controls}>
         <button type="button" data-emphasis="primary" onClick={() => start("watch", seed)}>
           Watch fight {seed}

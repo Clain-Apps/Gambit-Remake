@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
+import { BackButton } from "@/client/ui/back-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
@@ -42,17 +43,7 @@ export function MatchmakingLobby({
         <header className={styles.header}>
           <GambitLogo />
           <div className={styles.navigation}>
-            <button
-              type="button"
-              className={styles.backButton}
-              disabled={!isConnected}
-              onClick={() => sendToServer("leaveLobby")}
-            >
-              <svg viewBox="0 0 9 16" aria-hidden="true">
-                <path d="M8 1 1 8l7 7" {...iconStroke} />
-              </svg>
-              Back
-            </button>
+            <BackButton disabled={!isConnected} onClick={() => sendToServer("leaveLobby")} />
             <p role="status" className={styles.connectionStatus}>
               {isConnected ? "" : "Reconnecting…"}
             </p>
@@ -101,14 +92,6 @@ export function MatchmakingLobby({
     </div>
   );
 }
-
-const iconStroke = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
 
 // The button that was pressed has gone, so focus moves to what replaced it.
 function useFocusAfterJoining(isInGame: boolean) {
