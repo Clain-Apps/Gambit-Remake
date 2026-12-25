@@ -65,9 +65,10 @@ export function OfficeSheet({
     <div className={styles.sheetStage} data-look={look}>
       <div
         className={isLifted ? styles.liftedObject : styles.sheet}
-        data-sheet
         data-held-object={isLifted || undefined}
       >
+        {/* Pressing outside this closes the page. */}
+        <div className={styles.pageArea} data-page-area />
         {look !== undefined && look !== "card" && look !== "ability" && (
           <GamePicture
             key={look}

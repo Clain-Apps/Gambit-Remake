@@ -2,6 +2,7 @@ import {
   abilityDefinitions,
   gameEndingRules,
   tournamentFighterCount,
+  victoryGoals,
   type GameEndingAbilityName,
 } from "@/shared-game-rules/ability-definitions";
 import {
@@ -430,10 +431,11 @@ function describeGameEnding(
   { gameView }: AbilityChoices,
 ): Mechanics {
   const { effect, risk } = gameEndingRules[abilityName];
+  const goal = abilityName === "give-up" ? [] : [victoryGoals[abilityName]];
   return {
     heading: abilityName === "give-up" ? "What happens" : "How it is decided",
     rows: abilityName === "give-up" ? [] : listVictoryRequirements(abilityName, gameView),
-    notes: [effect],
+    notes: [...goal, effect],
     risks: [risk],
   };
 }
@@ -454,7 +456,7 @@ function listVictoryRequirements(
       value: String(calculateTotalSkill(employees, "Lawyer")),
     },
     "sinister-victory": {
-      label: "Your strength (with a Hitman)",
+      label: "Your gang strength (with a Hitman)",
       value: String(calculateSinisterStrength(employees)),
     },
     "domination-victory": {

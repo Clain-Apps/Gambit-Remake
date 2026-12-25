@@ -448,7 +448,7 @@ describe("how to win", () => {
     expect(text).toContain("Week 1 · Opens week 15");
     expect(text).toContain("Wealth $10,000 + Lawyer");
     expect(text).toContain("Sinister $5,000 + Hitman");
-    expect(text).toMatch(/Domination \$5,000 The 8 contracted fighters .* Locked/);
+    expect(text).toMatch(/Domination \$5,000 .*The 8 contracted fighters .* Locked/);
     // Only the three ways: giving up is no way to win.
     expect(markup.match(/<button/g)).toHaveLength(3);
     expect(markup).not.toContain("disabled");

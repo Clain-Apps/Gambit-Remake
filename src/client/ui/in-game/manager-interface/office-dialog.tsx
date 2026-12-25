@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { AbilityCard } from "./ability-card/ability-card";
 import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
@@ -66,11 +66,11 @@ export function OfficeDialog({
         leaveCurrentPage();
       }}
       // A drag that starts on the page and ends beside it, such as selecting text, is not a press outside.
-      onPointerDown={({ target }) => {
-        didPressStartOutside.current = isOutsidePage(target);
+      onPointerDown={(event) => {
+        didPressStartOutside.current = isOutsidePage(event);
       }}
-      onClick={({ target }) => {
-        if (didPressStartOutside.current && isOutsidePage(target)) leaveCurrentPage();
+      onClick={(event) => {
+        if (didPressStartOutside.current && isOutsidePage(event)) leaveCurrentPage();
       }}
       // The browser reports a close a moment late, when another page may already be open.
       onClose={(event) => {
@@ -101,8 +101,20 @@ export function OfficeDialog({
   );
 }
 
-function isOutsidePage(target: EventTarget): boolean {
-  return target instanceof Element && target.closest("[data-sheet], button") === null;
+// Goes by where the press was, because a picture can have empty edges that look like outside.
+function isOutsidePage({
+  target,
+  currentTarget,
+  clientX,
+  clientY,
+}: MouseEvent<HTMLDialogElement>): boolean {
+  if (target instanceof Element && target.closest("button, input, select, summary, label")) {
+    return false;
+  }
+  const pageArea = currentTarget.querySelector("[data-page-area]");
+  if (pageArea === null) return true;
+  const { left, right, top, bottom } = pageArea.getBoundingClientRect();
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
 }
 
 function PageContent({

@@ -260,23 +260,32 @@ export const victoryAbilityNames = [
 
 export const tournamentFighterCount = 8;
 
-export type GameEndingAbilityName = (typeof victoryAbilityNames)[number] | "give-up";
+export type VictoryAbilityName = (typeof victoryAbilityNames)[number];
+
+export type GameEndingAbilityName = VictoryAbilityName | "give-up";
+
+// Each way to win in one line.
+export const victoryGoals: Record<VictoryAbilityName, string> = {
+  "wealth-victory": "Beat every rival on cash or on lawyers.",
+  "sinister-victory": "Have a stronger gang than your average rival.",
+  "domination-victory": "Manage the last fighter standing.",
+};
 
 // How each way to end the game is decided, and what can go wrong.
 export const gameEndingRules: Record<GameEndingAbilityName, { effect: string; risk: string }> = {
   "wealth-victory": {
     effect:
-      "You win the game, unless any one rival has both more money than you have left after paying, and lawyers at least as skilled in total as yours.",
+      "Against each rival, you need at least as much cash as they have, or more lawyer skill in total. Your cash is counted after paying, and borrowed money counts.",
     risk: "If it fails, the money is gone and everyone hears about it. You may try again another week.",
   },
   "sinister-victory": {
     effect:
-      "You win the game if your strength (total thug skill plus twice your total hitman skill) is above the average strength of your rivals who are still playing and not in jail.",
+      "Gang strength is total thug skill plus double your total hitman skill. Matching the average is not enough. Rivals who are in jail or have given up are left out.",
     risk: "If it fails, the money is gone and everyone hears about it. You may try again another week.",
   },
   "domination-victory": {
-    effect: `Starts a knockout tournament between the ${tournamentFighterCount} contracted fighters with the best records. Whoever manages the winning fighter wins the game, even if it is a rival.`,
-    risk: "You pay, but a rival's fighter may win.",
+    effect: `The ${tournamentFighterCount} contracted fighters with the best win rates, whoever manages them, meet in a knockout tournament. The champion's manager wins the game, so the more of the ${tournamentFighterCount} are yours, the better your odds.`,
+    risk: "You pay, but a rival's fighter can win the game for them. Injured, sick and doped fighters enter as they are.",
   },
   "give-up": {
     effect: "You leave the running for good and can only watch. Everyone hears about it.",

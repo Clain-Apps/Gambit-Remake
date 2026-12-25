@@ -48,11 +48,11 @@ $phone-width: 866;
   text-align: left;
   white-space: nowrap;
 
-  // Takes presses from one side of the paper to the other.
+  // Takes presses from one side of the paper to the other, and no further.
   &::after {
     content: "";
     position: absolute;
-    inset: 0 -15cqw;
+    inset: 0 -12cqw;
   }
 
   &:focus-visible {
@@ -71,7 +71,7 @@ $phone-width: 866;
   &::after {
     content: "";
     position: absolute;
-    inset: -0.3em -3em -1.2em;
+    inset: -0.3em -2.4em -1.2em;
   }
 }
 

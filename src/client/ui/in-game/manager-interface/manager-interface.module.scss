@@ -170,25 +170,45 @@ button.personButton {
   --art-ratio: calc(941 / 1672);
   // How far the picture may be pulled out of proportion to fit a taller or wider screen.
   --maximum-stretch: 1.18;
-  // How much of the picture shows around the blank part.
-  --room-above: 1rem;
-  --room-below: 1rem;
-  --room-beside: 1rem;
+  // Where the object itself is, as fractions of the picture. A press outside it closes the page, so it
+  // leaves out the empty edges, and anything that only sticks out of the object.
+  --object-left: 0;
+  --object-right: 1;
+  --object-top: 0;
+  --object-bottom: 1;
+  // How wide an object looks on a phone. The rest is where to press beside it.
+  --object-width: 88cqw;
+  // At least this much of the screen is left above and below the blank part.
+  --room-above-and-below: 1rem;
 
   container: sheet-stage / size;
   position: relative;
   overflow: hidden;
 }
 
-// The blank part of the object, and the page on it. The picture is sized from this, not the other way
-// round, so that the text gets nearly the whole width of a phone.
-.sheet {
+.sheet,
+.liftedObject {
   --blank-width: calc(var(--blank-right) - var(--blank-left));
   --blank-height: calc(var(--blank-bottom) - var(--blank-top));
+  --share-of-picture: calc(var(--object-right) - var(--object-left));
+}
+
+.pageArea {
+  position: absolute;
+  top: calc(100% * (var(--object-top) - var(--blank-top)) / var(--blank-height));
+  right: calc(100% * (var(--blank-right) - var(--object-right)) / var(--blank-width));
+  bottom: calc(100% * (var(--blank-bottom) - var(--object-bottom)) / var(--blank-height));
+  left: calc(100% * (var(--object-left) - var(--blank-left)) / var(--blank-width));
+  pointer-events: none;
+}
+
+// The blank part of the object, and the page on it. The object is in the middle of the screen, even
+// when the blank part is not in the middle of the object.
+.sheet {
   --blank-ratio: calc(var(--art-ratio) * var(--blank-width) / var(--blank-height));
-  --available-height: calc(100cqh - var(--room-above) - var(--room-below));
+  --available-height: calc(100cqh - 2 * var(--room-above-and-below));
   --sheet-width: min(
-    100cqw - 2 * var(--room-beside),
+    var(--object-width) * var(--blank-width) / var(--share-of-picture),
     var(--available-height) * var(--blank-ratio) * var(--maximum-stretch)
   );
 
@@ -198,10 +218,14 @@ button.personButton {
   );
 
   position: absolute;
-  top: var(--room-above);
+  top: calc((100cqh - var(--sheet-height)) / 2);
   left: calc((100cqw - var(--sheet-width)) / 2);
   width: var(--sheet-width);
   height: var(--sheet-height);
+  translate: calc(
+    50% * (var(--blank-left) + var(--blank-right) - var(--object-left) - var(--object-right)) /
+      var(--blank-width)
+  );
   // Shows only when the picture is missing.
   background: var(--page-background);
   animation: pick-up 0.28s ease-out;
@@ -230,23 +254,16 @@ button.personButton {
     inset: 0;
     width: 100%;
     height: 100%;
+    translate: none;
+  }
+
+  .sheet > .pageArea {
+    inset: 0;
   }
 
   .sheet > .sheetArt {
     display: none;
   }
-}
-
-// The object's edges around the page belong to it too, so a near miss there does not close it.
-.sheetStage[data-look="plaque"] .sheetArt {
-  pointer-events: auto;
-}
-
-// This picture has the desk around the file, which does count as outside.
-.sheetStage[data-look="case-file"] .sheet::before {
-  content: "";
-  position: absolute;
-  inset: -3% -6% -3% -16%;
 }
 
 // Leaves placing the page to the sheet.
@@ -348,24 +365,35 @@ button.personButton {
 
 .sheetStage[data-look="newspaper"] {
   --art-ratio: calc(450 / 560);
-  // The picture has empty edges, so the paper itself still fits.
-  --widest: 103cqw;
+  --object-left: 0.06;
+  --object-right: 0.965;
+  --object-top: 0.035;
+  --object-bottom: 0.965;
 }
 
 .sheetStage[data-look="clipboard"] {
   --art-ratio: calc(390 / 585);
-  --widest: 105cqw;
+  // The board, without the clip that sticks out above it.
+  --object-left: 0.049;
+  --object-right: 0.948;
+  --object-top: 0.135;
+  --object-bottom: 0.978;
 }
 
 .sheetStage[data-look="album"] {
   --art-ratio: calc(1 / 1.3);
-  // The picture has empty edges, so the album itself is a little narrower.
-  --widest: 97cqw;
+  --object-left: 0.012;
+  --object-right: 0.988;
+  --object-top: 0.033;
+  --object-bottom: 0.97;
 }
 
 .sheetStage[data-look="phone"] {
   --art-ratio: calc(866 / 1817);
-  --widest: 92cqw;
+  --object-left: 0.012;
+  --object-right: 0.988;
+  --object-top: 0.009;
+  --object-bottom: 0.991;
   --link-colour: var(--gambit-mint);
 }
 
@@ -373,10 +401,11 @@ button.personButton {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(var(--widest), (100cqh - 1rem) * var(--art-ratio));
+  width: min(var(--object-width) / var(--share-of-picture), (100cqh - 1rem) * var(--art-ratio));
   aspect-ratio: var(--art-ratio);
-  // Apart from the transform, which moves it from and to the desk.
-  translate: -50% -50%;
+  // Puts the object, rather than its picture, in the middle. Apart from the transform, which moves it from
+  // and to the desk.
+  translate: calc(-50% * (var(--object-left) + var(--object-right))) -50%;
 
   .sheetArt {
     inset: 0;
@@ -409,7 +438,7 @@ button.personButton {
     inset: auto;
     display: flex;
     flex-direction: column;
-    width: min(90%, 28.75rem);
+    width: min(var(--object-width), 28.75rem);
     height: auto;
     max-height: min(90dvh, 100cqh - 1.5rem);
     border: 1px solid var(--page-ink);
@@ -448,7 +477,6 @@ button.personButton {
   .sheet {
     // Keeps the scroll bar inside the round corners.
     overflow: hidden;
-    width: min(88%, 28.75rem);
     max-height: min(
       88dvh,
       100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem
@@ -478,13 +506,23 @@ button.personButton {
     700 clamp(1.9rem, var(--game-width) * 0.08, 2.6rem) / 1 var(--font-print), Georgia, serif;
   // Clear of the thumb on the left.
   --blank-left: 0.185;
-  --blank-right: 0.885;
+  --blank-right: 0.92;
   --blank-top: 0.175;
   --blank-bottom: 0.865;
-  // The desk around it is where to press to put it down.
-  --room-above: 4rem;
-  --room-below: 3.5rem;
-  --room-beside: 1.5rem;
+  // The desk around the file is where to press to put it down.
+  --object-left: 0.05;
+  --object-right: 0.97;
+  --object-top: 0.15;
+  --object-bottom: 0.9;
+  --room-above-and-below: 3.75rem;
+
+  // The painted desk fades into the office behind it.
+  .sheetArt {
+    mask:
+      linear-gradient(transparent, #000 6% 94%, transparent),
+      linear-gradient(90deg, transparent, #000 4% 97%, transparent);
+    mask-composite: intersect;
+  }
 }
 
 // ---------------------------------------------------------------- Wall sign (How to Win)
@@ -496,24 +534,36 @@ button.personButton {
   --accent: #e2b766;
   --on-accent: #1a120a;
   --focus-colour: #ffe9b8;
-  --art-ratio: calc(928 / 1432);
-  --maximum-stretch: 1.25;
-  // Inside the frame.
-  --blank-left: 0.055;
-  --blank-right: 0.945;
-  --blank-top: 0.035;
-  --blank-bottom: 0.965;
-  --room-above: 2rem;
-  --room-below: 2rem;
-  --room-beside: 1.8rem;
 
-  // The sign fills its frame.
-  .dialogPage,
-  .dialogPage > div {
-    display: grid;
+  display: grid;
+  place-items: center;
+
+  // As tall as what is written on it, until the screen runs out and the page scrolls inside. The picture
+  // is stretched to fit.
+  .sheet {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--object-width), 28.75rem);
+    height: auto;
+    max-height: calc(100cqh - 1.5rem);
+    // Inside the frame.
+    padding: 1.4rem 1.3rem;
+    border-radius: 0.6rem;
+  }
+
+  .sheetArt {
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
   .dialogPage {
-    padding: 0.4rem 0.5rem;
+    position: relative;
+    min-height: 0;
+    // Keeps the scroll bar between the words and the frame.
+    margin-right: -0.6rem;
+    padding: 0 0.6rem 0 0;
   }
 }

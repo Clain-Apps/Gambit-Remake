@@ -1,5 +1,6 @@
 $gold: #e2b766;
 $ivory: #efe0c2;
+$rule: 1px solid rgb(226 183 102 / 0.6);
 
 @mixin engraved($size) {
   color: $gold;
@@ -12,17 +13,15 @@ $ivory: #efe0c2;
   text-transform: uppercase;
 }
 
-// As tall as the sign, with what is left over shared between its parts.
 .plaque {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-height: 100%;
   color: $ivory;
+  font:
+    500 0.9rem/1.3 var(--font-print),
+    Georgia,
+    serif;
 
   h2 {
-    @include engraved(1.9rem);
+    @include engraved(1.6rem);
 
     margin: 0;
     text-align: center;
@@ -35,27 +34,24 @@ $ivory: #efe0c2;
 }
 
 .plaque .weeks {
-  padding-block: 0.3rem;
-  border-block: 1px solid rgb(226 183 102 / 0.6);
-  font:
-    italic 500 1rem/1.2 var(--font-print),
-    Georgia,
-    serif;
+  padding: 0.2rem 0 0.5rem;
+  border-bottom: $rule;
+  font-style: italic;
 }
 
 .plaque .wayToWin {
-  position: relative;
   display: grid;
-  grid-template-columns: 4.6rem 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-items: stretch;
-  gap: 0.2rem 0.8rem;
+  justify-items: start;
+  gap: 0 0.7rem;
   width: 100%;
   min-height: 0;
-  padding: 0.3rem 0.25rem 0.5rem;
+  padding: 0.6rem 0.2rem;
   border: 0;
-  border-bottom: 1px solid rgb(226 183 102 / 0.6);
+  border-bottom: $rule;
   color: inherit;
+  font: inherit;
   text-align: left;
 
   &:hover {
@@ -63,45 +59,36 @@ $ivory: #efe0c2;
   }
 }
 
-.name {
-  @include engraved(1.3rem);
-
-  grid-column: 1 / -1;
-  text-align: center;
-}
-
 .emblem {
-  width: 4.2rem;
-  height: 4.2rem;
-  justify-self: center;
+  grid-row: span 2;
+  width: 2.8rem;
+  height: 2.8rem;
   object-fit: contain;
 }
 
-.conditions {
-  display: grid;
-  gap: 0.3rem;
-  padding-left: 0.8rem;
-  border-left: 1px solid rgb(226 183 102 / 0.6);
-  font:
-    italic 500 0.95rem/1.2 var(--font-print),
-    Georgia,
-    serif;
+.name {
+  @include engraved(1.2rem);
+
+  align-self: end;
+}
+
+.price {
+  grid-area: 2 / 2;
+  align-self: start;
+  font-weight: 700;
+}
+
+.rules {
+  grid-column: 1 / -1;
+  margin-top: 0.35rem;
 
   strong {
-    font-size: 1.1rem;
-    font-style: normal;
+    color: $gold;
   }
 }
 
-.risk {
-  color: rgb(239 224 194 / 0.75);
-  font-size: 0.85rem;
-}
-
 .status {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.25rem;
+  grid-area: 1 / 3 / span 2;
   color: rgb(239 224 194 / 0.75);
   font-size: 0.8rem;
   font-weight: 600;
@@ -110,4 +97,10 @@ $ivory: #efe0c2;
   [data-status="Submitted"] > & {
     color: var(--gambit-mint);
   }
+}
+
+.plaque .failure {
+  padding-top: 0.6rem;
+  color: rgb(239 224 194 / 0.75);
+  font-size: 0.8rem;
 }
