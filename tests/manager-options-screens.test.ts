@@ -152,6 +152,15 @@ describe("home view", () => {
     expect(readText(drawPage(game, createElement(StaffPage)))).toContain("Jake , Trainer");
   });
 
+  it("lists your own fighters on the clipboard, before the staff", () => {
+    const game = createTestGame();
+    hireForTest(game.alice, "Jake", "Trainer");
+    signFighterForTest(game.alice, game.gameState.weekFighters[1]);
+    const text = readText(drawPage(game, createElement(StaffPage)));
+    expect(text).toMatch(/Seth , Fighter Jake , Trainer/);
+    expect(text).not.toContain("Robert");
+  });
+
   it("leaves the clipboard blank without staff", () => {
     expect(drawHome(createTestGame())).toMatch(/aria-label="Staff"><\/ul>/);
   });
@@ -499,10 +508,10 @@ describe("albums", () => {
   });
 
   it("fits a whole roster on the two pages, and turns the page only beyond that", () => {
-    const fullAlbum = drawFighters(20);
-    expect(fullAlbum.match(/<li>/g)).toHaveLength(20);
+    const fullAlbum = drawFighters(30);
+    expect(fullAlbum.match(/<li>/g)).toHaveLength(30);
     expect(readText(fullAlbum)).not.toContain("Turn page");
-    expect(readText(drawFighters(21))).toContain("Turn page 1/2");
+    expect(readText(drawFighters(33))).toContain("Turn page 1/2");
   });
 
   it("leaves you out of the other managers", () => {

@@ -1,5 +1,4 @@
-// The arena in the middle, and only the same room out of focus around it. The money comes
-// up below it afterwards, without moving it.
+// The arena in the middle, and only the same room out of focus around it.
 .fightArena {
   position: relative;
   display: grid;
@@ -50,17 +49,10 @@
   }
 }
 
-.aftermath {
+.nobodyLeft {
   position: relative;
   grid-row: 3;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
-}
-
-.result {
-  margin: 0;
+  margin: 0.75rem 1rem;
   font:
     1.8rem/1.2 var(--font-headline),
     Impact,
@@ -69,62 +61,7 @@
   text-shadow: 0 0.1rem 0.6rem black;
 }
 
-.moneyResults {
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--gambit-paper);
-  color: var(--gambit-ink);
-
-  h2 {
-    margin-bottom: 0.4rem;
-    font:
-      1.2rem/1 var(--font-headline),
-      Impact,
-      sans-serif;
-    text-transform: uppercase;
-  }
-
-  p {
-    margin: 0 0 0.4rem;
-  }
-
-  dl {
-    margin: 0;
-  }
-
-  dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 0.15rem;
-
-    &[data-tone] {
-      font-weight: 700;
-    }
-
-    &[data-tone="profit"] {
-      color: var(--gambit-pine);
-    }
-
-    &[data-tone="loss"] {
-      color: #a3201a;
-    }
-
-    &[data-tone="total"] {
-      margin-top: 0.25rem;
-      padding-top: 0.35rem;
-      border-top: 2px solid var(--gambit-ink);
-      font-size: 1.15rem;
-    }
-  }
-
-  dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-// The game display: the fight as large as it goes, with the result over the bottom of it.
+// The game display: the fight as large as it goes.
 [data-landscape] .fightArena {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 
@@ -135,13 +72,10 @@
     mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
   }
 
-  .aftermath {
+  .nobodyLeft {
     grid-area: 1 / 1;
     align-self: end;
-    padding-bottom: 4vmin;
-  }
-
-  .result {
+    margin-bottom: 4vmin;
     font-size: 6vmin;
   }
 }

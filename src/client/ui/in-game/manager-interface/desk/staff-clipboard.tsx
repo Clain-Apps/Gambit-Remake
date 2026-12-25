@@ -1,5 +1,5 @@
-import type { Employee } from "@/shared-types/game/employee";
 import { useOffice } from "../office-context";
+import type { OfficePage } from "../office-page";
 import { deskPictures } from "../pictures/office-pictures";
 import { usePageTurns } from "../use-page-turns";
 import { DeskObject } from "./desk-object";
@@ -9,14 +9,23 @@ import styles from "./object-face.module.scss";
 // As many as there are printed lines.
 const namesPerPage = 13;
 
+type StaffMember = {
+  id: string;
+  name: string;
+  job: string;
+  // Fighters have none: they fight.
+  actionPoints?: number;
+  page: OfficePage;
+};
+
 export function StaffClipboard() {
-  const { employees } = useOffice().gameView.office;
+  const staff = useStaff();
 
   return (
     <DeskObject
       image={deskPictures.staffClipboard}
       className={deskStyles.staffClipboard}
-      label={`Staff (${employees.length})`}
+      label={`Staff (${staff.length})`}
       page={{ name: "staff" }}
     >
       <div className={styles.face}>
@@ -26,32 +35,54 @@ export function StaffClipboard() {
   );
 }
 
+// Everybody under contract with you: your fighters first, and then the professionals.
+function useStaff(): StaffMember[] {
+  const { fighters, employees } = useOffice().gameView.office;
+  return [
+    ...fighters
+      .filter(({ isYours, isDead }) => isYours && !isDead)
+      .map(({ id, name }): StaffMember => ({
+        id,
+        name,
+        job: "Fighter",
+        page: { name: "fighter", fighterId: id },
+      })),
+    ...employees.map(({ id, name, profession, actionPoints }): StaffMember => ({
+      id,
+      name,
+      job: profession,
+      actionPoints,
+      page: { name: "professional", professionalId: id },
+    })),
+  ];
+}
+
 // Who works for you and what they do, written by hand. With nobody, the page is blank. In the hand
 // each name opens that person.
 export function StaffNames({ isHeldUp = false }: { isHeldUp?: boolean }) {
-  const { gameView, openPage } = useOffice();
+  const { openPage } = useOffice();
   const { shownItems, pageNumber, pageCount, turnPage } = usePageTurns(
     "clipboard",
-    gameView.office.employees,
+    useStaff(),
     namesPerPage,
   );
 
   return (
     <>
       <ul className={styles.staffNames} aria-label="Staff">
-        {shownItems.map((employee) => (
-          <li key={employee.id}>
+        {shownItems.map((member) => (
+          <li key={member.id}>
             {isHeldUp ? (
               <button
                 type="button"
                 className={styles.staffLine}
-                onClick={() => openPage({ name: "professional", professionalId: employee.id })}
+                onClick={() => openPage(member.page)}
               >
-                <StaffLine employee={employee} />
+                <StaffLine member={member} />
               </button>
             ) : (
               <span className={styles.staffLine}>
-                <StaffLine employee={employee} />
+                <StaffLine member={member} />
               </span>
             )}
           </li>
@@ -66,16 +97,18 @@ export function StaffNames({ isHeldUp = false }: { isHeldUp?: boolean }) {
   );
 }
 
-function StaffLine({ employee: { name, profession, actionPoints } }: { employee: Employee }) {
+function StaffLine({ member: { name, job, actionPoints } }: { member: StaffMember }) {
   return (
     <>
       <span className={styles.staffName}>{name}</span>
       <span>
         <span className="visually-hidden">, </span>
-        {profession}
-        <span className="visually-hidden">
-          , {actionPoints} {actionPoints === 1 ? "action" : "actions"} left
-        </span>
+        {job}
+        {actionPoints !== undefined && (
+          <span className="visually-hidden">
+            , {actionPoints} {actionPoints === 1 ? "action" : "actions"} left
+          </span>
+        )}
       </span>
     </>
   );

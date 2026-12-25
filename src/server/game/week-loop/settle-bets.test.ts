@@ -55,8 +55,6 @@ it("pays the winner's manager more, partly out of what a rival won on the same f
   const cut = Math.round(winnings * 0.2);
   expect(bob.money).toBe(7000 + Math.round(winnings) - cut);
   expect(alice.money).toBe(7000 + Math.round(winnings * 1.25) + 400 * 1.3 + cut);
-  expect(alice.fightMoney).toMatchObject({ cutFromRivals: cut, fightBonus: 30 });
-  expect(alice.fightMoney?.moneyAfterwards).toBe(alice.money);
   expect(readMessages(bob)).toContain(`Seth's manager took a cut of $${cut}`);
 });
 

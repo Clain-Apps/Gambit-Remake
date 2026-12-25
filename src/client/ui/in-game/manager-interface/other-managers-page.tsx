@@ -1,22 +1,23 @@
-import { BusinessCard } from "./desk/business-cards";
-import cardStyles from "./desk/business-cards.module.scss";
+import { AlbumSpread, sortByName } from "./album-spread";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 
-// The whole pile of business cards, for a game with too many rivals to lay them all out on the desk.
 export function OtherManagersPage() {
   const { rivals } = useOffice().gameView.office;
 
   return (
     <>
-      <PageTitle>Other Managers</PageTitle>
-      <ul className={cardStyles.laidOut}>
-        {rivals.map((rival) => (
-          <li key={rival.id}>
-            <BusinessCard rival={rival} />
-          </li>
-        ))}
-      </ul>
+      <PageTitle isHidden>Other Managers</PageTitle>
+      <AlbumSpread
+        layout="fewLarge"
+        people={sortByName(rivals).map(({ id, name, portrait, hasGivenUp }) => ({
+          id,
+          name,
+          portrait,
+          crossedOutBecause: hasGivenUp ? "has given up" : undefined,
+          page: { name: "rival", rivalId: id },
+        }))}
+      />
     </>
   );
 }

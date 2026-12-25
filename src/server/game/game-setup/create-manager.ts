@@ -21,7 +21,6 @@ export function createManager(
     isInJail: false,
     furtherWeeksInJail: 0,
     bet: null,
-    fightMoney: null,
     employees: [],
     fighterFacts: new Map(),
     rivalFacts: new Map(rivals.map(({ id }) => [id, {}])),

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FightPlayback } from "@/shared-types/game/player-game-view";
@@ -21,7 +20,6 @@ export function FightShow({
   identities,
   isDecided = false,
   soundChoice,
-  children,
 }: {
   label: string;
   fight: FightPlayback;
@@ -32,7 +30,6 @@ export function FightShow({
   isDecided?: boolean;
   // Only on somebody's own phone. The game display always plays the sounds.
   soundChoice?: SoundChoice;
-  children?: ReactNode;
 }) {
   const milliseconds = useFightClock(fight);
   const { recording } = fight;
@@ -62,12 +59,9 @@ export function FightShow({
         {isOver && recording.fighters.length > 0 && <WinnerCall recording={recording} />}
       </div>
       {soundChoice !== undefined && !isOver && <SoundSwitch {...soundChoice} />}
-      <div className={styles.aftermath}>
-        {recording.fighters.length === 0 && (
-          <p className={styles.result}>Nobody is left alive to fight.</p>
-        )}
-        {children}
-      </div>
+      {recording.fighters.length === 0 && (
+        <p className={styles.nobodyLeft}>Nobody is left alive to fight.</p>
+      )}
     </section>
   );
 }

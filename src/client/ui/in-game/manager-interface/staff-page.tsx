@@ -1,7 +1,7 @@
 import { StaffNames } from "./desk/staff-clipboard";
 import { PageTitle } from "./page-title";
 
-// The clipboard in the hand. Your fighters are in the Known Fighters album.
+// The clipboard in the hand.
 export function StaffPage() {
   return (
     <>

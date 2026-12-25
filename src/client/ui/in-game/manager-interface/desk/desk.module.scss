@@ -16,7 +16,7 @@ $ink: #1c130b;
   transform: rotate(var(--turn));
 
   // Keeps its place, and the way back to it, while it is being read.
-  &[data-in-hand]:is(.newspaper, .staffClipboard, .phone, .fightersAlbum) {
+  &[data-in-hand]:is(.newspaper, .staffClipboard, .phone, .fightersAlbum, .managersAlbum) {
     opacity: 0;
   }
 }
@@ -59,19 +59,15 @@ $ink: #1c130b;
 .fightersAlbum {
   --left: 2;
   --top: 1512;
-  --width: 200;
+  --width: 210;
   --turn: -4deg;
-
-  .openObject {
-    aspect-ratio: 0.75;
-  }
 }
 
-.businessCards {
-  --left: 219;
-  --top: 1520;
-  --width: 178;
-  --turn: 1deg;
+.managersAlbum {
+  --left: 202;
+  --top: 1526;
+  --width: 210;
+  --turn: 3deg;
 }
 
 .evidenceFolder {

@@ -5,7 +5,6 @@ import {
   calculateManagersPrize,
   calculateStake,
 } from "@/shared-game-rules/betting-rules";
-import type { FightMoney, SettledBet } from "@/shared-types/game/fight-money";
 import { calculateThisWeeksBonus } from "../fight-publicity";
 import type { Fighter, GameState, Manager } from "../game-state";
 import { recordActivity, referToFighter } from "../record-activity";
@@ -16,7 +15,9 @@ const shareReturnedAfterDraw = 0.9;
 // Takes every stake and pays every winner, once, as soon as the fight ends.
 export function settleBets(gameState: GameState, winner: Fighter | null): void {
   const fightBonus = calculateThisWeeksBonus(gameState);
-  const settledBets = gameState.managers.map((manager) => {
+  // The manager of the winner is paid out of everybody else's bets, so those come first.
+  let totalCut = 0;
+  for (const manager of gameState.managers) {
     recordActivity(gameState, manager, {
       kind: "result",
       subject: winner === null ? "Fight drawn" : `${winner.name} won`,
@@ -24,37 +25,26 @@ export function settleBets(gameState: GameState, winner: Fighter | null): void {
         winner === null ? "This week's fight was a draw." : `${winner.name} won this week's fight.`,
       people: gameState.weekFighters.map(referToFighter),
     });
-    return { manager, bet: settleBet(gameState, manager, winner, fightBonus) };
-  });
-
-  // The manager of the winner is paid out of everybody else's bets, so those come first.
-  const totalCut = settledBets.reduce((total, { bet }) => total + (bet?.managersCut ?? 0), 0);
-  for (const { manager, bet } of settledBets) {
-    const isWinnersManager = winner !== null && winner.managerId === manager.id;
-    const prize = isWinnersManager ? payPrize(gameState, manager, winner, fightBonus) : null;
-    const cutFromRivals = isWinnersManager ? totalCut : 0;
-    if (isWinnersManager && totalCut > 0) payCut(gameState, manager, winner, totalCut);
-    manager.fightMoney = {
-      bet,
-      prize,
-      cutFromRivals,
-      fightBonus,
-      moneyAfterwards: manager.money,
-    };
+    totalCut += settleBet(gameState, manager, winner, fightBonus);
   }
+
+  const winnersManager = gameState.managers.find(({ id }) => id === winner?.managerId);
+  if (winner === null || winnersManager === undefined) return;
+  payPrize(gameState, winnersManager, winner, fightBonus);
+  if (totalCut > 0) payCut(gameState, winnersManager, winner, totalCut);
 }
 
+// Answers with what the winner's manager gets out of it.
 function settleBet(
   gameState: GameState,
   manager: Manager,
   winner: Fighter | null,
   fightBonus: number,
-): SettledBet | null {
+): number {
   const { weekFighters } = gameState;
   const fighter = weekFighters.find(({ id }) => id === manager.bet?.fighterId);
-  if (manager.bet === null || fighter === undefined) return null;
+  if (manager.bet === null || fighter === undefined) return 0;
 
-  const settledBet = { ...manager.bet, fighterName: fighter.name };
   const betName = `${betSizeLabels[manager.bet.size].toLowerCase()} bet on ${fighter.name}`;
   function report(subject: string, moneyChange: number | undefined, message: string): void {
     recordActivity(gameState, manager, {
@@ -73,7 +63,7 @@ function settleBet(
       undefined,
       `Your ${betName} did not count, because there was no money left to stake.`,
     );
-    return { ...settledBet, outcome: "not-counted", stake, paid: 0, managersCut: 0 };
+    return 0;
   }
   manager.money -= stake;
 
@@ -85,11 +75,11 @@ function settleBet(
       returned - stake,
       `Your ${betName} staked $${stake}. After the draw, $${returned} came back.`,
     );
-    return { ...settledBet, outcome: "drawn", stake, paid: returned, managersCut: 0 };
+    return 0;
   }
   if (winner.id !== fighter.id) {
     report("Bet lost", -stake, `Your ${betName} lost. It cost $${stake}.`);
-    return { ...settledBet, outcome: "lost", stake, paid: 0, managersCut: 0 };
+    return 0;
   }
   const isOwnFighter = winner.managerId === manager.id;
   const winnings = calculateBetWinnings({
@@ -109,7 +99,7 @@ function settleBet(
       managersCut > 0 ? ` ${fighter.name}'s manager took a cut of $${managersCut}.` : ""
     }`,
   );
-  return { ...settledBet, outcome: "won", stake, paid, managersCut };
+  return managersCut;
 }
 
 function payPrize(
@@ -117,7 +107,7 @@ function payPrize(
   manager: Manager,
   winner: Fighter,
   fightBonus: number,
-): FightMoney["prize"] {
+): void {
   const amount = calculateManagersPrize(fightBonus);
   manager.money += amount;
   recordActivity(gameState, manager, {
@@ -127,7 +117,6 @@ function payPrize(
     message: `Your fighter ${winner.name} won, which earned you $${amount} as their manager. You have $${manager.money}.`,
     people: [referToFighter(winner)],
   });
-  return { fighterName: winner.name, amount };
 }
 
 function payCut(gameState: GameState, manager: Manager, winner: Fighter, amount: number): void {

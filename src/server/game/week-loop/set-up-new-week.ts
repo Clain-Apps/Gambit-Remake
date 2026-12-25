@@ -28,7 +28,6 @@ export function setUpNewWeek(gameState: GameState): void {
 
 function startWeekForManager(gameState: GameState, manager: Manager): void {
   manager.bet = null;
-  manager.fightMoney = null;
   manager.watcher = null;
   manager.isInJail = manager.furtherWeeksInJail > 0;
   if (manager.isInJail) {

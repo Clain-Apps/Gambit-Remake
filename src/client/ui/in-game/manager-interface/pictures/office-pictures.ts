@@ -1,11 +1,13 @@
 import type { StaticImageData } from "next/image";
 import { registerImage } from "@/client/asset-preloading/game-image";
+import albumCover from "./desk/album-cover.webp";
 import evidenceFolder from "./desk/evidence-folder.webp";
 import loanSharkCard from "./desk/loan-shark-card.webp";
 import newspaper from "./desk/newspaper.webp";
 import phone from "./desk/phone.webp";
 import staffClipboard from "./desk/staff-clipboard.webp";
 import fighterCardConcrete from "./fighter-card-concrete.webp";
+import albumSpread from "./held-up/album-spread.webp";
 import heldCaseFile from "./held-up/case-file.webp";
 import howToWinSign from "./how-to-win-sign.webp";
 import lampOff from "./icons/lamp-off.webp";
@@ -46,11 +48,11 @@ export const howToWinSignPicture = registerImage({
   width: 324,
 });
 
-// Behind each fighter on the monitor, and the pages of the album.
+// Behind each fighter on the monitor.
 export const fighterCardPicture = registerImage({
   source: fighterCardConcrete,
   neededFor: "game-start",
-  width: 450,
+  width: 320,
 });
 
 // Sharp enough to be read in the hand too.
@@ -63,6 +65,8 @@ export const deskPictures = {
   newspaper: registerLiftedObject(newspaper),
   staffClipboard: registerLiftedObject(staffClipboard),
   phone: registerLiftedObject(phone),
+  // The same for both albums, with the title printed on by the styles.
+  albumCover: registerDeskObject(albumCover),
   evidenceFolder: registerDeskObject(evidenceFolder),
   loanSharkCard: registerDeskObject(loanSharkCard),
 };
@@ -74,6 +78,7 @@ function registerSheet(source: StaticImageData) {
 // What each page of the office is printed on, drawn close up.
 export const sheetPictures = {
   caseFile: registerSheet(heldCaseFile),
+  albumSpread: registerSheet(albumSpread),
   plaque: registerSheet(victoryPlaque),
 };
 

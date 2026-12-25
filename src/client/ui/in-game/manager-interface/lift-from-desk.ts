@@ -43,14 +43,11 @@ function findMove(dialog: HTMLDialogElement, pageName: OfficePage["name"]) {
   // An album lies closed on the desk, so there it is only as wide as its cover.
   const heldCover = heldObject.querySelector<HTMLElement>("[data-held-cover]");
   const scale = deskObject.offsetWidth / (heldCover ?? heldObject).offsetWidth;
-  // It is also a squarer book there than it is in the hand.
-  const scaleUpwards =
-    heldCover === null ? scale : deskObject.offsetHeight / heldCover.offsetHeight;
   const coverOffset =
     heldCover === null
       ? 0
       : heldCover.offsetLeft + heldCover.offsetWidth / 2 - heldObject.offsetWidth / 2;
-  const placeOnDesk = `translate(${resting.x - held.x}px, ${resting.y - held.y}px) rotate(${tilt}) scale(${scale}, ${scaleUpwards}) translateX(${-coverOffset}px)`;
+  const placeOnDesk = `translate(${resting.x - held.x}px, ${resting.y - held.y}px) rotate(${tilt}) scale(${scale}) translateX(${-coverOffset}px)`;
   return { heldObject, placeOnDesk };
 }
 

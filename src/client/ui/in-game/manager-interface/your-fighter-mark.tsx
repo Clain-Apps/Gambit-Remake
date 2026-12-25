@@ -10,9 +10,9 @@ export function YourFighterMark({ className = "" }: { className?: string }) {
   );
 }
 
-export function NeonFist({ className }: { className?: string }) {
+function NeonFist() {
   return (
-    <svg className={className} viewBox="108 78 296 356" fill="none" aria-hidden="true">
+    <svg viewBox="108 78 296 356" fill="none" aria-hidden="true">
       <g strokeLinecap="round" strokeLinejoin="round">
         <path d="M160 188C160 150 172 127 194 128 210 129 213 140 209 153L200 186" />
         <path d="M206 186 223 114C230 92 262 92 268 110 272 122 262 146 242 206" />

@@ -412,6 +412,10 @@ button.personButton {
 
 .sheetStage[data-look="album"] {
   --art-ratio: calc(1 / 1.3);
+  --object-left: 0.012;
+  --object-right: 0.988;
+  --object-top: 0.033;
+  --object-bottom: 0.97;
   // Two pages of photos need all the width they can get, and leave plenty of room above and below.
   --object-width: 90cqw;
 }

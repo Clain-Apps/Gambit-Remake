@@ -24,7 +24,6 @@ export function createManagerOffice(gameState: GameState, managerId: string): Ma
     furtherWeeksInJail: manager.furtherWeeksInJail,
     hasGivenUp: manager.hasGivenUp,
     bet: manager.bet,
-    fightMoney: manager.fightMoney,
     fighters: createFighterRecords(gameState, manager),
     employees: manager.employees,
     jobSeekers: gameState.jobSeekers,

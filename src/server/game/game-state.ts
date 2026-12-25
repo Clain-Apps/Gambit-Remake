@@ -1,7 +1,6 @@
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import type { Contract, RequestedContract } from "@/shared-types/game/contract";
 import type { Employee, JobSeeker, Professional } from "@/shared-types/game/employee";
-import type { FightMoney } from "@/shared-types/game/fight-money";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
 import type { Bet } from "@/shared-types/game/manager-command";
@@ -75,8 +74,6 @@ export type Manager = Player & {
   // Weeks of the sentence still to serve after the current week.
   furtherWeeksInJail: number;
   bet: Bet | null;
-  // Null until this week's fight is over.
-  fightMoney: FightMoney | null;
   employees: Employee[];
   // Fighters this manager has heard of, by fighter id, with what they learned about each.
   fighterFacts: Map<string, FighterFacts>;

@@ -2,7 +2,6 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "../office-context";
 import { deskPictures } from "../pictures/office-pictures";
 import { Album } from "./album";
-import { BusinessCards } from "./business-cards";
 import styles from "./desk.module.scss";
 import { Newspaper } from "./newspaper";
 import { Phone } from "./phone";
@@ -19,8 +18,8 @@ export function Desk() {
       <Newspaper />
       <StaffClipboard />
       <Phone />
-      <Album />
-      <BusinessCards />
+      <Album name="known-fighters" />
+      <Album name="other-managers" />
       {(evidence.length > 0 || lawsuits.length > 0) && (
         <button
           type="button"

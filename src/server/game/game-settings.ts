@@ -17,7 +17,7 @@ export const gameSettings = {
   maximumFightSeconds: 120,
   maximumBattleRoyaleSeconds: 180,
   // How long the result stays up once the fight is over.
-  fightResultSeconds: 9,
+  fightResultSeconds: 4,
   // How long the final tournament's board is up before each fight, and each result after it.
   tournamentBracketSeconds: 5,
   tournamentFightResultSeconds: 3,
