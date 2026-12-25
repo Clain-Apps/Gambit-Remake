@@ -21,6 +21,12 @@ const paintedFloors: Record<VenueName, FloorSides> = {
   },
 };
 
+// Clockwise, like the corners of the arena.
+export function readFloorCorners(venue: VenueName): Point[] {
+  const { left, right } = paintedFloors[venue];
+  return [...left, ...right.toReversed()];
+}
+
 // Where a spot in the arena is in the picture of a venue. The painted floors have other proportions
 // than the arena, so each row of the arena is stretched to fit the same row of the floor. Whoever
 // stands at the edge of the arena stands at the fence, and level fighters stay level.

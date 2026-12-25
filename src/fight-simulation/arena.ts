@@ -18,16 +18,21 @@ export const arenaCentre: Point = { x: 392, y: 177.5 };
 // Feet stay this far inside the edge, so that bodies do too.
 const edgeMargin = 14;
 
-type Edge = { corner: Point; inwards: Point };
+export type Edge = { corner: Point; inwards: Point };
 
-const arenaEdges: Edge[] = arenaCorners.map((corner, index) => {
-  const nextCorner = arenaCorners[(index + 1) % arenaCorners.length];
-  const length = measureDistance(corner, nextCorner);
-  return {
-    corner,
-    inwards: { x: (nextCorner.y - corner.y) / length, y: (corner.x - nextCorner.x) / length },
-  };
-});
+const arenaEdges = findEdges(arenaCorners);
+
+// The sides of a floor, whose corners go clockwise.
+export function findEdges(corners: readonly Point[]): Edge[] {
+  return corners.map((corner, index) => {
+    const nextCorner = corners[(index + 1) % corners.length];
+    const length = measureDistance(corner, nextCorner);
+    return {
+      corner,
+      inwards: { x: (nextCorner.y - corner.y) / length, y: (corner.x - nextCorner.x) / length },
+    };
+  });
+}
 
 export function measureDistance(from: Point, to: Point): number {
   // Fights ask this so often that Math.hypot, which is much slower, would double their cost.

@@ -170,6 +170,7 @@ src/
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
 │           │   ├── step-to-contact.ts       # Moves an attacker's body for a moment, so that the blow meets its target
+│           │   ├── fall-inside-cage.ts       # Moves a falling body away from the fence, so that it lies inside the cage
 │           │   └── placeholder-…             # Plain figures, for when the art is missing
 │           ├── win-conditions/
 │           │   ├── victory-attempt-cinematic.tsx # Everybody watches a Wealth or Sinister Victory being tried

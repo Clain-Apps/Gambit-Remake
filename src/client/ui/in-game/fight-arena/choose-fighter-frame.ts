@@ -24,6 +24,9 @@ const strides = {
   "backing-away": { frames: walkFrames.toReversed(), distancePerFrame: 10 },
 } satisfies Partial<Record<FighterPose, Stride>>;
 
+// How long somebody who is knocked out is still on their feet or knees.
+export const millisecondsBeforeLying = 350;
+
 const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
   standing: {
     frames: [
@@ -73,8 +76,8 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
   },
   "knocked-out": {
     frames: [
-      ["hit", 175],
-      ["fall-to-knees", 175],
+      ["hit", millisecondsBeforeLying / 2],
+      ["fall-to-knees", millisecondsBeforeLying / 2],
       ["fall-back", 175],
       ["lying-down", 175],
     ],

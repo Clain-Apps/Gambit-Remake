@@ -6,6 +6,7 @@ import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
+import { fallInsideCage } from "./fall-inside-cage";
 import styles from "./fight-scene.module.scss";
 import {
   fallenFrames,
@@ -71,10 +72,8 @@ export function FightScene({
   const fighters = readFightersInVenue(recording, milliseconds, venue)
     .map((fighterAtTime, index) => {
       const isPainted = !showsPlainFigures && readyPortraits.has(portraits[index]);
-      return {
-        fighterAtTime,
-        portrait: isPainted ? portraits[index] : null,
-      };
+      const portrait = isPainted ? portraits[index] : null;
+      return { fighterAtTime: fallInsideCage(fighterAtTime, portrait, venue), portrait };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
   const viewBox = [centreX - width / 2, -centreY - height / 2, width, height]
