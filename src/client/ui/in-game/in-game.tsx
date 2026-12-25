@@ -96,6 +96,7 @@ function CurrentStage({
       return (
         <ManagerInterface
           gameView={gameView}
+          isSoundOn={soundChoice.isSoundOn}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
         />

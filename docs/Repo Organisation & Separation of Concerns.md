@@ -81,6 +81,7 @@ src/
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
+│       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
 │       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the flickering lamp,
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
@@ -111,6 +112,8 @@ src/
 │           │                                 # find-fighter-portrait.ts decides who has which physique, and
 │           │                                 # measure-fighter-frame.ts how big each frame is drawn
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
+│           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
+│           │                                 # display plays it for the room; otherwise every phone does
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
 │           │                                 # The game display shows it too, without a vote
 │           ├── manager-interface/            # The manager options stage

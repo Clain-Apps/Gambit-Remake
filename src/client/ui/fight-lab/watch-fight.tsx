@@ -4,7 +4,7 @@ import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
-import { useSoundAfterFirstTouch } from "@/client/ui/in-game/fight-arena/fight-sounds/play-sound";
+import { useSoundAfterFirstTouch } from "@/client/ui/play-sound";
 import { useFightSounds } from "@/client/ui/in-game/fight-arena/fight-sounds/use-fight-sounds";
 import { readFighterAt } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import {

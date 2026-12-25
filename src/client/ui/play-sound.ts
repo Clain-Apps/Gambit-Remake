@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { downloadSound } from "@/client/asset-preloading/game-sound";
-import type { FightSound } from "./fight-sounds";
+
+export type GameSound = { address: string; volume: number };
 
 // One for the whole page, because a phone only lets a few exist and wakes each by a touch.
 let sharedAudioContext: AudioContext | undefined;
@@ -31,27 +32,29 @@ export function useSoundAfterFirstTouch(): void {
 }
 
 // Makes a sound ready to be heard at once. One that cannot be downloaded is simply not heard.
-export async function prepareSound({ address }: FightSound): Promise<void> {
+export async function prepareSound({ address }: GameSound): Promise<void> {
   if (decodedSounds.has(address) || soundsOnTheirWay.has(address)) return;
   soundsOnTheirWay.add(address);
   try {
     const sound = await downloadSound(address);
     decodedSounds.set(address, await openAudioContext().decodeAudioData(sound));
   } catch {
-    // The next fight tries again.
+    // Whoever needs it next tries again.
   } finally {
     soundsOnTheirWay.delete(address);
   }
 }
 
-export function playSound({ address, volume }: FightSound): void {
+// Returns how to stop it early.
+export function playSound({ address, volume }: GameSound): () => void {
   const audioContext = openAudioContext();
   const buffer = decodedSounds.get(address);
   // Played while asleep, it would be heard much too late.
-  if (buffer === undefined || audioContext.state !== "running") return;
+  if (buffer === undefined || audioContext.state !== "running") return () => {};
   const output = new GainNode(audioContext, { gain: volume });
   output.connect(audioContext.destination);
   const player = new AudioBufferSourceNode(audioContext, { buffer });
   player.connect(output);
   player.start();
+  return () => player.stop();
 }

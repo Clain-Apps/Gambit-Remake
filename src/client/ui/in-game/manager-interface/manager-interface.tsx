@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
+import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import type {
   CommandAnswer,
   ManagerCommand,
@@ -28,10 +29,12 @@ import { useOfficePages } from "./use-office-pages";
 // taking any unfinished choice with it.
 export function ManagerInterface({
   gameView,
+  isSoundOn,
   onSetReady,
   onSendCommand,
 }: {
   gameView: PlayerGameView;
+  isSoundOn: boolean;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
 }) {
@@ -39,6 +42,7 @@ export function ManagerInterface({
   const [notice, setNotice] = useState("");
   const [turnedPages, setTurnedPages] = useState({ newspaper: 0, clipboard: 0 });
   const { weekNumber, office } = gameView;
+  useOutOfTimeSound(gameView.managerOptionsSecondsRemaining, isSoundOn);
   const statusReference = useRef<HTMLDivElement>(null);
   const statusHeight = useMeasuredHeight(statusReference);
 

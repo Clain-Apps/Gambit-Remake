@@ -1,7 +1,6 @@
 import { registerSound } from "@/client/asset-preloading/game-sound";
+import type { GameSound } from "@/client/ui/play-sound";
 import type { FightEvent, FightRecording } from "@/shared-types/game/fight-recording";
-
-export type FightSound = { address: string; volume: number };
 
 // The original game's sounds, as loud as they were in it.
 export const fightSounds = {
@@ -19,9 +18,9 @@ export const fightSounds = {
   },
   block: { address: registerSound(new URL("./sounds/block.mp3", import.meta.url).href), volume: 1 },
   dodge: { address: registerSound(new URL("./sounds/dodge.mp3", import.meta.url).href), volume: 1 },
-} satisfies Record<string, FightSound>;
+} satisfies Record<string, GameSound>;
 
-const soundsOfEvents: Partial<Record<FightEvent["kind"], FightSound>> = {
+const soundsOfEvents: Partial<Record<FightEvent["kind"], GameSound>> = {
   "punch-landed": fightSounds.punch,
   "kick-landed": fightSounds.criticalStrike,
   "attack-blocked": fightSounds.block,
@@ -33,7 +32,7 @@ export function findSoundsBetween(
   { events }: FightRecording,
   after: number,
   upTo: number,
-): FightSound[] {
+): GameSound[] {
   const sounds = events
     .filter(({ at }) => at > after && at <= upTo)
     .flatMap(({ kind }) => soundsOfEvents[kind] ?? []);

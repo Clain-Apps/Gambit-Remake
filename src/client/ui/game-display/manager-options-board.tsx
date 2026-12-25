@@ -1,5 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { formatClock } from "@/client/ui/in-game/format-clock";
+import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type {
@@ -17,6 +18,8 @@ const mostRowsOfManagers = 3;
 // What the room sees while the managers are busy on their phones.
 export function ManagerOptionsBoard({ board }: { board: Board }) {
   const { nextFight, jobSeekers, managers, secondsRemaining } = board;
+  // For the whole room, so the phones leave it to this screen.
+  useOutOfTimeSound(secondsRemaining, true);
   const rowsOfManagers = Math.min(
     mostRowsOfManagers,
     Math.max(1, Math.ceil(managers.length / managersPerRow)),
