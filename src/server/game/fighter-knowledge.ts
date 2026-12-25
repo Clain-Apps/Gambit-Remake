@@ -15,7 +15,6 @@ export function readAllFighterFacts(
     aggression: fighter.aggression,
     numberOfFights: fighter.numberOfFights,
     numberOfWins: fighter.numberOfWins,
-    publicity: fighter.publicity,
     managerName: findManager(gameState, fighter.managerId)?.name ?? null,
   };
   const { weekNumber } = gameState;

@@ -1,8 +1,10 @@
 import { Fragment } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { PublicityStars } from "@/client/ui/in-game/publicity-stars";
 import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
+import { calculateFightBonus } from "@/shared-game-rules/publicity-rules";
 import { battleRoyaleRules, isBattleRoyale } from "@/shared-game-rules/fight-sizes";
-import type { FighterIdentity } from "@/shared-types/game/fighter";
+import type { RankedFighter } from "@/shared-types/game/fighter";
 import sharedStyles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
@@ -19,7 +21,7 @@ export function SchedulePage() {
         <p>Week {weekNumber}</p>
       </header>
       <ThisWeeksFight fighters={weekFighters} />
-      <HowBetsPay fighterCount={weekFighters.length} />
+      <HowBetsPay fighters={weekFighters} />
 
       <section className={sharedStyles.cardSection}>
         <h3>Coming weeks</h3>
@@ -60,17 +62,19 @@ export function SchedulePage() {
 }
 
 // Two face each other. More than two all fight at once, so nothing pairs them up.
-function ThisWeeksFight({ fighters }: { fighters: FighterIdentity[] }) {
+function ThisWeeksFight({ fighters }: { fighters: RankedFighter[] }) {
   const { openPage } = useOffice();
   const isDuel = fighters.length === 2;
 
   return (
     <ul className={isDuel ? styles.duel : styles.everybodyAtOnce} aria-label="This week's fight">
-      {fighters.map(({ id, name, portrait }) => (
+      {fighters.map(({ id, name, portrait, publicity }) => (
         <li key={id}>
           <button type="button" onClick={() => openPage({ name: "fighter", fighterId: id })}>
             <Portrait portrait={portrait} name={name} className={styles.face} />
-            {name}
+            <span>
+              {name} <PublicityStars publicity={publicity} />
+            </span>
           </button>
         </li>
       ))}
@@ -78,21 +82,28 @@ function ThisWeeksFight({ fighters }: { fighters: FighterIdentity[] }) {
   );
 }
 
-function HowBetsPay({ fighterCount }: { fighterCount: number }) {
+function HowBetsPay({ fighters }: { fighters: RankedFighter[] }) {
   return (
     <details className={`${sharedStyles.cardSection} ${styles.howBetsPay}`}>
       <summary>How bets pay</summary>
       <p>
         Nothing is taken now. When the fight ends, the stake is taken from whatever money you have
         then. A win pays ${winningsRules.baseAmount} plus {winningsRules.stakeMultiplier} times the
-        stake plus ${winningsRules.amountPerPublicity} per point of the fighters&rsquo; total
-        publicity, all multiplied by {Number(calculateFighterMultiplier(fighterCount).toFixed(2))}{" "}
-        for this week&rsquo;s {fighterCount} fighters
-        {isBattleRoyale(fighterCount) && ", double in a battle royale"}. Managing the winner earns
-        at least ${winningsRules.ownedWinnerAmount}, with or without a bet, and publicity pays you
-        more when you back your own fighter. Rivals see who you backed and the size on fight day,
-        but never the amount.
+        stake, multiplied by {Number(calculateFighterMultiplier(fighters.length).toFixed(2))} for
+        this week&rsquo;s {fighters.length} fighters
+        {isBattleRoyale(fighters.length) && ", double in a battle royale"}.
       </p>
+      <p>
+        The fighters&rsquo; publicity makes this fight pay {calculateFightBonus(fighters)}% more,
+        whoever wins. Promotions this week can still raise that.
+      </p>
+      <p>
+        If the winner has a manager, that manager takes {winningsRules.managersCutPercentage}% of
+        what everybody else wins on them. Your own fighter pays you{" "}
+        {winningsRules.ownFighterMultiplier} times as much, and at least $
+        {winningsRules.ownedWinnerAmount} without any bet.
+      </p>
+      <p>Rivals see who you backed and the size on fight day, but never the amount.</p>
     </details>
   );
 }

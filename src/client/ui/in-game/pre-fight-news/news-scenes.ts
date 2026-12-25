@@ -68,5 +68,9 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
   // A manager with empty pockets, and a ring with nobody in it.
   "victory-attempt-failed": { background: newsBackgrounds.retired },
   "tournament-called-off": { background: newsBackgrounds.boxingRing },
+  "fight-promoted": {
+    background: newsBackgrounds.boxingRing,
+    fighter: { frame: "stand-tall", centre: 50, top: 7, height: 150 },
+  },
   "battle-royale-announced": { background: newsBackgrounds.boxingRing },
 };

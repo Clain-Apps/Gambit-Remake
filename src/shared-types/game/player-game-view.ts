@@ -1,6 +1,6 @@
 import type { Player } from "../player";
 import type { FightRecording } from "./fight-recording";
-import type { FighterIdentity } from "./fighter";
+import type { FighterIdentity, RankedFighter } from "./fighter";
 import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Bet } from "./manager-command";
@@ -63,7 +63,7 @@ export type PlayerGameView = {
   pastFights: PastFight[];
   weekNumber: number;
   weekStage: WeekStage;
-  weekFighters: FighterIdentity[];
+  weekFighters: RankedFighter[];
   managerOptionsSecondsRemaining: number;
   // Null except while everybody watches an attempt to win.
   victoryAttempt: VictoryAttemptPlayback | null;

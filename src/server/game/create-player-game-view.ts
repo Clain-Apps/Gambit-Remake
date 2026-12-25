@@ -8,7 +8,7 @@ import {
 } from "./create-playbacks";
 import { createGamePause } from "./disconnected-players";
 import type { GameState } from "./game-state";
-import { identifyFighter } from "./identify-people";
+import { describeRankedFighter } from "./identify-people";
 
 // Fields are listed one by one so that new game state stays hidden until it is added here. Never send
 // a fighter, manager or order from the game state whole: they hold secrets.
@@ -33,7 +33,7 @@ export function createPlayerGameView(
     pastFights: gameState.pastFights,
     weekNumber: gameState.weekNumber,
     weekStage,
-    weekFighters: gameState.weekFighters.map(identifyFighter),
+    weekFighters: gameState.weekFighters.map(describeRankedFighter),
     managerOptionsSecondsRemaining: gameState.managerOptionsSecondsRemaining,
     victoryAttempt:
       weekStage === "victory-attempt" ? createVictoryAttemptPlayback(gameState) : null,

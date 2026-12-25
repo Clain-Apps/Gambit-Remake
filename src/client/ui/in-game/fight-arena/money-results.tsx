@@ -5,19 +5,22 @@ import styles from "./fight-arena.module.scss";
 
 // What the fight cost you, what it paid, and what you have now.
 export function MoneyResults({ fightMoney }: { fightMoney: FightMoney }) {
-  const { bet, prize, publicityBonus, moneyAfterwards } = fightMoney;
+  const { bet, prize, cutFromRivals, fightBonus, moneyAfterwards } = fightMoney;
   const spent = bet?.stake ?? 0;
   const paid = bet?.paid ?? 0;
-  const change = paid + (prize?.amount ?? 0) - spent;
+  const change = paid + (prize?.amount ?? 0) + cutFromRivals - spent;
 
   return (
     <div className={styles.moneyResults}>
       <h2>Your money</h2>
       <p>{describeBet(bet)}</p>
-      {prize !== null && publicityBonus > 0 && (
+      {(bet?.managersCut ?? 0) > 0 && (
         <p>
-          {prize.fighterName}&rsquo;s publicity earned you {writeMoney(publicityBonus)} extra.
+          {bet?.fighterName}&rsquo;s manager took a cut of {writeMoney(bet?.managersCut ?? 0)}.
         </p>
+      )}
+      {fightBonus > 0 && (prize !== null || bet?.outcome === "won") && (
+        <p>The fighters&rsquo; publicity made this fight pay {fightBonus}% more.</p>
       )}
       <dl>
         {spent > 0 && (
@@ -29,6 +32,7 @@ export function MoneyResults({ fightMoney }: { fightMoney: FightMoney }) {
         {prize !== null && (
           <MoneyRow label={`Prize for managing ${prize.fighterName}`} amount={prize.amount} />
         )}
+        {cutFromRivals > 0 && <MoneyRow label="Your cut of rivals’ bets" amount={cutFromRivals} />}
         {change !== 0 && (
           <MoneyRow
             label={change > 0 ? "Total profit" : "Total loss"}

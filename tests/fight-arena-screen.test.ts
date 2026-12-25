@@ -58,13 +58,13 @@ it("adds up what you spent, what you won and what you have now", () => {
 
   settleBets(gameState, seth);
   expect(drawMoney()).toContain(
-    "Your large bet on Seth won! You spent $500 You won $1,330 Prize for managing Seth $400 Total profit $1,230 You now have $2,230",
+    "Your large bet on Seth won! You spent $500 You won $1,663 Prize for managing Seth $400 Total profit $1,563 You now have $2,563",
   );
   settleBets(gameState, gameState.weekFighters[0]);
   expect(drawMoney()).toContain(
-    "Your large bet on Seth lost. You spent $1,115 You won $0 Total loss $1,115 You now have $1,115",
+    "Your large bet on Seth lost. You spent $1,282 You won $0 Total loss $1,282 You now have $1,281",
   );
   alice.bet = null;
   settleBets(gameState, gameState.weekFighters[0]);
-  expect(drawMoney()).toContain("You did not bet on this fight. You now have $1,115");
+  expect(drawMoney()).toContain("You did not bet on this fight. You now have $1,281");
 });

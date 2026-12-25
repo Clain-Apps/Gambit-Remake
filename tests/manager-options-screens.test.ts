@@ -162,10 +162,11 @@ describe("fighter record", () => {
     const game = createTestGame();
     const seth = game.gameState.weekFighters[1];
     game.gameState.weekNumber = 3;
-    game.alice.fighterFacts.set(seth.id, { publicity: { value: 0, observedInWeek: 1 } });
+    game.alice.fighterFacts.set(seth.id, { aggression: { value: 0, observedInWeek: 1 } });
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
-    expect(readText(markup)).toMatch(/Publicity 0 seen in wk 1/);
+    expect(readText(markup)).toMatch(/Aggression 0 seen in wk 1/);
     expect(readText(markup)).toContain("Strength ? unknown");
+    expect(readText(markup)).toContain("Publicity 0 of 5");
   });
 });
 

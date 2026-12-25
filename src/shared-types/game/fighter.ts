@@ -9,6 +9,9 @@ export type FighterIdentity = {
   portrait: PortraitName | null;
 };
 
+// Everybody knows how famous a fighter is.
+export type RankedFighter = FighterIdentity & { publicity: number };
+
 // Something a manager learned, and the week they learned it. It may have changed since.
 export type KnownFact<Value> = {
   value: Value;
@@ -22,7 +25,6 @@ export type FighterFactValues = {
   aggression: number;
   numberOfFights: number;
   numberOfWins: number;
-  publicity: number;
   // Null when the fighter was found to have no manager.
   managerName: string | null;
 };
@@ -35,7 +37,7 @@ export type FighterFacts = {
 };
 
 // What one manager knows about one fighter.
-export type FighterRecord = FighterIdentity & {
+export type FighterRecord = RankedFighter & {
   isYours: boolean;
   isDead: boolean;
   facts: FighterFacts;

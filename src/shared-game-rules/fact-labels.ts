@@ -8,7 +8,6 @@ export const fighterFactLabels: Record<FighterFactName, string> = {
   aggression: "Aggression",
   numberOfFights: "Fights",
   numberOfWins: "Wins",
-  publicity: "Publicity",
   managerName: "Manager",
 };
 

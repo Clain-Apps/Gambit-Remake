@@ -3,6 +3,7 @@ import {
   type FighterNewsEvent,
   type Newspaper,
 } from "@/shared-types/game/newspaper";
+import { calculateThisWeeksBonus, listFamousFighters } from "./fight-publicity";
 import { findFighter } from "./find-in-game";
 import type { Fighter, FighterNews, GameState } from "./game-state";
 import { identifyFighter } from "./identify-people";
@@ -14,7 +15,7 @@ export function writeNewspapers(gameState: GameState): Newspaper[] {
   const fighterNews = preFightNews.filter((news) => "fighterId" in news);
   const fightersInPrint = new Set<string>();
 
-  return preFightNews.flatMap((news, index): Newspaper[] => {
+  const newspapers = preFightNews.flatMap((news, index): Newspaper[] => {
     const id = `week-${weekNumber}-news-${index}`;
     if (!("fighterId" in news)) {
       const { event, headline, message } = news;
@@ -25,6 +26,36 @@ export function writeNewspapers(gameState: GameState): Newspaper[] {
     fightersInPrint.add(fighter.id);
     return [writeFighterNewspaper(id, fighter, fighterNews)];
   });
+  return [...newspapers, ...writePublicityNewspaper(gameState)];
+}
+
+// The last thing everybody reads before the fight: what is at stake, and who to thank for it.
+function writePublicityNewspaper(gameState: GameState): Newspaper[] {
+  const famousFighters = listFamousFighters(gameState);
+  if (famousFighters.length === 0) return [];
+  const [mostFamous] = famousFighters;
+  const isAlone = famousFighters.length === 1;
+  const names = listInWords(
+    famousFighters.map(({ name, publicity }) => `${name} (publicity ${publicity})`),
+  );
+  return [
+    {
+      id: `week-${gameState.weekNumber}-publicity`,
+      headline: `${mostFamous.name} draws the crowds`,
+      fighter: identifyFighter(mostFamous),
+      reports: [
+        {
+          event: "fight-promoted",
+          message: `${names} ${isAlone ? "has" : "have"} raised the stakes. This fight pays ${calculateThisWeeksBonus(gameState)}% more, whoever wins.`,
+        },
+      ],
+    },
+  ];
+}
+
+function listInWords(words: string[]): string {
+  if (words.length < 2) return words.join();
+  return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
 function writeFighterNewspaper(

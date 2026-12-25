@@ -13,6 +13,7 @@ import { resolveOrdersAtEndOfWeek } from "./resolve-orders-stages";
 import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
 import { runFightDayStage } from "./run-fight-day-stage";
 import { runWeekLoop } from "./run-week-loop";
+import { updatePublicityAfterFight } from "./update-publicity";
 import { setUpNewWeek } from "./set-up-new-week";
 
 it("publicity fades by 1 after every 4 weeks without a promotion", () => {
@@ -32,6 +33,17 @@ it("publicity fades by 1 after every 4 weeks without a promotion", () => {
   }
   expect(publicityAfterWeek).toEqual([3, 3, 3, 3, 2, 2, 2, 2, 1]);
   expect(readMessages(alice)).toContain("their publicity went down by 1, to 2");
+});
+
+it("losing a fight costs fame, and winning does not", () => {
+  const { gameState } = createTestGame();
+  const [robert, seth] = gameState.weekFighters;
+  robert.publicity = 2;
+  seth.publicity = 3;
+  updatePublicityAfterFight(gameState, [robert, seth], seth);
+  expect([robert.publicity, seth.publicity]).toEqual([1, 3]);
+  updatePublicityAfterFight(gameState, [robert, seth], null);
+  expect([robert.publicity, seth.publicity]).toEqual([1, 3]);
 });
 
 describe("contracts", () => {

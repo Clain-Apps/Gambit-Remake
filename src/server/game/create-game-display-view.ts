@@ -13,7 +13,7 @@ import {
 import { createGamePause } from "./disconnected-players";
 import type { GameState } from "./game-state";
 import { identifyManager } from "./identify-manager";
-import { identifyFighter } from "./identify-people";
+import { describeRankedFighter, identifyFighter } from "./identify-people";
 
 // What the shared screen shows. The whole room sees it, so it never holds anything that belongs to one
 // player until the game is over: no bets, orders, money, evidence or research. Fields are listed one by one for that reason.
@@ -54,7 +54,7 @@ function createStageView(gameState: GameState): GameStageView {
 
 function createManagerOptionsBoard(gameState: GameState): ManagerOptionsBoard {
   return {
-    nextFight: gameState.weekFighters.map(identifyFighter),
+    nextFight: gameState.weekFighters.map(describeRankedFighter),
     jobSeekers: gameState.jobSeekers.map((jobSeeker): DisplayedJobSeeker => ({
       id: jobSeeker.id,
       portrait: jobSeeker.portrait,

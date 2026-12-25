@@ -53,3 +53,21 @@ it("has words for everything that can happen to a fighter, once or twice", () =>
   for (const { message } of once.reports) expect(message).toContain("Robert");
   for (const { message } of twice.reports) expect(message).toContain("Seth");
 });
+
+it("ends with what the publicity of the living fighters does for the fight", () => {
+  const { gameState } = createTestGame();
+  const [robert, seth] = gameState.weekFighters;
+  robert.publicity = 1;
+  seth.publicity = 3;
+  expect(writeNewspapers(gameState).at(-1)).toMatchObject({
+    headline: "Seth draws the crowds",
+    reports: [
+      {
+        message:
+          "Seth (publicity 3) and Robert (publicity 1) have raised the stakes. This fight pays 20% more, whoever wins.",
+      },
+    ],
+  });
+  seth.isDead = true;
+  expect(writeNewspapers(gameState).at(-1)?.reports[0].message).toContain("pays 5% more");
+});

@@ -21,7 +21,7 @@ export type FighterNewsEvent = (typeof fighterNewsEvents)[number];
 export type ManagerNewsEvent =
   "manager-prosecuted" | "manager-retired" | "victory-attempt-failed" | "tournament-called-off";
 
-export type FightNewsEvent = "battle-royale-announced";
+export type FightNewsEvent = "battle-royale-announced" | "fight-promoted";
 
 export type NewsEvent = FighterNewsEvent | ManagerNewsEvent | FightNewsEvent;
 

@@ -5,6 +5,7 @@ import type { Fighter, GameState } from "../game-state";
 import { identifyFighter } from "../identify-people";
 import { settleBets } from "./settle-bets";
 import { setUpFight } from "./set-up-fight";
+import { updatePublicityAfterFight } from "./update-publicity";
 import type { StageTools } from "./week-stage-runner";
 
 // The whole fight is decided first, and then shown. The result only reaches the records and the bets
@@ -43,4 +44,5 @@ function recordResult(
     winner: winner && identifyFighter(winner),
   });
   settleBets(gameState, winner);
+  updatePublicityAfterFight(gameState, livingFighters, winner);
 }

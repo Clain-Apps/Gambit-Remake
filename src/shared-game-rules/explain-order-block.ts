@@ -161,7 +161,7 @@ export function explainTargetBlock(
   if (
     abilityName === "promote-fighter" &&
     target.kind === "fighter" &&
-    (target.fighter.facts.publicity?.value ?? 0) >= maximumPublicity
+    target.fighter.publicity >= maximumPublicity
   ) {
     return { reason: `${target.name} is already as famous as can be.` };
   }

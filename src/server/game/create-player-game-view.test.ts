@@ -6,8 +6,8 @@ it("shows fighters' names, and hides their facts until they are learned", () => 
   const { gameState } = createTestGame();
   const view = createPlayerGameView(gameState, aliceId);
   expect(view.weekFighters).toEqual([
-    { id: "robert-id", name: "Robert", portrait: gameState.weekFighters[0].portrait },
-    { id: "seth-id", name: "Seth", portrait: gameState.weekFighters[1].portrait },
+    { id: "robert-id", name: "Robert", portrait: gameState.weekFighters[0].portrait, publicity: 0 },
+    { id: "seth-id", name: "Seth", portrait: gameState.weekFighters[1].portrait, publicity: 0 },
   ]);
   for (const fighter of view.office.fighters) expect(fighter.facts).toEqual({});
 });
@@ -31,13 +31,12 @@ it("reveals who backed whom on fight day, but not the amount", () => {
 it("shows a manager everything about their own fighter, under the same id as in the fight", () => {
   const { gameState, alice } = createTestGame();
   const seth = gameState.weekFighters[1];
-  seth.publicity = 0;
   signFighterForTest(alice, seth);
   const record = createPlayerGameView(gameState, aliceId).office.fighters.filter(
     ({ id }) => id === "seth-id",
   );
   expect(record).toHaveLength(1);
   expect(record[0].isYours).toBe(true);
-  expect(record[0].facts.publicity).toEqual({ value: 0, observedInWeek: 1 });
+  expect(record[0].facts.strength).toEqual({ value: seth.strength, observedInWeek: 1 });
   expect(record[0].facts.managerName?.value).toBe("Alice");
 });

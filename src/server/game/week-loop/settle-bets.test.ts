@@ -26,8 +26,8 @@ it("pays a winning bet like the original game's own example", () => {
 });
 
 it.each([
-  { hasBet: true, moneyAfterwards: 2782 },
-  { hasBet: false, moneyAfterwards: 1700 },
+  { hasBet: true, moneyAfterwards: 2872 },
+  { hasBet: false, moneyAfterwards: 1460 },
 ])("pays the winner's manager, with a bet: $hasBet", ({ hasBet, moneyAfterwards }) => {
   const { gameState, alice } = createTestGame();
   const seth = gameState.weekFighters[1];
@@ -39,21 +39,36 @@ it.each([
   expect(alice.money).toBe(moneyAfterwards);
 });
 
-it("gives the extra for publicity on a bet only to the winner's own manager", () => {
+it("pays the winner's manager more, partly out of what a rival won on the same fighter", () => {
   const { gameState, alice, bob } = createTestGame();
-  const seth = gameState.weekFighters[1];
+  const [robert, seth] = gameState.weekFighters;
   seth.publicity = 5;
+  robert.publicity = 1;
   signFighterForTest(alice, seth);
   for (const manager of [alice, bob]) {
     manager.money = 10_000;
     manager.bet = { fighterId: "seth-id", size: "medium" };
   }
   settleBets(gameState, seth);
-  // Both share in the fight being bigger, and only Alice gets half her stake extra and the prize.
-  expect(bob.money).toBe(7000 + (350 + 50 + 1.2 * 3000) * 1.4);
-  expect(alice.money).toBe(7000 + (350 + 50 + 1.7 * 3000) * 1.4 + 900);
-  expect(alice.fightMoney?.publicityBonus).toBe(500 + (50 + 0.5 * 3000) * 1.4);
-  expect(bob.fightMoney?.publicityBonus).toBe(0);
+  // Two fighters pay 1.4 times, and 6 points of publicity 30% more.
+  const winnings = (350 + 1.2 * 3000) * 1.4 * 1.3;
+  const cut = Math.round(winnings * 0.2);
+  expect(bob.money).toBe(7000 + Math.round(winnings) - cut);
+  expect(alice.money).toBe(7000 + Math.round(winnings * 1.25) + 400 * 1.3 + cut);
+  expect(alice.fightMoney).toMatchObject({ cutFromRivals: cut, fightBonus: 30 });
+  expect(alice.fightMoney?.moneyAfterwards).toBe(alice.money);
+  expect(readMessages(bob)).toContain(`Seth's manager took a cut of $${cut}`);
+});
+
+it("pays more for publicity whoever wins, but at most half as much again", () => {
+  const { gameState, alice } = createTestGame();
+  const [robert, seth] = gameState.weekFighters;
+  const third = addFighterToFight(gameState, "Third");
+  for (const fighter of [robert, seth, third]) fighter.publicity = 5;
+  alice.money = 1000;
+  alice.bet = { fighterId: "robert-id", size: "large" };
+  settleBets(gameState, robert);
+  expect(alice.money).toBe(500 + (350 + 600) * 1.6 * 1.5);
 });
 
 it("returns 90% of the stake after a draw", () => {

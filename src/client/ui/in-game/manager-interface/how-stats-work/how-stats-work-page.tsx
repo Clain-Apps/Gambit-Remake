@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
+import { winningsRules } from "@/shared-game-rules/betting-rules";
 import {
   countBookingTickets,
+  fightBonusRules,
   maximumPublicity,
   weeksPerPointLost,
 } from "@/shared-game-rules/publicity-rules";
@@ -112,35 +113,43 @@ export function HowStatsWorkPage() {
         </li>
       </Stat>
 
-      <Stat name="Publicity" summary="Does nothing during a fight. It brings fights and money.">
+      <Stat
+        name="Publicity"
+        summary="Everyone can see it. It does nothing during a fight, but brings fights and money."
+      >
+        <li>
+          <strong>Bigger fights:</strong> each point of every fighter makes the whole fight pay{" "}
+          {fightBonusRules.percentagePerPublicity}% more, whoever wins, up to{" "}
+          {fightBonusRules.maximumPercentage}%.
+        </li>
         <li>
           <strong>Getting booked:</strong> with 1 point they are {countBookingTickets(1)} times as
           likely to be drawn for a fight as an unknown fighter, and with {maximumPublicity} they are{" "}
           {countBookingTickets(maximumPublicity)} times as likely. Whoever fought last week rests.
         </li>
         <li>
-          <strong>Manager&rsquo;s prize:</strong> when they win, their manager gets $
-          {winningsRules.ownedWinnerAmount}, plus ${winningsRules.ownedWinnerAmountPerPublicity} per
-          point. No bet needed.
-        </li>
-        <li>
-          <strong>Backing your own fighter:</strong> a winning bet pays{" "}
-          {Math.round(winningsRules.ownFighterMultiplierPerPublicity * 100)}% of your stake extra
-          per point, so big bets gain most.
-        </li>
-        <li>
-          <strong>All winning bets:</strong> every point of every fighter in the fight adds $
-          {winningsRules.amountPerPublicity}.
-        </li>
-        <li>
-          <strong>More fighters, more money:</strong> both bet bonuses are then multiplied by{" "}
-          {calculateFighterMultiplier(2)} with two fighters, or {calculateFighterMultiplier(4)} with
-          four.
-        </li>
-        <li>
           <strong>Raising it:</strong> a Promoter adds their skill each time, up to{" "}
-          {maximumPublicity}. It drops by 1 after every {weeksPerPointLost} weeks without a
-          promotion.
+          {maximumPublicity}.
+        </li>
+        <li>
+          <strong>Losing it:</strong> a lost fight costs 1 point, and so do {weeksPerPointLost}{" "}
+          weeks without a promotion or a fight.
+        </li>
+      </Stat>
+
+      <Stat
+        name="Managing the winner"
+        summary="Your own fighter always pays you more than anybody else."
+      >
+        <li>
+          <strong>Prize:</strong> ${winningsRules.ownedWinnerAmount} when they win, without a bet.
+        </li>
+        <li>
+          <strong>Your own bet:</strong> pays {winningsRules.ownFighterMultiplier} times as much.
+        </li>
+        <li>
+          <strong>Rivals&rsquo; bets:</strong> you take {winningsRules.managersCutPercentage}% of
+          whatever they win on your fighter.
         </li>
       </Stat>
     </>

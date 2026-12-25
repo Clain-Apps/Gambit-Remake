@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { maximumPublicity } from "@/shared-game-rules/publicity-rules";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
@@ -18,7 +19,6 @@ const listedFactNames = [
   "fitness",
   "intelligence",
   "aggression",
-  "publicity",
 ] as const satisfies readonly FighterFactName[];
 
 // The one card for a fighter, whether reached from the monitor, the Herald, the album or the phone.
@@ -62,6 +62,12 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
                 {facts[factName]?.value}
               </FactLine>
             ))}
+            <div className={styles.factLine}>
+              <dt>Publicity</dt>
+              <dd>
+                {fighter.publicity} of {maximumPublicity}
+              </dd>
+            </div>
           </dl>
           <button
             type="button"

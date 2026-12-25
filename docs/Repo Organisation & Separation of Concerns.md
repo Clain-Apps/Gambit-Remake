@@ -58,7 +58,7 @@ src/
 │
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
 │                                             # timing, why an order is blocked, betting and loan terms.
-│                                             # publicity-rules.ts: the limit, how it fades, and the draw for fights
+│                                             # publicity-rules.ts: the limit, how it fades, the draw, and how much more a fight pays
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
 │                                             # cinematic-lengths.ts: how long the server waits while one plays
 │
@@ -219,6 +219,7 @@ src/
         ├── create-game-display-view.ts       # Picks what the whole room is allowed to see
         ├── create-playbacks.ts               # How far along the fight, film or tournament on show is
         ├── publish-news.ts                   # Notes what makes the news
+        ├── fight-publicity.ts                # Who is famous in this week's fight, and how much more it pays
         ├── write-newspapers.ts               # Turns that into newspapers, one for each fighter, with the words
         ├── identify-manager.ts               # Copies only who a manager is, without their secrets
         ├── identify-people.ts                # The same for fighters and professionals, without their secrets or contract

@@ -1,5 +1,5 @@
 import type { Profession } from "./employee";
-import type { FighterIdentity } from "./fighter";
+import type { FighterIdentity, RankedFighter } from "./fighter";
 import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Newspaper } from "./newspaper";
@@ -21,7 +21,7 @@ export type DisplayedJobSeeker = {
 export type DisplayedManager = ManagerIdentity & { isReady: boolean };
 
 export type ManagerOptionsBoard = {
-  nextFight: FighterIdentity[];
+  nextFight: RankedFighter[];
   jobSeekers: DisplayedJobSeeker[];
   managers: DisplayedManager[];
   secondsRemaining: number;

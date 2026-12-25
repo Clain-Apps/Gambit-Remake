@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { PublicityStars } from "@/client/ui/in-game/publicity-stars";
 import { betSizeLabels, betSizes, calculateStake } from "@/shared-game-rules/betting-rules";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
-import type { FighterIdentity } from "@/shared-types/game/fighter";
+import { calculateFightBonus } from "@/shared-game-rules/publicity-rules";
+import type { RankedFighter } from "@/shared-types/game/fighter";
 import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
@@ -18,13 +20,15 @@ export function NextFight() {
   const { gameView, openPage } = useOffice();
   const { weekFighters, office } = gameView;
   const betting = useBetting();
+  const fightBonus = calculateFightBonus(weekFighters);
   const layout = chooseLayout(weekFighters.length);
 
   return (
     <section className={styles.nextFight} data-layout={layout} aria-label="Next fight">
       <header className={styles.siteHeader}>
         <h2 className={styles.siteTitle}>
-          {isBattleRoyale(weekFighters.length) ? "Battle Royale" : "Next Fight Fighters"}
+          {isBattleRoyale(weekFighters.length) ? "Battle Royale" : "Next Fight"}
+          {fightBonus > 0 && <span className={styles.fightBonus}> · Pays +{fightBonus}%</span>}
         </h2>
         <button
           type="button"
@@ -71,13 +75,7 @@ function chooseLayout(fighterCount: number): "cards" | "grid" | "list" {
 }
 
 // Phones hide their own scrollbars, so this one is drawn, and the range says how many there are.
-function ScrollingFighters({
-  fighters,
-  betting,
-}: {
-  fighters: FighterIdentity[];
-  betting: Betting;
-}) {
+function ScrollingFighters({ fighters, betting }: { fighters: RankedFighter[]; betting: Betting }) {
   const listReference = useRef<HTMLUListElement>(null);
   const [rowsScrolledPast, setRowsScrolledPast] = useState(0);
   const firstInSight = Math.round(rowsScrolledPast) + 1;
@@ -122,10 +120,10 @@ function ScrollingFighters({
 }
 
 function FighterToBackOrInspect({
-  fighter: { id, name, portrait },
+  fighter: { id, name, portrait, publicity },
   betting,
 }: {
-  fighter: FighterIdentity;
+  fighter: RankedFighter;
   betting: Betting;
 }) {
   const { gameView, openPage } = useOffice();
@@ -141,6 +139,7 @@ function FighterToBackOrInspect({
         <GamePicture image={fighterCardPicture} className={styles.cardConcrete} />
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
+        <PublicityStars publicity={publicity} className={styles.publicity} />
       </button>
 
       <div className={styles.betSizes}>

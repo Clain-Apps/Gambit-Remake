@@ -2,6 +2,8 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { formatClock } from "@/client/ui/in-game/format-clock";
 import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { PublicityStars } from "@/client/ui/in-game/publicity-stars";
+import { calculateFightBonus } from "@/shared-game-rules/publicity-rules";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type {
   DisplayedManager,
@@ -20,6 +22,7 @@ export function ManagerOptionsBoard({ board }: { board: Board }) {
   const { nextFight, jobSeekers, managers, secondsRemaining } = board;
   // For the whole room, so the phones leave it to this screen.
   useOutOfTimeSound(secondsRemaining, true);
+  const fightBonus = calculateFightBonus(nextFight);
   const rowsOfManagers = Math.min(
     mostRowsOfManagers,
     Math.max(1, Math.ceil(managers.length / managersPerRow)),
@@ -27,10 +30,14 @@ export function ManagerOptionsBoard({ board }: { board: Board }) {
 
   return (
     <div className={styles.board}>
-      <DisplayPanel title={isBattleRoyale(nextFight.length) ? "Battle royale" : "Next fight"}>
+      <DisplayPanel
+        title={`${isBattleRoyale(nextFight.length) ? "Battle royale" : "Next fight"}${
+          fightBonus > 0 ? ` · pays +${fightBonus}%` : ""
+        }`}
+      >
         <FittedList numberOfItems={nextFight.length} columns={chooseColumns(nextFight.length)}>
-          {nextFight.map(({ id, name, portrait }) => (
-            <PersonRow key={id} portrait={portrait} words={name} />
+          {nextFight.map(({ id, name, portrait, publicity }) => (
+            <PersonRow key={id} portrait={portrait} words={name} publicity={publicity} />
           ))}
         </FittedList>
       </DisplayPanel>
@@ -70,11 +77,22 @@ function chooseColumns(numberOfPeople: number): number {
   return numberOfPeople <= 12 ? 2 : 3;
 }
 
-function PersonRow({ portrait, words }: { portrait: PortraitName | null; words: string }) {
+function PersonRow({
+  portrait,
+  words,
+  publicity = 0,
+}: {
+  portrait: PortraitName | null;
+  words: string;
+  publicity?: number;
+}) {
   return (
     <li className={styles.person}>
       <Portrait portrait={portrait} name={words} className={styles.face} />
-      <span className={styles.words}>{words}</span>
+      <span className={styles.words}>
+        {words}
+        <PublicityStars publicity={publicity} className={styles.publicity} />
+      </span>
     </li>
   );
 }

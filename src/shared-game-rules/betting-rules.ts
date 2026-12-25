@@ -17,16 +17,16 @@ export const betSizePercentages: Record<BetSize, number> = {
 
 export const winningsRules = {
   baseAmount: 350,
-  amountPerPublicity: 10,
   stakeMultiplier: 1.2,
-  // Added to the stake multiplier for each point of publicity, for a manager who backed their own
-  // fighter. A stake is a share of their money, so promotion keeps mattering to a rich manager.
-  ownFighterMultiplierPerPublicity: 0.1,
   increasePerFighter: 0.2,
-  // For managing the winner. It means most to a poor manager.
-  ownedWinnerAmount: 400,
-  ownedWinnerAmountPerPublicity: 100,
   battleRoyaleMultiplier: 2,
+  // For managing the winner, with or without a bet. It means most to a poor manager.
+  ownedWinnerAmount: 400,
+  // A manager's own bet on their own fighter pays this many times as much.
+  ownFighterMultiplier: 1.25,
+  // And they take this much of what rivals win on their fighter, in percent. Whoever built a fighter
+  // up should earn more than whoever only bets on them.
+  managersCutPercentage: 20,
 };
 
 // The stake is taken when the fight ends, from the money the manager has then. Before that it is an
@@ -41,30 +41,36 @@ export function calculateFighterMultiplier(numberOfFighters: number): number {
   return isBattleRoyale(numberOfFighters) ? multiplier * battleRoyaleMultiplier : multiplier;
 }
 
+function addFightBonus(amount: number, fightBonus: number): number {
+  return (amount * (100 + fightBonus)) / 100;
+}
+
+// What a winning bet pays, before a rival manager takes their cut. The fight bonus is in percent.
 export function calculateBetWinnings({
   stake,
   numberOfFighters,
-  totalPublicity,
-  ownFighterPublicity,
+  fightBonus,
+  isOwnFighter,
 }: {
   stake: number;
   numberOfFighters: number;
-  // Of everybody in the fight.
-  totalPublicity: number;
-  // Of the winner, when they work for whoever placed the bet. Otherwise 0.
-  ownFighterPublicity: number;
+  fightBonus: number;
+  isOwnFighter: boolean;
 }): number {
-  const { baseAmount, amountPerPublicity, stakeMultiplier, ownFighterMultiplierPerPublicity } =
-    winningsRules;
-  const multiplier = stakeMultiplier + ownFighterMultiplierPerPublicity * ownFighterPublicity;
-  return Math.round(
-    (baseAmount + amountPerPublicity * totalPublicity + multiplier * stake) *
-      calculateFighterMultiplier(numberOfFighters),
-  );
+  const { baseAmount, stakeMultiplier, ownFighterMultiplier } = winningsRules;
+  const amount =
+    (baseAmount + stakeMultiplier * stake) *
+    calculateFighterMultiplier(numberOfFighters) *
+    (isOwnFighter ? ownFighterMultiplier : 1);
+  return Math.round(addFightBonus(amount, fightBonus));
+}
+
+// What the manager of the winner takes from a rival's winning bet.
+export function calculateManagersCut(winnings: number): number {
+  return Math.round((winnings * winningsRules.managersCutPercentage) / 100);
 }
 
 // Paid to the manager of the winning fighter, whether or not they bet.
-export function calculateOwnerWinnings(winnerPublicity: number): number {
-  const { ownedWinnerAmount, ownedWinnerAmountPerPublicity } = winningsRules;
-  return ownedWinnerAmount + ownedWinnerAmountPerPublicity * winnerPublicity;
+export function calculateManagersPrize(fightBonus: number): number {
+  return Math.round(addFightBonus(winningsRules.ownedWinnerAmount, fightBonus));
 }

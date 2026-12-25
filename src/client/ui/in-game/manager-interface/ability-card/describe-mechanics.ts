@@ -27,11 +27,13 @@ import {
   weighOffer,
   type AttackAbilityName,
 } from "@/shared-game-rules/ability-outcomes";
-import { calculateOwnerWinnings, winningsRules } from "@/shared-game-rules/betting-rules";
+import { winningsRules } from "@/shared-game-rules/betting-rules";
 import { countFactsLeftToLearn } from "@/shared-game-rules/explain-order-block";
 import {
+  calculateFightBonus,
   countBookingTickets,
   countPublicityGained,
+  fightBonusRules,
   maximumPublicity,
   weeksPerPointLost,
 } from "@/shared-game-rules/publicity-rules";
@@ -238,35 +240,47 @@ function describeInvestigation({ gameView, performer, target }: AbilityChoices):
   };
 }
 
-function describePromotion({ performer, target }: AbilityChoices): Mechanics {
-  const publicity = target?.kind === "fighter" ? (target.fighter.facts.publicity?.value ?? 0) : 0;
+function describePromotion({ gameView, performer, target }: AbilityChoices): Mechanics {
+  const fighter = target?.kind === "fighter" ? target.fighter : undefined;
+  const publicity = fighter?.publicity ?? 0;
   const skill = performer?.skill;
   const gain = skill == null ? 1 : countPublicityGained(publicity, skill);
-  const ownerGain = calculateOwnerWinnings(gain) - calculateOwnerWinnings(0);
+  const isKnown = skill != null && fighter !== undefined;
+  const { weekFighters } = gameView;
+  const isInFight = weekFighters.some(({ id }) => id === fighter?.id);
+  const promotedFighters = weekFighters.map(({ id, publicity: current }) => ({
+    publicity: id === fighter?.id ? current + gain : current,
+  }));
   const timesAsLikely = countBookingTickets(publicity + gain) / countBookingTickets(publicity);
-  const extraStakePercentage = Math.round(
-    winningsRules.ownFighterMultiplierPerPublicity * gain * 100,
-  );
-  const perPoint = skill == null ? ", per point" : "";
   return {
     heading: "Publicity",
     rows: [
-      ...(target === undefined
+      ...(fighter === undefined
         ? []
-        : [{ label: `${target.name} has`, value: `${publicity} of ${maximumPublicity}` }]),
+        : [{ label: `${fighter.name} has`, value: `${publicity} of ${maximumPublicity}` }]),
       {
         label: skill == null ? "Promoter" : `${performer?.name} adds`,
         value: skill == null ? "+1 per skill" : `+${gain}`,
       },
-      { label: `Your prize when they win${perPoint}`, value: `+$${ownerGain}` },
-      { label: `Your winning bet on them${perPoint}`, value: `+${extraStakePercentage}% of stake` },
+      {
+        label: isKnown ? "Their fights pay" : "Their fights pay, per point",
+        value: `+${fightBonusRules.percentagePerPublicity * gain}%`,
+      },
+      ...(isKnown && isInFight
+        ? [
+            {
+              label: "This week's fight",
+              value: `+${calculateFightBonus(weekFighters)}% → +${calculateFightBonus(promotedFighters)}%`,
+            },
+          ]
+        : []),
     ],
     notes: [
-      `Promoted fighters are booked more often. ${skill == null || target === undefined ? `One point makes an unknown fighter ${countBookingTickets(1)} times as likely to be drawn` : `This makes ${target.name} about ${Number(timesAsLikely.toFixed(1))} times as likely to be drawn`}. Nobody fights two weeks in a row.`,
-      `The bet bonus is before the bonus for the number of fighters. Publicity stops at ${maximumPublicity}, and drops by 1 after every ${weeksPerPointLost} weeks without a promotion.`,
+      `${isKnown ? `This makes ${fighter.name} about ${Number(timesAsLikely.toFixed(1))} times as likely to be drawn for a fight` : `One point makes an unknown fighter ${countBookingTickets(1)} times as likely to be drawn for a fight`}. Nobody fights two weeks in a row.`,
+      `A fight pays at most ${fightBonusRules.maximumPercentage}% more. Publicity stops at ${maximumPublicity}. Losing a fight costs 1, and so do ${weeksPerPointLost} weeks without a promotion or a fight.`,
     ],
     risks: [
-      `Everyone who bets on the winner gains a little too: $${winningsRules.amountPerPublicity} per point. You can promote each fighter once a week.`,
+      "The fight pays more whoever wins, so a rival who backs the winner gains too. Everyone reads about it before the fight.",
     ],
   };
 }
@@ -327,7 +341,7 @@ function describeDive(): Mechanics {
       "They will probably lose, but it is not certain. Only this week's fight is affected, and it does not make the news.",
     ],
     risks: [
-      `If they lose, you miss the $${calculateOwnerWinnings(0)} or more you earn when your fighter wins.`,
+      `If they lose, you miss the $${winningsRules.ownedWinnerAmount} or more you earn when your fighter wins. But you can bet on somebody else.`,
     ],
   };
 }

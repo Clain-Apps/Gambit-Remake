@@ -55,6 +55,16 @@ $page-width: 622;
   white-space: nowrap;
 }
 
+.fightBonus,
+.publicity {
+  color: #ffd166;
+}
+
+.publicity {
+  font-size: on-page(24);
+  text-shadow: 0 0 on-page(6) #04100f;
+}
+
 .scheduleLink {
   position: relative;
   order: 2;
@@ -250,6 +260,12 @@ $page-width: 622;
     text-shadow: 0 0 on-page(6) #04100f;
   }
 
+  .publicity {
+    position: absolute;
+    top: on-page(38);
+    left: on-page(14);
+  }
+
   .betSizes {
     right: on-page(13);
     bottom: on-page(9);
@@ -300,6 +316,12 @@ $page-width: 622;
     flex: 1;
     padding: on-page(13) on-page(6) 0 on-page(8);
     font-size: on-page(24);
+  }
+
+  .publicity {
+    position: absolute;
+    top: on-page(9);
+    left: on-page(8);
   }
 
   .betSizes {
@@ -353,6 +375,14 @@ $page-width: 622;
 
   .fighterName {
     font-size: on-page(25);
+  }
+
+  // In the corner of the portrait, so long names keep their room.
+  .publicity {
+    position: absolute;
+    top: 50%;
+    left: on-page(3);
+    font-size: on-page(19);
   }
 
   .betSizes {
