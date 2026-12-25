@@ -2,10 +2,10 @@ import { registerSound } from "@/client/asset-preloading/game-sound";
 import type { GameSound } from "@/client/ui/play-sound";
 import type { FightEvent, FightRecording } from "@/shared-types/game/fight-recording";
 
-// The original game's sounds, as loud as they were in it.
+// The original game's sounds, as loud as they were in it, except for a newer call to fight.
 export const fightSounds = {
   fight: {
-    address: registerSound(new URL("./sounds/fight.mp3", import.meta.url).href),
+    address: registerSound(new URL("./sounds/fight.wav", import.meta.url).href),
     volume: 0.5,
   },
   punch: {
