@@ -7,12 +7,32 @@ import {
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
+import { resolveWaitingOrders } from "../manager-and-employee-abilities/resolve-orders";
 import { declareDefaultVictory } from "./declare-default-victory";
 import { resolveOrdersAtEndOfWeek } from "./resolve-orders-stages";
 import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
 import { runFightDayStage } from "./run-fight-day-stage";
 import { runWeekLoop } from "./run-week-loop";
 import { setUpNewWeek } from "./set-up-new-week";
+
+it("publicity fades by 1 after every 4 weeks without a promotion", () => {
+  const { gameState, alice } = createTestGame();
+  const [, seth] = gameState.weekFighters;
+  signFighterForTest(alice, seth);
+  seth.contract = { weeklyPay: 10, weeksRemaining: 8 };
+  const performerId = hireForTest(alice, "Paul", "Promoter", 3);
+  giveOrder(gameState, alice, "promote-fighter", { performerId, targetId: "seth-id" });
+  resolveWaitingOrders(gameState, "before-fight");
+
+  const publicityAfterWeek: number[] = [];
+  for (let week = 1; week <= 9; week += 1) {
+    gameState.weekNumber = week;
+    runEndOfWeekUpdates(gameState);
+    publicityAfterWeek.push(seth.publicity);
+  }
+  expect(publicityAfterWeek).toEqual([3, 3, 3, 3, 2, 2, 2, 2, 1]);
+  expect(readMessages(alice)).toContain("their publicity went down by 1, to 2");
+});
 
 describe("contracts", () => {
   it("give as many weeks of work, and take as many payments, as were agreed", () => {

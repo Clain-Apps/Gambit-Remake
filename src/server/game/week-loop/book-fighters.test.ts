@@ -23,8 +23,9 @@ function measureBookedShare(publicity: number): number {
 it("books a promoted fighter clearly more often", () => {
   expect(gameSettings.fighterCount).toBe(20);
   expect(measureBookedShare(0)).toBeCloseTo(0.11, 1);
-  expect(measureBookedShare(3)).toBeGreaterThan(0.31);
-  expect(measureBookedShare(3)).toBeLessThan(0.39);
+  expect(measureBookedShare(1)).toBeCloseTo(0.29, 1);
+  expect(measureBookedShare(3)).toBeGreaterThan(0.46);
+  expect(measureBookedShare(3)).toBeLessThan(0.55);
 });
 
 it("rests whoever fought last week, and never books the dead", () => {

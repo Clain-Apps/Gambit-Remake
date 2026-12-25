@@ -112,7 +112,7 @@ describe("training", () => {
   });
 });
 
-it("promotion raises publicity by the promoter's skill", () => {
+it("promotion raises publicity by the promoter's skill, and no higher than 5", () => {
   const { gameState, alice } = createTestGame();
   const seth = gameState.weekFighters[1];
   signFighterForTest(alice, seth);
@@ -120,6 +120,22 @@ it("promotion raises publicity by the promoter's skill", () => {
   giveOrder(gameState, alice, "promote-fighter", { performerId, targetId: "seth-id" });
   resolveWaitingOrders(gameState, "before-fight");
   expect(seth.publicity).toBe(3);
+
+  const secondPerformerId = hireForTest(alice, "Pam", "Promoter", 3);
+  gameState.orders = [];
+  giveOrder(gameState, alice, "promote-fighter", {
+    performerId: secondPerformerId,
+    targetId: "seth-id",
+  });
+  resolveWaitingOrders(gameState, "before-fight");
+  expect(seth.publicity).toBe(5);
+
+  const thirdPerformerId = hireForTest(alice, "Pete", "Promoter", 1);
+  gameState.orders = [];
+  const order = { performerId: thirdPerformerId, targetId: "seth-id" };
+  expect(giveOrder(gameState, alice, "promote-fighter", order)).toMatchObject({
+    isAccepted: false,
+  });
 });
 
 it("taking a dive marks your own fighter", () => {

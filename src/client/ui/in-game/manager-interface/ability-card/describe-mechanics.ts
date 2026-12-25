@@ -30,6 +30,12 @@ import {
 import { calculateOwnerWinnings, winningsRules } from "@/shared-game-rules/betting-rules";
 import { countFactsLeftToLearn } from "@/shared-game-rules/explain-order-block";
 import {
+  countBookingTickets,
+  countPublicityGained,
+  maximumPublicity,
+  weeksPerPointLost,
+} from "@/shared-game-rules/publicity-rules";
+import {
   calculateSinisterStrength,
   calculateTotalSkill,
   type Performer,
@@ -232,29 +238,35 @@ function describeInvestigation({ gameView, performer, target }: AbilityChoices):
   };
 }
 
-function describePromotion({ performer }: AbilityChoices): Mechanics {
-  const skill = performer?.skill ?? 1;
-  const ownerGain = calculateOwnerWinnings(skill) - calculateOwnerWinnings(0);
-  const betGain = winningsRules.amountPerPublicity * skill;
-  const isKnown = performer !== undefined;
+function describePromotion({ performer, target }: AbilityChoices): Mechanics {
+  const publicity = target?.kind === "fighter" ? (target.fighter.facts.publicity?.value ?? 0) : 0;
+  const skill = performer?.skill;
+  const gain = skill == null ? 1 : countPublicityGained(publicity, skill);
+  const ownerGain = calculateOwnerWinnings(gain) - calculateOwnerWinnings(0);
+  const timesAsLikely = countBookingTickets(publicity + gain) / countBookingTickets(publicity);
+  const extraStakePercentage = Math.round(
+    winningsRules.ownFighterMultiplierPerPublicity * gain * 100,
+  );
+  const perPoint = skill == null ? ", per point" : "";
   return {
     heading: "Publicity",
     rows: [
+      ...(target === undefined
+        ? []
+        : [{ label: `${target.name} has`, value: `${publicity} of ${maximumPublicity}` }]),
       {
-        label: isKnown ? `${performer.name} adds` : "Promoter",
-        value: isKnown ? `+${skill}` : "+1 per skill",
+        label: skill == null ? "Promoter" : `${performer?.name} adds`,
+        value: skill == null ? "+1 per skill" : `+${gain}`,
       },
-      {
-        label: isKnown ? "Your pay when they win" : "Your pay when they win, per point",
-        value: `+$${ownerGain}`,
-      },
+      { label: `Your prize when they win${perPoint}`, value: `+$${ownerGain}` },
+      { label: `Your winning bet on them${perPoint}`, value: `+${extraStakePercentage}% of stake` },
     ],
     notes: [
-      `Promoted fighters are booked to fight more often: ${isKnown ? `+${skill} makes an unknown fighter about ${skill + 1} times as likely` : "each point adds as much chance as an unknown fighter has"}. Nobody fights two weeks in a row.`,
-      `Publicity lasts for good. It also adds $${betGain}${isKnown ? "" : " per point"} to every winning bet on their fights, before the bonus for the number of fighters.`,
+      `Promoted fighters are booked more often. ${skill == null || target === undefined ? `One point makes an unknown fighter ${countBookingTickets(1)} times as likely to be drawn` : `This makes ${target.name} about ${Number(timesAsLikely.toFixed(1))} times as likely to be drawn`}. Nobody fights two weeks in a row.`,
+      `The bet bonus is before the bonus for the number of fighters. Publicity stops at ${maximumPublicity}, and drops by 1 after every ${weeksPerPointLost} weeks without a promotion.`,
     ],
     risks: [
-      "Everyone who bets on the winner gains, not only you. You can promote each fighter once a week.",
+      `Everyone who bets on the winner gains a little too: $${winningsRules.amountPerPublicity} per point. You can promote each fighter once a week.`,
     ],
   };
 }

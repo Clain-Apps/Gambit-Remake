@@ -14,6 +14,8 @@ export type FightMoney = {
   bet: SettledBet | null;
   // For managing the winner, with or without a bet.
   prize: { fighterName: string; amount: number } | null;
+  // How much of all that came from the publicity of their own fighter, who won.
+  publicityBonus: number;
   // What they had once it was all settled.
   moneyAfterwards: number;
 };

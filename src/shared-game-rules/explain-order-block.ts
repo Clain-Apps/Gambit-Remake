@@ -2,6 +2,7 @@ import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
 import { fighterFactCount, rivalFactCount } from "./fact-labels";
+import { maximumPublicity } from "./publicity-rules";
 import {
   explainWrongKindOfTarget,
   findPerformer,
@@ -156,6 +157,13 @@ export function explainTargetBlock(
     return {
       reason: `You already ordered ${label} on ${target.name} this week.`,
     };
+  }
+  if (
+    abilityName === "promote-fighter" &&
+    target.kind === "fighter" &&
+    (target.fighter.facts.publicity?.value ?? 0) >= maximumPublicity
+  ) {
+    return { reason: `${target.name} is already as famous as can be.` };
   }
   if (abilityName === "research-fighter" || abilityName === "investigate-manager") {
     return explainNothingLeftToLearn(gameView, target);

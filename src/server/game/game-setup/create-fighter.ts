@@ -16,6 +16,7 @@ export function createFighter(name: string): Fighter {
     numberOfFights: 0,
     numberOfWins: 0,
     publicity: 0,
+    publicityFadesAfterWeek: 0,
     trainingProgress: 0,
     isDead: false,
     managerId: null,

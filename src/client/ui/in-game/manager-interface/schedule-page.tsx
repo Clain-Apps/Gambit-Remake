@@ -89,8 +89,9 @@ function HowBetsPay({ fighterCount }: { fighterCount: number }) {
         publicity, all multiplied by {Number(calculateFighterMultiplier(fighterCount).toFixed(2))}{" "}
         for this week&rsquo;s {fighterCount} fighters
         {isBattleRoyale(fighterCount) && ", double in a battle royale"}. Managing the winner earns
-        at least ${winningsRules.ownedWinnerAmount}, with or without a bet. Rivals see who you
-        backed and the size on fight day, but never the amount.
+        at least ${winningsRules.ownedWinnerAmount}, with or without a bet, and publicity pays you
+        more when you back your own fighter. Rivals see who you backed and the size on fight day,
+        but never the amount.
       </p>
     </details>
   );

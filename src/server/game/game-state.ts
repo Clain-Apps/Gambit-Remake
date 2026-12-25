@@ -48,6 +48,8 @@ export type Fighter = {
   numberOfFights: number;
   numberOfWins: number;
   publicity: number;
+  // The last week they keep all of it, unless they are promoted again.
+  publicityFadesAfterWeek: number;
   trainingProgress: number;
   isDead: boolean;
   managerId: string | null;

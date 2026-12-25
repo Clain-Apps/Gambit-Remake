@@ -23,7 +23,12 @@ export function settleBets(gameState: GameState, winner: Fighter | null): void {
     });
     const bet = settleBet(gameState, manager, winner);
     const prize = payOwnerWinnings(gameState, manager, winner);
-    manager.fightMoney = { bet, prize, moneyAfterwards: manager.money };
+    manager.fightMoney = {
+      bet,
+      prize,
+      publicityBonus: measurePublicityBonus(gameState, manager, winner, bet),
+      moneyAfterwards: manager.money,
+    };
   }
 }
 
@@ -73,8 +78,13 @@ function settleBet(
     report("Bet lost", -stake, `Your ${betName} lost. It cost $${stake}.`);
     return { ...settledBet, outcome: "lost", stake, paid: 0 };
   }
-  const totalPublicity = weekFighters.reduce((total, { publicity }) => total + publicity, 0);
-  const winnings = calculateBetWinnings(stake, weekFighters.length, totalPublicity);
+  const isOwnFighter = winner.managerId === manager.id;
+  const winnings = calculateBetWinnings({
+    stake,
+    numberOfFighters: weekFighters.length,
+    totalPublicity: addUpPublicity(weekFighters),
+    ownFighterPublicity: isOwnFighter ? winner.publicity : 0,
+  });
   manager.money += winnings;
   report(
     "Bet won",
@@ -82,6 +92,29 @@ function settleBet(
     `Your ${betName} won. Staked $${stake}, paid $${winnings}, up $${winnings - stake}.`,
   );
   return { ...settledBet, outcome: "won", stake, paid: winnings };
+}
+
+function addUpPublicity(fighters: Fighter[]): number {
+  return fighters.reduce((total, { publicity }) => total + publicity, 0);
+}
+
+// How much less the manager of the winner would have been paid if nobody had heard of the winner.
+function measurePublicityBonus(
+  { weekFighters }: GameState,
+  manager: Manager,
+  winner: Fighter | null,
+  bet: SettledBet | null,
+): number {
+  if (winner === null || winner.managerId !== manager.id) return 0;
+  const prizeBonus = calculateOwnerWinnings(winner.publicity) - calculateOwnerWinnings(0);
+  if (bet?.outcome !== "won") return prizeBonus;
+  const paidWithoutPublicity = calculateBetWinnings({
+    stake: bet.stake,
+    numberOfFighters: weekFighters.length,
+    totalPublicity: addUpPublicity(weekFighters) - winner.publicity,
+    ownFighterPublicity: 0,
+  });
+  return prizeBonus + bet.paid - paidWithoutPublicity;
 }
 
 function payOwnerWinnings(

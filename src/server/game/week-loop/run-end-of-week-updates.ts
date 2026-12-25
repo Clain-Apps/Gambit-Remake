@@ -1,4 +1,5 @@
-import { listFightersOfManager } from "../find-in-game";
+import { weeksPerPointLost } from "@/shared-game-rules/publicity-rules";
+import { findManager, listFightersOfManager } from "../find-in-game";
 import { rememberFormerFighter } from "../fighter-knowledge";
 import type { GameState, Manager } from "../game-state";
 import { identifyProfessional } from "../identify-people";
@@ -14,6 +15,25 @@ export function runEndOfWeekUpdates(gameState: GameState): void {
     countDownContracts(gameState, manager);
     payWages(gameState, manager);
     updateLoan(gameState, manager);
+  }
+  fadePublicity(gameState);
+}
+
+// Everybody who has not been promoted for a while is slowly forgotten.
+function fadePublicity(gameState: GameState): void {
+  for (const fighter of gameState.fighters) {
+    const { name, publicity, publicityFadesAfterWeek, managerId, isDead } = fighter;
+    if (isDead || publicity === 0 || gameState.weekNumber < publicityFadesAfterWeek) continue;
+    fighter.publicity -= 1;
+    fighter.publicityFadesAfterWeek = gameState.weekNumber + weeksPerPointLost;
+    const manager = findManager(gameState, managerId);
+    if (manager === undefined) continue;
+    recordActivity(gameState, manager, {
+      kind: "result",
+      subject: `${name} less famous`,
+      message: `${name} has not been promoted for ${weeksPerPointLost} weeks, so their publicity went down by 1, to ${fighter.publicity}.`,
+      people: [referToFighter(fighter)],
+    });
   }
 }
 

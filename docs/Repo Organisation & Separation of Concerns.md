@@ -58,6 +58,7 @@ src/
 │
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
 │                                             # timing, why an order is blocked, betting and loan terms.
+│                                             # publicity-rules.ts: the limit, how it fades, and the draw for fights
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
 │                                             # cinematic-lengths.ts: how long the server waits while one plays
 │

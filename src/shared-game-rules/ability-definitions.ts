@@ -61,7 +61,7 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
   "promote-fighter": {
     label: "Promote Fighter",
     action: "Promote {target}",
-    summary: "Raise your fighter's publicity for good.",
+    summary: "Raise your fighter's publicity, for more fights and more money.",
     moneyCost: 30,
     timeCost: 1,
     timing: "before-fight",
