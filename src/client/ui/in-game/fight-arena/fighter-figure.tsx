@@ -14,7 +14,10 @@ import type { FighterAtTime } from "./read-fight-at";
 
 // In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
 // never in its size. Only distance makes a fighter look larger or smaller.
-export const standingHeight = 90;
+export const standingHeight = 115;
+
+// The plain figure is drawn at the size the fight itself uses.
+const plainFigureHeight = 90;
 
 export const fallenFrames: readonly FighterFrame[] = ["fall-back", "lying-down"];
 
@@ -77,7 +80,9 @@ export function FighterFigure({
         transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
         {portrait === null ? (
-          <PlaceholderFighter fighterAtTime={fighterAtTime} />
+          <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
+            <PlaceholderFighter fighterAtTime={fighterAtTime} />
+          </g>
         ) : (
           <PaintedFighter
             portrait={portrait}

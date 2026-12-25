@@ -14,7 +14,7 @@ const narrowestView = 330;
 const widestView = venueSize.width;
 const roomBeside = 170;
 const roomAboveAndBelow = 190;
-const middleOfBody = 42;
+const middleOfBody = 54;
 
 const secondsAveraged = 1.4;
 const sampleCount = 7;

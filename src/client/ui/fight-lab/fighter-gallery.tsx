@@ -137,7 +137,7 @@ function PosingFighters({
     <>
       <svg
         className={styles.gallery}
-        viewBox={`${-spaceBetweenFighters / 2} -125 ${fighterPortraits.length * spaceBetweenFighters} 150`}
+        viewBox={`${-spaceBetweenFighters / 2} -135 ${fighterPortraits.length * spaceBetweenFighters} 160`}
         role="img"
         aria-label="All the fighters"
       >

@@ -25,7 +25,7 @@ const rails: Record<VenueName, Point[]> = {
 export type FaceInVenue = Point & { scale: number };
 
 // Around a face in the middle of the floor.
-const openingRadius = 15.5;
+const openingRadius = 20;
 const wireLeftOverFace = 0.15;
 
 // The side of the fence that is between the fighters and whoever is watching. It fades where it
