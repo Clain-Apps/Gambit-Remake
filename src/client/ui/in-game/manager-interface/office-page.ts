@@ -16,6 +16,7 @@ export type OfficePage =
   | { name: "evidence" }
   | { name: "loan-shark" }
   | { name: "how-to-win" }
+  | { name: "how-stats-work" }
   | { name: "fighter"; fighterId: string }
   | { name: "rival"; rivalId: string }
   | { name: "professional"; professionalId: string }
@@ -51,6 +52,7 @@ const pageTitles = {
   evidence: "Evidence",
   "loan-shark": "Loan Shark",
   "how-to-win": "How to Win",
+  "how-stats-work": "How Stats Work",
 } as const;
 
 // What the way back to a page is called.

@@ -5,7 +5,7 @@
   margin-bottom: 1rem;
 }
 
-// Rows of equal tiles, centred. One tile alone is as big as any other.
+// Rows of equal tiles, from the left. One tile alone is as big as any other.
 .abilityTiles {
   // Every picture on the screen is this size. The caption may be a little wider.
   --tile-size: clamp(3.25rem, var(--game-width) * 0.15, 4rem);
@@ -13,7 +13,6 @@
 
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.75rem 0.25rem;
   margin: 0;
   padding: 0;

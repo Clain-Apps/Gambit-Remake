@@ -3,6 +3,7 @@ import { AbilityCard } from "./ability-card/ability-card";
 import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
 import { FighterPage } from "./fighter-page";
+import { HowStatsWorkPage } from "./how-stats-work/how-stats-work-page";
 import { HowToWinPage } from "./how-to-win-page";
 import { JobSeekersPage } from "./job-seekers-page";
 import { KnownFightersPage } from "./known-fighters-page";
@@ -147,6 +148,8 @@ function PageContent({
       return <LoanSharkPage />;
     case "how-to-win":
       return <HowToWinPage />;
+    case "how-stats-work":
+      return <HowStatsWorkPage />;
     case "fighter":
       return <FighterPage fighterId={page.fighterId} />;
     case "rival":

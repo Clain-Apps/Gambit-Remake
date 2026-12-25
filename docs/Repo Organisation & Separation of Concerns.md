@@ -139,6 +139,8 @@ src/
 │           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page and other-managers-page fill it in
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
+│           │   ├── how-stats-work/           # Opened from a fighter's card: what each stat does. stat-effects.ts holds the
+│           │   │                             # numbers, which its test checks against the fight simulation
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not
 │           │   ├── ability-card/             # The one place where an order is filled in and confirmed
 │           │   │   ├── ability-card.tsx      # The card: who does it and to whom, how it works, the price, and Confirm

@@ -11,7 +11,6 @@ export function PersonCard({
   summary,
   facts,
   isNameAbove = false,
-  body,
   children,
 }: {
   person: { name: string; portrait: PortraitName | null };
@@ -19,17 +18,12 @@ export function PersonCard({
   facts?: ReactNode;
   // Gives the name the whole width, for a card whose facts need the space beside the portrait.
   isNameAbove?: boolean;
-  // The whole person, standing beside their name.
-  body?: ReactNode;
   children: ReactNode;
 }) {
   const heading = (
     <div className={styles.heading}>
-      <div className={styles.nameAndSummary}>
-        <PageTitle>{name}</PageTitle>
-        <div className={styles.summary}>{summary}</div>
-      </div>
-      {body}
+      <PageTitle>{name}</PageTitle>
+      <div className={styles.summary}>{summary}</div>
     </div>
   );
 

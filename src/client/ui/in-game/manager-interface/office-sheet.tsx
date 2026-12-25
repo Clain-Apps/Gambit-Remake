@@ -23,6 +23,7 @@ const pageLooks: Record<OfficePage["name"], SheetLook> = {
   staff: "clipboard",
   "job-seekers": "newspaper",
   "how-to-win": "plaque",
+  "how-stats-work": "card",
   schedule: "card",
   "my-actions": "card",
   "loan-shark": "card",

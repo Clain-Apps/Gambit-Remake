@@ -1,7 +1,4 @@
 import type { ReactNode } from "react";
-import { GamePicture } from "@/client/ui/game-picture";
-import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
-import { isFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
@@ -15,25 +12,23 @@ import { PersonButton } from "./person-button";
 import { PersonCard } from "./person-card";
 import styles from "./person-card.module.scss";
 
-// Their record of fights and wins stands under the name instead.
+// Their manager and their record of fights and wins stand under the name instead.
 const listedFactNames = [
   "strength",
   "fitness",
   "intelligence",
   "aggression",
   "publicity",
-  "managerName",
 ] as const satisfies readonly FighterFactName[];
 
 // The one card for a fighter, whether reached from the monitor, the Herald, the album or the phone.
 export function FighterPage({ fighterId }: { fighterId: string }) {
-  const { gameView } = useOffice();
-  const { weekFighters, pastFights, office } = gameView;
+  const { gameView, openPage } = useOffice();
+  const { pastFights, office } = gameView;
   const fighter = office.fighters.find(({ id }) => id === fighterId);
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
 
   const { isYours, isDead, facts, contract, requestedContract } = fighter;
-  const isFighting = weekFighters.some(({ id }) => id === fighterId);
   const fightsSeen = pastFights.filter(({ fighters }) =>
     fighters.some(({ id }) => id === fighterId),
   );
@@ -42,11 +37,6 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
     <PersonCard
       person={fighter}
       isNameAbove
-      body={
-        isFighterPortrait(fighter.portrait) && (
-          <GamePicture image={fighterBodies[fighter.portrait].guard} className={styles.body} />
-        )
-      }
       summary={
         <>
           <span>{isDead ? "Dead" : isYours ? "Your fighter" : "Fighter"}</span>
@@ -58,19 +48,29 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             <TrophySymbol /> Wins{" "}
             <FactValue fact={facts.numberOfWins}>{facts.numberOfWins?.value}</FactValue>
           </span>
-          {isFighting && <span>Fights this week</span>}
+          <span className={styles.record}>
+            {fighterFactLabels.managerName}{" "}
+            <FactValue fact={facts.managerName}>{describeManager(gameView, facts)}</FactValue>
+          </span>
         </>
       }
       facts={
-        <dl className={styles.factTable}>
-          {listedFactNames.map((factName) => (
-            <FactLine key={factName} label={fighterFactLabels[factName]} fact={facts[factName]}>
-              {factName === "managerName"
-                ? describeManager(gameView, facts)
-                : facts[factName]?.value}
-            </FactLine>
-          ))}
-        </dl>
+        <>
+          <dl className={styles.factTable}>
+            {listedFactNames.map((factName) => (
+              <FactLine key={factName} label={fighterFactLabels[factName]} fact={facts[factName]}>
+                {facts[factName]?.value}
+              </FactLine>
+            ))}
+          </dl>
+          <button
+            type="button"
+            className={styles.factHelp}
+            onClick={() => openPage({ name: "how-stats-work" })}
+          >
+            How stats work
+          </button>
+        </>
       }
     >
       <ContractRows
