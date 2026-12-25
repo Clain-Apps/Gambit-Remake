@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { betSizeLabels, betSizes, calculateStake } from "@/shared-game-rules/betting-rules";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
@@ -6,6 +7,7 @@ import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
+import { fighterCardPicture } from "./pictures/office-pictures";
 import { isSameBet, useBetting, type Betting } from "./use-betting";
 
 const rowsInSight = 4;
@@ -136,6 +138,7 @@ function FighterToBackOrInspect({
         className={styles.fighterRecord}
         onClick={() => openPage({ name: "fighter", fighterId: id })}
       >
+        <GamePicture image={fighterCardPicture} className={styles.cardLeather} />
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
       </button>

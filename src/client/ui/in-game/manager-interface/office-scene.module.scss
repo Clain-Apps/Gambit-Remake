@@ -114,11 +114,13 @@
 }
 
 .howToWinPlaque {
-  @include frame.place(542, 255, 271, 130);
+  @include frame.place(540, 252, 275, 135);
 
   min-height: 0;
   padding: 0;
   border: 0;
+  // Follows the rows of bricks, which run away to the left.
+  transform: rotate(-3.5deg);
 
   // The sign is out of the picture, so its words hang above the monitor.
   @include frame.when-sign-is-cut-off {
@@ -133,10 +135,24 @@
     border: 1px solid #8a6a3c;
     background: #14100c;
     color: #e0b878;
+    transform: none;
     font:
       700 0.9rem var(--font-print),
       Georgia,
       serif;
+  }
+}
+
+.plaquePicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  // Its shadow on the bricks.
+  filter: drop-shadow(#{frame.on-art(2)} #{frame.on-art(4)} #{frame.on-art(4)} rgb(0 0 0 / 0.85));
+
+  @include frame.when-sign-is-cut-off {
+    display: none;
   }
 }
 

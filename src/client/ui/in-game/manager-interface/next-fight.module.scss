@@ -16,7 +16,6 @@ $page-width: 622;
 .nextFight {
   --bet-mint: #5fe3a8;
   --card-edge: #1d4448;
-  --card-teal: linear-gradient(#0d2a30, #07171b);
   // The lamp hangs in front of the left of the screen, this far in.
   --lamp-edge: #{on-page(40)};
 
@@ -124,6 +123,20 @@ $page-width: 622;
   }
 }
 
+// The leather and smoke behind a card. The rows of the list have none.
+.cardLeather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right;
+
+  [data-layout="list"] & {
+    display: none;
+  }
+}
+
 .fighterName {
   min-width: 0;
   // Room for a slanted last letter.
@@ -211,7 +224,7 @@ $page-width: 622;
     overflow: hidden;
     border: 1px solid var(--card-edge);
     border-radius: on-page(7);
-    background: var(--card-teal);
+    background: #14110f;
   }
 
   .fighterPortrait {
@@ -219,8 +232,10 @@ $page-width: 622;
     bottom: on-page(54);
     left: 50%;
     width: on-page(182);
+    // The leather shows around the face.
+    background: none;
     transform: translateX(-50%);
-    // Fades into the card, and leaves the name on plain teal.
+    // Fades into the card, and leaves the name on plain leather.
     mask:
       linear-gradient(transparent, #000 25%),
       linear-gradient(90deg, transparent, #000 12% 88%, transparent);
@@ -271,16 +286,18 @@ $page-width: 622;
     overflow: hidden;
     border: 1px solid var(--card-edge);
     border-radius: on-page(7);
-    background: var(--card-teal);
+    background: #14110f;
   }
 
   .fighterPortrait {
     width: auto;
     height: 100%;
+    background: none;
     mask: linear-gradient(90deg, #000 85%, transparent);
   }
 
   .fighterName {
+    position: relative;
     flex: 1;
     padding: on-page(13) on-page(6) 0 on-page(8);
     font-size: on-page(24);

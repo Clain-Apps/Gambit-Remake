@@ -6,8 +6,10 @@ import loanSharkCard from "./desk/loan-shark-card.webp";
 import newspaper from "./desk/newspaper.webp";
 import phone from "./desk/phone.webp";
 import staffClipboard from "./desk/staff-clipboard.webp";
+import fighterCardLeather from "./fighter-card-leather.webp";
 import albumSpread from "./held-up/album-spread.webp";
 import heldCaseFile from "./held-up/case-file.webp";
+import howToWinSign from "./how-to-win-sign.webp";
 import lampOff from "./icons/lamp-off.webp";
 import lampOn from "./icons/lamp-on.webp";
 import lenderFriendly from "./lender/lender-friendly.webp";
@@ -32,11 +34,25 @@ export const officeIcons = {
   lampOff: registerIcon(lampOff),
 };
 
-// The empty office: the wall, the monitor with nothing on its page, and the bare desk.
+// The empty office: the bare wall, the monitor with nothing on its page, and the bare desk.
 export const officePicture = registerImage({
   source: office,
   neededFor: "game-start",
   width: 852,
+});
+
+// Hangs on the wall as its own picture, so that the styles can turn it to follow the bricks.
+export const howToWinSignPicture = registerImage({
+  source: howToWinSign,
+  neededFor: "game-start",
+  width: 275,
+});
+
+// Behind each fighter on the monitor.
+export const fighterCardPicture = registerImage({
+  source: fighterCardLeather,
+  neededFor: "game-start",
+  width: 320,
 });
 
 // Sharp enough to be read in the hand too.

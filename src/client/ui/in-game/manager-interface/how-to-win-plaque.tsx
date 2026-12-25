@@ -1,8 +1,9 @@
+import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
+import { howToWinSignPicture } from "./pictures/office-pictures";
 
-// The sign is part of the office picture, and this is the place to press on it. Where the wall is cut
-// off above the monitor, the words show instead.
+// The sign on the wall. Where the wall is cut off above the monitor, the words show instead.
 export function HowToWinPlaque() {
   const { openPage } = useOffice();
 
@@ -12,6 +13,7 @@ export function HowToWinPlaque() {
       className={styles.howToWinPlaque}
       onClick={() => openPage({ name: "how-to-win" })}
     >
+      <GamePicture image={howToWinSignPicture} className={styles.plaquePicture} />
       <span className={styles.plaqueWords}>How to Win</span>
     </button>
   );
