@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
 import { betSizeLabels, betSizes, calculateStake } from "@/shared-game-rules/betting-rules";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
-import type { FighterIdentity } from "@/shared-types/game/fighter";
+import type { RankedFighter } from "@/shared-types/game/fighter";
 import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
 import { fighterCardPicture } from "./pictures/office-pictures";
+import { jobSeekerPictures } from "./pictures/job-seeker-pictures";
 import { isSameBet, useBetting, type Betting } from "./use-betting";
 
 const rowsInSight = 4;
@@ -71,13 +73,7 @@ function chooseLayout(fighterCount: number): "cards" | "grid" | "list" {
 }
 
 // Phones hide their own scrollbars, so this one is drawn, and the range says how many there are.
-function ScrollingFighters({
-  fighters,
-  betting,
-}: {
-  fighters: FighterIdentity[];
-  betting: Betting;
-}) {
+function ScrollingFighters({ fighters, betting }: { fighters: RankedFighter[]; betting: Betting }) {
   const listReference = useRef<HTMLUListElement>(null);
   const [rowsScrolledPast, setRowsScrolledPast] = useState(0);
   const firstInSight = Math.round(rowsScrolledPast) + 1;
@@ -122,14 +118,15 @@ function ScrollingFighters({
 }
 
 function FighterToBackOrInspect({
-  fighter: { id, name, portrait },
+  fighter: { id, name, portrait, publicity },
   betting,
 }: {
-  fighter: FighterIdentity;
+  fighter: RankedFighter;
   betting: Betting;
 }) {
   const { gameView, openPage } = useOffice();
-  const { bet, money, hasGivenUp } = gameView.office;
+  const { bet, money, hasGivenUp, fighters } = gameView.office;
+  const isYours = fighters.some((fighter) => fighter.id === id && fighter.isYours);
 
   return (
     <li className={styles.fighter} data-backed={bet?.fighterId === id || undefined}>
@@ -141,6 +138,14 @@ function FighterToBackOrInspect({
         <GamePicture image={fighterCardPicture} className={styles.cardConcrete} />
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
+        <PublicityRating publicity={publicity} className={styles.publicity} />
+        {isYours && (
+          <GamePicture
+            image={jobSeekerPictures.Fighter}
+            alt="your fighter"
+            className={styles.yourFighter}
+          />
+        )}
       </button>
 
       <div className={styles.betSizes}>

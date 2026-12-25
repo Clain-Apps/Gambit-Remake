@@ -113,6 +113,7 @@ src/
 │           │                                 # find-fighter-portrait.ts decides who has which physique, and
 │           │                                 # measure-fighter-frame.ts how big each frame is drawn
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
+│           ├── publicity-rating/             # The ticket that shows how famous a fighter is, on every screen
 │           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
 │           │                                 # display plays it for the room; otherwise every phone does
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
@@ -227,8 +228,9 @@ src/
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state
         ├── week-loop/                        # week-stages.ts holds the order; one file per stage:
-        │                                     # - set-up-new-week: job seekers, book-fighters: who fights, by
-        │                                     #   publicity, and plan-battle-royales: the big fights. How many
+        │                                     # - set-up-new-week: job seekers, schedule-fights: the fights of this and the
+        │                                     #   next four weeks, book-fighters: who fights, by publicity, and
+        │                                     #   plan-battle-royales: the big fights. How many
         │                                     #   fight in which week is in shared-game-rules/fight-sizes.ts
         │                                     # - last week report
         │                                     # - manager options: wait until all are ready or time is up

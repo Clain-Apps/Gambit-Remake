@@ -166,7 +166,7 @@ describe("fighter record", () => {
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
     expect(readText(markup)).toMatch(/Aggression 0 seen in wk 1/);
     expect(readText(markup)).toContain("Strength ? unknown");
-    expect(readText(markup)).toContain("Publicity 0 of 5");
+    expect(readText(markup)).toContain("publicity 0 of 5");
   });
 });
 
@@ -527,19 +527,27 @@ describe("my actions", () => {
   });
 });
 
+it("marks only your own fighter on the betting screen", () => {
+  const game = createTestGame();
+  signFighterForTest(game.alice, game.gameState.weekFighters[0]);
+  signFighterForTest(game.bob, game.gameState.weekFighters[1]);
+  expect(drawHome(game).match(/alt="your fighter"/g)).toHaveLength(1);
+});
+
 describe("fight schedule", () => {
-  it("shows earlier fights from the newest, with who won", () => {
+  it("shows who fights in the next four weeks, and leaves out this week", () => {
     const game = createTestGame();
-    const [robert, seth] = game.gameState.weekFighters;
-    const fighters = [robert, seth].map(({ id, name }) => ({ id, name, portrait: null }));
-    game.gameState.weekNumber = 3;
-    game.gameState.pastFights = [
-      { weekNumber: 1, fighters, winner: fighters[0] },
-      { weekNumber: 2, fighters, winner: null },
-    ];
+    const { weekFighters, upcomingFights } = game.gameState;
+    weekFighters.forEach((fighter, index) => (fighter.name = `This week ${index}`));
+    const [mia] = upcomingFights[0].fighters;
+    Object.assign(mia, { name: "Mia", publicity: 3 });
     const text = readText(drawPage(game, createElement(SchedulePage)));
-    expect(text).toContain("Week 3");
-    expect(text).toMatch(/Week 2: Robert vs Seth · Draw .*Week 1: Robert vs Seth · Robert won/);
+    expect(text.match(/Week \d+/g)).toEqual(["Week 2", "Week 3", "Week 4", "Week 5"]);
+    expect(text).toContain("publicity 3 of 5");
+    for (const { fighters } of upcomingFights) {
+      for (const { name } of fighters) expect(text).toContain(name);
+    }
+    expect(text).not.toContain("This week");
   });
 });
 

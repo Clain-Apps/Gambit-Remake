@@ -28,6 +28,7 @@ import {
   type AttackAbilityName,
 } from "@/shared-game-rules/ability-outcomes";
 import { winningsRules } from "@/shared-game-rules/betting-rules";
+import { weeksScheduledAhead } from "@/shared-game-rules/fight-sizes";
 import { countFactsLeftToLearn } from "@/shared-game-rules/explain-order-block";
 import {
   calculateFightBonus,
@@ -276,7 +277,7 @@ function describePromotion({ gameView, performer, target }: AbilityChoices): Mec
         : []),
     ],
     notes: [
-      `${isKnown ? `This makes ${fighter.name} about ${Number(timesAsLikely.toFixed(1))} times as likely to be drawn for a fight` : `One point makes an unknown fighter ${countBookingTickets(1)} times as likely to be drawn for a fight`}. Nobody fights two weeks in a row.`,
+      `${isKnown ? `This makes ${fighter.name} about ${Number(timesAsLikely.toFixed(1))} times as likely to be drawn for a fight` : `One point makes an unknown fighter ${countBookingTickets(1)} times as likely to be drawn for a fight`}. Fights are drawn ${weeksScheduledAhead} weeks ahead, so look at the schedule too.`,
       `A fight pays at most ${fightBonusRules.maximumPercentage}% more. Publicity stops at ${maximumPublicity}. Losing a fight costs 1, and so do ${weeksPerPointLost} weeks without a promotion or a fight.`,
     ],
     risks: [

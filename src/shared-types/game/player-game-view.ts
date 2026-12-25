@@ -36,6 +36,8 @@ export type PastFight = {
   winner: FighterIdentity | null;
 };
 
+export type ScheduledFight = { weekNumber: number; fighters: RankedFighter[] };
+
 export type RevealedBet = Bet & { playerId: string };
 
 export type Victory = {
@@ -64,6 +66,8 @@ export type PlayerGameView = {
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: RankedFighter[];
+  // The fights after this week's, the next one first.
+  upcomingFights: ScheduledFight[];
   managerOptionsSecondsRemaining: number;
   // Null except while everybody watches an attempt to win.
   victoryAttempt: VictoryAttemptPlayback | null;

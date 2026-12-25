@@ -58,6 +58,8 @@ export type Fighter = {
   condition: FighterCondition;
 };
 
+export type UpcomingFight = { weekNumber: number; fighterCount: number; fighters: Fighter[] };
+
 export type Manager = Player & {
   portrait: PortraitName | null;
   hasArrived: boolean;
@@ -124,8 +126,8 @@ export type GameState = {
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: Fighter[];
-  // The latest week to be promised a battle royale: next week, this week or one gone by.
-  battleRoyaleWeek: number | null;
+  // The fights after this week's, the next one first.
+  upcomingFights: UpcomingFight[];
   // Only during fight day. It was decided in full before it started.
   fight: FightOnShow | null;
   managerOptionsSecondsRemaining: number;

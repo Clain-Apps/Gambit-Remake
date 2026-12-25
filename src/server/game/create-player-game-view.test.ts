@@ -12,11 +12,19 @@ it("shows fighters' names, and hides their facts until they are learned", () => 
   for (const fighter of view.office.fighters) expect(fighter.facts).toEqual({});
 });
 
-it("only lets a manager know of fighters who fought or looked for work", () => {
+it("only lets a manager know of fighters who are on the schedule or looked for work", () => {
   const { gameState } = createTestGame();
   const { office } = createPlayerGameView(gameState, aliceId);
-  expect(office.fighters.length).toBeLessThan(10);
-  expect(gameState.fighters.length).toBeGreaterThan(20);
+  const { weekFighters, upcomingFights, jobSeekers } = gameState;
+  const publicIds = [
+    ...weekFighters,
+    ...upcomingFights.flatMap(({ fighters }) => fighters),
+    ...jobSeekers.filter(({ kind }) => kind === "fighter"),
+  ].map(({ id }) => id);
+  const knownIds = office.fighters.map(({ id }) => id);
+  // Robert and Seth took the places of the two who were drawn for this week.
+  expect(knownIds.filter((id) => !publicIds.includes(id)).length).toBeLessThanOrEqual(2);
+  expect(knownIds).toEqual(expect.arrayContaining(publicIds));
 });
 
 it("reveals who backed whom on fight day, but not the amount", () => {

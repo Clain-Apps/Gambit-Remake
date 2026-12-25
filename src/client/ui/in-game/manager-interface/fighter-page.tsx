@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
 import { maximumPublicity } from "@/shared-game-rules/publicity-rules";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
@@ -65,7 +66,8 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             <div className={styles.factLine}>
               <dt>Publicity</dt>
               <dd>
-                {fighter.publicity} of {maximumPublicity}
+                <PublicityRating publicity={fighter.publicity} />{" "}
+                <span aria-hidden="true">of {maximumPublicity}</span>
               </dd>
             </div>
           </dl>

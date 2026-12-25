@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { winningsRules } from "@/shared-game-rules/betting-rules";
+import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
+import { battleRoyaleRules, weeksScheduledAhead } from "@/shared-game-rules/fight-sizes";
 import {
   countBookingTickets,
   fightBonusRules,
@@ -125,7 +126,8 @@ export function HowStatsWorkPage() {
         <li>
           <strong>Getting booked:</strong> with 1 point they are {countBookingTickets(1)} times as
           likely to be drawn for a fight as an unknown fighter, and with {maximumPublicity} they are{" "}
-          {countBookingTickets(maximumPublicity)} times as likely. Whoever fought last week rests.
+          {countBookingTickets(maximumPublicity)} times as likely. Fights are drawn{" "}
+          {weeksScheduledAhead} weeks ahead, and nobody fights two weeks in a row.
         </li>
         <li>
           <strong>Raising it:</strong> a Promoter adds their skill each time, up to{" "}
@@ -134,6 +136,24 @@ export function HowStatsWorkPage() {
         <li>
           <strong>Losing it:</strong> a lost fight costs 1 point, and so do {weeksPerPointLost}{" "}
           weeks without a promotion or a fight.
+        </li>
+      </Stat>
+
+      <Stat name="Betting" summary="Your stake is taken when the fight ends, not when you bet.">
+        <li>
+          <strong>A win pays:</strong> ${winningsRules.baseAmount} plus{" "}
+          {winningsRules.stakeMultiplier} times your stake.
+        </li>
+        <li>
+          <strong>More fighters, more money:</strong> that is multiplied by{" "}
+          {calculateFighterMultiplier(2)} with two fighters, {calculateFighterMultiplier(3)} with
+          three and {calculateFighterMultiplier(4)} with four. A battle royale of{" "}
+          {battleRoyaleRules.fighterCount} pays{" "}
+          {Number(calculateFighterMultiplier(battleRoyaleRules.fighterCount).toFixed(1))} times.
+        </li>
+        <li>
+          <strong>On fight day:</strong> rivals see who you backed and the size, but never the
+          amount.
         </li>
       </Stat>
 

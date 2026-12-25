@@ -34,6 +34,10 @@ export function createPlayerGameView(
     weekNumber: gameState.weekNumber,
     weekStage,
     weekFighters: gameState.weekFighters.map(describeRankedFighter),
+    upcomingFights: gameState.upcomingFights.map(({ weekNumber, fighters }) => ({
+      weekNumber,
+      fighters: fighters.map(describeRankedFighter),
+    })),
     managerOptionsSecondsRemaining: gameState.managerOptionsSecondsRemaining,
     victoryAttempt:
       weekStage === "victory-attempt" ? createVictoryAttemptPlayback(gameState) : null,

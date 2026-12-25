@@ -1,0 +1,15 @@
+.publicityRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ticket {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}

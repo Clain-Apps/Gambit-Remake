@@ -5,11 +5,14 @@ const ordinaryFights = [
   { firstWeek: 11, fighterCount: 4 },
 ];
 
-// Every so often, a fight between eight. It is announced in the news the week before.
+// Everybody can see who fights in this many of the coming weeks.
+export const weeksScheduledAhead = 4;
+
+// Every so often, a fight between eight. The news reminds everybody the week before.
 export const battleRoyaleRules = {
   fighterCount: 8,
-  // The first week whose news can announce one.
-  firstWeekToAnnounce: 16,
+  // The first week that can have one.
+  firstWeek: 17,
   percentageEachWeek: 20,
 };
 

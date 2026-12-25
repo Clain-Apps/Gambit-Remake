@@ -146,6 +146,21 @@ $page-width: 622;
   white-space: nowrap;
 }
 
+// Your fighter's mark stands at the top right, and their publicity at the bottom right.
+.fighterRecord .publicity,
+.yourFighter {
+  position: absolute;
+  filter: drop-shadow(0 0 on-page(3) #000);
+}
+
+// The same drawing as in the album. It is black ink, so it brings its own paper.
+.yourFighter {
+  object-fit: contain;
+  padding: on-page(3);
+  border-radius: on-page(6);
+  background: #efe2c4;
+}
+
 .betSizes {
   position: absolute;
   display: grid;
@@ -250,6 +265,24 @@ $page-width: 622;
     text-shadow: 0 0 on-page(6) #04100f;
   }
 
+  .publicity {
+    right: on-page(10);
+    bottom: on-page(57);
+    font-size: on-page(23);
+  }
+
+  .yourFighter {
+    top: on-page(7);
+    right: on-page(7);
+    width: on-page(34);
+    height: on-page(34);
+  }
+
+  // Three cards are too narrow for a long name with the mark beside it.
+  .fighters:has(> :nth-child(3)) .yourFighter {
+    top: on-page(38);
+  }
+
   .betSizes {
     right: on-page(13);
     bottom: on-page(9);
@@ -302,6 +335,19 @@ $page-width: 622;
     font-size: on-page(24);
   }
 
+  .publicity {
+    right: calc(100% - on-page(107));
+    bottom: on-page(5);
+    font-size: on-page(20);
+  }
+
+  .yourFighter {
+    top: on-page(6);
+    left: on-page(80);
+    width: on-page(30);
+    height: on-page(30);
+  }
+
   .betSizes {
     right: on-page(9);
     bottom: on-page(16);
@@ -351,8 +397,24 @@ $page-width: 622;
     border-radius: on-page(4);
   }
 
+  // Leaves room for the publicity under it.
   .fighterName {
+    padding-bottom: on-page(24);
     font-size: on-page(25);
+  }
+
+  .publicity {
+    bottom: on-page(3);
+    left: on-page(87);
+    font-size: on-page(18);
+  }
+
+  .yourFighter {
+    top: on-page(4);
+    left: on-page(47);
+    width: on-page(21);
+    height: on-page(21);
+    padding: on-page(1);
   }
 
   .betSizes {

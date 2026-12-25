@@ -1,16 +1,24 @@
 import { countBookingTickets } from "@/shared-game-rules/publicity-rules";
 import { pickByWeight } from "../chance";
-import type { Fighter, GameState } from "../game-state";
+import type { Fighter } from "../game-state";
 
-// Any living fighters, but publicity gets a fighter booked. Whoever fought last week rests, unless too few others are alive.
-export function bookFighters(
-  { fighters, weekFighters }: GameState,
-  fighterCount: number,
-): Fighter[] {
-  const living = fighters.filter(({ isDead }) => !isDead);
-  const rested = living.filter((fighter) => !weekFighters.includes(fighter));
-  let available = rested.length >= fighterCount ? rested : living;
-  const booked: Fighter[] = [];
+// Fills the places left in a fight. Any living fighter can get one, but publicity gets a fighter
+// booked. Whoever fights the week before or after rests, unless too few others are alive.
+export function bookFighters({
+  fighters,
+  alreadyBooked = [],
+  resting,
+  fighterCount,
+}: {
+  fighters: Fighter[];
+  alreadyBooked?: Fighter[];
+  resting: Fighter[];
+  fighterCount: number;
+}): Fighter[] {
+  const booked = [...alreadyBooked];
+  const free = fighters.filter((fighter) => !fighter.isDead && !booked.includes(fighter));
+  const rested = free.filter((fighter) => !resting.includes(fighter));
+  let available = booked.length + rested.length >= fighterCount ? rested : free;
   while (booked.length < fighterCount && available.length > 0) {
     const fighter = pickByWeight(available, ({ publicity }) => countBookingTickets(publicity));
     booked.push(fighter);

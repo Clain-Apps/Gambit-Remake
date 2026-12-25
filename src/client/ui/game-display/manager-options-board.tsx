@@ -2,7 +2,7 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { formatClock } from "@/client/ui/in-game/format-clock";
 import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
-import { PublicityStars } from "@/client/ui/in-game/publicity-stars";
+import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
 import { calculateFightBonus } from "@/shared-game-rules/publicity-rules";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type {
@@ -80,7 +80,7 @@ function chooseColumns(numberOfPeople: number): number {
 function PersonRow({
   portrait,
   words,
-  publicity = 0,
+  publicity,
 }: {
   portrait: PortraitName | null;
   words: string;
@@ -91,7 +91,9 @@ function PersonRow({
       <Portrait portrait={portrait} name={words} className={styles.face} />
       <span className={styles.words}>
         {words}
-        <PublicityStars publicity={publicity} className={styles.publicity} />
+        {publicity !== undefined && (
+          <PublicityRating publicity={publicity} className={styles.publicity} />
+        )}
       </span>
     </li>
   );
