@@ -45,6 +45,14 @@ export function MyActionsPage() {
         }
       />
 
+      <button
+        type="button"
+        className={styles.guideLink}
+        onClick={() => openPage({ name: "how-the-game-works" })}
+      >
+        How the game works ›
+      </button>
+
       <section className={styles.cardSection}>
         <h3>Orders this week</h3>
         {office.orders.length === 0 && <p className={styles.quietText}>No orders yet.</p>}

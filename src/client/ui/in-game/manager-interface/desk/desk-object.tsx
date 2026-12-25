@@ -14,7 +14,8 @@ export function DeskObject({
   page,
   children,
 }: {
-  image: GameImage;
+  // Leave it out for something that is drawn by its children.
+  image?: GameImage;
   className: string;
   label: string;
   page: OfficePage;
@@ -34,7 +35,7 @@ export function DeskObject({
         aria-label={label}
         onClick={() => openPage(page)}
       >
-        <GamePicture image={image} className={styles.objectArt} />
+        {image !== undefined && <GamePicture image={image} className={styles.objectArt} />}
       </button>
       {children}
     </div>

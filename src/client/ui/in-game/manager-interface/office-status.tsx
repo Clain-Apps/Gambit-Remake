@@ -32,10 +32,13 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
       </p>
       <button
         type="button"
-        aria-label={`Manager: ${remaining} of ${capacity} actions left`}
+        className={styles.manageButton}
+        aria-label={`Manage your options: ${remaining} of ${capacity} actions left`}
         onClick={() => openPage({ name: "my-actions" })}
       >
-        Manager {remaining}/{capacity}
+        <span>
+          Manage {remaining}/{capacity} ›
+        </span>
       </button>
       <RivalLamps rivals={players.filter(({ id }) => id !== playerId)} />
       {!office.hasGivenUp && (

@@ -3,7 +3,7 @@ import { AbilityCard } from "./ability-card/ability-card";
 import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
 import { FighterPage } from "./fighter-page";
-import { HowStatsWorkPage } from "./how-stats-work/how-stats-work-page";
+import { HowTheGameWorksPage } from "./how-the-game-works/how-the-game-works-page";
 import { HowToWinPage } from "./how-to-win-page";
 import { JobSeekersPage } from "./job-seekers-page";
 import { KnownFightersPage } from "./known-fighters-page";
@@ -21,8 +21,8 @@ import { SchedulePage } from "./schedule-page";
 import { StaffPage } from "./staff-page";
 import type { OfficePages } from "./use-office-pages";
 
-// Pressing anywhere outside a page leaves it, which shows whatever was open underneath. An ability goes
-// all the way back to the desk, and choosing somebody for one goes back to the ability.
+// Pressing anywhere outside a page closes everything and goes straight back to the desk. A page that was
+// opened from another one has a button that goes one step back.
 export function OfficeDialog({
   officePages,
   onBack,
@@ -40,19 +40,18 @@ export function OfficeDialog({
   const [roleBeingChosen, setRoleBeingChosen] = useState<ParticipantRole | null>(null);
   const didPressStartOutside = useRef(false);
 
-  function leaveCurrentPage(): void {
-    if (roleBeingChosen !== null) setRoleBeingChosen(null);
-    else if (currentPage?.name === "order") onReturnToDesk();
-    else onBack();
+  const pageToGoBackTo = roleBeingChosen === null ? previousPage : currentPage;
+
+  function goOneStepBack(): void {
+    if (roleBeingChosen === null) onBack();
+    else setRoleBeingChosen(null);
   }
 
-  function describeWayOut(): string {
-    if (currentPage?.name === "order") {
-      return roleBeingChosen === null ? "Close" : `Back to ${readPageTitle(gameView, currentPage)}`;
-    }
-    return previousPage === undefined
-      ? "Close"
-      : `Back to ${readPageTitle(gameView, previousPage)}`;
+  function leaveEverything(): void {
+    setRoleBeingChosen(null);
+    // Going back from the only page puts what is in the hand down on the desk.
+    if (openPages.length === 1) onBack();
+    else onReturnToDesk();
   }
 
   return (
@@ -64,14 +63,14 @@ export function OfficeDialog({
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        leaveCurrentPage();
+        goOneStepBack();
       }}
       // A drag that starts on the page and ends beside it, such as selecting text, is not a press outside.
       onPointerDown={(event) => {
         didPressStartOutside.current = isOutsidePage(event);
       }}
       onClick={(event) => {
-        if (didPressStartOutside.current && isOutsidePage(event)) leaveCurrentPage();
+        if (didPressStartOutside.current && isOutsidePage(event)) leaveEverything();
       }}
       // The browser reports a close a moment late, when another page may already be open.
       onClose={(event) => {
@@ -81,9 +80,14 @@ export function OfficeDialog({
       }}
     >
       {/* For a screen reader, which cannot press outside. */}
-      <button type="button" className="visually-hidden" onClick={leaveCurrentPage}>
-        {describeWayOut()}
+      <button type="button" className="visually-hidden" onClick={leaveEverything}>
+        Close
       </button>
+      {pageToGoBackTo !== undefined && (
+        <button type="button" className={styles.stepBack} onClick={goOneStepBack}>
+          ‹ {readPageTitle(gameView, pageToGoBackTo)}
+        </button>
+      )}
       <OfficeSheet pageName={currentPage?.name} scrollReference={scrollReference}>
         {openPages.map(({ key, page }, index) => {
           const isCurrent = index === openPages.length - 1;
@@ -148,8 +152,8 @@ function PageContent({
       return <LoanSharkPage />;
     case "how-to-win":
       return <HowToWinPage />;
-    case "how-stats-work":
-      return <HowStatsWorkPage />;
+    case "how-the-game-works":
+      return <HowTheGameWorksPage />;
     case "fighter":
       return <FighterPage fighterId={page.fighterId} />;
     case "rival":

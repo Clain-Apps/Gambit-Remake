@@ -1,69 +1,44 @@
 import { useState, type CSSProperties } from "react";
-import type { GameImage } from "@/client/asset-preloading/game-image";
-import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
-import type { PortraitName } from "@/shared-types/game/portrait";
+import type { FighterRecord } from "@/shared-types/game/fighter";
 import styles from "./desk/album.module.scss";
 import { useOffice } from "./office-context";
-import type { OfficePage } from "./office-page";
+import { YourFighterMark } from "./your-fighter-mark";
 
-export type PersonInAlbum = {
-  id: string;
-  name: string;
-  portrait: PortraitName | null;
-  // A small drawing over the name, and what it tells a screen reader.
-  badge?: { image: GameImage; meaning: string };
-  // Crosses out the name, and tells a screen reader why.
-  crossedOutBecause?: string;
-  page: OfficePage;
-};
+const columnsPerPage = 2;
+// Room for all twenty fighters of a game at once.
+const rowsPerPage = 5;
+// So that a few photos are not blown apart over the whole page.
+const fewestRows = 3;
+const fightersPerSpread = 2 * columnsPerPage * rowsPerPage;
+const longestNameAtFullSize = 7;
 
-// The fewest rows keep a short list as roomy as a long one. The most is what still leaves a photo big
-// enough for a finger.
-const layouts = {
-  manySmall: { columnsPerPage: 2, fewestRows: 7, mostRows: 8, longestNameAtFullSize: 5 },
-  fewLarge: { columnsPerPage: 1, fewestRows: 4, mostRows: 4, longestNameAtFullSize: 7 },
-};
-
-// Both pages of an open album, with a photo and a name for everybody. Only a list too long for them
-// goes on over the page.
-export function AlbumSpread({
-  people,
-  layout,
-}: {
-  people: PersonInAlbum[];
-  layout: keyof typeof layouts;
-}) {
+// Both pages of the open album, with a photo and a name for everybody, shared evenly between the
+// pages. Only a list too long for them goes on over the page.
+export function AlbumSpread({ fighters }: { fighters: FighterRecord[] }) {
   const [turnedTo, setTurnedTo] = useState(0);
-  const { columnsPerPage, fewestRows, mostRows, longestNameAtFullSize } = layouts[layout];
-  const peoplePerSpread = 2 * columnsPerPage * mostRows;
-  const spreadCount = Math.max(1, Math.ceil(people.length / peoplePerSpread));
+  const spreadCount = Math.max(1, Math.ceil(fighters.length / fightersPerSpread));
   const spreadIndex = Math.min(turnedTo, spreadCount - 1);
-  const shownPeople = people.slice(
-    spreadIndex * peoplePerSpread,
-    (spreadIndex + 1) * peoplePerSpread,
+  const shownFighters = fighters.slice(
+    spreadIndex * fightersPerSpread,
+    (spreadIndex + 1) * fightersPerSpread,
   );
-  const rows = Math.max(fewestRows, Math.ceil(shownPeople.length / (2 * columnsPerPage)));
-  // Large photos share the two pages evenly. Small ones fill the first page and then the second.
-  const firstPageCount =
-    layout === "fewLarge" ? Math.ceil(shownPeople.length / 2) : rows * columnsPerPage;
+  const rowsUsed = Math.ceil(shownFighters.length / (2 * columnsPerPage));
+  const firstPageCount = rowsUsed * columnsPerPage;
   const pageStyle: CSSProperties = {
-    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${Math.max(fewestRows, rowsUsed)}, minmax(0, 1fr))`,
     gridTemplateColumns: `repeat(${columnsPerPage}, minmax(0, 1fr))`,
   };
 
   return (
-    <div className={`${styles.pages} ${styles[layout]}`}>
-      {people.length === 0 && <p className={styles.empty}>Nobody yet</p>}
-      {[shownPeople.slice(0, firstPageCount), shownPeople.slice(firstPageCount)].map(
-        (peopleOnPage, index) => (
+    <div className={styles.pages}>
+      {fighters.length === 0 && <p className={styles.empty}>Nobody yet</p>}
+      {[shownFighters.slice(0, firstPageCount), shownFighters.slice(firstPageCount)].map(
+        (fightersOnPage, index) => (
           <ul key={index} className={styles.page} style={pageStyle}>
-            {peopleOnPage.map((person) => (
-              <li key={person.id}>
-                <AlbumEntry
-                  person={person}
-                  isLongName={person.name.length > longestNameAtFullSize}
-                />
+            {fightersOnPage.map((fighter) => (
+              <li key={fighter.id}>
+                <AlbumEntry fighter={fighter} />
               </li>
             ))}
           </ul>
@@ -82,29 +57,33 @@ export function AlbumSpread({
   );
 }
 
-function AlbumEntry({ person, isLongName }: { person: PersonInAlbum; isLongName: boolean }) {
+function AlbumEntry({
+  fighter: { id, name, portrait, isYours, isDead },
+}: {
+  fighter: FighterRecord;
+}) {
   const { openPage } = useOffice();
-  const { id, name, portrait, badge, crossedOutBecause, page } = person;
 
   return (
-    <button type="button" className={styles.entry} onClick={() => openPage(page)}>
-      <span className={styles.photo} style={{ "--tilt": `${tiltPhoto(id)}deg` } as CSSProperties}>
+    <button
+      type="button"
+      className={styles.entry}
+      style={{ "--tilt": `${tiltPhoto(id)}deg` } as CSSProperties}
+      onClick={() => openPage({ name: "fighter", fighterId: id })}
+    >
+      <span className={styles.photo}>
         <Portrait portrait={portrait} name={name} className={styles.face} />
       </span>
-      <span className={styles.nameAndBadge}>
-        {badge !== undefined && <GamePicture image={badge.image} className={styles.badge} />}
-        <span
-          className={styles.name}
-          data-long={isLongName || undefined}
-          data-crossed-out={crossedOutBecause !== undefined || undefined}
-        >
-          {name}
-        </span>
+      <span
+        className={styles.name}
+        data-long={name.length > longestNameAtFullSize || undefined}
+        data-yours={isYours || undefined}
+        data-crossed-out={isDead || undefined}
+      >
+        {name}
       </span>
-      {badge !== undefined && <span className="visually-hidden">, {badge.meaning}</span>}
-      {crossedOutBecause !== undefined && (
-        <span className="visually-hidden">, {crossedOutBecause}</span>
-      )}
+      {isYours && <YourFighterMark className={styles.mark} />}
+      {isDead && <span className="visually-hidden">, dead</span>}
     </button>
   );
 }
@@ -114,14 +93,4 @@ function tiltPhoto(id: string): number {
   let number = 0;
   for (const character of id) number = (number * 31 + character.charCodeAt(0)) >>> 0;
   return (number % 7) - 3;
-}
-
-export function sortByName<Person extends { id: string; name: string }>(
-  people: Person[],
-): Person[] {
-  return people.toSorted(
-    (first, second) =>
-      first.name.localeCompare(second.name, "en", { sensitivity: "base" }) ||
-      first.id.localeCompare(second.id),
-  );
 }

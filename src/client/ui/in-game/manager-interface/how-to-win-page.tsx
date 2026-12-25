@@ -1,7 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import {
   abilityDefinitions,
-  gameEndingRules,
   victoryAbilityNames,
   victoryGoals,
   type VictoryAbilityName,
@@ -26,10 +25,7 @@ export function HowToWinPage() {
       {victoryAbilityNames.map((abilityName) => (
         <WayToWin key={abilityName} abilityName={abilityName} />
       ))}
-      <p className={styles.failure}>
-        If Wealth or Sinister fails, the money is gone and everyone hears about it, but you can try
-        again another week.
-      </p>
+      <p className={styles.more}>Press one to see exactly how it works.</p>
     </div>
   );
 }
@@ -62,9 +58,7 @@ function WayToWin({ abilityName }: { abilityName: VictoryAbilityName }) {
         ${moneyCost.toLocaleString("en-US")}
         {requiredProfession && ` + ${requiredProfession}`}
       </span>
-      <span className={styles.rules}>
-        <strong>{victoryGoals[abilityName]}</strong> {gameEndingRules[abilityName].effect}
-      </span>
+      <span className={styles.goal}>{victoryGoals[abilityName]}</span>
       <span className={styles.status}>{status}</span>
     </button>
   );

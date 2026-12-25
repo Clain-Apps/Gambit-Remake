@@ -6,7 +6,7 @@ const maximumUrgentSubjects = 2;
 
 type WhatThePhoneNeeds = Pick<
   ManagerOffice,
-  "activity" | "employees" | "fighters" | "loan" | "orders"
+  "activity" | "employees" | "fighters" | "lawsuits" | "loan" | "orders"
 >;
 
 export type PhoneSubjects = {
@@ -60,7 +60,7 @@ function keepNewestOfEachEvent(newestFirst: ActivityEntry[]): ActivityEntry[] {
 // Entries with the same description are about the same thing. Every movement of money is its own.
 function describeEvent({ id, weekNumber, subject, moneyChange, alert, people }: ActivityEntry) {
   if (alert === "lender-threat") return alert;
-  if (alert === "contract-ending") return `${alert} ${people[0]?.id}`;
+  if (alert === "contract-ending" || alert === "lawsuit") return `${alert} ${people[0]?.id}`;
   return moneyChange === undefined ? `${weekNumber} ${subject}` : `money ${id}`;
 }
 
@@ -77,6 +77,8 @@ function isStillUrgent({ alert, people }: ActivityEntry, office: WhatThePhoneNee
         loan.paidBackThisWeek < loanRules.minimumWeeklyPayment
       );
     }
+    case "lawsuit":
+      return office.lawsuits.some(({ prosecutorId }) => prosecutorId === people[0]?.id);
     case "contract-ending": {
       const personId = people[0]?.id;
       const contract = [

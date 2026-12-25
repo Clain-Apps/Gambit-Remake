@@ -257,8 +257,22 @@
   }
 }
 
-.risks {
-  font-size: 0.9rem;
+.explanation {
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+
+  li::marker {
+    color: var(--accent);
+  }
 }
 
 // The price and the button stay in sight while a tall card scrolls underneath.

@@ -150,15 +150,10 @@ $page-width: 622;
 .fighterRecord .publicity,
 .yourFighter {
   position: absolute;
-  filter: drop-shadow(0 0 on-page(3) #000);
 }
 
-// The same drawing as in the album. It is black ink, so it brings its own paper.
-.yourFighter {
-  object-fit: contain;
-  padding: on-page(3);
-  border-radius: on-page(6);
-  background: #efe2c4;
+.fighterRecord .publicity {
+  filter: drop-shadow(0 0 on-page(3) #000);
 }
 
 .betSizes {
@@ -271,16 +266,12 @@ $page-width: 622;
     font-size: on-page(23);
   }
 
+  // Under the name, at the corner of the face.
   .yourFighter {
-    top: on-page(7);
-    right: on-page(7);
-    width: on-page(34);
-    height: on-page(34);
-  }
-
-  // Three cards are too narrow for a long name with the mark beside it.
-  .fighters:has(> :nth-child(3)) .yourFighter {
-    top: on-page(38);
+    top: on-page(40);
+    right: on-page(8);
+    width: on-page(44);
+    height: on-page(44);
   }
 
   .betSizes {
@@ -343,9 +334,9 @@ $page-width: 622;
 
   .yourFighter {
     top: on-page(6);
-    left: on-page(80);
-    width: on-page(30);
-    height: on-page(30);
+    left: on-page(76);
+    width: on-page(36);
+    height: on-page(36);
   }
 
   .betSizes {
@@ -410,11 +401,10 @@ $page-width: 622;
   }
 
   .yourFighter {
-    top: on-page(4);
-    left: on-page(47);
-    width: on-page(21);
-    height: on-page(21);
-    padding: on-page(1);
+    top: on-page(2);
+    left: on-page(46);
+    width: on-page(27);
+    height: on-page(27);
   }
 
   .betSizes {

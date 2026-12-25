@@ -22,6 +22,21 @@ $paper-focus: #1d4ed8;
   }
 }
 
+.dialogPage .guideLink {
+  width: 100%;
+  margin-top: 0.8rem;
+  border-color: var(--gambit-neon-blue);
+  color: var(--gambit-neon-blue);
+}
+
+.dialogPage .addToLawsuit {
+  display: block;
+  min-height: 2.25rem;
+  margin-top: 0.4rem;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
 .moneyChange {
   flex: none;
   color: #7be8a8;
@@ -177,9 +192,9 @@ button.personButton {
   --object-top: 0;
   --object-bottom: 1;
   // How wide an object looks on a phone. The rest is where to press beside it.
-  --object-width: 88cqw;
+  --object-width: 82cqw;
   // At least this much of the screen is left above and below the blank part.
-  --room-above-and-below: 1rem;
+  --room-above-and-below: 2.75rem;
 
   container: sheet-stage / size;
   position: relative;
@@ -341,6 +356,21 @@ button.personButton {
   }
 }
 
+// In the free space above the page.
+.officeDialog .stepBack {
+  position: absolute;
+  top: calc(var(--dialog-top) + 0.25rem);
+  left: calc(50% - var(--game-width) / 2 + 0.6rem);
+  z-index: 1;
+  max-width: calc(var(--game-width) - 1.2rem);
+  min-height: 2.25rem;
+  padding: 0 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(7 9 13 / 0.85);
+  color: #fff;
+  font: 600 0.95rem/1.1 var(--font-body);
+}
+
 // ---------------------------------------------------------------- Lifted from the desk
 
 // On its way back to the desk.
@@ -382,10 +412,8 @@ button.personButton {
 
 .sheetStage[data-look="album"] {
   --art-ratio: calc(1 / 1.3);
-  --object-left: 0.012;
-  --object-right: 0.988;
-  --object-top: 0.033;
-  --object-bottom: 0.97;
+  // Two pages of photos need all the width they can get, and leave plenty of room above and below.
+  --object-width: 90cqw;
 }
 
 .sheetStage[data-look="phone"] {
@@ -401,7 +429,10 @@ button.personButton {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(var(--object-width) / var(--share-of-picture), (100cqh - 1rem) * var(--art-ratio));
+  width: min(
+    var(--object-width) / var(--share-of-picture),
+    (100cqh - 2 * var(--room-above-and-below)) * var(--art-ratio)
+  );
   aspect-ratio: var(--art-ratio);
   // Puts the object, rather than its picture, in the middle. Apart from the transform, which moves it from
   // and to the desk.
@@ -438,9 +469,9 @@ button.personButton {
     inset: auto;
     display: flex;
     flex-direction: column;
-    width: min(var(--object-width), 28.75rem);
+    width: min(var(--object-width), 27rem);
     height: auto;
-    max-height: min(90dvh, 100cqh - 1.5rem);
+    max-height: calc(100cqh - 2 * var(--room-above-and-below));
     border: 1px solid var(--page-ink);
     border-radius: 0.9rem;
     animation-name: lay-down-card;
@@ -477,9 +508,9 @@ button.personButton {
   .sheet {
     // Keeps the scroll bar inside the round corners.
     overflow: hidden;
-    max-height: min(
-      88dvh,
-      100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem
+    max-height: calc(
+      100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 *
+        var(--room-above-and-below)
     );
   }
 
@@ -545,11 +576,11 @@ button.personButton {
     inset: auto;
     display: flex;
     flex-direction: column;
-    width: min(var(--object-width), 28.75rem);
+    width: min(76cqw, 22rem);
     height: auto;
-    max-height: calc(100cqh - 1.5rem);
+    max-height: calc(100cqh - 2 * var(--room-above-and-below));
     // Inside the frame.
-    padding: 1.4rem 1.3rem;
+    padding: 1.6rem 1.4rem;
     border-radius: 0.6rem;
   }
 

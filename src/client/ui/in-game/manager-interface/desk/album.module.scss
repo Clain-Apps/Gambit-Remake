@@ -1,27 +1,70 @@
-// Lies exactly over the cover, so the title is the same size on it wherever the album is.
-.titleSpace {
+// Black board with a worn edge, bound on the left. Everything on it is a share of its width.
+.cover {
   container-type: inline-size;
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: 3% 6% 6% 3% / 2.25% 4.5% 4.5% 2.25%;
+  background:
+    linear-gradient(90deg, #000 0 8%, #2c2f38 8.5% 10%, transparent 10.5%),
+    radial-gradient(circle at 70% 20%, #23262e, #101218 75%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 0.35rem 0.5rem rgb(0 0 0 / 0.65);
   pointer-events: none;
 }
 
-// Between the top of the cover and its strap.
+.sprayPaint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sprayedFist {
+  position: absolute;
+  top: 13%;
+  left: 34%;
+  width: 44%;
+  height: 38%;
+  rotate: 8deg;
+  stroke: #ffd3e8;
+  stroke-width: 20;
+  filter: drop-shadow(0 0 1.5cqw var(--gambit-neon-pink))
+    drop-shadow(0 0 4cqw var(--gambit-neon-pink));
+}
+
+// A tag in two colours, one sprayed over the other.
 .title {
   position: absolute;
-  top: 0;
-  right: 8%;
-  bottom: 58%;
-  left: 13%;
-  display: grid;
-  align-content: end;
-  color: #e3bd78;
+  top: 55%;
+  right: 0;
+  left: 9%;
+  color: #fff;
   font:
-    700 15.5cqw/1.05 var(--font-print),
-    Georgia,
-    serif;
+    400 24cqw/1 var(--font-headline),
+    Impact,
+    sans-serif;
   text-align: center;
-  text-shadow: 0 0.08em 0.1em #000;
+  text-shadow:
+    1.4cqw 1.4cqw 0 var(--gambit-neon-pink),
+    2.8cqw 2.8cqw 0 #0b0c12,
+    0 0 5cqw rgb(255 74 148 / 0.8);
+  text-transform: uppercase;
+  transform: rotate(-7deg) skewX(-8deg);
+}
+
+.sticker {
+  position: absolute;
+  right: 7%;
+  bottom: 6%;
+  padding: 1.5cqw 3cqw;
+  background: #f3f1ea;
+  color: #16171d;
+  font:
+    700 11cqw/1 var(--font-handwriting),
+    cursive;
+  rotate: 4deg;
 }
 
 // ---------------------------------------------------------------- In the hand
@@ -55,11 +98,6 @@ $open-delay: 0.22s;
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }
-}
-
-.coverArt {
-  width: 100%;
-  height: 100%;
 }
 
 @keyframes open-cover {
@@ -119,25 +157,44 @@ $open-delay: 0.22s;
 
 // ---------------------------------------------------------------- The two open pages
 
-// Everything on the paper is measured in shares of the open album's width.
+// A wall of photos. Everything on it is measured in shares of the open album's width.
 .pages {
   position: absolute;
   inset: 0;
-  color: #2a1c10;
+  color: #16171d;
   font:
     700 1rem/0.95 var(--font-handwriting),
     cursive;
+
+  // Paint on the concrete, and the shadow where the pages meet.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 42%,
+        rgb(0 0 0 / 0.7) 49.6%,
+        #000 50%,
+        rgb(0 0 0 / 0.7) 50.4%,
+        transparent 58%
+      ),
+      radial-gradient(ellipse 34% 22% at 12% 96%, rgb(255 74 148 / 0.55), transparent),
+      radial-gradient(ellipse 34% 20% at 92% 5%, rgb(79 220 255 / 0.45), transparent),
+      radial-gradient(ellipse 26% 14% at 78% 98%, rgb(143 29 99 / 0.7), transparent),
+      rgb(6 9 14 / 0.35);
+    pointer-events: none;
+  }
 }
 
 .page {
   position: absolute;
-  top: 9%;
-  bottom: 9%;
-  left: 5%;
-  width: 43%;
+  top: 6%;
+  bottom: 7%;
+  left: 3%;
+  width: 45%;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -154,10 +211,9 @@ $open-delay: 0.22s;
 }
 
 .entry {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 1.3cqw;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   width: 100%;
   min-width: 0;
   min-height: 0;
@@ -165,115 +221,86 @@ $open-delay: 0.22s;
   border: 0;
   color: inherit;
   font: inherit;
-  text-align: left;
 
   &:focus-visible {
-    outline: 2px solid #1d4ed8;
+    outline: 2px solid var(--gambit-neon-blue);
     outline-offset: 0;
   }
 }
 
-.photo {
-  position: relative;
-  flex: none;
-  padding: 0.6cqw 0.6cqw 1.5cqw;
-  background: #fbf6e9;
-  box-shadow: 0.4cqw 0.6cqw 1cqw rgb(40 24 8 / 0.5);
-  transform: rotate(var(--tilt));
-
-  // Tape.
-  &::after {
-    content: "";
-    position: absolute;
-    top: -0.9cqw;
-    left: 22%;
-    width: 56%;
-    height: 1.9cqw;
-    background: rgb(214 196 140 / 0.75);
-  }
+// The mark lies over the same place.
+.photo,
+.mark {
+  grid-area: 1 / 1;
 }
 
+.photo {
+  position: relative;
+  padding: 0.7cqw;
+  background: #f3f1ea;
+  box-shadow: 0.4cqw 0.7cqw 1.4cqw rgb(0 0 0 / 0.75);
+  transform: rotate(var(--tilt));
+}
+
+.face {
+  width: 14.6cqw;
+}
+
+// On a strip of tape over the lower edge of the photo.
 .name {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+  position: relative;
+  max-width: 21cqw;
+  margin-top: -1.8cqw;
+  padding: 0.3cqw 1.3cqw 0.6cqw;
+  overflow: hidden;
+  background: #f3f1ea;
+  box-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.6);
+  font-size: 4.5cqw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: rotate(calc(var(--tilt) * -0.6));
+
+  &[data-long] {
+    font-size: 3.7cqw;
+  }
+
+  &[data-yours] {
+    background: var(--gambit-neon-pink-soft);
+  }
 
   &[data-crossed-out] {
     text-decoration: line-through;
   }
 }
 
-.nameAndBadge {
-  display: grid;
-  justify-items: start;
-  min-width: 0;
-}
-
-// Over the name rather than after it, where there is no room beside a long one.
-.badge {
-  width: 5cqw;
-  height: 5cqw;
-}
-
-.manySmall {
-  .face {
-    width: 6.8cqw;
-  }
-
-  .name {
-    font-size: 4.35cqw;
-
-    &[data-long] {
-      font-size: 3.8cqw;
-    }
-  }
-}
-
-.fewLarge {
-  .entry {
-    gap: 2.4cqw;
-  }
-
-  .photo {
-    padding: 1cqw 1cqw 2.6cqw;
-
-    &::after {
-      top: -1.4cqw;
-      height: 3cqw;
-    }
-  }
-
-  .face {
-    width: 15cqw;
-  }
-
-  .name {
-    font-size: 6.4cqw;
-
-    &[data-long] {
-      font-size: 4.6cqw;
-    }
-  }
+// On the top right corner of the photo.
+.mark {
+  position: relative;
+  align-self: start;
+  translate: 7.5cqw -1.5cqw;
+  width: 5.6cqw;
+  height: 5.6cqw;
 }
 
 .empty {
   position: absolute;
   top: 42%;
-  left: 8%;
-  width: 37%;
+  left: 6%;
+  width: 38%;
   margin: 0;
-  font-size: 6cqw;
+  color: #f3f1ea;
+  font-size: 7cqw;
   text-align: center;
 }
 
 .turnPage {
   position: absolute;
-  right: 6%;
-  bottom: 2.5%;
+  right: 4%;
+  bottom: 0;
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border: 0;
-  color: inherit;
+  color: #f3f1ea;
   font: inherit;
   font-size: 4.6cqw;
 }

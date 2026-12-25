@@ -6,7 +6,7 @@ import albumStyles from "./desk/album.module.scss";
 import objectStyles from "./desk/object-face.module.scss";
 import styles from "./manager-interface.module.scss";
 import type { OfficePage } from "./office-page";
-import { deskPictures, sheetPictures } from "./pictures/office-pictures";
+import { deskPictures, fighterCardPicture, sheetPictures } from "./pictures/office-pictures";
 
 // What each page is printed on, matching the thing on the desk or wall that opened it.
 type SheetLook =
@@ -15,7 +15,7 @@ type SheetLook =
 const pageLooks: Record<OfficePage["name"], SheetLook> = {
   "phone-history": "phone",
   "known-fighters": "album",
-  "other-managers": "album",
+  "other-managers": "card",
   fighter: "card",
   rival: "card",
   professional: "card",
@@ -23,7 +23,7 @@ const pageLooks: Record<OfficePage["name"], SheetLook> = {
   staff: "clipboard",
   "job-seekers": "newspaper",
   "how-to-win": "plaque",
-  "how-stats-work": "card",
+  "how-the-game-works": "card",
   schedule: "card",
   "my-actions": "card",
   "loan-shark": "card",
@@ -36,7 +36,7 @@ const lookPictures: Record<Exclude<SheetLook, "card" | "ability">, GameImage> = 
   "case-file": sheetPictures.caseFile,
   clipboard: deskPictures.staffClipboard,
   newspaper: deskPictures.newspaper,
-  album: sheetPictures.albumSpread,
+  album: fighterCardPicture,
   plaque: sheetPictures.plaque,
 };
 
@@ -86,9 +86,7 @@ export function OfficeSheet({
             {children}
           </div>
         </div>
-        {(pageName === "known-fighters" || pageName === "other-managers") && (
-          <OpeningAlbumCover name={pageName} />
-        )}
+        {pageName === "known-fighters" && <OpeningAlbumCover />}
       </div>
     </div>
   );

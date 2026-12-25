@@ -24,12 +24,13 @@ import {
   poisonEffectChances,
   trainingProgressPerGain,
   unguardedAttackChances,
+  weeksUntilTrial,
   weighOffer,
   type AttackAbilityName,
 } from "@/shared-game-rules/ability-outcomes";
 import { winningsRules } from "@/shared-game-rules/betting-rules";
 import { weeksScheduledAhead } from "@/shared-game-rules/fight-sizes";
-import { countFactsLeftToLearn } from "@/shared-game-rules/explain-order-block";
+import { countFactsLeftToLearn, predictExhaustion } from "@/shared-game-rules/explain-order-block";
 import {
   calculateFightBonus,
   countBookingTickets,
@@ -44,15 +45,25 @@ import {
   type Performer,
   type Target,
 } from "@/shared-game-rules/find-people";
+import {
+  addTrainingExhaustion,
+  calculateTrainingInjuryChance,
+  recoverFromExhaustion,
+  trainingRules,
+} from "@/shared-game-rules/training-rules";
 import type { RequestedContract } from "@/shared-types/game/contract";
+import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { Evidence } from "@/shared-types/game/manager-office";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { countWeeks } from "../contract-text";
+import { describeFightWeek, findNextFightWeek } from "../find-next-fight";
+import { conditionWinRates } from "../how-the-game-works/stat-effects";
 
 export type Mechanics = {
   heading: string;
   rows: { label: string; value: string }[];
+  // How it works, one point at a time.
   notes: string[];
   // Crimes, losses and other things to know before confirming.
   risks: string[];
@@ -127,7 +138,10 @@ function describeAttack(abilityName: AttackAbilityName, { performer }: AbilityCh
           { label: "If total guard skill is 2", value: describeChance(abilityName, skill, 2) },
         ];
   const newsNote = "A success or a block makes the news, without your name.";
-  const guardNote = `Each guard skill takes away ${attackChancePerSkill} points.`;
+  const attackNotes = [
+    "It happens before the fight. The Thug, Agent or Hitman you send makes one attempt.",
+    `Every point of their skill adds ${attackChancePerSkill}%. A guard brings the chance down to ${guardedAttackChance}%, and every point of guard skill takes away another ${attackChancePerSkill}%.`,
+  ];
   const { sickness, hallucination, death } = poisonEffectChances;
 
   switch (abilityName) {
@@ -135,7 +149,11 @@ function describeAttack(abilityName: AttackAbilityName, { performer }: AbilityCh
       return {
         heading: "Success chance",
         rows,
-        notes: [`${guardNote} An injured fighter is weaker, slower and easier to hurt.`],
+        notes: [
+          ...attackNotes,
+          `An injured fighter has a quarter less strength and fitness, starts with 35% less stamina and takes 20% more damage. Against an equal they win ${conditionWinRates.injured}% of the time.`,
+          "The injury is gone next week.",
+        ],
         risks: [crimeRisk, "Wasted if they are already injured.", newsNote],
       };
     case "poison-fighter":
@@ -143,7 +161,11 @@ function describeAttack(abilityName: AttackAbilityName, { performer }: AbilityCh
         heading: "Success chance",
         rows,
         notes: [
-          `${guardNote} If it works: ${sickness}% sick, ${hallucination}% hallucinating, ${death}% dead. Illness lasts this week.`,
+          ...attackNotes,
+          `If it works: ${sickness}% sick, ${hallucination}% hallucinating, ${death}% dead.`,
+          `Sick: weaker, half the energy, and doubles over during the fight. Against an equal they win ${conditionWinRates.sick}% of the time.`,
+          `Hallucinating: fights things that are not there. Against an equal they win ${conditionWinRates.hallucinating}% of the time.`,
+          "Both are gone next week.",
         ],
         risks: [crimeRisk, "Wasted if they already have the same symptoms.", newsNote],
       };
@@ -151,7 +173,10 @@ function describeAttack(abilityName: AttackAbilityName, { performer }: AbilityCh
       return {
         heading: "Success chance",
         rows,
-        notes: [`${guardNote} A murdered fighter never comes back.`],
+        notes: [
+          ...attackNotes,
+          "A murdered fighter is out of the game for good, and their manager loses them. This week's fight goes on without them.",
+        ],
         risks: [`${crimeRisk} Murder has the heaviest sentence.`, newsNote],
       };
   }
@@ -165,11 +190,13 @@ function describeChance(
   return `${calculateAttackChance(abilityName, attackerSkill, totalGuardSkill)}%`;
 }
 
-function describeTraining({ performer }: AbilityChoices): Mechanics {
+function describeTraining({ gameView, performer, target }: AbilityChoices): Mechanics {
+  const { recoveredEachWeek, exhaustionPerSession, furtherWeeksInjured } = trainingRules;
+  const fighter = target?.kind === "fighter" && target.fighter.isYours ? target.fighter : undefined;
   return {
-    heading: "Training progress",
-    rows:
-      performer === undefined
+    heading: "This session",
+    rows: [
+      ...(performer === undefined
         ? [
             { label: "You", value: `+${countPoints(calculateTrainingProgress(null))}` },
             { label: "Trainer", value: "+1 point per skill" },
@@ -179,14 +206,43 @@ function describeTraining({ performer }: AbilityChoices): Mechanics {
               label: `${nameSource(performer)} ${performer.isManager ? "add" : "adds"}`,
               value: `+${countPoints(calculateTrainingProgress(performer.skill))}`,
             },
-          ],
+          ]),
+      ...(fighter === undefined ? [] : listTrainingEffects(gameView, fighter)),
+    ],
     notes: [
-      `Every ${trainingProgressPerGain} points permanently adds 1 to strength or fitness, at random. Unused progress carries over.`,
+      `Every ${trainingProgressPerGain} points add 1 to strength or fitness for good, at random. Unused points carry over.`,
+      `You can train the same fighter as often as you have people and time for it, but every session makes them ${exhaustionPerSession}% more exhausted. They recover ${recoveredEachWeek}% at the start of every week.`,
+      `An exhausted fighter is weaker and slower and starts the fight with less stamina and energy. Against an equal they win ${conditionWinRates.exhausted25}% of the time when 25% exhausted, ${conditionWinRates.exhausted50}% at 50% and ${conditionWinRates.exhausted100}% at 100%.`,
+      `The more exhausted they already are, the likelier an injury. It lasts this week and the next ${furtherWeeksInjured}, and that session gains nothing.`,
+      "So train hard while their next fight is weeks away, and stop in time. Look at the Fight Schedule.",
     ],
     risks: [
-      "You can train each fighter once a week. A gain makes the news if they fight this week.",
+      "Training in the week of the fight gains about as much as it costs.",
+      "A gain or an injury makes the news if they fight this week.",
     ],
   };
+}
+
+function listTrainingEffects(gameView: PlayerGameView, fighter: FighterRecord): Mechanics["rows"] {
+  const before = predictExhaustion(gameView, fighter);
+  const after = addTrainingExhaustion(before);
+  const fightWeek = findNextFightWeek(gameView, fighter.id);
+  return [
+    { label: "Exhaustion", value: `${before}% → ${after}%` },
+    { label: "Chance of an injury", value: `${calculateTrainingInjuryChance(before)}%` },
+    {
+      label: "Next fight",
+      value: fightWeek === null ? "Not on the schedule" : describeFightWeek(fightWeek, gameView),
+    },
+    ...(fightWeek === null
+      ? []
+      : [
+          {
+            label: "Exhaustion in that fight",
+            value: `${recoverFromExhaustion(after, fightWeek - gameView.weekNumber)}%`,
+          },
+        ]),
+  ];
 }
 
 function describeResearch({ gameView, performer, target }: AbilityChoices): Mechanics {
@@ -210,7 +266,9 @@ function describeResearch({ gameView, performer, target }: AbilityChoices): Mech
       ...(left === undefined ? [] : [{ label: "Not yet learned this week", value: String(left) }]),
     ],
     notes: [
-      "Random, out of strength, fitness, intelligence, aggression, fights, wins, publicity and manager. Never one you learned this week.",
+      "The facts are picked at random out of strength, fitness, intelligence, aggression, fights, wins and manager. Never one you already learned this week.",
+      "They go on the fighter's card, with the week you learned them. How the Game Works says what each one does.",
+      "Learn who is likely to win before you bet, or who is worth signing.",
     ],
     risks: ["Always works, and nobody is told. Facts can change after you learn them."],
   };
@@ -235,7 +293,9 @@ function describeInvestigation({ gameView, performer, target }: AbilityChoices):
       ...(left === undefined ? [] : [{ label: "Not yet learned this week", value: String(left) }]),
     ],
     notes: [
-      "Random, out of money, debt, employees, fighters, evidence and recent activity. Never one you learned this week.",
+      "The facts are picked at random out of money, debt, employees, fighters, evidence and recent activity. Never one you already learned this week.",
+      "They go on the rival's card, with the week you learned them.",
+      "Their evidence shows what they could take you to court for. Their lawyers, thugs and hitmen show how close they are to winning.",
     ],
     risks: ["Always works, and the rival is not told. Facts can change after you learn them."],
   };
@@ -306,9 +366,14 @@ function describeGuarding({ performer }: AbilityChoices): Mechanics {
             value: describeChance("assault-fighter", attackerSkill, guardSkill),
           })),
     notes: [
-      `Without a guard, an attack succeeds at least ${weakestAttack}% of the time. More guards add their skill together. Lasts until the week ends.`,
+      `Starts right away and lasts until the week ends. Without a guard, an attack succeeds at least ${weakestAttack}% of the time.`,
+      "More guards on the same fighter add their skill together, whoever sent them.",
+      "You can guard any fighter, also one you only bet on.",
     ],
-    risks: ["Covers assault, poison and murder, but not doping. A blocked attack makes the news."],
+    risks: [
+      "It covers assault, poison and murder, but not doping.",
+      "A blocked attack makes the news.",
+    ],
   };
 }
 
@@ -321,7 +386,9 @@ function describeDoping(): Mechanics {
       { label: "If already doped this week", value: `${whenAlreadyDoped}%` },
     ],
     notes: [
-      "If they live, they are stronger, fitter and more aggressive in this week's fight, and keep +1 aggression for good. Guards do not stop it.",
+      `If they live, they get about a third more strength and a fifth more fitness, plus 1 of each, and 3 more aggression in this week's fight. Against an equal they win ${conditionWinRates.doped}% of the time.`,
+      "They keep 1 of that aggression for good.",
+      "It works on any fighter in this week's fight, so you can dope whoever you bet on. Guards do not stop it.",
     ],
     risks: [
       "Illegal. A watching agent may get evidence.",
@@ -339,7 +406,9 @@ function describeDive(): Mechanics {
       { label: "Once worn down", value: "Goes down" },
     ],
     notes: [
-      "They will probably lose, but it is not certain. Only this week's fight is affected, and it does not make the news.",
+      "Your fighter hardly attacks, moves at half speed, and seldom blocks or dodges. Once they have lost about half their stamina, the next hit puts them down.",
+      "Against one opponent they nearly always lose. In a crowd somebody else may go down first.",
+      "Only this week's fight is affected, and it does not make the news.",
     ],
     risks: [
       `If they lose, you miss the $${winningsRules.ownedWinnerAmount} or more you earn when your fighter wins. But you can bet on somebody else.`,
@@ -360,7 +429,9 @@ function describeSurveillance({ performer }: AbilityChoices): Mechanics {
         : { label: performer?.name ?? "", value: `${calculateChanceToNoticeCrime(skill)}%` },
     ],
     notes: [
-      "Watch a rival for crimes they commit, or a fighter for crimes against them. Each one caught becomes evidence. Lasts all week.",
+      "Watch a rival to catch the crimes they order, or a fighter to catch crimes against them. It lasts until the week ends, and also sees crimes that were ordered before it.",
+      "Doping, assault, poison, murder and selling drugs are crimes. Failed attempts count too.",
+      "Every crime caught goes into your evidence folder, which a Lawyer can take to court.",
     ],
     risks: [
       "You learn nothing if there is no crime, and your own crimes do not count.",
@@ -389,9 +460,16 @@ function describeProsecution({ gameView, evidence }: AbilityChoices): Mechanics 
           ]),
     ],
     notes: [
-      `Your lawyers total ${yourSkill}. Each point of theirs takes away ${guiltChances.perLawyerSkill} points. You get the fine, a share of their cash. Jail also costs them their thugs, hitmen and dealers.`,
+      `The trial is at the end of week ${gameView.weekNumber + weeksUntilTrial}. Until then you can add evidence to the lawsuit, free, in your evidence folder.`,
+      `Each piece is judged separately: ${guiltChances.base}%, plus ${guiltChances.perLawyerSkill}% for every point your lawyers have, minus ${guiltChances.perLawyerSkill}% for every point theirs have. Yours total ${yourSkill} now, but what counts is who you both employ at the trial.`,
+      "You get the fine, a share of all their cash. Every further crime proven adds less.",
+      "In jail they have no time of their own, and their thugs, hitmen and dealers leave them.",
     ],
-    risks: ["The evidence is used up, win or lose. The lawsuit makes the news with your name."],
+    risks: [
+      "The evidence is used up, win or lose.",
+      "Everyone reads about the lawsuit, with your name. The accused knows the week of the trial, and has time to hire lawyers.",
+      "One lawsuit at a time against the same rival.",
+    ],
   };
 }
 
@@ -413,7 +491,10 @@ function describeDrugSale({ performer }: AbilityChoices): Mechanics {
                 : `If ${others} other ${others === 1 ? "dealer sells" : "dealers sell"}`,
             value: `$${calculateDrugIncome(skill, others + 1)}`,
           })),
-    notes: ["Paid after the fight. Your own other dealers count too."],
+    notes: [
+      "Paid at the end of the week, after the fight. The $200 it costs comes off that.",
+      `Every dealer who sells this week, whoever they work for, takes $${drugIncome.lostPerSeller} off everybody's sale. Your own other dealers count too.`,
+    ],
     risks: ["Illegal. An agent watching you may get evidence."],
   };
 }
@@ -435,8 +516,9 @@ function describeOffer({ target, weeklyPay }: AbilityChoices): Mechanics {
         ]
       : [],
     notes: [
-      "Random: 50%, 60%, 70%, 80%, 90% or 100% of their ask. The two ends are half as likely.",
-      "Enough is not a win yet: the highest offer wins, and ties are random.",
+      "Everybody secretly has a minimum: 50%, 60%, 70%, 80%, 90% or 100% of what they ask. The two ends are half as likely.",
+      "All offers are opened at the end of the week. Of those that are enough the highest wins, and ties are random. Nobody sees what a rival offered.",
+      "You pay the weekly wage every week until the contract ends. In its last week you can offer a new one.",
     ],
     risks: ["If hired, first pay is due at this week's end. They start next week."],
   };

@@ -33,7 +33,14 @@ function createEmployee(name: string, weeksRemaining: number): Employee {
   };
 }
 
-const quietOffice = { activity: [], employees: [], fighters: [], loan: null, orders: [] };
+const quietOffice = {
+  activity: [],
+  employees: [],
+  fighters: [],
+  lawsuits: [],
+  loan: null,
+  orders: [],
+};
 
 function readIds(entries: ActivityEntry[]): number[] {
   return entries.map(({ id }) => id);

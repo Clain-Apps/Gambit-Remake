@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
+import { playInterfaceSound } from "@/client/ui/interface-sounds/interface-sounds";
 import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import type {
   CommandAnswer,
@@ -47,12 +48,16 @@ export function ManagerInterface({
   const statusHeight = useMeasuredHeight(statusReference);
 
   const sendDecision = useCallback(
-    (decision: ManagerDecision, requestId: string) =>
-      onSendCommand({ requestId, weekNumber, decision }),
+    async (decision: ManagerDecision, requestId: string) => {
+      const answer = await onSendCommand({ requestId, weekNumber, decision });
+      playInterfaceSound(answer.isAccepted ? "accepted" : "refused");
+      return answer;
+    },
     [onSendCommand, weekNumber],
   );
 
   function goBack(): void {
+    playInterfaceSound("close-page");
     setNotice("");
     void officePages.goBack();
   }
@@ -70,6 +75,7 @@ export function ManagerInterface({
         returnToDesk,
         leaveForFighter: officePages.leaveForFighter,
         openPage(page) {
+          playInterfaceSound("open-page");
           setNotice("");
           officePages.openPage(page);
         },
@@ -124,7 +130,10 @@ export function ManagerInterface({
         <OfficeDialog
           officePages={officePages}
           onBack={goBack}
-          onReturnToDesk={() => returnToDesk()}
+          onReturnToDesk={() => {
+            playInterfaceSound("close-page");
+            returnToDesk();
+          }}
         />
       </div>
     </OfficeContext>

@@ -16,7 +16,7 @@ $ink: #1c130b;
   transform: rotate(var(--turn));
 
   // Keeps its place, and the way back to it, while it is being read.
-  &[data-in-hand]:is(.newspaper, .staffClipboard, .phone, .fightersAlbum, .managersAlbum) {
+  &[data-in-hand]:is(.newspaper, .staffClipboard, .phone, .fightersAlbum) {
     opacity: 0;
   }
 }
@@ -59,15 +59,19 @@ $ink: #1c130b;
 .fightersAlbum {
   --left: 2;
   --top: 1512;
-  --width: 210;
+  --width: 200;
   --turn: -4deg;
+
+  .openObject {
+    aspect-ratio: 0.75;
+  }
 }
 
-.managersAlbum {
-  --left: 202;
-  --top: 1526;
-  --width: 210;
-  --turn: 3deg;
+.businessCards {
+  --left: 219;
+  --top: 1520;
+  --width: 178;
+  --turn: 1deg;
 }
 
 .evidenceFolder {
@@ -104,4 +108,56 @@ $ink: #1c130b;
     700 #{frame.on-art(24)}/ 1 var(--font-print),
     Georgia,
     serif;
+}
+
+// ---------------------------------------------------------------- A phone that wants attention
+
+// Shakes in place, three short buzzes at a time. The message on it flashes along: see message-flashes
+// in object-face.module.scss, which has the same length.
+.vibratingPhone:not([data-in-hand]) {
+  animation: buzz 3.2s linear infinite;
+  filter: drop-shadow(0 0 0.6rem rgb(255 74 148 / 0.55));
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes buzz {
+  0%,
+  6.1%,
+  8%,
+  14.1%,
+  16%,
+  22.1%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  1%,
+  3%,
+  5%,
+  9%,
+  11%,
+  13%,
+  17%,
+  19%,
+  21% {
+    translate: #{frame.on-art(5)} 0;
+    rotate: 0.8deg;
+  }
+
+  2%,
+  4%,
+  6%,
+  10%,
+  12%,
+  14%,
+  18%,
+  20%,
+  22% {
+    translate: #{frame.on-art(-5)} 0;
+    rotate: -0.8deg;
+  }
 }

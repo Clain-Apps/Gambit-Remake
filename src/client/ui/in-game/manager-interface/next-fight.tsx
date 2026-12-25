@@ -9,8 +9,8 @@ import type { Bet, BetSize } from "@/shared-types/game/manager-command";
 import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
 import { fighterCardPicture } from "./pictures/office-pictures";
-import { jobSeekerPictures } from "./pictures/job-seeker-pictures";
 import { isSameBet, useBetting, type Betting } from "./use-betting";
+import { YourFighterMark } from "./your-fighter-mark";
 
 const rowsInSight = 4;
 
@@ -139,13 +139,7 @@ function FighterToBackOrInspect({
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
         <PublicityRating publicity={publicity} className={styles.publicity} />
-        {isYours && (
-          <GamePicture
-            image={jobSeekerPictures.Fighter}
-            alt="your fighter"
-            className={styles.yourFighter}
-          />
-        )}
+        {isYours && <YourFighterMark className={styles.yourFighter} />}
       </button>
 
       <div className={styles.betSizes}>

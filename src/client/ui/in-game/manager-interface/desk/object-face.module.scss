@@ -237,11 +237,21 @@ $lines-on-screen: 12;
   white-space: nowrap;
 
   &[data-urgent] {
-    color: #ffb84d;
+    color: var(--gambit-neon-pink-soft);
 
     &::before {
       content: "!";
       margin-right: -0.2em;
+    }
+
+    // Lights up while the phone on the desk buzzes. See vibratingPhone in desk.module.scss.
+    .face:not([data-in-hand]) & {
+      animation: message-flashes 3.2s linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        background: rgb(255 74 148 / 0.35);
+        animation: none;
+      }
     }
   }
 }
@@ -274,4 +284,22 @@ summary.phoneLine {
   font-size: 0.9em;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+@keyframes message-flashes {
+  0%,
+  8%,
+  16%,
+  24%,
+  100% {
+    background: transparent;
+    color: var(--gambit-neon-pink-soft);
+  }
+
+  3%,
+  11%,
+  19% {
+    background: var(--gambit-neon-pink);
+    color: #fff;
+  }
 }

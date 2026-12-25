@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { playInterfaceSound } from "@/client/ui/interface-sounds/interface-sounds";
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import { MoneyChange } from "../money-change";
 import { useOffice } from "../office-context";
@@ -15,11 +17,13 @@ export function Phone() {
     useOffice().gameView.office,
     linesOnScreen,
   );
+  const isUrgent = urgent.length > 0;
+  useVibration(urgent.map(({ id }) => id).join(" "));
 
   return (
     <DeskObject
       image={deskPictures.phone}
-      className={deskStyles.phone}
+      className={`${deskStyles.phone} ${isUrgent ? deskStyles.vibratingPhone : ""}`}
       label="Phone"
       page={{ name: "phone-history" }}
     >
@@ -49,6 +53,16 @@ export function Phone() {
       </div>
     </DeskObject>
   );
+}
+
+// Heard once for everything urgent that comes in. The phone in the player's own hand buzzes along where
+// the browser can do that, which it refuses until the page has been touched.
+function useVibration(urgentMessages: string): void {
+  useEffect(() => {
+    if (urgentMessages === "") return;
+    playInterfaceSound("phone-buzz");
+    if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([170, 80, 170, 80, 170]);
+  }, [urgentMessages]);
 }
 
 export function PhoneLine({ entry: { subject, moneyChange } }: { entry: ActivityEntry }) {

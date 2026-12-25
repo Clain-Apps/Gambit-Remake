@@ -47,6 +47,15 @@ function WhatHappened({ entry: { weekNumber, message, people, alert } }: { entry
           Loan Shark
         </button>
       )}
+      {alert === "lawsuit" && (
+        <button
+          type="button"
+          className={interfaceStyles.personButton}
+          onClick={() => openPage({ name: "evidence" })}
+        >
+          Evidence and lawsuits
+        </button>
+      )}
       {people.length > 0 && (
         <span className={interfaceStyles.peopleButtons}>
           {people.map((person) => (

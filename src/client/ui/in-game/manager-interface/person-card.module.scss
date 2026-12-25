@@ -106,6 +106,10 @@
 .factValue {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+
+  &[data-worrying] {
+    color: var(--gambit-neon-pink-soft);
+  }
 }
 
 .factWeek {

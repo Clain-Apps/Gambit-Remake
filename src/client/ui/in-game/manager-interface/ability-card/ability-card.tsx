@@ -281,13 +281,23 @@ export function AbilityCard({
               ))}
             </dl>
           )}
-          {mechanics.notes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
         </section>
-        <p className={styles.risks}>
-          {[...mechanics.risks, "Cannot be taken back once confirmed."].join(" ")}
-        </p>
+        <section className={styles.explanation}>
+          <h3>How it works</h3>
+          <ul>
+            {mechanics.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </section>
+        <section className={styles.explanation}>
+          <h3>Before you confirm</h3>
+          <ul>
+            {[...mechanics.risks, "It cannot be taken back once confirmed."].map((risk) => (
+              <li key={risk}>{risk}</li>
+            ))}
+          </ul>
+        </section>
 
         <div className={styles.confirmation}>
           <p className={styles.price}>

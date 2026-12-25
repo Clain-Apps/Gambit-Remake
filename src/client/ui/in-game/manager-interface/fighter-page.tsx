@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
 import { maximumPublicity } from "@/shared-game-rules/publicity-rules";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
-import type { FighterFactName, FighterRecord } from "@/shared-types/game/fighter";
+import type { FighterFactName, FighterRecord, FighterShape } from "@/shared-types/game/fighter";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
 import { ContractRows } from "./contract-rows";
 import { FactLine, FactValue } from "./fact-line";
 import { useOffice } from "./office-context";
+import { describeFightWeek, findNextFightWeek } from "./find-next-fight";
 import { OrdersForPerson } from "./orders-for-person";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
@@ -30,6 +31,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
 
   const { isYours, isDead, facts, contract, requestedContract } = fighter;
+  const nextFightWeek = isDead ? null : findNextFightWeek(gameView, fighterId);
   const fightsSeen = pastFights.filter(({ fighters }) =>
     fighters.some(({ id }) => id === fighterId),
   );
@@ -70,11 +72,18 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
                 <span aria-hidden="true">of {maximumPublicity}</span>
               </dd>
             </div>
+            <div className={styles.factLine}>
+              <dt>Next fight</dt>
+              <dd className={styles.factValue}>
+                {nextFightWeek === null ? "Unknown" : describeFightWeek(nextFightWeek, gameView)}
+              </dd>
+            </div>
+            {fighter.shape !== null && <ShapeLines shape={fighter.shape} />}
           </dl>
           <button
             type="button"
             className={styles.factHelp}
-            onClick={() => openPage({ name: "how-stats-work" })}
+            onClick={() => openPage({ name: "how-the-game-works" })}
           >
             How stats work
           </button>
@@ -105,6 +114,27 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
         </section>
       )}
     </PersonCard>
+  );
+}
+
+function ShapeLines({ shape: { exhaustion, injuredUntilWeek } }: { shape: FighterShape }) {
+  return (
+    <>
+      <div className={styles.factLine}>
+        <dt>Exhaustion</dt>
+        <dd className={styles.factValue} data-worrying={exhaustion >= 50 || undefined}>
+          {exhaustion}%
+        </dd>
+      </div>
+      {injuredUntilWeek !== null && (
+        <div className={styles.factLine}>
+          <dt>Injured</dt>
+          <dd className={styles.factValue} data-worrying>
+            until the end of week {injuredUntilWeek}
+          </dd>
+        </div>
+      )}
+    </>
   );
 }
 

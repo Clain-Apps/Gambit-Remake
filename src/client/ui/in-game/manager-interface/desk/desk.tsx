@@ -2,6 +2,7 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { useOffice } from "../office-context";
 import { deskPictures } from "../pictures/office-pictures";
 import { Album } from "./album";
+import { BusinessCards } from "./business-cards";
 import styles from "./desk.module.scss";
 import { Newspaper } from "./newspaper";
 import { Phone } from "./phone";
@@ -11,16 +12,16 @@ import { StaffClipboard } from "./staff-clipboard";
 // turns up.
 export function Desk() {
   const { gameView, openPage } = useOffice();
-  const { evidence, loan } = gameView.office;
+  const { evidence, lawsuits, loan } = gameView.office;
 
   return (
     <nav aria-label="Desk">
       <Newspaper />
       <StaffClipboard />
       <Phone />
-      <Album name="known-fighters" />
-      <Album name="other-managers" />
-      {evidence.length > 0 && (
+      <Album />
+      <BusinessCards />
+      {(evidence.length > 0 || lawsuits.length > 0) && (
         <button
           type="button"
           className={`${styles.deskObject} ${styles.evidenceFolder}`}
@@ -29,7 +30,9 @@ export function Desk() {
           <GamePicture image={deskPictures.evidenceFolder} className={styles.objectArt} />
           <span className="visually-hidden">Evidence ({evidence.length})</span>
           <span className={styles.evidenceCount} aria-hidden="true">
-            {evidence.length} {evidence.length === 1 ? "item" : "items"}
+            {evidence.length > 0
+              ? `${evidence.length} ${evidence.length === 1 ? "item" : "items"}`
+              : "Lawsuit"}
           </span>
         </button>
       )}

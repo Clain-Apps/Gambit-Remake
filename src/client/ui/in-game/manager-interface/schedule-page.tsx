@@ -6,6 +6,7 @@ import sharedStyles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import styles from "./schedule-page.module.scss";
+import { YourFighterMark } from "./your-fighter-mark";
 
 // Who fights in the coming weeks. This week's fight is on the monitor.
 export function SchedulePage() {
@@ -38,11 +39,15 @@ function ScheduledFighter({
 }: {
   fighter: RankedFighter;
 }) {
-  const { openPage } = useOffice();
+  const { gameView, openPage } = useOffice();
+  const isYours = gameView.office.fighters.some((known) => known.id === id && known.isYours);
   return (
     <li>
       <button type="button" onClick={() => openPage({ name: "fighter", fighterId: id })}>
-        <Portrait portrait={portrait} name={name} className={styles.face} />
+        <span className={styles.faceAndMark}>
+          <Portrait portrait={portrait} name={name} className={styles.face} />
+          {isYours && <YourFighterMark className={styles.yourFighter} />}
+        </span>
         <span className={styles.name}>{name}</span>
         <PublicityRating publicity={publicity} />
       </button>

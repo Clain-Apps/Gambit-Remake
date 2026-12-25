@@ -40,3 +40,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.faceAndMark {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.yourFighter {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  width: 1.5rem;
+  height: 1.5rem;
+}
