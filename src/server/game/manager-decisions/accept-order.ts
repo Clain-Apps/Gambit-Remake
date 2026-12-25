@@ -9,7 +9,6 @@ import type { PersonReference } from "@/shared-types/game/activity";
 import type { OrderDraft } from "@/shared-types/game/order";
 import { createPlayerGameView } from "../create-player-game-view";
 import type { GameState, Manager, ManagerOrder } from "../game-state";
-import { fileLawsuit } from "../manager-and-employee-abilities/prosecute-manager";
 import { resolveOrder } from "../manager-and-employee-abilities/resolve-orders";
 import { recordActivity } from "../record-activity";
 
@@ -57,7 +56,6 @@ export function acceptOrder(
     people: target && [referToTarget(target)],
   });
 
-  if (draft.abilityName === "prosecute-manager") fileLawsuit(gameState, order);
   if (timing === "immediately") resolveOrder(gameState, order);
   return null;
 }

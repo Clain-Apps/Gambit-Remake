@@ -28,13 +28,18 @@ it("books a promoted fighter clearly more often", () => {
   expect(measureBookedShare(3)).toBeLessThan(0.55);
 });
 
-it("rests whoever fights the week before or after, and never books the dead", () => {
+it("rests whoever fights too shortly before or after, and never books the dead", () => {
   const fighters = createFighters();
   const [first, second, third, fourth, ...others] = fighters;
   const resting = [first, second];
   first.publicity = 50;
   for (const fighter of others) fighter.isDead = true;
   expect(new Set(bookFighters({ fighters, resting, fighterCount: 2 }))).toEqual(
+    new Set([third, fourth]),
+  );
+
+  // Smaller, rather than with somebody who should rest.
+  expect(new Set(bookFighters({ fighters, resting, fighterCount: 3 }))).toEqual(
     new Set([third, fourth]),
   );
 

@@ -36,13 +36,21 @@ export type FighterFacts = {
   [FactName in FighterFactName]?: KnownFact<FighterFactValues[FactName]>;
 };
 
+// What training has done to a fighter for the coming weeks. See training-rules.ts.
+export type FighterShape = {
+  exhaustion: number;
+  // Null when they have no injury from training.
+  injuredUntilWeek: number | null;
+};
+
 // What one manager knows about one fighter.
 export type FighterRecord = RankedFighter & {
   isYours: boolean;
   isDead: boolean;
   facts: FighterFacts;
-  // Only ever filled in for your own fighters.
+  // Both are only ever filled in for your own fighters.
   contract: Contract | null;
+  shape: FighterShape | null;
   // Filled in while the fighter is looking for a contract.
   requestedContract: RequestedContract | null;
 };

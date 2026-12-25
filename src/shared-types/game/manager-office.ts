@@ -43,6 +43,17 @@ export type Evidence = {
   description: string;
 };
 
+// A lawsuit this manager filed or is accused in, waiting for its trial.
+export type PendingLawsuit = {
+  id: string;
+  prosecutorId: string;
+  accusedId: string;
+  // It is held at the end of this week.
+  trialWeek: number;
+  // Always empty for the accused, who only finds out in court.
+  evidence: Evidence[];
+};
+
 export type Loan = {
   debt: number;
   paidBackThisWeek: number;
@@ -68,6 +79,7 @@ export type ManagerOffice = {
   jobSeekers: JobSeeker[];
   rivals: RivalRecord[];
   evidence: Evidence[];
+  lawsuits: PendingLawsuit[];
   loan: Loan | null;
   orders: Order[];
   activity: ActivityEntry[];

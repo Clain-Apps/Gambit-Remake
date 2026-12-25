@@ -12,11 +12,13 @@ export function createEntrant(
   name: string,
   stats: Partial<FighterStats> = {},
   condition: Partial<FightCondition> = {},
+  exhaustion = 0,
 ): FightEntrant {
   return {
     id: `${name.toLowerCase()}-id`,
     name,
     stats: { ...ordinaryStats, ...stats },
+    exhaustion,
     condition: {
       isInjured: false,
       isDoped: false,

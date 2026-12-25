@@ -18,6 +18,8 @@ export function createFighter(name: string): Fighter {
     publicity: 0,
     publicityFadesAfterWeek: 0,
     trainingProgress: 0,
+    exhaustion: 0,
+    injuredUntilWeek: 0,
     isDead: false,
     managerId: null,
     contract: null,
@@ -26,9 +28,9 @@ export function createFighter(name: string): Fighter {
   };
 }
 
-export function createFreshCondition(): FighterCondition {
+export function createFreshCondition(isInjured = false): FighterCondition {
   return {
-    isInjured: false,
+    isInjured,
     isDoped: false,
     isSick: false,
     isHallucinating: false,

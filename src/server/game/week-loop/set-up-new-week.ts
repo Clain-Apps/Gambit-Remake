@@ -1,3 +1,4 @@
+import { recoverFromExhaustion } from "@/shared-game-rules/training-rules";
 import { hearOfFighter } from "../fighter-knowledge";
 import { gameSettings } from "../game-settings";
 import { createFreshCondition } from "../game-setup/create-fighter";
@@ -13,7 +14,10 @@ export function setUpNewWeek(gameState: GameState): void {
   gameState.preFightNews = [];
   gameState.victoryAttempts = [];
   gameState.tournamentHost = null;
-  for (const fighter of gameState.fighters) fighter.condition = createFreshCondition();
+  for (const fighter of gameState.fighters) {
+    fighter.exhaustion = recoverFromExhaustion(fighter.exhaustion);
+    fighter.condition = createFreshCondition(fighter.injuredUntilWeek >= gameState.weekNumber);
+  }
 
   startThisWeeksFight(gameState);
   announceBattleRoyale(gameState);

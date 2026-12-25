@@ -30,6 +30,19 @@ describe("winning one on one", () => {
   ])("is made harder by %s", (_, condition, highestWinRate) => {
     expect(measureAgainstOrdinary({}, condition).winRate).toBeLessThan(highestWinRate);
   });
+
+  it("is hard for a fighter who has trained too much", () => {
+    expect(measureAgainstOrdinary({}, {}, 1, 150, 75).winRate).toBeLessThan(0.35);
+  });
+
+  it.each([{ strength: 4 }, { fitness: 4 }])(
+    "gains nothing sure from one training session in the week of the fight, even with %o",
+    (stats) => {
+      const { winRate } = measureAgainstOrdinary(stats, {}, 1, 150, 25);
+      expect(winRate).toBeGreaterThan(0.35);
+      expect(winRate).toBeLessThan(0.65);
+    },
+  );
 });
 
 it("gives a clearly better fighter most of the four-way fights, but not all", () => {

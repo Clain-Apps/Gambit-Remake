@@ -27,6 +27,8 @@ export type FightEntrant = {
   id: string;
   name: string;
   stats: FighterStats;
+  // From 0 for rested to 100 for worn out before the first bell.
+  exhaustion: number;
   condition: FightCondition;
 };
 

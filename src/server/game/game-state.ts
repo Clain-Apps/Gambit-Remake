@@ -51,6 +51,10 @@ export type Fighter = {
   // The last week they keep all of it, unless they are promoted again.
   publicityFadesAfterWeek: number;
   trainingProgress: number;
+  // From 0 to 100, and it lasts for weeks: see training-rules.ts.
+  exhaustion: number;
+  // The last week of an injury from training. An assault only injures for the week it happens in.
+  injuredUntilWeek: number;
   isDead: boolean;
   managerId: string | null;
   contract: Contract | null;
@@ -84,6 +88,15 @@ export type Manager = Player & {
   watcher: Watcher | null;
   // Commands already carried out, so that sending one twice changes nothing.
   carriedOutRequestIds: Set<string>;
+};
+
+// Waiting for its trial at the end of a week.
+export type Lawsuit = {
+  id: string;
+  prosecutorId: string;
+  accusedId: string;
+  trialWeek: number;
+  evidence: Evidence[];
 };
 
 export type ManagerOrder = Order & { managerId: string };
@@ -126,6 +139,7 @@ export type GameState = {
   weekNumber: number;
   weekStage: WeekStage;
   weekFighters: Fighter[];
+  lastWeekFighters: Fighter[];
   // The fights after this week's, the next one first.
   upcomingFights: UpcomingFight[];
   // Only during fight day. It was decided in full before it started.
@@ -133,6 +147,7 @@ export type GameState = {
   managerOptionsSecondsRemaining: number;
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];
+  lawsuits: Lawsuit[];
   // Everything that made the news this week, in the order it happened.
   preFightNews: (FighterNews | ManagerNews | FightNews)[];
   // The newspaper everybody is reading.

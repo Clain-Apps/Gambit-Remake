@@ -1,5 +1,5 @@
-import { weeksScheduledAhead } from "@/shared-game-rules/fight-sizes";
-import type { GameState, UpcomingFight } from "../game-state";
+import { weeksOfRestAfterFight, weeksScheduledAhead } from "@/shared-game-rules/fight-sizes";
+import type { Fighter, GameState } from "../game-state";
 import { bookFighters } from "./book-fighters";
 import { chooseFightSize } from "./plan-battle-royales";
 
@@ -8,6 +8,7 @@ export function startThisWeeksFight(gameState: GameState): void {
   addFightsToSchedule(gameState);
   replaceDeadFighters(gameState);
   const [thisWeeksFight, ...laterFights] = gameState.upcomingFights;
+  gameState.lastWeekFighters = gameState.weekFighters;
   gameState.weekFighters = thisWeeksFight.fighters;
   gameState.upcomingFights = laterFights;
 }
@@ -16,7 +17,6 @@ function addFightsToSchedule(gameState: GameState): void {
   const { weekNumber, fighters, weekFighters, upcomingFights } = gameState;
   const lastWeekToSchedule = weekNumber + weeksScheduledAhead;
   for (let week = weekNumber + upcomingFights.length; week <= lastWeekToSchedule; week += 1) {
-    const fightersTheWeekBefore = upcomingFights.at(-1)?.fighters ?? weekFighters;
     const fighterCount = chooseFightSize(
       week,
       upcomingFights.at(-1)?.fighterCount ?? weekFighters.length,
@@ -24,20 +24,41 @@ function addFightsToSchedule(gameState: GameState): void {
     upcomingFights.push({
       weekNumber: week,
       fighterCount,
-      fighters: bookFighters({ fighters, resting: fightersTheWeekBefore, fighterCount }),
+      fighters: bookFighters({
+        fighters,
+        resting: listRestingFighters(gameState, upcomingFights.length),
+        fighterCount,
+      }),
     });
   }
 }
 
-function replaceDeadFighters({ fighters, weekFighters, upcomingFights }: GameState): void {
-  upcomingFights.forEach((fight: UpcomingFight, index) => {
-    const fightersTheWeekBefore = upcomingFights[index - 1]?.fighters ?? weekFighters;
-    const fightersTheWeekAfter = upcomingFights[index + 1]?.fighters ?? [];
+function replaceDeadFighters(gameState: GameState): void {
+  gameState.upcomingFights.forEach((fight, index) => {
     fight.fighters = bookFighters({
-      fighters,
+      fighters: gameState.fighters,
       alreadyBooked: fight.fighters.filter(({ isDead }) => !isDead),
-      resting: [...fightersTheWeekBefore, ...fightersTheWeekAfter],
+      resting: listRestingFighters(gameState, index),
       fighterCount: fight.fighterCount,
     });
   });
+}
+
+// Whoever fights too shortly before or after this place on the schedule. It still starts with this
+// week's fight here, and before that come the fights of the last two weeks.
+function listRestingFighters(
+  { lastWeekFighters, weekFighters, upcomingFights }: GameState,
+  scheduleIndex: number,
+): Fighter[] {
+  const everyWeek = [
+    lastWeekFighters,
+    weekFighters,
+    ...upcomingFights.map(({ fighters }) => fighters),
+  ];
+  const week = scheduleIndex + 2;
+  return everyWeek
+    .filter(
+      (_, otherWeek) => otherWeek !== week && Math.abs(otherWeek - week) <= weeksOfRestAfterFight,
+    )
+    .flat();
 }

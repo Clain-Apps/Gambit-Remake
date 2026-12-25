@@ -7,6 +7,7 @@ export const fighterNewsEvents = [
   "fighter-died-from-poison",
   "fighter-died-of-overdose",
   "fighter-assaulted",
+  "fighter-hurt-in-training",
   "fighter-hallucinating",
   "fighter-sick",
   "guarded-from-murder",

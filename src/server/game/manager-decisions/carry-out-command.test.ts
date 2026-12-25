@@ -103,6 +103,7 @@ describe("orders", () => {
   it("takes the money and time once when an order is accepted", () => {
     const { gameState, alice } = createTestGame();
     const jakeId = hireForTest(alice, "Jake", "Trainer");
+    signFighterForTest(alice, gameState.weekFighters[1]);
     const order = { performerId: jakeId, targetId: "seth-id" };
 
     expect(giveOrder(gameState, alice, "train-fighter", order).isAccepted).toBe(true);
@@ -220,11 +221,12 @@ describe("loans", () => {
 
 it("tells other managers nothing when one decides", () => {
   const { gameState, alice } = createTestGame();
+  signFighterForTest(alice, gameState.weekFighters[1]);
   const before = JSON.stringify(createPlayerGameView(gameState, bobId));
   hireForTest(alice, "Jake", "Trainer");
   decide(gameState, alice, { kind: "place-bet", fighterId: "seth-id", size: "large" });
   decide(gameState, alice, { kind: "borrow-money", amount: 100 });
-  giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
+  giveOrder(gameState, alice, "research-fighter", { targetId: "robert-id" });
   giveOrder(gameState, alice, "train-fighter", { performerId: "jake-id", targetId: "seth-id" });
   giveOrder(gameState, alice, "offer-contract", {
     targetId: gameState.jobSeekers[0].id,

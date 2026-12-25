@@ -163,9 +163,10 @@ it("gives a jailed manager no time for exactly as long as their sentence", () =>
 it("keeps staff and private knowledge, and clears bets and orders, in a new week", () => {
   const { gameState, alice } = createTestGame();
   hireForTest(alice, "Jake", "Trainer");
+  signFighterForTest(alice, gameState.weekFighters[0]);
   decide(gameState, alice, { kind: "place-bet", fighterId: "seth-id", size: "small" });
   giveOrder(gameState, alice, "research-fighter", { targetId: "seth-id" });
-  giveOrder(gameState, alice, "train-fighter", { performerId: "jake-id", targetId: "seth-id" });
+  giveOrder(gameState, alice, "train-fighter", { performerId: "jake-id", targetId: "robert-id" });
   const facts = alice.fighterFacts.get("seth-id");
   runEndOfWeekUpdates(gameState);
   setUpNewWeek(gameState);

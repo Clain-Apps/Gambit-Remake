@@ -43,6 +43,9 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     strength *= 0.75;
     fitness *= 0.75;
   }
+  const { power } = readFreshness(fighter.exhaustion);
+  strength *= power;
+  fitness *= power;
   if (condition.isDoped) {
     strength = strength * 1.3 + 1;
     fitness = fitness * 1.2 + 0.8;
@@ -70,6 +73,23 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     judgement: 0.05 + 0.95 * (1 - Math.exp(-((intelligence / 8) ** 1.3))),
     isRampaging,
     isHallucinating,
+  };
+}
+
+// What an exhausted fighter still has, as a share of the usual.
+export function readFreshness(exhaustion: number): {
+  power: number;
+  stamina: number;
+  energy: number;
+  energyRegained: number;
+} {
+  const share = limitToShare(exhaustion / 100);
+  return {
+    // Of their strength and fitness.
+    power: blend(1, 0.65, share),
+    stamina: blend(1, 0.5, share),
+    energy: blend(1, 0.1, share),
+    energyRegained: blend(1, 0.5, share),
   };
 }
 
@@ -165,7 +185,8 @@ export function readPace(
 export function calculateEnergyRegainedPerSecond(fighter: FightingFighter, now: number): number {
   const { fitness, isRampaging } = readCapabilities(fighter, now);
   const regained = (0.85 + fitness * 0.05 + (isRampaging ? 0.5 : 0)) / 2;
-  return fighter.condition.isSick ? regained * 0.85 : regained;
+  const rested = regained * readFreshness(fighter.exhaustion).energyRegained;
+  return fighter.condition.isSick ? rested * 0.85 : rested;
 }
 
 export type Recovery = { milliseconds: number; stamina: number; energy: number; spirit: number };

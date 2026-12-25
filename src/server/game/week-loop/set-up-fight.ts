@@ -14,10 +14,11 @@ export function setUpFight(fighters: Fighter[]): FightSetup {
       ? gameSettings.maximumBattleRoyaleSeconds
       : gameSettings.maximumFightSeconds,
     entrants: fighters.map(
-      ({ id, name, strength, fitness, intelligence, aggression, condition }) => ({
+      ({ id, name, strength, fitness, intelligence, aggression, exhaustion, condition }) => ({
         id,
         name,
         stats: { strength, fitness, intelligence, aggression },
+        exhaustion,
         condition: {
           isInjured: condition.isInjured,
           isDoped: condition.isDoped,

@@ -1,6 +1,6 @@
 import { tournamentFighterCount } from "@/shared-game-rules/ability-definitions";
 import type { FighterRecord } from "@/shared-types/game/fighter";
-import type { ManagerOffice } from "@/shared-types/game/manager-office";
+import type { ManagerOffice, PendingLawsuit } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
 import { readAllFighterFacts } from "./fighter-knowledge";
 import { listTournamentCandidates } from "./final-tournament/choose-tournament-fighters";
@@ -38,6 +38,7 @@ export function createManagerOffice(gameState: GameState, managerId: string): Ma
         facts: manager.rivalFacts.get(id) ?? {},
       })),
     evidence: manager.evidence,
+    lawsuits: listLawsuits(gameState, managerId),
     loan: manager.loan,
     orders: gameState.orders
       .filter((order) => order.managerId === managerId)
@@ -58,6 +59,11 @@ function createFighterRecords(gameState: GameState, manager: Manager): FighterRe
     isDead: false,
     facts: readAllFighterFacts(gameState, fighter),
     contract: fighter.contract,
+    shape: {
+      exhaustion: fighter.exhaustion,
+      injuredUntilWeek:
+        fighter.injuredUntilWeek >= gameState.weekNumber ? fighter.injuredUntilWeek : null,
+    },
     requestedContract: fighter.requestedContract,
   }));
 
@@ -74,12 +80,26 @@ function createFighterRecords(gameState: GameState, manager: Manager): FighterRe
         isDead: fighter.isDead,
         facts,
         contract: null,
+        shape: null,
         requestedContract: findPublicContractRequest(gameState, fighter),
       },
     ];
   });
 
   return [...ownFighters, ...otherFighters];
+}
+
+// The accused knows about the lawsuit, but not what evidence there is.
+function listLawsuits({ lawsuits }: GameState, managerId: string): PendingLawsuit[] {
+  return lawsuits
+    .filter(({ prosecutorId, accusedId }) => [prosecutorId, accusedId].includes(managerId))
+    .map(({ id, prosecutorId, accusedId, trialWeek, evidence }) => ({
+      id,
+      prosecutorId,
+      accusedId,
+      trialWeek,
+      evidence: prosecutorId === managerId ? evidence : [],
+    }));
 }
 
 // A rival's fighter may be asking their own manager for a new contract, which stays between them.

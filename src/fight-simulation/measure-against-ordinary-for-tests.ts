@@ -8,11 +8,15 @@ export function measureAgainstOrdinary(
   condition: Partial<FightCondition> = {},
   opponentCount = 1,
   fightCount = 150,
+  exhaustion = 0,
 ): FighterMeasurement & { winRate: number; drawRate: number } {
   const opponents = ["Adam", "Boris", "Carl"]
     .slice(0, opponentCount)
     .map((name) => createEntrant(name));
-  const setup = createTestSetup([createEntrant("Tested", stats, condition), ...opponents]);
+  const setup = createTestSetup([
+    createEntrant("Tested", stats, condition, exhaustion),
+    ...opponents,
+  ]);
   const { fighters, draws } = measureFights(setup, fightCount);
   return {
     ...fighters[0],

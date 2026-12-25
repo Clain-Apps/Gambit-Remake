@@ -50,6 +50,9 @@ export function calculateChanceToNoticeCrime(agentSkill: number): number {
   return limitToPercentage(noticeCrimeChances.base + noticeCrimeChances.perSkill * agentSkill);
 }
 
+// A lawsuit goes to trial at the end of the week this many weeks after it was filed.
+export const weeksUntilTrial = 3;
+
 export const guiltChances = { base: 50, perLawyerSkill: 30 };
 
 // For each piece of evidence, from the total skill of the lawyers on each side.

@@ -1,17 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { weighOffer } from "@/shared-game-rules/ability-outcomes";
+import type { ManagerDecision } from "@/shared-types/game/manager-command";
 import { createPlayerGameView } from "../create-player-game-view";
 import type { GameState } from "../game-state";
 import {
   aliceId,
   bobId,
   createTestGame,
+  decide,
   giveEvidenceForTest,
   giveOrder,
   hireForTest,
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
+import { holdTrials } from "../week-loop/hold-trials";
+import { setUpNewWeek } from "../week-loop/set-up-new-week";
 import { writeNewspapers } from "../write-newspapers";
 import { finishVictoryAttempt } from "./attempt-victory";
 import { answerContractOffers } from "./offer-contract";
@@ -80,6 +84,7 @@ describe("training", () => {
   it("changes a fighter's body once their stats have grown enough", () => {
     const { gameState, alice } = createTestGame();
     const seth = gameState.weekFighters[1];
+    signFighterForTest(alice, seth);
     Object.assign(seth, { strength: 6, fitness: 6, trainingProgress: 1000 });
     giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
@@ -92,23 +97,71 @@ describe("training", () => {
     const { gameState, alice } = createTestGame();
     const performerId = hireForTest(alice, "Jake", "Trainer", 2);
     const seth = gameState.weekFighters[1];
-    const { strength } = seth;
-    rollEverything(0);
+    signFighterForTest(alice, seth);
+    const { fitness } = seth;
+    rollEverything(0.99);
     giveOrder(gameState, alice, "train-fighter", { performerId, targetId: "seth-id" });
-    expect(seth.strength).toBe(strength);
+    expect(seth.fitness).toBe(fitness);
 
     resolveWaitingOrders(gameState, "before-fight");
     resolveWaitingOrders(gameState, "before-fight");
-    expect(seth.strength).toBe(strength + 1);
+    expect(seth.fitness).toBe(fitness + 1);
     expect(gameState.preFightNews).toHaveLength(1);
   });
 
   it("keeps progress for later when it is not enough for a gain", () => {
     const { gameState, alice } = createTestGame();
+    signFighterForTest(alice, gameState.weekFighters[1]);
+    rollEverything(0.99);
     giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
     expect(gameState.weekFighters[1].trainingProgress).toBe(1);
     expect(readMessages(alice)).toContain("Seth trained, but needs more");
+  });
+
+  it("can be repeated, and exhausts a fighter until they have rested for some weeks", () => {
+    const { gameState, alice } = createTestGame();
+    const seth = gameState.weekFighters[1];
+    signFighterForTest(alice, seth);
+    rollEverything(0.99);
+    for (let session = 1; session <= 3; session += 1) {
+      expect(giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" }).isAccepted).toBe(
+        true,
+      );
+    }
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(seth.exhaustion).toBe(75);
+    const exhaustionPerWeek = [2, 3, 4, 5].map(() => {
+      setUpNewWeek(gameState);
+      return seth.exhaustion;
+    });
+    expect(exhaustionPerWeek).toEqual([55, 35, 15, 0]);
+  });
+
+  it("can injure a fighter for this week and the next two, and then they cannot train", () => {
+    const { gameState, alice } = createTestGame();
+    const seth = gameState.weekFighters[1];
+    signFighterForTest(alice, seth);
+    rollEverything(0);
+    giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
+    resolveWaitingOrders(gameState, "before-fight");
+    expect(seth.trainingProgress).toBe(0);
+    expect(giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" }).isAccepted).toBe(
+      false,
+    );
+    const wasInjured = [1, 2, 3, 4].map(() => {
+      const { isInjured } = seth.condition;
+      setUpNewWeek(gameState);
+      return isInjured;
+    });
+    expect(wasInjured).toEqual([true, true, true, false]);
+  });
+
+  it("is only for your own fighters", () => {
+    const { gameState, alice } = createTestGame();
+    expect(giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" }).isAccepted).toBe(
+      false,
+    );
   });
 });
 
@@ -196,16 +249,17 @@ describe("attacks", () => {
     signFighterForTest(bob, robert);
     signFighterForTest(bob, seth);
     const hitmanId = hireForTest(alice, "Hugh", "Hitman");
-    const trainerId = hireForTest(alice, "Jake", "Trainer");
+    const dealerId = hireForTest(alice, "Dave", "Drug Dealer");
     rollEverything(0.1);
     giveOrder(gameState, alice, "murder-fighter", { performerId: hitmanId, targetId: "seth-id" });
-    giveOrder(gameState, alice, "train-fighter", { performerId: trainerId, targetId: "seth-id" });
+    expect(dealerId).toBeDefined();
+    giveOrder(gameState, alice, "dope-fighter", { targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
 
     expect(seth).toMatchObject({ isDead: true, managerId: null, contract: null });
     expect(robert).toMatchObject({ isDead: false, managerId: bobId });
     expect(readMessages(bob)).toContain("Your fighter Seth was murdered.");
-    expect(readMessages(alice)).toContain("Train Fighter did not happen, because Seth was found");
+    expect(readMessages(alice)).toContain("Dope Fighter did not happen, because Seth was found");
     expect(createPlayerGameView(gameState, aliceId).office.fighters).toContainEqual(
       expect.objectContaining({ id: "seth-id", isDead: true }),
     );
@@ -310,10 +364,13 @@ describe("prosecution", () => {
     giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
     expect(gameState.preFightNews[0]).toMatchObject({
       event: "manager-prosecuted",
-      message: "Alice has filed a lawsuit against Bob.",
+      message: "Alice has filed a lawsuit against Bob. The trial is in week 4.",
     });
 
-    resolveWaitingOrders(gameState, "end-of-week");
+    holdTrials(gameState);
+    expect(bob.money).toBe(1000);
+    gameState.weekNumber = 4;
+    holdTrials(gameState);
     expect(bob.money).toBe(775);
     expect(alice.money).toBe(750 - 500 + 225);
     expect(bob.furtherWeeksInJail).toBe(1);
@@ -327,10 +384,35 @@ describe("prosecution", () => {
     const evidenceIds = [giveEvidenceForTest(alice, bob)];
     rollEverything(0.95);
     giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
-    resolveWaitingOrders(gameState, "end-of-week");
+    gameState.weekNumber = 4;
+    holdTrials(gameState);
     expect(bob.money).toBe(750);
     expect(alice.evidence).toEqual([]);
     expect(readMessages(alice)).toContain("The case against Bob failed");
+  });
+
+  it("takes more evidence until the trial, and hides it from the accused", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const performerId = hireForTest(alice, "Larry", "Lawyer");
+    const evidenceIds = [giveEvidenceForTest(alice, bob)];
+    giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
+    const [lawsuit] = gameState.lawsuits;
+    const laterEvidence = { ...lawsuit.evidence[0], id: "later-evidence" };
+    alice.evidence.push(laterEvidence);
+
+    const decision: ManagerDecision = {
+      kind: "add-evidence",
+      lawsuitId: lawsuit.id,
+      evidenceIds: ["later-evidence"],
+    };
+    expect(decide(gameState, bob, decision).isAccepted).toBe(false);
+    expect(decide(gameState, alice, decision).isAccepted).toBe(true);
+    expect(decide(gameState, alice, decision).isAccepted).toBe(false);
+    expect(lawsuit.evidence).toHaveLength(2);
+    expect(alice.evidence).toEqual([]);
+    expect(createPlayerGameView(gameState, bobId).office.lawsuits).toEqual([
+      { id: lawsuit.id, prosecutorId: aliceId, accusedId: bobId, trialWeek: 4, evidence: [] },
+    ]);
   });
 });
 

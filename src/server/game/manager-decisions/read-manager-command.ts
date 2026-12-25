@@ -36,6 +36,11 @@ function readDecision(value: unknown): ManagerDecision | undefined {
       const order = readOrder(value.order);
       return order && { kind: "give-order", order };
     }
+    case "add-evidence": {
+      const evidenceIds = readEvidenceIds(value.evidenceIds);
+      if (!isId(value.lawsuitId) || evidenceIds === undefined) return undefined;
+      return { kind: "add-evidence", lawsuitId: value.lawsuitId, evidenceIds };
+    }
     default:
       return undefined;
   }
@@ -43,14 +48,19 @@ function readDecision(value: unknown): ManagerDecision | undefined {
 
 function readOrder(value: unknown): OrderDraft | undefined {
   if (!isRecord(value)) return undefined;
-  const { performerId, targetId, weeklyPay, evidenceIds } = value;
+  const { performerId, targetId, weeklyPay } = value;
+  const evidenceIds = readEvidenceIds(value.evidenceIds);
   const abilityName = abilityNames.find((name) => name === value.abilityName);
   if (abilityName === undefined || !isId(performerId)) return undefined;
   if (targetId !== null && !isId(targetId)) return undefined;
   if (weeklyPay !== null && typeof weeklyPay !== "number") return undefined;
-  if (!Array.isArray(evidenceIds) || evidenceIds.length > maximumEvidencePerOrder) return undefined;
-  if (!evidenceIds.every(isId)) return undefined;
+  if (evidenceIds === undefined) return undefined;
   return { abilityName, performerId, targetId, weeklyPay, evidenceIds };
+}
+
+function readEvidenceIds(value: unknown): string[] | undefined {
+  if (!Array.isArray(value) || value.length > maximumEvidencePerOrder) return undefined;
+  return value.every(isId) ? value : undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

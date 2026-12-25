@@ -85,6 +85,7 @@ function writeHeadline(event: FighterNewsEvent, name: string): string {
     "fighter-died-from-poison": `Poison claims ${name}`,
     "fighter-died-of-overdose": `Tributes for ${name}`,
     "fighter-assaulted": `${name} attacked`,
+    "fighter-hurt-in-training": `${name} hurt in training`,
     "fighter-hallucinating": `${name} sees double`,
     "fighter-sick": `${name} falls ill`,
     "guarded-from-murder": "Guard disarms gunman",
@@ -108,6 +109,8 @@ function writeMessage(event: FighterNewsEvent, name: string, times: number): str
       return `The gym fell silent today after news broke that ${name} died of an overdose.`;
     case "fighter-assaulted":
       return `An assault in a back alley has left ${name} injured.`;
+    case "fighter-hurt-in-training":
+      return `${name} limped out of the gym after one session too many, and fights injured.`;
     case "fighter-hallucinating":
       return `${name} reported seeing faces in the walls of the dressing room. Poisoning is suspected.`;
     case "fighter-sick":

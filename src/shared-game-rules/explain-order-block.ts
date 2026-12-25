@@ -1,3 +1,5 @@
+import type { FighterRecord } from "@/shared-types/game/fighter";
+import type { PendingLawsuit } from "@/shared-types/game/manager-office";
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
@@ -12,6 +14,7 @@ import {
   type Performer,
   type Target,
 } from "./find-people";
+import { addTrainingExhaustion, isTooExhaustedToTrain } from "./training-rules";
 
 // Where a blocked manager can do something about it.
 export type Remedy = "job-seekers" | "loan-shark" | "staff";
@@ -165,8 +168,14 @@ export function explainTargetBlock(
   ) {
     return { reason: `${target.name} is already as famous as can be.` };
   }
+  if (abilityName === "train-fighter") return explainTrainingBlock(gameView, target);
   if (abilityName === "research-fighter" || abilityName === "investigate-manager") {
     return explainNothingLeftToLearn(gameView, target);
+  }
+  if (abilityName === "prosecute-manager" && findOwnLawsuit(gameView, targetId) !== undefined) {
+    return {
+      reason: `Your lawsuit against ${target.name} is waiting for its trial. Add evidence to that one.`,
+    };
   }
   if (
     abilityName === "prosecute-manager" &&
@@ -175,6 +184,40 @@ export function explainTargetBlock(
     return { reason: `You have no evidence against ${target.name}.` };
   }
   return null;
+}
+
+function explainTrainingBlock(gameView: PlayerGameView, target: Target): Block | null {
+  if (target.kind !== "fighter" || target.fighter.shape === null) return null;
+  const { injuredUntilWeek } = target.fighter.shape;
+  if (injuredUntilWeek !== null) {
+    return { reason: `${target.name} is injured until the end of week ${injuredUntilWeek}.` };
+  }
+  if (isTooExhaustedToTrain(predictExhaustion(gameView, target.fighter))) {
+    return { reason: `${target.name} is too exhausted to train any more this week.` };
+  }
+  return null;
+}
+
+// How exhausted your fighter will be after the training you already ordered this week.
+export function predictExhaustion(
+  { office }: PlayerGameView,
+  { id, shape }: FighterRecord,
+): number {
+  const sessionsOrdered = office.orders.filter(
+    ({ abilityName, targetId, isResolved }) =>
+      abilityName === "train-fighter" && targetId === id && !isResolved,
+  ).length;
+  return addTrainingExhaustion(shape?.exhaustion ?? 0, sessionsOrdered);
+}
+
+// The one you filed against this rival, while it waits for its trial.
+export function findOwnLawsuit(
+  { playerId, office }: PlayerGameView,
+  accusedId: string,
+): PendingLawsuit | undefined {
+  return office.lawsuits.find(
+    (lawsuit) => lawsuit.prosecutorId === playerId && lawsuit.accusedId === accusedId,
+  );
 }
 
 function explainNothingLeftToLearn(gameView: PlayerGameView, target: Target): Block | null {
@@ -241,9 +284,20 @@ export function explainOrderBlock(gameView: PlayerGameView, order: OrderDraft): 
   return null;
 }
 
+export function explainAddedEvidenceBlock(
+  gameView: PlayerGameView,
+  { lawsuitId, evidenceIds }: { lawsuitId: string; evidenceIds: string[] },
+): Block | null {
+  const lawsuit = gameView.office.lawsuits.find(
+    ({ id, prosecutorId }) => id === lawsuitId && prosecutorId === gameView.playerId,
+  );
+  if (lawsuit === undefined) return { reason: "That is not a lawsuit of yours." };
+  return explainEvidenceBlock(gameView, { targetId: lawsuit.accusedId, evidenceIds });
+}
+
 function explainEvidenceBlock(
   { office }: PlayerGameView,
-  { targetId, evidenceIds }: OrderDraft,
+  { targetId, evidenceIds }: Pick<OrderDraft, "targetId" | "evidenceIds">,
 ): Block | null {
   if (evidenceIds.length === 0) return { reason: "Choose at least one piece of evidence." };
   const isUsable = evidenceIds.every((evidenceId) =>

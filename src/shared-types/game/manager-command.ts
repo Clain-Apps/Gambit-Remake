@@ -11,6 +11,8 @@ export type ManagerDecision =
   | ({ kind: "place-bet" } & Bet)
   | { kind: "remove-bet" }
   | { kind: "give-order"; order: OrderDraft }
+  // More evidence for a lawsuit that is waiting for its trial.
+  | { kind: "add-evidence"; lawsuitId: string; evidenceIds: string[] }
   | { kind: "borrow-money"; amount: number }
   | { kind: "repay-loan"; amount: number };
 
