@@ -1,4 +1,5 @@
 import { downloadSound, registerSound } from "@/client/asset-preloading/game-sound";
+import { isGameInFocus, listenForGameFocus } from "@/client/ui/game-focus";
 
 export const cinematicSounds = {
   sinisterSuccess: registerSound(new URL("./sounds/sinister-success.mp3", import.meta.url).href),
@@ -43,23 +44,25 @@ export function playCinematicSound(address: string, startedAt: number): () => vo
     player.start(0, secondsPassed);
   }
 
-  // Browsers keep a page silent until it has been touched, and a hidden page should be.
-  function playOnlyWhenVisible(): void {
+  // Browsers keep a page silent until it has been touched, and one that nobody is playing on should be.
+  function playOnlyInFocus(): void {
     if (hasStopped) return;
-    const change = document.hidden ? audioContext.suspend() : audioContext.resume();
+    const change = isGameInFocus() ? audioContext.resume() : audioContext.suspend();
     change.catch(() => {});
   }
 
-  const wakingEvents = ["pointerup", "keydown", "visibilitychange"] as const;
-  for (const event of wakingEvents) document.addEventListener(event, playOnlyWhenVisible);
+  const touches = ["pointerup", "keydown"] as const;
+  for (const touch of touches) document.addEventListener(touch, playOnlyInFocus);
+  const stopListeningForFocus = listenForGameFocus(playOnlyInFocus);
   // Also after a silence, so that it catches up with the pictures.
   audioContext.addEventListener("statechange", playFromNow);
   download().catch(() => {});
-  playOnlyWhenVisible();
+  playOnlyInFocus();
 
   return () => {
     hasStopped = true;
-    for (const event of wakingEvents) document.removeEventListener(event, playOnlyWhenVisible);
+    for (const touch of touches) document.removeEventListener(touch, playOnlyInFocus);
+    stopListeningForFocus();
     void audioContext.close();
   };
 }

@@ -65,7 +65,13 @@ export function listPaintedPoses(portrait: FighterPortrait): PaintedPose[] {
 
 export function findFramePicture(portrait: FighterPortrait, frame: FighterFrame): FramePicture {
   const extraPose = extraPoses[portrait]?.find((pose) => pose === frame);
-  return extraPose === undefined ? sharedFramePictures[frame] : { pose: extraPose };
+  if (extraPose !== undefined) return { pose: extraPose };
+  // Quick walking looks more like running than standing still does.
+  const walkingPose = walkingPoses.find((pose) => pose.replace("walk", "run") === frame);
+  if (walkingPose !== undefined && extraPoses[portrait]?.includes(walkingPose)) {
+    return { ...sharedFramePictures[frame], pose: walkingPose };
+  }
+  return sharedFramePictures[frame];
 }
 
 // What to say about a picture that only stands in for the right one, or null when it is right.

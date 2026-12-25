@@ -8,6 +8,15 @@ import type {
 // Looks up how a recorded fight stood at any time. Nothing is remembered between two looks, so
 // joining late, pausing and jumping about all just work.
 
+// A punch or a kick, from the moment the arm or leg goes out until it is back.
+export type Strike = {
+  kind: "punch" | "kick";
+  // Since it went out.
+  milliseconds: number;
+  arrivesAfter: number;
+  lasts: number;
+};
+
 export type FighterAtTime = RecordedMoment & {
   fighter: RecordedFighter;
   x: number;
@@ -18,11 +27,21 @@ export type FighterAtTime = RecordedMoment & {
   poseMilliseconds: number;
   // How far they have come since the pose started.
   distanceInPose: number;
+  // Units of the arena in a second, right now.
+  speed: number;
+  // Away from where they are facing.
+  isGoingBackwards: boolean;
   millisecondsInMood: number;
-  // The blow of the attack they are showing, from the moment the arm or leg goes out. Null when it met
-  // nobody's body or guard.
+  strike: Strike | null;
+  // Whom the strike they are showing met. Null when it met nobody's body or guard.
   contact: { at: number; struckId: string } | null;
 };
+
+// After it arrives, the arm or leg stays out for this many times as long as it took to get there. That
+// is the first part of the time in which the fighter cannot do anything else yet.
+const followThroughs = { punch: 3, kick: 1.6 };
+
+const millisecondsAroundNow = 40;
 
 const contactKinds: FightEvent["kind"][] = ["punch-landed", "kick-landed", "attack-blocked"];
 
@@ -46,14 +65,17 @@ export function readFighterAt(
   while (nextPose < moments.length && moments[nextPose].pose === moment.pose) nextPose += 1;
   const poseStartsAt = moments[poseStart].at;
   const poseEndsAt = moments[nextPose]?.at ?? Infinity;
+  const strike = findStrike(moments, poseStart, poseEndsAt, milliseconds);
   // An attack arrives at the moment its pose ends.
-  const contact = events.find(
-    ({ at, kind, fighterId }) =>
-      at > poseStartsAt &&
-      at <= poseEndsAt &&
-      fighterId === fighter.id &&
-      contactKinds.includes(kind),
-  );
+  const contact =
+    strike &&
+    events.find(
+      ({ at, kind, fighterId }) =>
+        at > strike.startsAt &&
+        at <= strike.startsAt + strike.arrivesAfter &&
+        fighterId === fighter.id &&
+        contactKinds.includes(kind),
+    );
   return {
     ...moment,
     ...readPositionAt(fighter, milliseconds),
@@ -62,8 +84,66 @@ export function readFighterAt(
     millisecondsInPose: Math.max(0, milliseconds - poseStartsAt),
     poseMilliseconds: poseEndsAt - poseStartsAt,
     distanceInPose: measureDistanceWalked(fighter, poseStartsAt, milliseconds),
+    ...readMovement(fighter, moment, milliseconds),
+    strike,
     millisecondsInMood: Math.max(0, milliseconds - moments[moodStart].at),
     contact: contact?.otherFighterId ? { at: contact.at, struckId: contact.otherFighterId } : null,
+  };
+}
+
+// The strike that is out at this moment, also while the fighter already counts as standing after it.
+function findStrike(
+  moments: RecordedMoment[],
+  poseStart: number,
+  poseEndsAt: number,
+  milliseconds: number,
+): (Strike & { startsAt: number }) | null {
+  const poseStartsAt = moments[poseStart].at;
+  const kind = readStrikeKind(moments[poseStart]);
+  if (kind !== null) {
+    const arrivesAfter = poseEndsAt - poseStartsAt;
+    return createStrike(kind, poseStartsAt, arrivesAfter);
+  }
+  const kindBefore = poseStart === 0 ? null : readStrikeKind(moments[poseStart - 1]);
+  if (kindBefore === null || moments[poseStart].pose !== "standing") return null;
+  let strikeStart = poseStart - 1;
+  while (strikeStart > 0 && moments[strikeStart - 1].pose === moments[strikeStart].pose) {
+    strikeStart -= 1;
+  }
+  const { at } = moments[strikeStart];
+  const strike = createStrike(kindBefore, at, poseStartsAt - at);
+  return strike.milliseconds < strike.lasts ? strike : null;
+
+  function createStrike(strikeKind: Strike["kind"], startsAt: number, arrivesAfter: number) {
+    return {
+      kind: strikeKind,
+      startsAt,
+      milliseconds: milliseconds - startsAt,
+      arrivesAfter,
+      lasts: arrivesAfter * (1 + followThroughs[strikeKind]),
+    };
+  }
+}
+
+function readStrikeKind({ pose }: RecordedMoment): Strike["kind"] | null {
+  if (pose === "punching") return "punch";
+  return pose === "kicking" ? "kick" : null;
+}
+
+function readMovement(
+  fighter: RecordedFighter,
+  { pose, facing }: RecordedMoment,
+  milliseconds: number,
+): Pick<FighterAtTime, "speed" | "isGoingBackwards"> {
+  const before = readPositionAt(fighter, milliseconds - millisecondsAroundNow);
+  const after = readPositionAt(fighter, milliseconds + millisecondsAroundNow);
+  const across = after.x - before.x;
+  const distance = Math.hypot(across, after.y - before.y);
+  // Straight up or down the ring is neither, so then it is what they mean to do.
+  const isAcross = Math.abs(across) > distance * 0.25;
+  return {
+    speed: (distance / (2 * millisecondsAroundNow)) * 1000,
+    isGoingBackwards: isAcross ? across > 0 !== (facing === "right") : pose === "backing-away",
   };
 }
 

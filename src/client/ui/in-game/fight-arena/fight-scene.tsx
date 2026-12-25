@@ -22,6 +22,7 @@ import {
   type FighterInVenue,
 } from "./follow-fight";
 import { placeNames } from "./place-names";
+import { readReach } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
 import { measureStepToContact } from "./step-to-contact";
 import { Spectators } from "./venues/crowd/spectators";
@@ -142,19 +143,20 @@ function toPercentage(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-// The same from the moment the arm or leg goes out until the attack arrives. A dodged or missed attack
-// needs no step.
+// Taken with the arm or leg as it goes out, and taken back with it. A dodged or missed attack needs no
+// step.
 function findStepToContact(
   recording: FightRecording,
-  { fighter, contact }: FighterAtTime,
+  { fighter, contact, strike }: FighterAtTime,
   venue: VenueName,
 ): number {
-  if (contact === null) return 0;
+  if (contact === null || strike === null) return 0;
   const fightersAtContact = readFightersInVenue(recording, contact.at, venue);
   const attacker = fightersAtContact.find((other) => other.fighter.id === fighter.id);
   const target = fightersAtContact.find((other) => other.fighter.id === contact.struckId);
   if (attacker === undefined || target === undefined) return 0;
-  return measureStepToContact(attacker, target, standingHeight * attacker.scale);
+  const step = measureStepToContact(attacker, target, standingHeight * attacker.scale);
+  return step * readReach(strike);
 }
 
 // Nothing for the fallen, who may lie behind the fence.

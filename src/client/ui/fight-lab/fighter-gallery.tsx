@@ -9,7 +9,7 @@ import {
   FighterName,
   FighterShadowGradient,
 } from "@/client/ui/in-game/fight-arena/fighter-figure";
-import type { FighterAtTime } from "@/client/ui/in-game/fight-arena/read-fight-at";
+import type { FighterAtTime, Strike } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Facing, FighterMood, FighterPose } from "@/shared-types/game/fight-recording";
@@ -23,9 +23,9 @@ const poseMilliseconds: Record<FighterPose, number> = {
   running: 4000,
   "backing-away": 4000,
   "punch-wind-up": 130,
-  punching: 450,
+  punching: 600,
   "kick-wind-up": 250,
-  kicking: 610,
+  kicking: 880,
   defending: 700,
   blocking: 720,
   dodging: 700,
@@ -171,6 +171,16 @@ function PosingFighters({
   );
 }
 
+function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null {
+  if (pose === "punching") {
+    return { kind: "punch", milliseconds, arrivesAfter: 150, lasts: poseMilliseconds[pose] };
+  }
+  if (pose === "kicking") {
+    return { kind: "kick", milliseconds, arrivesAfter: 340, lasts: poseMilliseconds[pose] };
+  }
+  return null;
+}
+
 function poseFighter(
   portrait: FighterPortrait,
   index: number,
@@ -193,7 +203,10 @@ function poseFighter(
     poseMilliseconds: poseMilliseconds[pose],
     millisecondsInMood: milliseconds,
     contact: null,
+    strike: readPosedStrike(pose, milliseconds),
     distanceInPose: ((unitsPerSecond[pose] ?? 0) * milliseconds) / 1000,
+    speed: unitsPerSecond[pose] ?? 0,
+    isGoingBackwards: pose === "backing-away",
     facing,
     mood,
     stamina: 1,

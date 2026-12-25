@@ -50,6 +50,7 @@ export function createContender(
     id: `contender-${number}`,
     name,
     stats: { ...averageStats, ...stats },
+    exhaustion: 0,
     condition: { ...freshCondition },
   };
 }

@@ -1,0 +1,64 @@
+.winnerCall {
+  // Tall letters are about half as wide as they are high.
+  --letter-size: min(21cqw, 150cqw / var(--letters));
+
+  position: absolute;
+  // Above the ring, so that the winner can be seen. An upright phone has room above the scene.
+  inset: -14cqw 0 auto;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font:
+    italic var(--letter-size) / 0.95 var(--font-headline),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  rotate: -5deg;
+
+  // On a game display the scene is much wider, and fades out at its sides.
+  [data-landscape] & {
+    --letter-size: min(12cqw, 100cqw / var(--letters));
+
+    top: 4cqw;
+  }
+}
+
+.name,
+.wins {
+  -webkit-text-stroke: 0.03em #0a0512;
+  paint-order: stroke fill;
+  animation: slam-down 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.name {
+  color: #fff;
+  text-shadow:
+    0.05em 0.05em 0 var(--gambit-neon-pink-deep),
+    0 0 0.35em var(--gambit-neon-pink);
+}
+
+.wins {
+  color: var(--gambit-neon-pink);
+  font-size: 1.15em;
+  text-shadow:
+    0.05em 0.05em 0 #10384a,
+    0 0 0.35em var(--gambit-neon-blue);
+  animation-delay: 220ms;
+}
+
+@keyframes slam-down {
+  from {
+    opacity: 0;
+    scale: 3;
+  }
+
+  60% {
+    opacity: 1;
+  }
+}

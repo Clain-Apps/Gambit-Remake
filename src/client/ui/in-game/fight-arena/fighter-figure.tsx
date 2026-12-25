@@ -10,6 +10,7 @@ import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import { PaintedFighter } from "./painted-fighter";
 import { PlaceholderFighter } from "./placeholder-fighter";
+import { readBodyMotion } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
 
 // In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
@@ -84,12 +85,14 @@ export function FighterFigure({
             <PlaceholderFighter fighterAtTime={fighterAtTime} />
           </g>
         ) : (
-          <PaintedFighter
-            portrait={portrait}
-            frame={frame}
-            facing={facing}
-            standingHeight={standingHeight}
-          />
+          <g transform={describeBodyMotion(fighterAtTime)}>
+            <PaintedFighter
+              portrait={portrait}
+              frame={frame}
+              facing={facing}
+              standingHeight={standingHeight}
+            />
+          </g>
         )}
       </g>
       {portrait !== null && (
@@ -97,6 +100,17 @@ export function FighterFigure({
       )}
     </g>
   );
+}
+
+function describeBodyMotion(fighterAtTime: FighterAtTime): string {
+  const { forwards, up, lean, width, height } = readBodyMotion(fighterAtTime);
+  const direction = fighterAtTime.facing === "right" ? 1 : -1;
+  const across = (forwards * standingHeight * direction).toFixed(2);
+  return [
+    `translate(${across} ${(-up * standingHeight).toFixed(2)})`,
+    `rotate(${(lean * direction).toFixed(2)})`,
+    `scale(${width.toFixed(3)} ${height.toFixed(3)})`,
+  ].join(" ");
 }
 
 // Only while another picture stands in for the one this frame should have.

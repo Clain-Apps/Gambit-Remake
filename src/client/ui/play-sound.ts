@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { downloadSound } from "@/client/asset-preloading/game-sound";
+import { isGameInFocus, listenForGameFocus } from "@/client/ui/game-focus";
 
 export type GameSound = { address: string; volume: number };
 
@@ -8,24 +9,34 @@ let sharedAudioContext: AudioContext | undefined;
 const decodedSounds = new Map<string, AudioBuffer>();
 const soundsOnTheirWay = new Set<string>();
 
-function openAudioContext(): AudioContext {
+export function openAudioContext(): AudioContext {
   sharedAudioContext ??= new AudioContext();
   return sharedAudioContext;
 }
 
 // Browsers keep a page silent until it has been touched. Nobody has to touch the screen during a fight,
-// so whatever they touched before it has to count.
+// so whatever they touched before it has to count. The game is silent while the player is doing something
+// else, and heard again when they come back.
 export function useSoundAfterFirstTouch(): void {
   useEffect(() => {
     function wake(): void {
       const audioContext = openAudioContext();
-      if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+      if (audioContext.state !== "running" && isGameInFocus()) {
+        audioContext.resume().catch(() => {});
+      }
+    }
+
+    function followFocus(): void {
+      if (isGameInFocus()) wake();
+      else sharedAudioContext?.suspend().catch(() => {});
     }
 
     // Stays, because a phone call or another app can silence the page again.
     const touches = ["pointerup", "keydown"] as const;
     for (const touch of touches) document.addEventListener(touch, wake);
+    const stopListeningForFocus = listenForGameFocus(followFocus);
     return () => {
+      stopListeningForFocus();
       for (const touch of touches) document.removeEventListener(touch, wake);
     };
   }, []);

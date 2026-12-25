@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FightPlayback } from "@/shared-types/game/player-game-view";
-import { readCommentary } from "./describe-fight";
 import styles from "./fight-arena.module.scss";
 import { FightCall } from "./fight-call/fight-call";
+import { WinnerCall } from "./fight-call/winner-call";
 import { FightScene } from "./fight-scene";
 import { SoundSwitch, type SoundChoice } from "./fight-sounds/sound-switch";
 import { useFightSounds } from "./fight-sounds/use-fight-sounds";
@@ -59,12 +59,10 @@ export function FightShow({
           </p>
         )}
         {!isDecided && <FightCall milliseconds={milliseconds} />}
+        {isOver && recording.fighters.length > 0 && <WinnerCall recording={recording} />}
       </div>
       {soundChoice !== undefined && !isOver && <SoundSwitch {...soundChoice} />}
       <div className={styles.aftermath}>
-        <p role="status" className={styles.result}>
-          {isOver && readCommentary(recording, shownMilliseconds)}
-        </p>
         {recording.fighters.length === 0 && (
           <p className={styles.result}>Nobody is left alive to fight.</p>
         )}

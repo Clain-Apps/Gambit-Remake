@@ -21,7 +21,7 @@ const walkFrames: FighterFrame[] = ["walk-1", "walk-2", "walk-3", "walk-4"];
 const strides = {
   walking: { frames: walkFrames, distancePerFrame: 12 },
   running: { frames: ["run-1", "run-2", "run-3", "run-4"], distancePerFrame: 14 },
-  "backing-away": { frames: walkFrames.toReversed(), distancePerFrame: 10 },
+  "backing-away": { frames: walkFrames, distancePerFrame: 10 },
 } satisfies Partial<Record<FighterPose, Stride>>;
 
 // How long somebody who is knocked out is still on their feet or knees.
@@ -36,8 +36,8 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
     ],
     plays: "looped",
   },
-  // Nothing gives an attack away before the arm or leg goes out. It is out until the attack arrives, and
-  // then the fighter is standing again.
+  // The arm or leg is out for as long as the strike lasts, which is longer than these poses. What moves
+  // the body before and after is in read-body-motion.ts.
   "punch-wind-up": { frames: [["guard", 100]], plays: "once" },
   punching: { frames: [["punch", 100]], plays: "once" },
   "kick-wind-up": { frames: [["guard", 100]], plays: "once" },
@@ -158,12 +158,16 @@ const rampageRoarMilliseconds = 420;
 export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const { pose, millisecondsInPose, poseMilliseconds } = fighterAtTime;
   const { mood, millisecondsInMood, stamina, energy, distanceInPose } = fighterAtTime;
+  const { strike, isGoingBackwards } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strides;
 
+  if (strike !== null) return strike.kind;
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
     return "rampage";
   }
-  if (isStride(pose)) return readStrideFrame(strides[pose], distanceInPose);
+  if (isStride(pose)) {
+    return readStrideFrame(strides[pose], distanceInPose, isGoingBackwards);
+  }
   if (mood === "hallucinating" && pose === "standing") {
     return readMotionFrame(seeingThings, millisecondsInPose);
   }
@@ -201,6 +205,12 @@ function isStride(pose: FighterPose): pose is keyof typeof strides {
   return pose in strides;
 }
 
-function readStrideFrame({ frames, distancePerFrame }: Stride, distance: number): FighterFrame {
-  return frames[Math.floor(distance / distancePerFrame) % frames.length];
+// Backwards, the same steps are shown in the opposite order.
+function readStrideFrame(
+  { frames, distancePerFrame }: Stride,
+  distance: number,
+  isGoingBackwards: boolean,
+): FighterFrame {
+  const index = Math.floor(distance / distancePerFrame) % frames.length;
+  return frames[isGoingBackwards ? frames.length - 1 - index : index];
 }

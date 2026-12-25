@@ -52,6 +52,17 @@ export function ContenderEditor({
           <output>{stats[statName]}</output>
         </label>
       ))}
+      <label className={styles.stat}>
+        <span>exhaustion</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={contender.exhaustion}
+          onChange={({ target }) => onChange({ ...contender, exhaustion: Number(target.value) })}
+        />
+        <output>{contender.exhaustion}</output>
+      </label>
       <div className={styles.conditions}>
         {conditionNames.map((conditionName) => (
           <button
