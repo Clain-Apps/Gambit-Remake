@@ -34,8 +34,8 @@ it("shows only the fight first, and the result and the money after it", async ()
 
   const [duringCountdown, afterwards] = screens;
   for (const name of ["Robert", "Seth"]) expect(duringCountdown).toContain(name);
-  expect(duringCountdown).not.toMatch(/wins!|draw!|Your money|Backed by|meter/);
-  expect(afterwards).toMatch(/wins!|draw!/);
+  expect(duringCountdown).not.toMatch(/Wins!|Draw!|Your money|Backed by|meter/);
+  expect(afterwards).toMatch(/Wins!|Draw!/);
   expect(afterwards).toContain("Your money");
   expect(afterwards).toMatch(/Your large bet on Seth|got most of your large bet on Seth back/);
   expect(afterwards).toMatch(/You spent.*\$375.*You (won|got back).*You now have/);

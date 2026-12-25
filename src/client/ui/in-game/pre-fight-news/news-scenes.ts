@@ -31,6 +31,10 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
     background: newsBackgrounds.assaulted,
     fighter: { frame: "hit", centre: 45, top: 7, height: 160 },
   },
+  "fighter-hurt-in-training": {
+    background: newsBackgrounds.training,
+    fighter: { frame: "hit", centre: 40, top: 7, height: 150 },
+  },
   "fighter-hallucinating": {
     background: newsBackgrounds.hallucinating,
     fighter: { frame: "hold-head", centre: 32, top: 7, height: 138 },

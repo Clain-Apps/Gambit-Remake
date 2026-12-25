@@ -291,6 +291,7 @@ describe("ability card", () => {
   it("keeps both people who were already known, with nothing left to choose", () => {
     const game = createTestGame();
     const jakeId = hireForTest(game.alice, "Jake", "Trainer");
+    signFighterForTest(game.alice, game.gameState.weekFighters[1]);
     const sethId = game.gameState.weekFighters[1].id;
     const markup = drawAbility(game, "train-fighter", {
       initialPerformerId: jakeId,
@@ -306,6 +307,7 @@ describe("ability card", () => {
   it("never chooses between several people, and lists nobody on the card itself", () => {
     const game = createTestGame();
     hireForTest(game.alice, "Jake", "Trainer");
+    signFighterForTest(game.alice, game.gameState.weekFighters[1]);
     const sethId = game.gameState.weekFighters[1].id;
     const markup = drawAbility(game, "train-fighter", { initialTargetId: sethId });
     expect(findSubmitButton(markup)).toContain("disabled");
@@ -317,6 +319,7 @@ describe("ability card", () => {
 
   it("fills in the manager when they are the only one who can do it", () => {
     const game = createTestGame();
+    signFighterForTest(game.alice, game.gameState.weekFighters[1]);
     const sethId = game.gameState.weekFighters[1].id;
     const markup = drawAbility(game, "train-fighter", { initialTargetId: sethId });
     expect(findSubmitButton(markup)).toContain("Train Seth yourself");
@@ -379,6 +382,7 @@ describe("ability card", () => {
   it("puts a missing target down to money when that is the real problem", () => {
     const game = createTestGame();
     game.alice.money = 0;
+    for (const fighter of game.gameState.weekFighters) signFighterForTest(game.alice, fighter);
     const text = readText(drawAbility(game, "train-fighter"));
     expect(text).toContain("It costs $5 and you have $0.");
     expect(text).toContain("Select target");
@@ -450,7 +454,7 @@ describe("how to win", () => {
     expect(text).toContain("Week 1 · Opens week 15");
     expect(text).toContain("Wealth $10,000 + Lawyer");
     expect(text).toContain("Sinister $5,000 + Hitman");
-    expect(text).toMatch(/Domination \$5,000 .*The 8 contracted fighters .* Locked/);
+    expect(text).toMatch(/Domination \$5,000 .*last fighter standing\. Locked/);
     // Only the three ways: giving up is no way to win.
     expect(markup.match(/<button/g)).toHaveLength(3);
     expect(markup).not.toContain("disabled");
@@ -495,10 +499,10 @@ describe("albums", () => {
   });
 
   it("fits a whole roster on the two pages, and turns the page only beyond that", () => {
-    const fullAlbum = drawFighters(30);
-    expect(fullAlbum.match(/<li>/g)).toHaveLength(30);
+    const fullAlbum = drawFighters(20);
+    expect(fullAlbum.match(/<li>/g)).toHaveLength(20);
     expect(readText(fullAlbum)).not.toContain("Turn page");
-    expect(readText(drawFighters(33))).toContain("Turn page 1/2");
+    expect(readText(drawFighters(21))).toContain("Turn page 1/2");
   });
 
   it("leaves you out of the other managers", () => {
@@ -531,7 +535,7 @@ it("marks only your own fighter on the betting screen", () => {
   const game = createTestGame();
   signFighterForTest(game.alice, game.gameState.weekFighters[0]);
   signFighterForTest(game.bob, game.gameState.weekFighters[1]);
-  expect(drawHome(game).match(/alt="your fighter"/g)).toHaveLength(1);
+  expect(drawHome(game).match(/, your fighter/g)).toHaveLength(1);
 });
 
 describe("fight schedule", () => {
@@ -578,5 +582,23 @@ describe("loan shark", () => {
     expect(drawLoan(0, 0, true)).toContain(
       "Nothing to pay this week. When it ends, I add $20 interest.",
     );
+  });
+});
+
+describe("lawsuits", () => {
+  it("says when a trial is, and offers to add new evidence to your own lawsuit", () => {
+    const game = createTestGame();
+    const { gameState, alice, bob } = game;
+    giveEvidenceForTest(alice, bob);
+    giveEvidenceForTest(alice, bob);
+    const evidence = alice.evidence.splice(0, 1);
+    gameState.lawsuits = [
+      { id: "own", prosecutorId: alice.id, accusedId: bob.id, trialWeek: 4, evidence },
+      { id: "his", prosecutorId: bob.id, accusedId: alice.id, trialWeek: 3, evidence },
+    ];
+    const text = readText(drawPage(game, createElement(EvidencePage)));
+    expect(text).toContain("Bob is suing you. The trial is at the end of week 3.");
+    expect(text).toContain("Your lawsuit goes to trial at the end of week 4.");
+    expect(text.match(/Add to the lawsuit/g)).toHaveLength(1);
   });
 });

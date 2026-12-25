@@ -118,6 +118,7 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 | Running costs less energy, and an exhausted fighter still flees, only slower                                                                                  | A desperate retreat used to end after a second                            |
 | Moving fighters can block and dodge, less well                                                                                                                | They never could, by mistake                                              |
 | Injury costs 25% of strength and fitness (was 40%) and 35% of stamina (was half), sickness 10% (was 40%), and sick fighters start with more energy and spirit | Sickness alone used to decide a duel                                      |
+| Exhaustion from training weakens hits and costs stamina, energy and recovery, up to 35%, 50%, 90% and half                                                    | New: too much training before a fight should lose it                      |
 | Being sick and hallucinating are chances per second                                                                                                           | A chance per decision was close to certain                                |
 | Somebody taking a dive stays down at about half stamina, and barely defends                                                                                   | The original made divers harder to hit                                    |
 | Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
@@ -133,7 +134,9 @@ In the game and the lab, strength sets one of five sizes and fitness one of five
 
 This man is a proof of concept, and most of his art is still missing. Each physique has a guard, a punch, a kick, a hit, hands on knees and a neutral face. The average one can also walk: his guarded backward steps, played in reverse to go forwards. For anything else one of those stands in, and a small hollow amber diamond marks it in the arena, the news and the films. **Fighter art** in the fight lab says in words what is missing. Lying down is the hit, turned on its back. `fighter-art/painted-poses.ts` says which picture shows each frame: once the right one has been painted, change it there and the diamond goes away.
 
-Every fighter follows the same animation rules. During a wind-up they stay in their guard, so nothing gives the attack away. The punch or kick is shown from when the arm or leg goes out until the attack arrives. After that they are back in their guard, or doubled over when they are low on energy, whether it landed or not. A hit, a block and a dodge are each held for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
+Every fighter follows the same animation rules. The punch or kick is shown from when the arm or leg goes out, and stays out well after the attack arrives: a punch for about 0.6 seconds and a kick for about 0.9, which is the first part of the time they stand open after it. Being hit cuts it short. After that they are back in their guard, or doubled over when they are low on energy, whether it landed or not. A hit, a block and a dodge are each held for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
+
+`read-body-motion.ts` moves the painted picture between those frames, a little differently in every frame of the screen. They pull back before a strike and lunge into it, are jolted back by a hit, and bob with every step. The faster they move, the further they lean into it and the higher they bounce. When they go backwards, away from where they face, they lean back and the walking pictures play in the opposite order.
 
 During a fight nothing on the screen measures the fighters: no bars, numbers or faces beside the arena. How they are doing shows in their bodies. When they stand or rest with under 40% stamina they hold their ribs (not painted yet), and with under 30% energy they double over. Whoever stands with too little of both doubles over. `choose-fighter-frame.ts` decides it.
 
@@ -169,6 +172,10 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 | Intelligence 3  | 24%             | -                  |
 | Intelligence 1  | 9%              | 3%                 |
 | 5 / 5 / 3 / 8   | 95%             | 61%                |
+| Exhausted 25%   | 43%             | -                  |
+| Exhausted 50%   | 32%             | -                  |
+| Exhausted 75%   | 22%             | -                  |
+| Exhausted 100%  | 12%             | -                  |
 | Doped           | 81%             | -                  |
 | Hallucinating   | 25%             | -                  |
 | Sick            | 20%             | -                  |

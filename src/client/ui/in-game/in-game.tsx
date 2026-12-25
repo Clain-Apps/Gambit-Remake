@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setInterfaceSoundsOn } from "@/client/ui/interface-sounds/interface-sounds";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { DisconnectedPlayerModal } from "./disconnected-player-modal/disconnected-player-modal";
@@ -37,6 +38,13 @@ export function InGame({
     isSoundOn: chosenSoundOn ?? !gameView.isOnGameDisplay,
     onSetSoundOn: setChosenSoundOn,
   };
+
+  // Turning the sound off in a game turns off everything in it.
+  const isSilenced = chosenSoundOn === false;
+  useEffect(() => {
+    setInterfaceSoundsOn(!isSilenced);
+    return () => setInterfaceSoundsOn(true);
+  }, [isSilenced]);
 
   return (
     <section className={styles.inGame}>

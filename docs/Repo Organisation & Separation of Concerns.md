@@ -60,6 +60,7 @@ src/
 │                                             # timing, why an order is blocked, betting and loan terms.
 │                                             # publicity-rules.ts: the limit, how it fades, the draw, and how much more a fight pays
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
+│                                             # training-rules.ts: how training exhausts and injures a fighter, and how they recover
 │                                             # cinematic-lengths.ts: how long the server waits while one plays
 │
 ├── fight-simulation/                         # Decides a whole fight from its fighters and a seed. Pure code, so the server runs
@@ -83,6 +84,8 @@ src/
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
+│       ├── game-focus.ts                     # Whether the player is looking at the game. All sound stops while they are not
+│       ├── interface-sounds/                 # The quiet sounds of pressing buttons and opening pages, made on the spot
 │       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the flickering lamp,
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
@@ -127,10 +130,11 @@ src/
 │           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, and Ready
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
-│           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in
+│           │   │                             # The newspaper, clipboard and phone show the same contents on the desk and in
 │           │   │                             # the hand: object-face.module.scss places them on the picture.
 │           │   │                             # phone-subjects.ts sums up the week's activity for the phone
-│           │   │                             # album.tsx is both photo albums: closed on the desk, and the cover that
+│           │   │                             # business-cards.tsx is a card for each rival, or a pile of them
+│           │   │                             # album.tsx is the fighters' album: closed on the desk, and the cover that
 │           │   │                             # swings open in the hand
 │           │   ├── lift-from-desk.ts         # Moves those from the desk into the hand and back
 │           │   ├── use-page-turns.ts         # A list on paper turns pages instead of scrolling
@@ -138,10 +142,11 @@ src/
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
 │           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person or an ability, or what opened it (phone, album, case file,
 │           │   │                             # clipboard, newspaper, sign)
-│           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page and other-managers-page fill it in
+│           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page fills it in
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
-│           │   ├── how-stats-work/           # Opened from a fighter's card: what each stat does. stat-effects.ts holds the
+│           │   ├── your-fighter-mark.tsx     # The pink neon fist on the portrait of a fighter you manage
+│           │   ├── how-the-game-works/       # The guide: stats, conditions, training, money and court. stat-effects.ts holds the
 │           │   │                             # numbers, which its test checks against the fight simulation
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not
 │           │   ├── ability-card/             # The one place where an order is filled in and confirmed
@@ -169,7 +174,7 @@ src/
 │           │   │                             # place-on-painted-floor.ts, which fits the arena to each painted floor
 │           │   │                             # near-fence.tsx, which fades in front of faces, wall-clock.tsx, and crowd/, the
 │           │   │                             # three spectators in front of the fence
-│           │   ├── fight-call/               # "FIGHT!" exploding over the ring as the countdown ends
+│           │   ├── fight-call/               # "FIGHT!" exploding over the ring as the countdown ends, and who won
 │           │   ├── fight-sounds/             # Which sound each blow makes, playing them in time, and the switch on phones.
 │           │   │                             # Phones start silent while a game display shows the game
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
@@ -177,6 +182,7 @@ src/
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
+│           │   ├── read-body-motion.ts       # How that picture leans, lunges, recoils and bobs at that moment
 │           │   ├── step-to-contact.ts       # Moves an attacker's body for a moment, so that the blow meets its target
 │           │   ├── fall-inside-cage.ts       # Moves a falling body away from the fence, so that it lies inside the cage
 │           │   └── placeholder-…             # Plain figures, for when the art is missing
@@ -240,9 +246,10 @@ src/
         │                                     # - pre-fight news: one newspaper after another
         │                                     # - fight day: run the week's fight(s)
         │                                     # - resolve orders at the end of the week
+        │                                     # - hold-trials: the lawsuits whose three weeks are over
         │                                     # - end of week updates: wages, contracts, loans, jail
         ├── manager-decisions/                # One manager's command: read it, check it, then change a bet, a loan
-        │                                     # or accept an order
+        │                                     # or a lawsuit's evidence, or accept an order
         └── manager-and-employee-abilities/   # resolve-orders.ts and individual ability files:
                                               # train-fighter, offer-contract, dope-fighter, poison-fighter,
                                               # assault-fighter, murder-fighter, guard-fighter, do-surveillance,
