@@ -12,7 +12,7 @@ export const gameSettings = {
   newspaperSeconds: 5,
   secondsPerFurtherReport: 2,
   // Between everybody arriving at the arena and the first bell.
-  fightCountdownSeconds: 4,
+  fightCountdownSeconds: 3,
   // The original game's. A fight that lasts longer is a draw.
   maximumFightSeconds: 120,
   maximumBattleRoyaleSeconds: 180,
