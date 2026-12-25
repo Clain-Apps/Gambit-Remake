@@ -24,10 +24,11 @@
 
 .screen {
   position: relative;
+  container-type: inline-size;
   grid-row: 2;
 }
 
-.announcement {
+.countdown {
   position: absolute;
   inset: 0;
   display: grid;

@@ -1,0 +1,70 @@
+.fightCall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  opacity: 0;
+  pointer-events: none;
+
+  &[data-called] {
+    animation: explode 1400ms linear;
+
+    // Simply there, until fight-call.tsx takes it away.
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 1;
+      animation: none;
+    }
+  }
+}
+
+// Wider than the scene, because the letters fill only the middle of the picture.
+.picture {
+  width: 116cqw;
+  max-width: none;
+  height: auto;
+
+  // Clear of the faded sides of the scene on a game display.
+  [data-landscape] & {
+    width: 96cqw;
+  }
+}
+
+.words {
+  margin: 0;
+  font:
+    italic 6rem/1 var(--font-headline),
+    Impact,
+    sans-serif;
+  text-shadow: 0 0.2rem 1.2rem rgb(0 0 0 / 0.9);
+  text-transform: uppercase;
+}
+
+// Out in 200 ms, a little too far and back, still for a second, and gone in 200 ms.
+@keyframes explode {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.05);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+
+  10% {
+    opacity: 1;
+    transform: scale(1.1);
+    animation-timing-function: ease-in-out;
+  }
+
+  14.3% {
+    transform: scale(1);
+  }
+
+  85.7% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
