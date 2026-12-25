@@ -105,9 +105,10 @@ src/
 │           ├── _upright-screen.scss          # The game is only laid out for an upright phone: its width on bigger screens,
 │           │                                 # and when to ask for a phone on its side to be turned
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
-│           ├── fighter-art/                  # The painted fighters, a folder for each man: every frame of his body, and
-│           │                                 # his face in five tempers. Used by the office and the arena.
-│           │                                 # find-fighter-portrait.ts decides who looks like whom, and
+│           ├── fighter-art/                  # The painted fighter, a folder for each physique: his body in every painted
+│           │                                 # pose, and his face. Used by the office and the arena.
+│           │                                 # painted-poses.ts decides which picture shows each frame, and what is missing,
+│           │                                 # find-fighter-portrait.ts decides who has which physique, and
 │           │                                 # measure-fighter-frame.ts how big each frame is drawn
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
@@ -167,7 +168,7 @@ src/
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
-│           │   ├── step-to-contact.ts       # Moves Ash's body for a moment, so that his blow meets its target
+│           │   ├── step-to-contact.ts       # Moves an attacker's body for a moment, so that the blow meets its target
 │           │   └── placeholder-…             # Plain figures, for when the art is missing
 │           ├── win-conditions/
 │           │   ├── victory-attempt-cinematic.tsx # Everybody watches a Wealth or Sinister Victory being tried
@@ -250,7 +251,7 @@ To add one, put the file beside the screen that shows it, register it in that fe
 
 Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Register sounds with `registerSound`. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
-A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a man, add his name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and his place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the men in the current fight, about 6 MB each. Without a place in the table, only the labs show him.
+A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a physique, add its name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and its place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the physiques in the current fight, about 4 MB each. Without a place in the table, only the labs show it.
 
 ---
 

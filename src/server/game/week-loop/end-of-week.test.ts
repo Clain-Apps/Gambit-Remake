@@ -92,12 +92,17 @@ describe("the loan shark", () => {
     const seth = gameState.weekFighters[1];
     signFighterForTest(alice, seth);
     // Strength is the only thing he can take.
-    Object.assign(seth, { strength: 5, fitness: 0, intelligence: 0, portrait: "fighter-copper" });
+    Object.assign(seth, {
+      strength: 5,
+      fitness: 0,
+      intelligence: 0,
+      portrait: "fighter-big-and-soft",
+    });
     decide(gameState, alice, { kind: "borrow-money", amount: 100 });
 
     for (let week = 1; week <= 3; week += 1) runEndOfWeekUpdates(gameState);
     expect(seth.strength).toBe(3);
-    expect(seth.portrait).toBe("fighter-teal");
+    expect(seth.portrait).toBe("fighter-thin-and-soft");
   });
 
   it("is satisfied with the minimum payment, and closes a loan that is paid off", () => {

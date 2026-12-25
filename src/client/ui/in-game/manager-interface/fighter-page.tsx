@@ -44,10 +44,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
       isNameAbove
       body={
         isFighterPortrait(fighter.portrait) && (
-          <GamePicture
-            image={fighterBodies[fighter.portrait]["stand-tall"]}
-            className={styles.body}
-          />
+          <GamePicture image={fighterBodies[fighter.portrait].guard} className={styles.body} />
         )
       }
       summary={

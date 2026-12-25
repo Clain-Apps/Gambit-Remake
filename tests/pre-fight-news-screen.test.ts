@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { GameOnDisplay } from "@/client/ui/game-display/game-on-display";
+import { findFramePicture } from "@/client/ui/in-game/fighter-art/painted-poses";
 import { newsScenes } from "@/client/ui/in-game/pre-fight-news/news-scenes";
 import { PreFightNews } from "@/client/ui/in-game/pre-fight-news/pre-fight-news";
 import { createGameDisplayView } from "@/server/game/create-game-display-view";
@@ -17,7 +18,7 @@ it.each(fighterNewsEvents)(
   async (event) => {
     const { gameState } = createTestGame();
     const seth = gameState.weekFighters[1];
-    seth.portrait = "fighter-copper";
+    seth.portrait = "fighter-big-and-soft";
     publishFighterNews(gameState, event, seth);
 
     const screens: string[][] = [];
@@ -39,7 +40,8 @@ it.each(fighterNewsEvents)(
     expect(readNewspaper(onDisplay)).toBe(readNewspaper(onPhone));
     const { background, fighter, guard } = newsScenes[event];
     const pictures = [background, guard?.picture].flatMap((image) => image?.attributes.src ?? []);
-    if (fighter) pictures.push(`/${fighter.frame}.webp`);
+    if (fighter)
+      pictures.push(`/${findFramePicture("fighter-big-and-soft", fighter.frame).pose}.webp`);
     for (const words of ["Seth", "Week 1", ...pictures]) expect(onPhone).toContain(words);
   },
 );

@@ -75,6 +75,14 @@
   }
 }
 
+// Follows the strength and fitness sliders below it.
+.physique {
+  display: block;
+  width: auto;
+  height: 9rem;
+  margin: 0.5rem auto;
+}
+
 .stat {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr) 1.5rem;
@@ -119,8 +127,17 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 
+  figure {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.25rem;
+    width: min(7rem, 19%);
+    margin: 0;
+  }
+
   img {
-    width: min(6rem, 18%);
+    width: 100%;
     height: auto;
   }
 }

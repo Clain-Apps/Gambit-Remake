@@ -13,24 +13,24 @@ it("gives a fighter a body that suits their strength and fitness", () => {
     [3, 3],
   ].map(([strength, fitness]) => choosePortraitForStats({ strength, fitness }));
   expect(bodies).toEqual([
-    "fighter-curls",
-    "fighter-violet",
-    "fighter-violet",
-    "fighter-copper",
-    "fighter-topknot",
-    "fighter-topknot",
-    "fighter-teal",
-    "fighter-ash",
+    "fighter-average",
+    "fighter-big-and-lean",
+    "fighter-big-and-lean",
+    "fighter-big-and-soft",
+    "fighter-thin-and-lean",
+    "fighter-thin-and-lean",
+    "fighter-thin-and-soft",
+    "fighter-average",
   ]);
 });
 
-it("gives new fighters, with 1 to 4 in both stats, five different bodies, none of them most of the time", () => {
+it("gives new fighters, with 1 to 4 in both stats, four different bodies, none of them most of the time", () => {
   const startingStats = [1, 2, 3, 4];
   const bodies = startingStats.flatMap((strength) =>
     startingStats.map((fitness) => choosePortraitForStats({ strength, fitness })),
   );
   const timesSeen = Object.groupBy(bodies, (body) => body);
-  expect(Object.keys(timesSeen)).toHaveLength(5);
+  expect(Object.keys(timesSeen)).toHaveLength(4);
   for (const sameBodies of Object.values(timesSeen)) {
     expect(sameBodies.length).toBeLessThan(bodies.length / 2);
   }

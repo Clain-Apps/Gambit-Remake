@@ -19,10 +19,6 @@ type Experiment = { kind: "watch" | "measure"; number: number; setup: FightSetup
 export function FightLab() {
   const [contenders, setContenders] = useState(createStartingContenders);
   const [addedCount, setAddedCount] = useState(contenders.length);
-  // Two of Ash, so that he can be seen fighting himself.
-  const [idsDrawnAsAsh, setIdsDrawnAsAsh] = useState(() =>
-    contenders.slice(0, 2).map(({ id }) => id),
-  );
   const [seed, setSeed] = useState(1);
   const [showsGallery, setShowsGallery] = useState(false);
   const [experiment, setExperiment] = useState<Experiment>();
@@ -39,11 +35,6 @@ export function FightLab() {
   function addContender(): void {
     setContenders([...contenders, createContender(addedCount)]);
     setAddedCount(addedCount + 1);
-  }
-
-  function drawAsAsh(id: string, isDrawnAsAsh: boolean): void {
-    const otherIds = idsDrawnAsAsh.filter((otherId) => otherId !== id);
-    setIdsDrawnAsAsh(isDrawnAsAsh ? [...otherIds, id] : otherIds);
   }
 
   return (
@@ -79,11 +70,7 @@ export function FightLab() {
 
       {showsGallery && <FighterGallery />}
       {experiment?.kind === "watch" && (
-        <WatchFight
-          key={experiment.number}
-          setup={experiment.setup}
-          idsDrawnAsAsh={idsDrawnAsAsh}
-        />
+        <WatchFight key={experiment.number} setup={experiment.setup} />
       )}
       {experiment?.kind === "measure" && (
         <MeasureManyFights key={experiment.number} setup={experiment.setup} />
@@ -96,8 +83,6 @@ export function FightLab() {
             key={contender.id}
             contender={contender}
             index={index}
-            isDrawnAsAsh={idsDrawnAsAsh.includes(contender.id)}
-            onDrawAsAsh={(isDrawnAsAsh) => drawAsAsh(contender.id, isDrawnAsAsh)}
             onChange={(changed) => setContenders(contenders.with(index, changed))}
             onRemove={() => setContenders(contenders.filter(({ id }) => id !== contender.id))}
           />

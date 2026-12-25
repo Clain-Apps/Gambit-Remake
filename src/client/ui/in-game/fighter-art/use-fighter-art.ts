@@ -17,7 +17,9 @@ export function useFighterArt(portraits: FighterPortrait[]): ReadonlySet<Fighter
     let isWatching = true;
 
     async function prepare(portrait: FighterPortrait): Promise<void> {
-      const pictures = await Promise.all(Object.values(fighterBodies[portrait]).map(decodeImage));
+      const pictures = await Promise.all(
+        [...new Set(Object.values(fighterBodies[portrait]))].map(decodeImage),
+      );
       if (!isWatching) return;
       decoded.set(portrait, pictures);
       setReadyPortraits(new Set(decoded.keys()));

@@ -26,12 +26,7 @@ function registerPortrait(source: StaticImageData): GameImage {
 }
 
 export const portraitPictures: Record<PortraitName, GameImage> = {
-  "fighter-teal": fighterFaces["fighter-teal"].neutral,
-  "fighter-topknot": fighterFaces["fighter-topknot"].neutral,
-  "fighter-curls": fighterFaces["fighter-curls"].neutral,
-  "fighter-copper": fighterFaces["fighter-copper"].neutral,
-  "fighter-violet": fighterFaces["fighter-violet"].neutral,
-  "fighter-ash": fighterFaces["fighter-ash"].neutral,
+  ...fighterFaces,
   bodyguard: registerPortrait(bodyguard),
   coach: registerPortrait(coach),
   detective: registerPortrait(detective),

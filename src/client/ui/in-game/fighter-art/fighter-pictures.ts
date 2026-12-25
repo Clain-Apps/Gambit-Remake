@@ -1,56 +1,53 @@
 import type { StaticImageData } from "next/image";
-import type { AssetStage } from "@/client/asset-preloading/asset-preloader";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
 import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
 import { fighterFrames, type FighterFrame } from "./fighter-frames";
+import { findFramePicture, listPaintedPoses, type PaintedPose } from "./painted-poses";
 
-// Each folder holds one painted man: his body in every frame, and his face in five tempers.
+// Each folder holds the same man with another physique: his body in every painted pose, and his face.
 const sources = import.meta.glob<StaticImageData>("./fighter-*/*.webp", {
   eager: true,
   import: "default",
 });
 
-export const fighterTempers = ["scared", "worried", "neutral", "confident", "amped"] as const;
-export type FighterTemper = (typeof fighterTempers)[number];
+// Frames that share a picture share the same image.
+export const fighterBodies: Record<FighterPortrait, Record<FighterFrame, GameImage>> = createRecord(
+  fighterPortraits,
+  (portrait) => {
+    const paintedBodies = createRecord(listPaintedPoses(portrait), (pose) =>
+      registerBody(portrait, pose),
+    );
+    return createRecord(
+      fighterFrames,
+      (frame) => paintedBodies[findFramePicture(portrait, frame).pose],
+    );
+  },
+);
 
-export const fighterBodies = registerForEverybody(fighterFrames, (portrait, frame) =>
-  registerImage({
-    source: sources[`./${portrait}/${frame}.webp`],
+// Their portrait everywhere in the office, too.
+export const fighterFaces: Record<FighterPortrait, GameImage> = createRecord(
+  fighterPortraits,
+  (portrait) =>
+    registerImage({
+      source: sources[`./${portrait}/face-neutral.webp`],
+      neededFor: "game-start",
+      width: 192,
+    }),
+);
+
+function registerBody(portrait: FighterPortrait, pose: PaintedPose): GameImage {
+  return registerImage({
+    source: sources[`./${portrait}/${pose}.webp`],
     // The office shows this one on the fighter's card.
-    neededFor: frame === "stand-tall" ? "game-start" : "in-game",
+    neededFor: pose === "guard" ? "game-start" : "in-game",
     // Already the size it is shown at on a sharp phone screen.
     isReadyMade: true,
-  }),
-);
-
-export const fighterFaces = registerForEverybody(fighterTempers, (portrait, temper) =>
-  registerFace(sources[`./${portrait}/face-${temper}.webp`], readFaceStage(temper)),
-);
-
-// The neutral face is the fighter's portrait everywhere in the office.
-function readFaceStage(temper: FighterTemper): AssetStage {
-  return temper === "neutral" ? "game-start" : "in-game";
+  });
 }
 
-function registerFace(source: StaticImageData, neededFor: AssetStage): GameImage {
-  return registerImage({ source, neededFor, width: 192 });
-}
-
-function registerForEverybody<Name extends string>(
+function createRecord<Name extends string, Value>(
   names: readonly Name[],
-  register: (portrait: FighterPortrait, name: Name) => GameImage,
-): Record<FighterPortrait, Record<Name, GameImage>> {
-  return Object.fromEntries(
-    fighterPortraits.map((portrait) => [
-      portrait,
-      Object.fromEntries(names.map((name) => [name, register(portrait, name)])),
-    ]),
-  ) as Record<FighterPortrait, Record<Name, GameImage>>;
-}
-
-export function readFrameSize(
-  portrait: FighterPortrait,
-  frame: FighterFrame,
-): { width: number; height: number } {
-  return fighterBodies[portrait][frame].attributes;
+  createValue: (name: Name) => Value,
+): Record<Name, Value> {
+  return Object.fromEntries(names.map((name) => [name, createValue(name)])) as Record<Name, Value>;
 }

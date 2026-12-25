@@ -1,6 +1,9 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
-import { fighterFaces, type FighterTemper } from "./fighter-pictures";
+import { fighterFaces } from "./fighter-pictures";
+import { MissingArtLabel } from "./missing-art-label";
+
+type FighterTemper = "scared" | "worried" | "neutral" | "confident" | "amped";
 
 // From no spirit at all to the most there is.
 const tempersBySpirit: FighterTemper[] = [
@@ -12,23 +15,15 @@ const tempersBySpirit: FighterTemper[] = [
   "amped",
 ];
 
-// A fighter's face during a fight, which shows how much spirit they have left.
-export function FighterFace({
-  portrait,
-  spirit,
-  className,
-}: {
-  portrait: FighterPortrait;
-  spirit: number;
-  className?: string;
-}) {
+// A fighter's face during a fight, which should show how much spirit they have left. Only the neutral
+// face has been painted, so it stands in for the others.
+export function FighterFace({ portrait, spirit }: { portrait: FighterPortrait; spirit: number }) {
   const temper = readTemper(spirit);
   return (
-    <GamePicture
-      image={fighterFaces[portrait][temper]}
-      alt={`Looks ${temper}`}
-      className={className}
-    />
+    <figure>
+      <GamePicture image={fighterFaces[portrait]} alt={`Feels ${temper}`} />
+      {temper !== "neutral" && <MissingArtLabel>No art yet: {temper} face</MissingArtLabel>}
+    </figure>
   );
 }
 

@@ -1,4 +1,10 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
+import { measureFighterFrame } from "@/client/ui/in-game/fighter-art/measure-fighter-frame";
+import {
+  missingArtColour,
+  missingArtOutline,
+} from "@/client/ui/in-game/fighter-art/missing-art-symbol";
+import { describeMissingArt } from "@/client/ui/in-game/fighter-art/painted-poses";
 import type { FighterPortrait } from "@/shared-types/game/portrait";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
@@ -34,6 +40,7 @@ export function FighterFigure({
   frame = chooseFighterFrame(fighterAtTime),
   scale = 1,
   stepAcross = 0,
+  namesMissingArt = false,
 }: {
   fighterAtTime: FighterAtTime;
   // Null draws the plain figure.
@@ -43,6 +50,8 @@ export function FighterFigure({
   scale?: number;
   // Draws the body this far to the right of where they stand. Their shadow stays.
   stepAcross?: number;
+  // Writes which art is missing, where a fight only shows a symbol.
+  namesMissingArt?: boolean;
 }) {
   const { pose, facing, mood, x, y } = fighterAtTime;
   const isDown = pose === "knocked-out";
@@ -78,7 +87,42 @@ export function FighterFigure({
           />
         )}
       </g>
+      {portrait !== null && (
+        <MissingArtAboveHead portrait={portrait} frame={frame} isNamed={namesMissingArt} />
+      )}
     </g>
+  );
+}
+
+// Only while another picture stands in for the one this frame should have.
+function MissingArtAboveHead({
+  portrait,
+  frame,
+  isNamed,
+}: {
+  portrait: FighterPortrait;
+  frame: FighterFrame;
+  isNamed: boolean;
+}) {
+  const missingArt = describeMissingArt(portrait, frame);
+  if (missingArt === null) return null;
+  const { height } = measureFighterFrame(portrait, frame);
+  const y = -(height + 0.06) * standingHeight;
+  if (!isNamed) {
+    return (
+      <path
+        d={missingArtOutline}
+        transform={`translate(0 ${y.toFixed(1)}) scale(0.5)`}
+        fill="#0009"
+        stroke={missingArtColour}
+        strokeWidth={2}
+      />
+    );
+  }
+  return (
+    <text className={styles.missingArt} fontSize={6} y={y}>
+      {missingArt}
+    </text>
   );
 }
 

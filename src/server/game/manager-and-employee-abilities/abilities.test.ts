@@ -85,7 +85,7 @@ describe("training", () => {
     resolveWaitingOrders(gameState, "before-fight");
     expect(seth.strength).toBeGreaterThan(6);
     expect(seth.fitness).toBeGreaterThan(6);
-    expect(seth.portrait).toBe("fighter-violet");
+    expect(seth.portrait).toBe("fighter-big-and-lean");
   });
 
   it("waits for the stage to end, then happens once", () => {

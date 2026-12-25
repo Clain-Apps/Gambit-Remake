@@ -147,6 +147,7 @@ function PosingFighters({
           return (
             <Fragment key={portrait}>
               <FighterFigure
+                namesMissingArt
                 fighterAtTime={fighterAtTime}
                 portrait={readyPortraits.has(portrait) ? portrait : null}
                 frame={
@@ -180,7 +181,7 @@ function poseFighter(
   return {
     fighter: {
       id: portrait,
-      name: portrait.replace("fighter-", ""),
+      name: portrait.replace("fighter-", "").replaceAll("-", " "),
       build: "ordinary",
       moments: [],
       path: [],

@@ -13,7 +13,7 @@ const newsEvents = Object.keys(newsScenes) as NewsEvent[];
 // Prints a newspaper with any news about any of the painted fighters. The words are only filler: the
 // server writes the real ones.
 export function NewsLab() {
-  const [portrait, setPortrait] = useState<FighterPortrait>("fighter-curls");
+  const [portrait, setPortrait] = useState<FighterPortrait>("fighter-average");
   const [chosenEvents, setChosenEvents] = useState<NewsEvent[]>(["guarded-from-assault"]);
 
   function toggleEvent(event: NewsEvent): void {

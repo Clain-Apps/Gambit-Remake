@@ -1,14 +1,14 @@
 // The faces in the game, one pool for each kind of person. The server hands them out, and the client
 // has a picture for each name.
 //
-// A fighter's is also their body in the arena, so there are only as many as have been painted.
+// A fighter's is also their body in the arena. For now they are all the same man, and each of these is
+// one physique he has been painted with.
 export const fighterPortraits = [
-  "fighter-teal",
-  "fighter-topknot",
-  "fighter-curls",
-  "fighter-copper",
-  "fighter-violet",
-  "fighter-ash",
+  "fighter-thin-and-soft",
+  "fighter-thin-and-lean",
+  "fighter-average",
+  "fighter-big-and-soft",
+  "fighter-big-and-lean",
 ] as const;
 
 export const professionalPortraits = [

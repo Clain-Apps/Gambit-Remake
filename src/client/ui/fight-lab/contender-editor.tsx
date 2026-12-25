@@ -1,4 +1,7 @@
+import { GamePicture } from "@/client/ui/game-picture";
+import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
 import type { FightCondition, FightEntrant } from "@/fight-simulation/fight-state";
+import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { conditionLabels, statNames } from "./contenders";
 import styles from "./fight-lab.module.scss";
 
@@ -7,16 +10,12 @@ const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
 export function ContenderEditor({
   contender,
   index,
-  isDrawnAsAsh,
   onChange,
-  onDrawAsAsh,
   onRemove,
 }: {
   contender: FightEntrant;
   index: number;
-  isDrawnAsAsh: boolean;
   onChange(contender: FightEntrant): void;
-  onDrawAsAsh(isDrawnAsAsh: boolean): void;
   onRemove(): void;
 }) {
   const { name, stats, condition } = contender;
@@ -34,6 +33,10 @@ export function ContenderEditor({
           Remove
         </button>
       </div>
+      <GamePicture
+        image={fighterBodies[choosePortraitForStats(stats)].guard}
+        className={styles.physique}
+      />
       {statNames.map((statName) => (
         <label key={statName} className={styles.stat}>
           <span>{statName}</span>
@@ -65,13 +68,6 @@ export function ContenderEditor({
             {conditionLabels[conditionName]}
           </button>
         ))}
-        <button
-          type="button"
-          aria-pressed={isDrawnAsAsh}
-          onClick={() => onDrawAsAsh(!isDrawnAsAsh)}
-        >
-          Drawn as Ash
-        </button>
       </div>
     </fieldset>
   );

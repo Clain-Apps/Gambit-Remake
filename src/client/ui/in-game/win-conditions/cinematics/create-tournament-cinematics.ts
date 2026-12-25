@@ -1,6 +1,11 @@
 import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import {
+  missingArtColour,
+  missingArtOutline,
+} from "@/client/ui/in-game/fighter-art/missing-art-symbol";
+import { describeMissingArt } from "@/client/ui/in-game/fighter-art/painted-poses";
 import { cinematicSeconds } from "@/shared-game-rules/cinematic-lengths";
 import type {
   FinalTournamentView,
@@ -27,11 +32,14 @@ export function createTournamentOpening({
     .filter(({ round }) => round === "quarter-final")
     .flatMap((match) => match.fighters.filter((fighter) => fighter !== null));
   const secondsEach = (paradeEndsAt - paradeStartsAt) / fighters.length;
-  const parade = fighters.map((fighter, index) => ({
-    fighter,
-    startsAt: paradeStartsAt + index * secondsEach,
-    image: findBody(fighter, paradeFrames[index % paradeFrames.length]),
-  }));
+  const parade = fighters.map((fighter, index) => {
+    const frame = paradeFrames[index % paradeFrames.length];
+    return {
+      fighter,
+      startsAt: paradeStartsAt + index * secondsEach,
+      ...findBody(fighter, frame),
+    };
+  });
 
   return {
     description: `The final tournament begins. ${host.name} has booked the arena.`,
@@ -48,7 +56,7 @@ export function createTournamentOpening({
         draw: (stage, seconds) =>
           drawManager(stage, seconds, host, "on-phone", { room: "cityOffice", size: 1.3 }),
       },
-      ...parade.map(({ fighter, startsAt, image }, index): Shot => ({
+      ...parade.map(({ fighter, startsAt, image, missingArt }, index): Shot => ({
         startsAt,
         caption: {
           kind: "name",
@@ -56,7 +64,7 @@ export function createTournamentOpening({
           detail: `Fights for ${fighter.manager.name}`,
         },
         draw: (stage, seconds) =>
-          drawFighter(stage, seconds, image, { isFacingLeft: index % 2 === 1 }),
+          drawFighter(stage, seconds, image, { isFacingLeft: index % 2 === 1, missingArt }),
       })),
       {
         startsAt: paradeEndsAt,
@@ -84,7 +92,7 @@ export function createTournamentOpening({
 // The champion, and then the manager who has just won the game.
 export function createChampionCinematic(champion: TournamentFighter): Cinematic {
   const { name, manager } = champion;
-  const image = findBody(champion, "cheer-both-arms");
+  const { image, missingArt } = findBody(champion, "cheer-both-arms");
   return {
     description: `${name} is the champion, so ${manager.name} wins the game.`,
     seconds: cinematicSeconds.tournamentChampion,
@@ -92,7 +100,7 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
       {
         startsAt: 0,
         caption: { kind: "name", text: name, detail: "Champion" },
-        draw: (stage, seconds) => drawFighter(stage, seconds, image),
+        draw: (stage, seconds) => drawFighter(stage, seconds, image, { missingArt }),
       },
       {
         startsAt: 3,
@@ -118,8 +126,12 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
   };
 }
 
-function findBody({ id, portrait }: TournamentFighter, frame: FighterFrame): GameImage {
-  return fighterBodies[findFighterPortrait(id, portrait)][frame];
+function findBody({ id, portrait }: TournamentFighter, frame: FighterFrame) {
+  const bodyPortrait = findFighterPortrait(id, portrait);
+  return {
+    image: fighterBodies[bodyPortrait][frame],
+    missingArt: describeMissingArt(bodyPortrait, frame),
+  };
 }
 
 function listManagerImages({ portrait }: ManagerIdentity): GameImage[] {
@@ -135,7 +147,7 @@ function drawFighter(
   stage: Stage,
   seconds: number,
   image: GameImage,
-  { isFacingLeft = false }: { isFacingLeft?: boolean } = {},
+  { isFacingLeft = false, missingArt }: { isFacingLeft?: boolean; missingArt: string | null },
 ): void {
   const { context, width, height, findPicture } = stage;
   drawBackdrop(stage, backdrops.garage, { zoom: 1.1 + seconds * 0.05 });
@@ -157,5 +169,14 @@ function drawFighter(
   context.ellipse(0, 0, bodyWidth * 0.55, height * 0.018, 0, 0, Math.PI * 2);
   context.fill();
   context.drawImage(body, -bodyWidth / 2, -drawnHeight, bodyWidth, drawnHeight);
+  context.restore();
+
+  if (missingArt === null) return;
+  context.save();
+  context.translate(width / 2, feetY - drawnHeight - height * 0.03);
+  context.scale(height * 0.0015, height * 0.0015);
+  context.strokeStyle = missingArtColour;
+  context.lineWidth = 2;
+  context.stroke(new Path2D(missingArtOutline));
   context.restore();
 }
