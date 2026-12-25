@@ -5,14 +5,9 @@
   border-radius: 22%;
   background: rgb(10 6 20 / 0.82);
   box-shadow: 0 0 0.35em rgb(255 74 148 / 0.55);
+}
 
-  svg {
-    width: 80%;
-    height: 80%;
-    overflow: visible;
-    stroke: #ffb8dc;
-    stroke-width: 24;
-    filter: drop-shadow(0 0 1px var(--gambit-neon-pink))
-      drop-shadow(0 0 2px var(--gambit-neon-pink));
-  }
+.fist {
+  width: 80%;
+  height: 80%;
 }

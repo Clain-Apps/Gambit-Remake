@@ -1,8 +1,8 @@
 import { registerImage } from "@/client/asset-preloading/game-image";
-import publicityTicket from "./publicity-ticket.webp";
+import publicityMegaphone from "./publicity-megaphone.webp";
 
-export const publicityTicketPicture = registerImage({
-  source: publicityTicket,
+export const publicityMegaphonePicture = registerImage({
+  source: publicityMegaphone,
   neededFor: "game-start",
   width: 96,
 });

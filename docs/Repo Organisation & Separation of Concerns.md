@@ -116,7 +116,7 @@ src/
 │           │                                 # find-fighter-portrait.ts decides who has which physique, and
 │           │                                 # measure-fighter-frame.ts how big each frame is drawn
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
-│           ├── publicity-rating/             # The ticket that shows how famous a fighter is, on every screen
+│           ├── publicity-rating/             # The megaphone that shows how famous a fighter is, on every screen
 │           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
 │           │                                 # display plays it for the room; otherwise every phone does
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
@@ -145,6 +145,7 @@ src/
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
 │           │   ├── your-fighter-mark.tsx     # The pink neon fist on the portrait of a fighter you manage
+│           │   ├── neon-fist.tsx             # The fist itself, also beside a fighter's next fight on their card
 │           │   ├── how-the-game-works/       # The guide: stats, conditions, training, money and court. stat-effects.ts holds the
 │           │   │                             # numbers, which its test checks against the fight simulation
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not

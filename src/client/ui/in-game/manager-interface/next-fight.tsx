@@ -138,7 +138,7 @@ function FighterToBackOrInspect({
         <GamePicture image={fighterCardPicture} className={styles.cardConcrete} />
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
-        <PublicityRating publicity={publicity} className={styles.publicity} />
+        {publicity > 0 && <PublicityRating publicity={publicity} className={styles.publicity} />}
         {isYours && <YourFighterMark className={styles.yourFighter} />}
       </button>
 

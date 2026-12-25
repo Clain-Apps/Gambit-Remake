@@ -175,7 +175,7 @@ describe("fighter record", () => {
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
     expect(readText(markup)).toMatch(/Aggression 0 seen in wk 1/);
     expect(readText(markup)).toContain("Strength ? unknown");
-    expect(readText(markup)).toContain("publicity 0 of 5");
+    expect(readText(markup)).toMatch(/publicity 0 of 5 .*Next fight .*Strength/);
   });
 });
 
@@ -538,6 +538,13 @@ describe("my actions", () => {
     expect(text).toContain("No orders yet.");
     expect(markup).toMatch(/<button type="button" class="[^"]*">(?:(?!<\/button>).)*Try to Win/);
   });
+});
+
+it("shows publicity on the betting screen only for a fighter who has any", () => {
+  const game = createTestGame();
+  expect(drawHome(game)).not.toContain("publicity");
+  game.gameState.weekFighters[0].publicity = 2;
+  expect(readText(drawHome(game)).match(/publicity \d of 5/g)).toEqual(["publicity 2 of 5"]);
 });
 
 it("marks only your own fighter on the betting screen", () => {

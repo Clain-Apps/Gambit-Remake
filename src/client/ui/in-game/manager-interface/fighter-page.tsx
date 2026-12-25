@@ -7,6 +7,7 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
 import { ContractRows } from "./contract-rows";
 import { FactLine, FactValue } from "./fact-line";
+import { NeonFist } from "./neon-fist";
 import { useOffice } from "./office-context";
 import { describeFightWeek, findNextFightWeek } from "./find-next-fight";
 import { OrdersForPerson } from "./orders-for-person";
@@ -15,7 +16,7 @@ import { PersonButton } from "./person-button";
 import { PersonCard } from "./person-card";
 import styles from "./person-card.module.scss";
 
-// Their manager and their record of fights and wins stand under the name instead.
+// Everything else stands under the name instead.
 const listedFactNames = [
   "strength",
   "fitness",
@@ -55,6 +56,16 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             {fighterFactLabels.managerName}{" "}
             <FactValue fact={facts.managerName}>{describeManager(gameView, facts)}</FactValue>
           </span>
+          <span>
+            <PublicityRating publicity={fighter.publicity} />{" "}
+            <span aria-hidden="true">of {maximumPublicity}</span>
+          </span>
+          {nextFightWeek !== null && (
+            <span className={styles.record}>
+              <NeonFist className={styles.symbol} /> Next fight{" "}
+              <span className={styles.factValue}>{describeFightWeek(nextFightWeek, gameView)}</span>
+            </span>
+          )}
         </>
       }
       facts={
@@ -65,19 +76,6 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
                 {facts[factName]?.value}
               </FactLine>
             ))}
-            <div className={styles.factLine}>
-              <dt>Publicity</dt>
-              <dd>
-                <PublicityRating publicity={fighter.publicity} />{" "}
-                <span aria-hidden="true">of {maximumPublicity}</span>
-              </dd>
-            </div>
-            <div className={styles.factLine}>
-              <dt>Next fight</dt>
-              <dd className={styles.factValue}>
-                {nextFightWeek === null ? "Unknown" : describeFightWeek(nextFightWeek, gameView)}
-              </dd>
-            </div>
             {fighter.shape !== null && <ShapeLines shape={fighter.shape} />}
           </dl>
           <button

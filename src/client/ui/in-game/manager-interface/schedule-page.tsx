@@ -49,7 +49,7 @@ function ScheduledFighter({
           {isYours && <YourFighterMark className={styles.yourFighter} />}
         </span>
         <span className={styles.name}>{name}</span>
-        <PublicityRating publicity={publicity} />
+        {publicity > 0 && <PublicityRating publicity={publicity} />}
       </button>
     </li>
   );

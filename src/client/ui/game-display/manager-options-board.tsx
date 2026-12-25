@@ -91,7 +91,7 @@ function PersonRow({
       <Portrait portrait={portrait} name={words} className={styles.face} />
       <span className={styles.words}>
         {words}
-        {publicity !== undefined && (
+        {publicity !== undefined && publicity > 0 && (
           <PublicityRating publicity={publicity} className={styles.publicity} />
         )}
       </span>

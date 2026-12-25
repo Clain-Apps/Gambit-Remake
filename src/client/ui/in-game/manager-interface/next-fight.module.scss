@@ -388,9 +388,12 @@ $page-width: 622;
     border-radius: on-page(4);
   }
 
-  // Leaves room for the publicity under it.
-  .fighterName {
+  // Leaves room for any publicity under it.
+  .fighterRecord:has(.publicity) .fighterName {
     padding-bottom: on-page(24);
+  }
+
+  .fighterName {
     font-size: on-page(25);
   }
 
