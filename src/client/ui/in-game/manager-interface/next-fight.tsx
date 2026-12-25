@@ -138,7 +138,7 @@ function FighterToBackOrInspect({
         className={styles.fighterRecord}
         onClick={() => openPage({ name: "fighter", fighterId: id })}
       >
-        <GamePicture image={fighterCardPicture} className={styles.cardLeather} />
+        <GamePicture image={fighterCardPicture} className={styles.cardConcrete} />
         <Portrait portrait={portrait} name={name} className={styles.fighterPortrait} />
         <span className={styles.fighterName}>{name}</span>
       </button>

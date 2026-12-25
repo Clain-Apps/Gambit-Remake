@@ -123,14 +123,13 @@ $page-width: 622;
   }
 }
 
-// The leather and smoke behind a card. The rows of the list have none.
-.cardLeather {
+// The concrete behind a card. The rows of the list have none.
+.cardConcrete {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: right;
 
   [data-layout="list"] & {
     display: none;
@@ -224,7 +223,7 @@ $page-width: 622;
     overflow: hidden;
     border: 1px solid var(--card-edge);
     border-radius: on-page(7);
-    background: #14110f;
+    background: #0a1c28;
   }
 
   .fighterPortrait {
@@ -232,10 +231,10 @@ $page-width: 622;
     bottom: on-page(54);
     left: 50%;
     width: on-page(182);
-    // The leather shows around the face.
+    // The concrete shows around the face.
     background: none;
     transform: translateX(-50%);
-    // Fades into the card, and leaves the name on plain leather.
+    // Fades into the card, and leaves the name on plain concrete.
     mask:
       linear-gradient(transparent, #000 25%),
       linear-gradient(90deg, transparent, #000 12% 88%, transparent);
@@ -286,7 +285,7 @@ $page-width: 622;
     overflow: hidden;
     border: 1px solid var(--card-edge);
     border-radius: on-page(7);
-    background: #14110f;
+    background: #0a1c28;
   }
 
   .fighterPortrait {

@@ -118,7 +118,7 @@ src/
 │           │   │                             # fight on the monitor and the desk, with one dialog over it
 │           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
 │           │   │                             # office.webp; office-scene.module.scss places the room
-│           │   ├── how-to-win-plaque.tsx     # The sign on the wall, turned to follow the bricks
+│           │   ├── how-to-win-plaque.tsx     # The sign on the wall, turned to lie against it
 │           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, and Ready
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.

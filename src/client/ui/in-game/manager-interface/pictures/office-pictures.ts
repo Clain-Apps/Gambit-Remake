@@ -6,7 +6,7 @@ import loanSharkCard from "./desk/loan-shark-card.webp";
 import newspaper from "./desk/newspaper.webp";
 import phone from "./desk/phone.webp";
 import staffClipboard from "./desk/staff-clipboard.webp";
-import fighterCardLeather from "./fighter-card-leather.webp";
+import fighterCardConcrete from "./fighter-card-concrete.webp";
 import albumSpread from "./held-up/album-spread.webp";
 import heldCaseFile from "./held-up/case-file.webp";
 import howToWinSign from "./how-to-win-sign.webp";
@@ -41,16 +41,16 @@ export const officePicture = registerImage({
   width: 852,
 });
 
-// Hangs on the wall as its own picture, so that the styles can turn it to follow the bricks.
+// Hangs on the wall as its own picture, so that the styles can turn it to lie against the wall.
 export const howToWinSignPicture = registerImage({
   source: howToWinSign,
   neededFor: "game-start",
-  width: 275,
+  width: 324,
 });
 
 // Behind each fighter on the monitor.
 export const fighterCardPicture = registerImage({
-  source: fighterCardLeather,
+  source: fighterCardConcrete,
   neededFor: "game-start",
   width: 320,
 });

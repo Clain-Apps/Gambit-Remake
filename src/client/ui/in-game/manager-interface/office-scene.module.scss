@@ -114,13 +114,15 @@
 }
 
 .howToWinPlaque {
-  @include frame.place(540, 252, 275, 135);
+  @include frame.place(497, 265, 324, 108);
 
   min-height: 0;
   padding: 0;
   border: 0;
-  // Follows the rows of bricks, which run away to the left.
-  transform: rotate(-3.5deg);
+  // The picture is the sign seen straight on. This turns its left side away, as the wall runs, seen
+  // from the same eye height as the bricks, which is well below the sign.
+  transform: perspective(#{frame.on-art(674)}) rotateY(-35deg);
+  transform-origin: 50% frame.on-art(191);
 
   // The sign is out of the picture, so its words hang above the monitor.
   @include frame.when-sign-is-cut-off {
