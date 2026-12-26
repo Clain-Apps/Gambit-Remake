@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AbilityCard } from "@/client/ui/in-game/manager-interface/ability-card/ability-card";
 import type { ParticipantRole } from "@/client/ui/in-game/manager-interface/ability-card/resolve-participant";
+import { professionDescriptions } from "@/client/ui/in-game/manager-interface/describe-profession";
 import { EvidencePage } from "@/client/ui/in-game/manager-interface/evidence-page";
 import { FighterPage } from "@/client/ui/in-game/manager-interface/fighter-page";
 import { JobSeekersPage } from "@/client/ui/in-game/manager-interface/job-seekers-page";
@@ -221,6 +222,37 @@ describe("person cards", () => {
     expect(readText(after)).toContain("Offer pending $33/wk");
     expect(findTile(after, "Offer Contract")).toContain('aria-disabled="true"');
   });
+
+  it.each([
+    { profession: "Lawyer", advice: "Best late in the game" },
+    { profession: "Hitman", advice: "Best late in the game" },
+    { profession: "Trainer", advice: null },
+  ] as const)(
+    "explains what a $profession does, and when to hire one",
+    ({ profession, advice }) => {
+      const game = createTestGame();
+      const candidate = findProfessionalJobSeeker(game);
+      game.gameState.jobSeekers = game.gameState.jobSeekers.map((jobSeeker) =>
+        jobSeeker.id === candidate.id && jobSeeker.kind === "professional"
+          ? { ...jobSeeker, profession }
+          : jobSeeker,
+      );
+      const { role } = professionDescriptions[profession];
+      const candidateCard = readText(
+        drawPage(game, createElement(ProfessionalPage, { professionalId: candidate.id })),
+      );
+      expect(candidateCard).toContain(role);
+      if (advice === null) expect(candidateCard).not.toContain("Hire one when");
+      else expect(candidateCard).toContain(advice);
+
+      const employeeId = hireForTest(game.alice, "Lee", profession);
+      const employeeCard = readText(
+        drawPage(game, createElement(ProfessionalPage, { professionalId: employeeId })),
+      );
+      expect(employeeCard).toContain(role);
+      expect(employeeCard).not.toContain("Hire one when");
+    },
+  );
 
   it("shows an employee's contract and their own abilities", () => {
     const game = createTestGame();

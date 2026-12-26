@@ -1,10 +1,12 @@
-import type { Professional } from "@/shared-types/game/employee";
+import type { Profession, Professional } from "@/shared-types/game/employee";
 import { AbilityList, AbilityPreview, listAbilitiesForPerformer } from "./ability-list";
 import { ContractRows } from "./contract-rows";
+import { professionDescriptions } from "./describe-profession";
 import { useOffice } from "./office-context";
 import { OrdersForPerson } from "./orders-for-person";
 import { PageTitle } from "./page-title";
 import { PersonCard } from "./person-card";
+import styles from "./person-card.module.scss";
 
 // An employee's card, or a candidate's while they are looking for work. Which one it is depends on
 // who they work for now, never on where the card was opened from.
@@ -28,6 +30,7 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
           </>
         }
       >
+        <p className={styles.role}>{professionDescriptions[profession].role}</p>
         <ContractRows personId={professionalId} contract={contract} />
         <AbilityList
           names={listAbilitiesForPerformer(false, profession)}
@@ -45,10 +48,31 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
   if (jobSeeker?.kind !== "professional") return <PageTitle>They have left</PageTitle>;
   return (
     <PersonCard person={jobSeeker} summary={<Trade professional={jobSeeker} />}>
+      <p className={styles.role}>{professionDescriptions[jobSeeker.profession].role}</p>
+      <HiringAdvice profession={jobSeeker.profession} />
       <AbilityPreview names={listAbilitiesForPerformer(false, jobSeeker.profession)} />
       <ContractRows personId={professionalId} requestedContract={jobSeeker.requestedContract} />
       <AbilityList names={["offer-contract"]} targetId={professionalId} />
     </PersonCard>
+  );
+}
+
+// Keeps a new player from paying for somebody they have no use for yet.
+function HiringAdvice({ profession }: { profession: Profession }) {
+  const { hiringAdvice } = professionDescriptions[profession];
+  if (hiringAdvice === undefined) return null;
+  const { isLateGame, reasonsToHire, warning } = hiringAdvice;
+  return (
+    <section className={styles.hiringAdvice}>
+      <h3>{isLateGame ? "Best late in the game" : "When to hire"}</h3>
+      <p>Hire one when:</p>
+      <ul>
+        {reasonsToHire.map((reason) => (
+          <li key={reason}>{reason}.</li>
+        ))}
+      </ul>
+      <p>{warning}</p>
+    </section>
   );
 }
 

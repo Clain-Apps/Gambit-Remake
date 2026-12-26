@@ -131,6 +131,36 @@
   opacity: 0.75;
 }
 
+.role {
+  margin: 0 0 0.75rem;
+  line-height: 1.35;
+}
+
+.hiringAdvice {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+
+  // Doubled, to outrank the page's own headings and lists.
+  &.hiringAdvice h3 {
+    margin: 0 0 0.3rem;
+    padding: 0;
+    border: 0;
+    color: var(--accent);
+  }
+
+  &.hiringAdvice ul {
+    margin: 0.2rem 0 0.4rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
 .contractRow {
   display: flex;
   flex-wrap: wrap;
