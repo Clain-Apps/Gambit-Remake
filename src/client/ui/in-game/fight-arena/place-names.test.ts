@@ -9,6 +9,8 @@ function standAt(name: string, x: number, y: number) {
       name,
       build: "ordinary",
       wasAssaulted: false,
+      wasHurtInTraining: false,
+      sweatFromTraining: 0,
       moments: [
         {
           at: 0,

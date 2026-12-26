@@ -288,28 +288,28 @@
     "height": 1034
   },
   "poses/hands-on-knees-veteran-pink-mohawk": {
-    "x": 306,
-    "y": 80,
-    "width": 501,
-    "height": 1102
+    "x": 333,
+    "y": 223,
+    "width": 436,
+    "height": 959
   },
   "poses/hands-on-knees-veteran-shaved": {
-    "x": 306,
-    "y": 134,
-    "width": 460,
-    "height": 1048
+    "x": 333,
+    "y": 270,
+    "width": 400,
+    "height": 912
   },
   "poses/hands-on-knees-young-pink-mohawk": {
-    "x": 306,
-    "y": 80,
-    "width": 501,
-    "height": 1102
+    "x": 333,
+    "y": 223,
+    "width": 436,
+    "height": 959
   },
   "poses/hands-on-knees-young-shaved": {
-    "x": 306,
-    "y": 133,
-    "width": 459,
-    "height": 1049
+    "x": 333,
+    "y": 269,
+    "width": 399,
+    "height": 913
   },
   "poses/hit-veteran-pink-mohawk": {
     "x": 207,
@@ -349,27 +349,27 @@
   },
   "poses/lying-down-veteran-pink-mohawk": {
     "x": -63,
-    "y": 569,
+    "y": 740,
     "width": 1151,
-    "height": 612
+    "height": 441
   },
   "poses/lying-down-veteran-shaved": {
     "x": -36,
-    "y": 569,
+    "y": 740,
     "width": 1097,
-    "height": 612
+    "height": 441
   },
   "poses/lying-down-young-pink-mohawk": {
     "x": -64,
-    "y": 569,
+    "y": 740,
     "width": 1152,
-    "height": 612
+    "height": 441
   },
   "poses/lying-down-young-shaved": {
     "x": -37,
-    "y": 569,
+    "y": 740,
     "width": 1098,
-    "height": 612
+    "height": 441
   },
   "poses/punch-young-pink-mohawk": {
     "x": 146,

@@ -48,6 +48,10 @@ export type RecordedFighter = {
   build: FighterBuild;
   // They came in with the marks of an assault.
   wasAssaulted: boolean;
+  // They came in with an injury from training, which shows as bruises.
+  wasHurtInTraining: boolean;
+  // How sweaty training left them before the fight, from 0 to 1. It stays that way throughout.
+  sweatFromTraining: number;
   moments: RecordedMoment[];
   path: RecordedPosition[];
 };

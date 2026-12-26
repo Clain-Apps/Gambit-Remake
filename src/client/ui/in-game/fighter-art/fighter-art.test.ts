@@ -13,6 +13,7 @@ import { chooseTemperExpression, fighterExpressions, readTemper } from "./fighte
 import { fighterFrames } from "./fighter-frames";
 import { fighterPictures } from "./fighter-pictures";
 import { findFighterLook } from "./find-fighter-look";
+import { poseMeasurements } from "./painted-poses";
 import { freshCondition, listPicturesInFight, pictureFighter } from "./picture-fighter";
 
 const plainLook: FighterLook = {
@@ -104,6 +105,15 @@ it("shows sweat, bruises and an assault under the shorts", () => {
     "heads/young-neutral",
   ]);
   expect(pictureFighter(look, "guard", condition).layers[1].opacity).toBe(0.5);
+});
+
+it("measures every pose as large as its picture", () => {
+  for (const [pose, { box }] of Object.entries(poseMeasurements)) {
+    if (pose === "standing") continue;
+    const { place } = fighterPictures.get(`poses/${pose}-young-shaved`)!;
+    expect(Math.abs(place.y - box.y), pose).toBeLessThan(5);
+    expect(Math.abs(place.height - box.height), pose).toBeLessThan(5);
+  }
 });
 
 it("keeps the look that was dealt, and otherwise always finds the same one", () => {

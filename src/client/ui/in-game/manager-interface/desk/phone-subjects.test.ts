@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityEntry } from "@/shared-types/game/activity";
-import type { Employee } from "@/shared-types/game/employee";
+import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { Loan } from "@/shared-types/game/manager-office";
 import { listPhoneHistory, pickPhoneSubjects } from "./phone-subjects";
 
@@ -17,25 +17,27 @@ function createEntry(id: number, details: Partial<ActivityEntry> = {}): Activity
 }
 
 function createContractAlert(id: number, name: string): ActivityEntry {
-  const person = { kind: "professional", id: name, name, portrait: null } as const;
+  const person = { kind: "fighter", id: name, name, portrait: null } as const;
   return createEntry(id, { alert: "contract-ending", people: [person] });
 }
 
-function createEmployee(name: string, weeksRemaining: number): Employee {
+function createOwnFighter(name: string, weeksRemaining: number): FighterRecord {
   return {
     id: name,
     name,
     portrait: null,
-    profession: "Lawyer",
-    skill: 1,
-    actionPoints: 1,
+    publicity: 0,
+    isYours: true,
+    isDead: false,
+    facts: {},
     contract: { weeklyPay: 10, weeksRemaining },
+    shape: null,
+    requestedContract: null,
   };
 }
 
 const quietOffice = {
   activity: [],
-  employees: [],
   fighters: [],
   lawsuits: [],
   loan: null,
@@ -69,8 +71,8 @@ describe("subjects on the phone", () => {
       ...names.map((name, index) => createContractAlert(index + 1, name)),
       ...[4, 5, 6, 7].map((id) => createEntry(id)),
     ];
-    const employees = names.map((name) => createEmployee(name, 0));
-    const subjects = pickPhoneSubjects({ ...quietOffice, activity, employees }, 5);
+    const fighters = names.map((name) => createOwnFighter(name, 0));
+    const subjects = pickPhoneSubjects({ ...quietOffice, activity, fighters }, 5);
     expect(readIds(subjects.urgent)).toEqual([3, 2]);
     expect(subjects.hiddenUrgentCount).toBe(1);
     expect(readIds(subjects.ordinary)).toEqual([7, 6]);
@@ -78,8 +80,8 @@ describe("subjects on the phone", () => {
 
   it("clears a contract alert once the contract is renewed or the person has gone", () => {
     const activity = [createContractAlert(1, "Ann"), createContractAlert(2, "Ben")];
-    const employees = [createEmployee("Ann", 4)];
-    const subjects = pickPhoneSubjects({ ...quietOffice, activity, employees }, 8);
+    const fighters = [createOwnFighter("Ann", 4)];
+    const subjects = pickPhoneSubjects({ ...quietOffice, activity, fighters }, 8);
     expect(subjects.urgent).toEqual([]);
     expect(readIds(subjects.ordinary)).toEqual([2, 1]);
   });
@@ -90,8 +92,8 @@ describe("subjects on the phone", () => {
       createEntry(2, { subject: "Small on Seth" }),
       createEntry(3, { subject: "Small on Seth" }),
     ];
-    const employees = [createEmployee("Ann", 0)];
-    const history = listPhoneHistory({ ...quietOffice, activity, employees });
+    const fighters = [createOwnFighter("Ann", 0)];
+    const history = listPhoneHistory({ ...quietOffice, activity, fighters });
     expect(history.map(({ entry }) => entry.id)).toEqual([1, 3, 2]);
     expect(history.map(({ isUrgent }) => isUrgent)).toEqual([true, false, false]);
   });

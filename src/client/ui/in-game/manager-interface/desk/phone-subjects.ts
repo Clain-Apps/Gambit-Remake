@@ -6,7 +6,7 @@ const maximumUrgentSubjects = 2;
 
 type WhatThePhoneNeeds = Pick<
   ManagerOffice,
-  "activity" | "employees" | "fighters" | "lawsuits" | "loan" | "orders"
+  "activity" | "fighters" | "lawsuits" | "loan" | "orders"
 >;
 
 export type PhoneSubjects = {
@@ -81,10 +81,9 @@ function isStillUrgent({ alert, people }: ActivityEntry, office: WhatThePhoneNee
       return office.lawsuits.some(({ prosecutorId }) => prosecutorId === people[0]?.id);
     case "contract-ending": {
       const personId = people[0]?.id;
-      const contract = [
-        ...office.employees,
-        ...office.fighters.filter(({ isYours }) => isYours),
-      ].find(({ id }) => id === personId)?.contract;
+      const contract = office.fighters.find(
+        ({ id, isYours }) => isYours && id === personId,
+      )?.contract;
       const hasNewOffer = office.orders.some(
         ({ abilityName, targetId }) => abilityName === "offer-contract" && targetId === personId,
       );

@@ -22,6 +22,10 @@ const webpSettings = { quality: 84, alphaQuality: 90, effort: 6 };
 const poseScale = 0.5;
 const steps = [1, 2, 3, 4, 5];
 
+// Some poses were painted larger than the standing fighter. This makes his head, shins and feet as large
+// as they are when he stands. Measure those in every new pose, and add it here when they differ.
+const poseSizes = { "hands-on-knees": 0.87 };
+
 const bodies = steps.flatMap((strength) =>
   steps.map((fitness) => ({
     name: `bodies/strength-${strength}-fitness-${fitness}`,
@@ -93,6 +97,8 @@ const lyingPoses = poses
   .filter(({ pose }) => pose === "hit")
   .map(({ name, source }) => ({ name: name.replace("poses/hit", "poses/lying-down"), source }));
 const lyingAngle = -84;
+// That shows him from straight above, while the floors are seen from low down, where he looks flatter.
+const lyingFlatness = 0.72;
 
 const places = {};
 for (const folder of ["bodies", "heads", "hair", "shorts", "hands", "wraps", "marks", "poses"]) {
@@ -107,8 +113,8 @@ for (const { name, source } of [...bodies, ...heads, ...clothes]) {
 for (const { name, source } of marks) {
   await save(name, keepInsideEveryBody(await readPixels(source)));
 }
-for (const { name, source } of poses) {
-  await save(name, removePaleEdge(await readPixels(source)), poseScale);
+for (const { name, pose, source } of poses) {
+  await save(name, removePaleEdge(await readPixels(source)), poseScale, poseSizes[pose]);
 }
 for (const { name, source } of lyingPoses) {
   await saveLyingDown(name, removePaleEdge(await readPixels(source)));
@@ -130,15 +136,21 @@ async function readPixels(source) {
   return data;
 }
 
-// Cuts off everything transparent, and remembers where the rest was.
-async function save(name, pixels, scale = 1) {
+// Cuts off everything transparent, and remembers where the rest was. Another size grows or shrinks it
+// about the middle of the ground.
+async function save(name, pixels, scale = 1, size = 1) {
   const box = findBox(pixels);
   await sharp(pixels, { raw: { ...canvas, channels: 4 } })
     .extract({ left: box.x, top: box.y, width: box.width, height: box.height })
-    .resize({ width: Math.round(box.width * scale) })
+    .resize({ width: Math.round(box.width * scale * size) })
     .webp(webpSettings)
     .toFile(path.join(artFolder, `${name}.webp`));
-  places[name] = box;
+  places[name] = {
+    x: Math.round(canvas.width / 2 + (box.x - canvas.width / 2) * size),
+    y: Math.round(groundY + (box.y - groundY) * size),
+    width: Math.round(box.width * size),
+    height: Math.round(box.height * size),
+  };
 }
 
 function findBox(pixels) {
@@ -227,14 +239,19 @@ async function saveLyingDown(name, pixels) {
     .trim({ background: "#0000", threshold: 8 })
     .png()
     .toBuffer({ resolveWithObject: true });
+  const height = Math.round(info.height * lyingFlatness);
   await sharp(data)
-    .resize({ width: Math.round(info.width * poseScale) })
+    .resize({
+      width: Math.round(info.width * poseScale),
+      height: Math.round(height * poseScale),
+      fit: "fill",
+    })
     .webp(webpSettings)
     .toFile(path.join(artFolder, `${name}.webp`));
   places[name] = {
     x: Math.round((canvas.width - info.width) / 2),
-    y: groundY - info.height,
+    y: groundY - height,
     width: info.width,
-    height: info.height,
+    height,
   };
 }

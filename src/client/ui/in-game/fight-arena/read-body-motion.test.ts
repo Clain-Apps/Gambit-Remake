@@ -9,6 +9,8 @@ function moveFighter(pose: FighterPose, distance: number, facing: "left" | "righ
     name: "Robert",
     build: "ordinary",
     wasAssaulted: false,
+    wasHurtInTraining: false,
+    sweatFromTraining: 0,
     moments: [{ at: 0, pose, facing, mood: "normal", stamina: 1, energy: 1, spirit: 3 }],
     path: [
       [0, 0, 0],

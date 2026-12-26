@@ -76,6 +76,19 @@ describe("contracts", () => {
     expect(ids.filter((id) => id === "larry-id")).toHaveLength(1);
   });
 
+  it("raise the alarm only for a fighter, because an employee cannot be signed again", () => {
+    const { gameState, alice } = createTestGame();
+    const [, seth] = gameState.weekFighters;
+    signFighterForTest(alice, seth);
+    seth.contract = { weeklyPay: 10, weeksRemaining: 1 };
+    hireForTest(alice, "Larry", "Lawyer");
+    alice.employees[0].contract = { weeklyPay: 10, weeksRemaining: 1 };
+    runEndOfWeekUpdates(gameState);
+    expect(readMessages(alice)).toContain("Next week is the last for Lawyer Larry");
+    const alarms = alice.activity.filter(({ alert }) => alert === "contract-ending");
+    expect(alarms.map(({ subject }) => subject)).toEqual(["Seth: final week"]);
+  });
+
   it("let a fighter in their final week be signed again, and otherwise let them go", () => {
     const { gameState, alice } = createTestGame();
     const [robert, seth] = gameState.weekFighters;

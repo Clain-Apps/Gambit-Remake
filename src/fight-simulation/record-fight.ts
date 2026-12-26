@@ -11,6 +11,9 @@ import type { FightingFighter, FightState } from "./fight-state";
 // so often, so that a whole fight stays small enough to send to a phone.
 const millisecondsBetweenPoints = 240;
 
+// One training session is enough to come in dripping. What is left of it weeks later shows less.
+const drippingExhaustion = 25;
+
 type FighterTrack = {
   recorded: RecordedFighter;
   previousTime: number;
@@ -27,19 +30,23 @@ export type FightRecorder = {
 };
 
 export function createFightRecorder(fighters: FightingFighter[]): FightRecorder {
-  const tracks: FighterTrack[] = fighters.map(({ id, name, build, condition, position }) => ({
-    recorded: {
-      id,
-      name,
-      build,
-      wasAssaulted: condition.wasAssaulted,
-      moments: [],
-      path: [[0, round(position.x), round(position.y)]],
-    },
-    previousTime: 0,
-    previousPosition: position,
-    isMoving: false,
-  }));
+  const tracks: FighterTrack[] = fighters.map(
+    ({ id, name, build, condition, exhaustion, position }) => ({
+      recorded: {
+        id,
+        name,
+        build,
+        wasAssaulted: condition.wasAssaulted,
+        wasHurtInTraining: condition.isInjured && !condition.wasAssaulted,
+        sweatFromTraining: roundShare(Math.min(1, exhaustion / drippingExhaustion)),
+        moments: [],
+        path: [[0, round(position.x), round(position.y)]],
+      },
+      previousTime: 0,
+      previousPosition: position,
+      isMoving: false,
+    }),
+  );
 
   function recordMoments({ fighters, now }: FightState): void {
     fighters.forEach((fighter, index) => recordMoment(tracks[index], fighter, now));

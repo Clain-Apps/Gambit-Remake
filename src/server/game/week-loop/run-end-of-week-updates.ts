@@ -53,10 +53,10 @@ function countDownContracts(gameState: GameState, manager: Manager): void {
   for (const employee of manager.employees) {
     employee.contract.weeksRemaining -= 1;
     if (employee.contract.weeksRemaining > 0) continue;
+    // No alert: unlike a fighter, an employee cannot be signed again.
     recordActivity(gameState, manager, {
       kind: "warning",
       subject: `${employee.name}: final week`,
-      alert: "contract-ending",
       message: `Next week is the last for ${employee.profession} ${employee.name}.`,
       people: [referToProfessional(employee)],
     });

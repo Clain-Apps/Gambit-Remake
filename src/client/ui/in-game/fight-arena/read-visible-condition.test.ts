@@ -3,12 +3,17 @@ import type { RecordedFighter, RecordedMoment } from "@/shared-types/game/fight-
 import { readFighterAt } from "./read-fight-at";
 import { readVisibleCondition } from "./read-visible-condition";
 
-function readConditions(moments: Partial<RecordedMoment>[], wasAssaulted = false) {
+function readConditions(
+  moments: Partial<RecordedMoment>[],
+  arrival: Partial<RecordedFighter> = {},
+) {
   const fighter: RecordedFighter = {
     id: "robert-id",
     name: "Robert",
     build: "ordinary",
-    wasAssaulted,
+    wasAssaulted: false,
+    wasHurtInTraining: false,
+    sweatFromTraining: 0,
     moments: moments.map((details, index) => ({
       at: index * 100,
       pose: "standing",
@@ -20,6 +25,7 @@ function readConditions(moments: Partial<RecordedMoment>[], wasAssaulted = false
       ...details,
     })),
     path: [[0, 0, 0]],
+    ...arrival,
   };
   return moments.map((_, index) => readVisibleCondition(readFighterAt(fighter, index * 100)));
 }
@@ -43,9 +49,17 @@ it("makes a fighter sweat only while their energy is low", () => {
   expect(sweats[3]).toBe(0);
 });
 
-it("shows an assault from the first bell", () => {
-  expect(readConditions([{}], true)[0].wasAssaulted).toBe(true);
-  expect(readConditions([{}])[0].wasAssaulted).toBe(false);
+it("keeps a fighter who trained sweaty, however much energy they have", () => {
+  const energies = [1, 0.4, 0.2, 1].map((energy) => ({ energy }));
+  const sweats = readConditions(energies, { sweatFromTraining: 0.8 }).map(({ sweat }) => sweat);
+  expect(sweats).toEqual([0.8, 0.8, 1, 0.8]);
+});
+
+it("shows an assault heavily and an injury from training mildly, from the first bell", () => {
+  const [assaulted] = readConditions([{}], { wasAssaulted: true });
+  expect(assaulted).toMatchObject({ wasAssaulted: true, isBruised: false });
+  const [hurtInTraining] = readConditions([{}], { wasHurtInTraining: true });
+  expect(hurtInTraining).toMatchObject({ wasAssaulted: false, isBruised: true });
 });
 
 it("shows on the face what is most the matter", () => {

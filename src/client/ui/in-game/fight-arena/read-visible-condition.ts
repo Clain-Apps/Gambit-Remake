@@ -13,11 +13,11 @@ const painfulStamina = 0.25;
 // How a fighter looks at one moment, apart from their pose.
 export function readVisibleCondition(fighterAtTime: FighterAtTime): VisibleCondition {
   const { energy, isBruised, fighter } = fighterAtTime;
-  const sweat = (firstSweatEnergy - energy) / (firstSweatEnergy - lowEnergy);
+  const sweatFromFighting = (firstSweatEnergy - energy) / (firstSweatEnergy - lowEnergy);
   return {
     ...chooseExpression(fighterAtTime),
-    sweat: Math.min(1, Math.max(0, sweat)),
-    isBruised,
+    sweat: Math.min(1, Math.max(fighter.sweatFromTraining, sweatFromFighting)),
+    isBruised: isBruised || fighter.wasHurtInTraining,
     wasAssaulted: fighter.wasAssaulted,
   };
 }

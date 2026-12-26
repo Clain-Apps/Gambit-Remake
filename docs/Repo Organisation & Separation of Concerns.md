@@ -133,7 +133,7 @@ src/
 │           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
 │           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in
 │           │   │                             # the hand: object-face.module.scss places them on the picture.
-│           │   │                             # phone-subjects.ts sums up the week's activity for the phone
+│           │   │                             # phone-subjects.ts sums up the week's activity for the phone, and decides what it vibrates for
 │           │   │                             # album.tsx is both photo albums: closed on the desk, and the cover that
 │           │   │                             # swings open in the hand
 │           │   ├── lift-from-desk.ts         # Moves those from the desk into the hand and back
@@ -275,7 +275,7 @@ A fighter's portrait is a look, from `shared-types/game/fighter-look.ts`: names 
 
 To add a haircut, a face, shorts or wraps, or another batch of pictures:
 
-1. Add the source files to the lists in `scripts/prepare-fighter-art.mjs` and run it with the folder that holds the studio's pictures. It replaces every picture in `fighter-art/`, so that folder has to hold all of them, not only the new ones.
+1. Add the source files to the lists in `scripts/prepare-fighter-art.mjs` and run it with the folder that holds the studio's pictures. It replaces every picture in `fighter-art/`, so that folder has to hold all of them, not only the new ones. For a new pose, compare the head, shins and feet with the standing fighter, and correct a different size in `poseSizes`.
 2. Add the name to its list in `fighter-look.ts`. New fighters then get it, and a test fails while a picture for it is missing.
 
 `use-fighter-art.ts` decodes only the pictures that the fighters in the current fight can need.

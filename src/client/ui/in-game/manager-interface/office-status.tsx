@@ -48,7 +48,11 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
           aria-pressed={isReady}
           onClick={() => onSetReady(!isReady)}
         >
-          {isReady ? "Ready ✓" : "Ready"}
+          <span>
+            Ready?
+            {/* Always there, so that ticking it moves nothing in the strip. */}
+            <span className={styles.readyCheckbox} aria-hidden="true" />
+          </span>
         </button>
       )}
     </section>

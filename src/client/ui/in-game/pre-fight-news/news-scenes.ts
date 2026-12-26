@@ -29,7 +29,7 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
   "fighter-murdered": { background: newsBackgrounds.murder },
   "fighter-died-from-poison": {
     background: newsBackgrounds.poisonDeath,
-    fighter: { frame: "hold-mouth", centre: 26, top: 7, height: 145 },
+    fighter: { frame: "hold-mouth", centre: 26, top: 7, height: 129 },
   },
   "fighter-died-of-overdose": { background: newsBackgrounds.overdose },
   "fighter-assaulted": {
@@ -44,7 +44,13 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
   },
   "fighter-hurt-in-training": {
     background: newsBackgrounds.training,
-    fighter: { frame: "hit", centre: 40, top: 7, height: 150 },
+    fighter: {
+      frame: "stand-tall",
+      condition: { ...freshCondition, expression: "pain", sweat: 1, isBruised: true },
+      centre: 40,
+      top: 7,
+      height: 150,
+    },
   },
   "fighter-hallucinating": {
     background: newsBackgrounds.hallucinating,

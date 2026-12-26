@@ -231,6 +231,8 @@ function poseFighter(
       name,
       build: "ordinary",
       wasAssaulted,
+      wasHurtInTraining: false,
+      sweatFromTraining: 0,
       moments: [],
       path: [],
     },

@@ -27,6 +27,23 @@ describe("a fight", () => {
     expect(logged.recording).toEqual(simulateFight(setup).recording);
   });
 
+  it("records what training and an assault did to somebody beforehand", () => {
+    const { recording } = simulateFight(
+      createTestSetup([
+        createEntrant("Rested"),
+        createEntrant("Trained", {}, {}, 25),
+        createEntrant("Recovering", {}, { isInjured: true }, 5),
+        createEntrant("Assaulted", {}, { isInjured: true, wasAssaulted: true }),
+      ]),
+    );
+    expect(recording.fighters).toMatchObject([
+      { sweatFromTraining: 0, wasHurtInTraining: false, wasAssaulted: false },
+      { sweatFromTraining: 1, wasHurtInTraining: false, wasAssaulted: false },
+      { sweatFromTraining: 0.2, wasHurtInTraining: true, wasAssaulted: false },
+      { sweatFromTraining: 0, wasHurtInTraining: false, wasAssaulted: true },
+    ]);
+  });
+
   it("ends with one fighter standing, or a draw", () => {
     for (const seed of seeds) {
       const { recording, winnerId, isOutOfTime } = simulateFight(

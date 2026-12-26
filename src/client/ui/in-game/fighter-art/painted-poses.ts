@@ -113,9 +113,9 @@ export const poseMeasurements: Record<PaintedPose, PoseMeasurements> = {
     face: { x: 430, y: 190 },
   },
   "hands-on-knees": {
-    box: { x: 306, y: 133, width: 460, height: 1048 },
-    feetX: 502,
-    face: { x: 710, y: 220 },
+    box: { x: 333, y: 269, width: 399, height: 913 },
+    feetX: 503,
+    face: { x: 684, y: 345 },
   },
   stagger: {
     box: { x: 207, y: 108, width: 608, height: 1073 },
@@ -128,9 +128,9 @@ export const poseMeasurements: Record<PaintedPose, PoseMeasurements> = {
     face: { x: 555, y: 165 },
   },
   "lying-down": {
-    box: { x: -64, y: 569, width: 1152, height: 612 },
+    box: { x: -64, y: 740, width: 1152, height: 441 },
     feetX: 512,
-    face: { x: 60, y: 980 },
+    face: { x: 60, y: 1036 },
   },
 };
 
