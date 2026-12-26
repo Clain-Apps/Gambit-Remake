@@ -22,10 +22,20 @@ function createStageTools() {
 
 function createLateGame(): TestGame {
   const game = createTestGame();
-  game.gameState.weekNumber = 15;
+  game.gameState.weekNumber = 12;
   game.alice.money = 20_000;
   game.bob.money = 20_000;
   return game;
+}
+
+// Plays the first and the last of the weeks between ordering an attempt and its outcome.
+function announceAndDecide(gameState: GameState): void {
+  resolveOrdersBeforeFight(gameState);
+  expect(gameState.victoryAttempts).toEqual([]);
+  expect(gameState.preFightNews[0]).toMatchObject({ event: "victory-attempt-announced" });
+  gameState.preFightNews = [];
+  gameState.weekNumber += 3;
+  resolveOrdersBeforeFight(gameState);
 }
 
 function signEight(game: TestGame): Fighter[] {
@@ -54,7 +64,7 @@ describe("an attempt to win", () => {
     const { gameState, alice } = createLateGame();
     hireForTest(alice, "Hugh", "Hitman");
     giveOrder(gameState, alice, "sinister-victory");
-    resolveOrdersBeforeFight(gameState);
+    announceAndDecide(gameState);
     const stageTools = createStageTools();
     stageTools.wait.mockImplementationOnce(async () => {
       for (const playerId of [aliceId, bobId]) {
@@ -81,7 +91,7 @@ describe("an attempt to win", () => {
     hireForTest(alice, "Larry", "Lawyer", 1);
     hireForTest(bob, "Leo", "Lawyer", 3);
     giveOrder(gameState, alice, "wealth-victory");
-    resolveOrdersBeforeFight(gameState);
+    announceAndDecide(gameState);
     expect(gameState.preFightNews).toEqual([]);
     await runVictoryAttemptsStage(gameState, createStageTools());
     expect(gameState.victory).toBeNull();
@@ -101,7 +111,7 @@ describe("an attempt to win", () => {
 describe("the final tournament", () => {
   async function playTournament(game: TestGame, onAnnounce?: (gameState: GameState) => void) {
     giveOrder(game.gameState, game.alice, "domination-victory");
-    resolveOrdersBeforeFight(game.gameState);
+    announceAndDecide(game.gameState);
     const stageTools = createStageTools();
     stageTools.announceGameState.mockImplementation(() => onAnnounce?.(game.gameState));
     await runFinalTournamentStage(game.gameState, stageTools);
@@ -150,7 +160,7 @@ describe("the final tournament", () => {
       fighter.isDead = fighter !== best && fighter !== last;
     }
     const stageTools = createStageTools();
-    resolveOrdersBeforeFight(game.gameState);
+    announceAndDecide(game.gameState);
     await runFinalTournamentStage(game.gameState, stageTools);
     expect(
       game.gameState.finalTournament?.matches.filter(({ fighters }) =>
@@ -164,9 +174,9 @@ describe("the final tournament", () => {
     const game = createLateGame();
     signEight(game);
     giveOrder(game.gameState, game.alice, "domination-victory");
-    expect(game.alice.money).toBe(15_000);
+    expect(game.alice.money).toBe(16_000);
     for (const fighter of game.gameState.fighters) fighter.isDead = true;
-    resolveOrdersBeforeFight(game.gameState);
+    announceAndDecide(game.gameState);
     await runFinalTournamentStage(game.gameState, createStageTools());
     expect(game.gameState.victory).toBeNull();
     expect(game.alice.money).toBe(20_000);
@@ -181,7 +191,7 @@ describe("the final tournament", () => {
     hireForTest(game.bob, "Hugh", "Hitman");
     giveOrder(game.gameState, game.alice, "domination-victory");
     giveOrder(game.gameState, game.bob, "sinister-victory");
-    resolveOrdersBeforeFight(game.gameState);
+    announceAndDecide(game.gameState);
     await runVictoryAttemptsStage(game.gameState, createStageTools());
     expect(game.gameState.victory).toMatchObject({ kind: "sinister", playerId: bobId });
   });

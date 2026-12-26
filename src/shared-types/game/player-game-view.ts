@@ -7,7 +7,11 @@ import type { Bet } from "./manager-command";
 import type { ManagerOffice } from "./manager-office";
 import type { Newspaper } from "./newspaper";
 import type { PortraitName } from "./portrait";
-import type { FinalTournamentView, VictoryAttemptPlayback } from "./win-conditions";
+import type {
+  AnnouncedVictoryAttempt,
+  FinalTournamentView,
+  VictoryAttemptPlayback,
+} from "./win-conditions";
 
 export type WeekStage =
   // Before the first week, while browsers download the pictures the game needs.
@@ -69,6 +73,8 @@ export type PlayerGameView = {
   // The fights after this week's, the next one first.
   upcomingFights: ScheduledFight[];
   managerOptionsSecondsRemaining: number;
+  // Not decided yet.
+  announcedVictoryAttempts: AnnouncedVictoryAttempt[];
   // Null except while everybody watches an attempt to win.
   victoryAttempt: VictoryAttemptPlayback | null;
   // Null except during the final tournament.

@@ -27,6 +27,7 @@ export function createManagerOffice(gameState: GameState, managerId: string): Ma
     fighters: createFighterRecords(gameState, manager),
     employees: manager.employees,
     jobSeekers: gameState.jobSeekers,
+    personalOffers: manager.personalOffers,
     rivals: gameState.managers
       .filter(({ id }) => id !== managerId)
       .map(({ id, name, portrait, hasGivenUp }) => ({

@@ -16,6 +16,11 @@ import {
   type Block,
 } from "@/shared-game-rules/explain-order-block";
 import {
+  calculatePrice,
+  describeDuration,
+  listContractExtensions,
+} from "@/shared-game-rules/long-jobs";
+import {
   findPerformer,
   findTarget,
   listPerformers,
@@ -23,6 +28,7 @@ import {
 } from "@/shared-game-rules/find-people";
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { countWeeks } from "../contract-text";
 import { useOffice } from "../office-context";
 import { PageTitle } from "../page-title";
 import { abilityPictures } from "../pictures/ability-pictures";
@@ -127,6 +133,13 @@ export function AbilityCard({
     (order === null
       ? (explainAbilityBlock(gameView, abilityName) ?? explainMissingPerson(source))
       : explainOrderBlock(gameView, order));
+  const price = calculatePrice(gameView.office.employees, abilityName, performer?.id ?? null);
+  const contractExtensions = listContractExtensions(
+    gameView.office.employees,
+    abilityName,
+    performer?.id ?? null,
+  );
+  const duration = describeDuration(abilityName);
   const orderInWords = describeOrder(abilityName, performer, targetPerson?.name);
   const mechanics = describeMechanics(abilityName, {
     gameView,
@@ -157,6 +170,12 @@ export function AbilityCard({
     return lastRequest.current.requestId;
   }
 
+  function describeWhenItHappens(): string {
+    if (duration !== null) return `${duration}: see the schedule.`;
+    if (ability.timing === "immediately") return "The result is on your phone.";
+    return `${timingDescriptions[ability.timing]}.`;
+  }
+
   async function confirm(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (order === null || block !== null || isWaitingForAnswer.current) return;
@@ -177,9 +196,7 @@ export function AbilityCard({
     if (answer.isAccepted && fighterId !== undefined) {
       leaveForFighter(fighterId);
     } else if (answer.isAccepted) {
-      returnToDesk(
-        `Accepted: ${orderInWords}. ${ability.timing === "immediately" ? "The result is on your phone." : `${timingDescriptions[ability.timing]}.`}`,
-      );
+      returnToDesk(`Accepted: ${orderInWords}. ${describeWhenItHappens()}`);
     } else {
       setGameViewWhenSent(null);
       setRefusal(answer.reason);
@@ -304,13 +321,18 @@ export function AbilityCard({
         <div className={styles.confirmation}>
           <p className={styles.price}>
             {[
-              abilityName === "offer-contract" ? "$0 now" : `$${ability.moneyCost}`,
+              abilityName === "offer-contract" ? "$0 now" : `$${price}`,
               ability.timeCost > 0 && describeTimeCost(ability.timeCost, performer),
-              shortTimingDescriptions[ability.timing],
+              duration ?? shortTimingDescriptions[ability.timing],
             ]
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {contractExtensions.map(({ employeeId, name, furtherWeeks, cost }) => (
+            <p key={employeeId}>
+              ${cost} of this keeps {name} for {countWeeks(furtherWeeks)} longer, until it is over.
+            </p>
+          ))}
           {refusal !== "" && refusal !== block?.reason && (
             <p role="alert">Not accepted. {refusal}</p>
           )}

@@ -10,7 +10,7 @@ export type TargetKind =
   | "fighter-in-fight"
   | "other-fighter-in-fight"
   | "own-fighter-in-fight"
-  | "fighter-in-fight-or-rival"
+  | "any-fighter-or-rival"
   | "rival"
   | "contract-candidate";
 
@@ -33,7 +33,8 @@ export type AbilityDefinition = {
   availableFromWeek?: number;
 };
 
-// The original game's abilities, with its costs, timing and permissions.
+// The original game's abilities, timing and permissions. Prices follow how long something takes and how
+// much it does: see docs/Prices and Chances.md. long-jobs.ts says what takes longer than a week.
 export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
   "research-fighter": {
     label: "Research Fighter",
@@ -109,7 +110,7 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
     label: "Assault Fighter",
     action: "Assault {target}",
     summary: "Injure a fighter for this week.",
-    moneyCost: 10,
+    moneyCost: 40,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: false,
@@ -120,7 +121,7 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
     label: "Poison Fighter",
     action: "Poison {target}",
     summary: "Make a rival's fighter ill, or worse.",
-    moneyCost: 150,
+    moneyCost: 60,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: false,
@@ -131,32 +132,32 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
   "murder-fighter": {
     label: "Murder Fighter",
     action: "Murder {target}",
-    summary: "Remove a fighter from the game for good.",
+    summary: "Have a fighter followed, and removed from the game for good.",
     moneyCost: 500,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: false,
     professions: ["Hitman"],
-    targetKind: "other-fighter-in-fight",
+    targetKind: "other-fighter",
     isOncePerTarget: true,
   },
   "do-surveillance": {
     label: "Do Surveillance",
     action: "Watch {target}",
-    summary: "Catch crimes and turn them into evidence.",
-    moneyCost: 50,
+    summary: "Follow somebody for weeks, and turn their crimes into evidence.",
+    moneyCost: 75,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: false,
     professions: ["Private Agent"],
-    targetKind: "fighter-in-fight-or-rival",
+    targetKind: "any-fighter-or-rival",
     isOncePerTarget: true,
   },
   "investigate-manager": {
     label: "Investigate Manager",
     action: "Investigate {target}",
     summary: "Learn a rival manager's secrets.",
-    moneyCost: 50,
+    moneyCost: 30,
     timeCost: 1,
     timing: "immediately",
     canManagerPerform: false,
@@ -167,7 +168,7 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
     label: "Prosecute Manager",
     action: "Prosecute {target}",
     summary: "Take a rival to court with your evidence.",
-    moneyCost: 500,
+    moneyCost: 200,
     timeCost: 1,
     timing: "immediately",
     canManagerPerform: false,
@@ -202,39 +203,39 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
     label: "Wealth Victory",
     action: "Attempt a Wealth Victory",
     summary: "Win the game with money and lawyers.",
-    moneyCost: 10_000,
+    moneyCost: 8_000,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: true,
     professions: [],
     targetKind: null,
     requiredProfession: "Lawyer",
-    availableFromWeek: 15,
+    availableFromWeek: 12,
   },
   "sinister-victory": {
     label: "Sinister Victory",
     action: "Attempt a Sinister Victory",
     summary: "Win the game with thugs and hitmen.",
-    moneyCost: 5_000,
+    moneyCost: 4_000,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: true,
     professions: [],
     targetKind: null,
     requiredProfession: "Hitman",
-    availableFromWeek: 15,
+    availableFromWeek: 12,
   },
   "domination-victory": {
     label: "Domination Victory",
     action: "Attempt a Domination Victory",
     summary: "Win the game in a knockout tournament.",
-    moneyCost: 5_000,
+    moneyCost: 4_000,
     timeCost: 1,
     timing: "before-fight",
     canManagerPerform: true,
     professions: [],
     targetKind: null,
-    availableFromWeek: 15,
+    availableFromWeek: 12,
   },
   "give-up": {
     label: "Give Up",
@@ -274,12 +275,12 @@ export const victoryGoals: Record<VictoryAbilityName, string> = {
 export const gameEndingRules: Record<GameEndingAbilityName, { effect: string; risk: string }> = {
   "wealth-victory": {
     effect:
-      "Against each rival, you need at least as much cash as they have, or more lawyer skill in total. Your cash is counted after paying, and borrowed money counts.",
+      "Against each rival, you need at least as much cash as they have, or more lawyer skill in total. Borrowed money counts. Your lawyers stay until it is decided.",
     risk: "If it fails, the money is gone and everyone hears about it. You may try again another week.",
   },
   "sinister-victory": {
     effect:
-      "Gang strength is total thug skill plus double your total hitman skill. Matching the average is not enough. Rivals who are in jail or have given up are left out.",
+      "Gang strength is total thug skill plus double your total hitman skill. Matching the average is not enough. Rivals who are in jail or have given up are left out. Your thugs and hitmen stay until it is decided.",
     risk: "If it fails, the money is gone and everyone hears about it. You may try again another week.",
   },
   "domination-victory": {

@@ -35,14 +35,14 @@ export function findPageForPerson(
   if (kind === "manager") {
     return id === playerId ? { name: "my-actions" } : { name: "rival", rivalId: id };
   }
-  const isReachable = [...office.employees, ...office.jobSeekers].some(
+  const isReachable = [...office.employees, ...office.jobSeekers, ...office.personalOffers].some(
     (professional) => professional.id === id,
   );
   return isReachable ? { name: "professional", professionalId: id } : undefined;
 }
 
 const pageTitles = {
-  schedule: "Fight Schedule",
+  schedule: "Schedule",
   "my-actions": "My Actions",
   "phone-history": "Phone",
   "job-seekers": "Job Seekers",
@@ -63,9 +63,11 @@ export function readPageTitle(gameView: PlayerGameView, page: OfficePage): strin
     case "rival":
       return findTarget(gameView, page.rivalId)?.name ?? "Manager";
     case "professional": {
-      const { employees, jobSeekers } = gameView.office;
+      const { employees, jobSeekers, personalOffers } = gameView.office;
       return (
-        [...employees, ...jobSeekers].find(({ id }) => id === page.professionalId)?.name ?? "Staff"
+        [...employees, ...jobSeekers, ...personalOffers].find(
+          ({ id }) => id === page.professionalId,
+        )?.name ?? "Staff"
       );
     }
     case "order":

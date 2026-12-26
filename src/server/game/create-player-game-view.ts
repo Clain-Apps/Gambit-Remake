@@ -39,6 +39,7 @@ export function createPlayerGameView(
       fighters: fighters.map(describeRankedFighter),
     })),
     managerOptionsSecondsRemaining: gameState.managerOptionsSecondsRemaining,
+    announcedVictoryAttempts: gameState.announcedVictoryAttempts,
     victoryAttempt:
       weekStage === "victory-attempt" ? createVictoryAttemptPlayback(gameState) : null,
     finalTournament: weekStage === "final-tournament" ? createFinalTournamentView(gameState) : null,

@@ -3,6 +3,7 @@ import type { AbilityName } from "@/shared-types/game/order";
 import { findManager, listFightersOfManager } from "./find-in-game";
 import type { GameState, Manager } from "./game-state";
 import { identifyProfessional } from "./identify-people";
+import { sendVisitorsAway } from "./week-loop/receive-personal-offers";
 import { recordActivity } from "./record-activity";
 
 // Takes a manager out of the game for good. Their staff can be hired again, and their fighters are free.
@@ -10,6 +11,7 @@ export function dropManager(gameState: GameState, managerId: string): void {
   const manager = findManager(gameState, managerId);
   if (manager === undefined) return;
 
+  sendVisitorsAway(gameState, manager);
   gameState.professionals.push(...manager.employees.map(identifyProfessional));
   for (const fighter of listFightersOfManager(gameState, managerId)) {
     fighter.managerId = null;
@@ -17,6 +19,10 @@ export function dropManager(gameState: GameState, managerId: string): void {
     fighter.requestedContract = null;
   }
   callOffOrdersAgainst(gameState, managerId);
+  callOffLongJobsAgainst(gameState, manager);
+  gameState.announcedVictoryAttempts = gameState.announcedVictoryAttempts.filter(
+    (attempt) => attempt.manager.id !== managerId,
+  );
   callOffLawsuits(gameState, manager);
   gameState.orders = gameState.orders.filter((order) => order.managerId !== managerId);
   gameState.managers = gameState.managers.filter(({ id }) => id !== managerId);
@@ -42,6 +48,20 @@ function callOffLawsuits(gameState: GameState, { id: managerId, name }: Manager)
       const prosecutor = findManager(gameState, prosecutorId);
       if (prosecutor === undefined) continue;
       refund(gameState, prosecutor, "prosecute-manager", name);
+    }
+  }
+}
+
+// A stakeout is paid back, unless that happened with this week's orders. A lawsuit is dealt with below.
+function callOffLongJobsAgainst(gameState: GameState, { id: managerId, name }: Manager): void {
+  for (const manager of gameState.managers) {
+    for (const employee of manager.employees) {
+      const order = employee.job?.order;
+      if (order?.targetId !== managerId) continue;
+      employee.job = null;
+      if (order.abilityName === "do-surveillance" && order.isResolved) {
+        refund(gameState, manager, order.abilityName, name);
+      }
     }
   }
 }

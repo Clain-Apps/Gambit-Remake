@@ -72,11 +72,13 @@ describe("contracts", () => {
     expect(weeksWorked).toEqual([true, true, false, false]);
     expect(alice.money).toBe(750 - 2 * 20);
     // Nobody is lost or duplicated on the way back.
-    const ids = [...gameState.professionals, ...gameState.jobSeekers].map(({ id }) => id);
+    const ids = [...gameState.professionals, ...gameState.jobSeekers, ...alice.personalOffers].map(
+      ({ id }) => id,
+    );
     expect(ids.filter((id) => id === "larry-id")).toHaveLength(1);
   });
 
-  it("raise the alarm only for a fighter, because an employee cannot be signed again", () => {
+  it("raise the alarm only for a fighter, because an employee has to ask to stay", () => {
     const { gameState, alice } = createTestGame();
     const [, seth] = gameState.weekFighters;
     signFighterForTest(alice, seth);

@@ -136,7 +136,7 @@
   line-height: 1.35;
 }
 
-.hiringAdvice {
+.advice {
   margin-bottom: 0.75rem;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--accent);
@@ -145,19 +145,23 @@
   line-height: 1.35;
 
   // Doubled, to outrank the page's own headings and lists.
-  &.hiringAdvice h3 {
+  &.advice h3 {
     margin: 0 0 0.3rem;
     padding: 0;
     border: 0;
     color: var(--accent);
   }
 
-  &.hiringAdvice ul {
+  &.advice ul {
     margin: 0.2rem 0 0.4rem;
   }
 
   p {
     margin: 0;
+  }
+
+  button {
+    margin-top: 0.6rem;
   }
 }
 

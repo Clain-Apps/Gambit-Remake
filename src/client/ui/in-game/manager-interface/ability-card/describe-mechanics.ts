@@ -20,6 +20,7 @@ import {
   guiltChances,
   lowestAcceptableShares,
   noticeCrimeChances,
+  noticeFollowerChance,
   overdoseChances,
   poisonEffectChances,
   trainingProgressPerGain,
@@ -45,6 +46,12 @@ import {
   type Performer,
   type Target,
 } from "@/shared-game-rules/find-people";
+import {
+  calculatePrice,
+  murderWeeks,
+  stakeoutWeeks,
+  weeksUntilVictoryIsDecided,
+} from "@/shared-game-rules/long-jobs";
 import {
   addTrainingExhaustion,
   calculateTrainingInjuryChance,
@@ -78,6 +85,7 @@ export type AbilityChoices = {
 };
 
 const attackerSkills = [1, 2, 3];
+const followerNote = `Each week there is a ${noticeFollowerChance}% chance that their manager notices somebody following them, but not whether it is a Private Agent or a Hitman.`;
 const crimeRisk = "Illegal: a watching agent may get evidence, even if it fails.";
 
 // How an ability works, with the real numbers for whoever has been chosen so far. What the player
@@ -174,10 +182,17 @@ function describeAttack(abilityName: AttackAbilityName, { performer }: AbilityCh
         heading: "Success chance",
         rows,
         notes: [
-          ...attackNotes,
-          "A murdered fighter is out of the game for good, and their manager loses them. This week's fight goes on without them.",
+          `A Hitman follows the fighter for up to ${countWeeks(murderWeeks)}, and strikes once. Every week is equally likely, before the fight, and the first one counts.`,
+          attackNotes[1],
+          "Only guards who are there that week help, so the manager has to keep paying for them.",
+          followerNote,
+          "A murdered fighter is out of the game for good, and their manager loses them. A fight that week goes on without them.",
         ],
-        risks: [`${crimeRisk} Murder has the heaviest sentence.`, newsNote],
+        risks: [
+          `${crimeRisk} Murder has the heaviest sentence.`,
+          "The Hitman does nothing else until it is over.",
+          newsNote,
+        ],
       };
   }
 }
@@ -214,7 +229,7 @@ function describeTraining({ gameView, performer, target }: AbilityChoices): Mech
       `You can train the same fighter as often as you have people and time for it, but every session makes them ${exhaustionPerSession}% more exhausted. They recover ${recoveredEachWeek}% at the start of every week.`,
       `An exhausted fighter is weaker and slower and starts the fight with less stamina and energy. Against an equal they win ${conditionWinRates.exhausted25}% of the time when 25% exhausted, ${conditionWinRates.exhausted50}% at 50% and ${conditionWinRates.exhausted100}% at 100%.`,
       `The more exhausted they already are, the likelier an injury. It lasts this week and the next ${furtherWeeksInjured}, and that session gains nothing.`,
-      "So train hard while their next fight is weeks away, and stop in time. Look at the Fight Schedule.",
+      "So train hard while their next fight is weeks away, and stop in time. Look at the schedule.",
     ],
     risks: [
       "Training in the week of the fight gains about as much as it costs.",
@@ -429,13 +444,15 @@ function describeSurveillance({ performer }: AbilityChoices): Mechanics {
         : { label: performer?.name ?? "", value: `${calculateChanceToNoticeCrime(skill)}%` },
     ],
     notes: [
-      "Watch a rival to catch the crimes they order, or a fighter to catch crimes against them. It lasts until the week ends, and also sees crimes that were ordered before it.",
+      `Watch a rival to catch the crimes they order, or a fighter to catch crimes against them. It lasts ${countWeeks(stakeoutWeeks)}, this week included.`,
+      "You hear about every crime as soon as it is caught, and get a report at the end.",
       "Doping, assault, poison, murder and selling drugs are crimes. Failed attempts count too.",
       "Every crime caught goes into your evidence folder, which a Lawyer can take to court.",
     ],
     risks: [
       "You learn nothing if there is no crime, and your own crimes do not count.",
-      "Only the last agent watching the same person counts, whoever sent them.",
+      "The agent does nothing else until it is over.",
+      `A rival never notices that you watch them. For a fighter: ${followerNote.charAt(0).toLowerCase()}${followerNote.slice(1)}`,
     ],
   };
 }
@@ -467,6 +484,7 @@ function describeProsecution({ gameView, evidence }: AbilityChoices): Mechanics 
     ],
     risks: [
       "The evidence is used up, win or lose.",
+      "Your lawyer works on this until the trial, and does nothing else.",
       "Everyone reads about the lawsuit, with your name. The accused knows the week of the trial, and has time to hire lawyers.",
       "One lawsuit at a time against the same rival.",
     ],
@@ -518,7 +536,7 @@ function describeOffer({ target, weeklyPay }: AbilityChoices): Mechanics {
     notes: [
       "Everybody secretly has a minimum: 50%, 60%, 70%, 80%, 90% or 100% of what they ask. The two ends are half as likely.",
       "All offers are opened at the end of the week. Of those that are enough the highest wins, and ties are random. Nobody sees what a rival offered.",
-      "You pay the weekly wage every week until the contract ends. In its last week you can offer a new one.",
+      "You pay the weekly wage every week until the contract ends. In its last week you can offer a fighter a new one. An employee can only stay if they ask to.",
     ],
     risks: ["If hired, first pay is due at this week's end. They start next week."],
   };
@@ -544,7 +562,15 @@ function describeGameEnding(
   return {
     heading: abilityName === "give-up" ? "What happens" : "How it is decided",
     rows: abilityName === "give-up" ? [] : listVictoryRequirements(abilityName, gameView),
-    notes: [...goal, effect],
+    notes: [
+      ...goal,
+      effect,
+      ...(abilityName === "give-up"
+        ? []
+        : [
+            `Everybody hears about it when this stage ends. It is decided in week ${gameView.weekNumber + weeksUntilVictoryIsDecided}, before the fight, with what everybody has then.`,
+          ]),
+    ],
     risks: [risk],
   };
 }
@@ -552,12 +578,16 @@ function describeGameEnding(
 // What it takes, and how far along you are. Nothing here is about a rival, whose side of it is secret.
 function listVictoryRequirements(
   abilityName: Exclude<GameEndingAbilityName, "give-up">,
-  { office, weekNumber }: PlayerGameView,
+  { office, weekNumber, playerId, announcedVictoryAttempts }: PlayerGameView,
 ): Mechanics["rows"] {
-  const { moneyCost, availableFromWeek = 1 } = abilityDefinitions[abilityName];
-  const hasPaid = office.orders.some((order) => order.abilityName === abilityName);
+  const { availableFromWeek = 1 } = abilityDefinitions[abilityName];
+  const hasPaid =
+    office.orders.some((order) => order.abilityName === abilityName) ||
+    announcedVictoryAttempts.some(
+      ({ kind, manager }) => abilityName === `${kind}-victory` && manager.id === playerId,
+    );
   const { money, employees } = office;
-  const moneyLeft = hasPaid ? money : money - moneyCost;
+  const moneyLeft = hasPaid ? money : money - calculatePrice(employees, abilityName, null);
 
   const ownStrength = {
     "wealth-victory": {

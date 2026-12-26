@@ -1,5 +1,5 @@
 import type { RequestedContract } from "@/shared-types/game/contract";
-import type { JobSeeker, Profession } from "@/shared-types/game/employee";
+import type { JobSeeker, Profession, Professional } from "@/shared-types/game/employee";
 import { pickWholeNumber } from "../chance";
 import { dealProfessionalPortrait } from "../deal-portraits";
 import { gameSettings } from "../game-settings";
@@ -30,8 +30,8 @@ export function findJobSeekers(gameState: GameState): void {
   returnUnhiredProfessionals(gameState);
 
   const furtherPlayers = gameState.managers.length - 2;
-  const professionals = shuffle(gameState.professionals).slice(
-    0,
+  const professionals = pickProfessionals(
+    gameState,
     gameSettings.professionalJobSeekersPerWeek + furtherPlayers,
   );
   for (const professional of professionals) dealProfessionalPortrait(gameState, professional);
@@ -48,23 +48,44 @@ export function findJobSeekers(gameState: GameState): void {
   );
 
   gameState.jobSeekers = [
-    ...professionals.map((professional): JobSeeker => {
-      const terms = professionTerms[professional.profession];
-      return {
-        kind: "professional",
-        ...professional,
-        requestedContract: {
-          weeklyPay: terms.readWeeklyPay(professional.skill),
-          numberOfWeeks: terms.baseWeeks + pickWholeNumber(1, terms.maximumExtraWeeks),
-        },
-      };
-    }),
+    ...professionals.map((professional): JobSeeker => ({
+      kind: "professional",
+      ...professional,
+      requestedContract: decideProfessionalTerms(professional),
+    })),
     ...fighters.map((fighter): JobSeeker => ({
       kind: "fighter",
       ...identifyFighter(fighter),
       requestedContract: decideFighterTerms(fighter),
     })),
   ];
+}
+
+// Chosen by chance, except that a lawsuit or an attempt to win always brings out somebody who can do
+// something about it.
+function pickProfessionals(gameState: GameState, numberOfPeople: number): Professional[] {
+  const candidates = shuffle(gameState.professionals);
+  const neededPeople = listNeededProfessions(gameState).flatMap(
+    (professions) => candidates.find(({ profession }) => professions.includes(profession)) ?? [],
+  );
+  const others = candidates.filter((candidate) => !neededPeople.includes(candidate));
+  return shuffle([...neededPeople, ...others].slice(0, numberOfPeople));
+}
+
+function listNeededProfessions({ lawsuits, announcedVictoryAttempts }: GameState): Profession[][] {
+  const kinds = announcedVictoryAttempts.map(({ kind }) => kind);
+  const needed: Profession[][] = [];
+  if (lawsuits.length > 0 || kinds.includes("wealth")) needed.push(["Lawyer"]);
+  if (kinds.includes("sinister")) needed.push(["Thug", "Hitman"]);
+  return needed;
+}
+
+export function decideProfessionalTerms({ profession, skill }: Professional): RequestedContract {
+  const { baseWeeks, maximumExtraWeeks, readWeeklyPay } = professionTerms[profession];
+  return {
+    weeklyPay: readWeeklyPay(skill),
+    numberOfWeeks: baseWeeks + pickWholeNumber(1, maximumExtraWeeks),
+  };
 }
 
 function returnUnhiredProfessionals(gameState: GameState): void {

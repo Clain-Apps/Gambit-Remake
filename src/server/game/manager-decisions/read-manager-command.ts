@@ -36,6 +36,9 @@ function readDecision(value: unknown): ManagerDecision | undefined {
       const order = readOrder(value.order);
       return order && { kind: "give-order", order };
     }
+    case "accept-personal-offer":
+      if (!isId(value.professionalId)) return undefined;
+      return { kind: value.kind, professionalId: value.professionalId };
     case "add-evidence": {
       const evidenceIds = readEvidenceIds(value.evidenceIds);
       if (!isId(value.lawsuitId) || evidenceIds === undefined) return undefined;

@@ -1,4 +1,5 @@
 import { declareDefaultVictory } from "./declare-default-victory";
+import { finishLongJobs } from "./finish-long-jobs";
 import { holdTrials } from "./hold-trials";
 import { resolveOrdersAtEndOfWeek, resolveOrdersBeforeFight } from "./resolve-orders-stages";
 import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
@@ -23,5 +24,6 @@ export const weekStages: WeekStageRunner[] = [
   runFightDayStage,
   resolveOrdersAtEndOfWeek,
   holdTrials,
+  finishLongJobs,
   runEndOfWeekUpdates,
 ];

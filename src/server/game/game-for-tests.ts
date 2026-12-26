@@ -53,6 +53,7 @@ export function hireForTest(
     skill,
     actionPoints: 1,
     contract: { weeklyPay: 10, weeksRemaining: 3 },
+    job: null,
   });
   return id;
 }

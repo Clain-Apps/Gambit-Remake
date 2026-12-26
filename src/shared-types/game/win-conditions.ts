@@ -4,6 +4,15 @@ import type { PortraitName } from "./portrait";
 
 export type ManagerIdentity = { id: string; name: string; portrait: PortraitName | null };
 
+// Everybody knows about it for some weeks before it is decided.
+export type AnnouncedVictoryAttempt = {
+  id: string;
+  kind: "wealth" | "sinister" | "domination";
+  manager: ManagerIdentity;
+  // It is decided before this week's fight.
+  decisionWeek: number;
+};
+
 // One manager's attempt to win outright. Everybody watches the same scene, so it holds nothing about
 // anybody's staff, money or strength.
 export type VictoryAttempt = {

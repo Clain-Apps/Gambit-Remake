@@ -5,6 +5,7 @@ import {
   victoryGoals,
   type VictoryAbilityName,
 } from "@/shared-game-rules/ability-definitions";
+import { weeksUntilVictoryIsDecided } from "@/shared-game-rules/long-jobs";
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
 import styles from "./how-to-win-page.module.scss";
 import { useOffice } from "./office-context";
@@ -25,6 +26,9 @@ export function HowToWinPage() {
       {victoryAbilityNames.map((abilityName) => (
         <WayToWin key={abilityName} abilityName={abilityName} />
       ))}
+      <p className={styles.more}>
+        Everybody hears about an attempt, and has {weeksUntilVictoryIsDecided} weeks to stop it.
+      </p>
       <p className={styles.more}>Press one to see exactly how it works.</p>
     </div>
   );
@@ -43,7 +47,11 @@ function WayToWin({ abilityName }: { abilityName: VictoryAbilityName }) {
   const { label, moneyCost, requiredProfession } = abilityDefinitions[abilityName];
   const isSubmitted = gameView.office.orders.some((order) => order.abilityName === abilityName);
   const isReady = explainAbilityBlock(gameView, abilityName) === null;
-  const status = isSubmitted ? "Submitted" : isReady ? "Ready" : "Locked";
+  const announcedAttempt = gameView.announcedVictoryAttempts.find(
+    ({ kind, manager }) => abilityName === `${kind}-victory` && manager.id === gameView.playerId,
+  );
+  const status =
+    isSubmitted || announcedAttempt !== undefined ? "Submitted" : isReady ? "Ready" : "Locked";
 
   return (
     <button
@@ -59,7 +67,11 @@ function WayToWin({ abilityName }: { abilityName: VictoryAbilityName }) {
         {requiredProfession && ` + ${requiredProfession}`}
       </span>
       <span className={styles.goal}>{victoryGoals[abilityName]}</span>
-      <span className={styles.status}>{status}</span>
+      <span className={styles.status}>
+        {announcedAttempt === undefined
+          ? status
+          : `Decided in week ${announcedAttempt.decisionWeek}`}
+      </span>
     </button>
   );
 }

@@ -94,6 +94,7 @@ function signContract(gameState: GameState, offer: ManagerOrder, numberOfWeeks: 
       ...identifyProfessional(jobSeeker),
       contract,
       actionPoints: 1,
+      job: null,
     });
     return;
   }

@@ -4,14 +4,12 @@ import { findFighter } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { assaultFighter } from "./assault-fighter";
-import { attemptSinisterVictory, attemptWealthVictory } from "./attempt-victory";
-import { bookFinalTournament } from "./book-final-tournament";
-import { doSurveillance } from "./do-surveillance";
+import { announceVictoryAttempt } from "./attempt-victory";
+import { carryOnLongJobs } from "./carry-on-long-jobs";
 import { dopeFighter } from "./dope-fighter";
 import { giveUp } from "./give-up";
 import { guardFighter } from "./guard-fighter";
 import { investigateManager } from "./investigate-manager";
-import { murderFighter } from "./murder-fighter";
 import { answerContractOffers } from "./offer-contract";
 import { findOrderingManager, findPerformingEmployee } from "./order-participants";
 import { poisonFighter } from "./poison-fighter";
@@ -25,8 +23,16 @@ import { trainFighter } from "./train-fighter";
 // Does one accepted order. The rules were checked when the order was accepted.
 type ResolveOrder = (gameState: GameState, order: ManagerOrder) => void;
 
-// Contract offers are missing because competing offers are answered together.
-const orderResolvers: Record<Exclude<AbilityName, "offer-contract">, ResolveOrder> = {
+// Contract offers are missing because competing offers are answered together, and the others because
+// they go on for weeks: see carry-on-long-jobs.ts.
+type ResolvedElsewhere = "offer-contract" | "do-surveillance" | "murder-fighter";
+const resolvedElsewhere: AbilityName[] = [
+  "offer-contract",
+  "do-surveillance",
+  "murder-fighter",
+] satisfies ResolvedElsewhere[];
+
+const orderResolvers: Record<Exclude<AbilityName, ResolvedElsewhere>, ResolveOrder> = {
   "research-fighter": researchFighter,
   "train-fighter": trainFighter,
   "promote-fighter": promoteFighter,
@@ -35,19 +41,21 @@ const orderResolvers: Record<Exclude<AbilityName, "offer-contract">, ResolveOrde
   "take-a-dive": takeADive,
   "assault-fighter": assaultFighter,
   "poison-fighter": poisonFighter,
-  "murder-fighter": murderFighter,
-  "do-surveillance": doSurveillance,
   "investigate-manager": investigateManager,
   "prosecute-manager": prosecuteManager,
   "sell-drugs": sellDrugs,
-  "wealth-victory": attemptWealthVictory,
-  "sinister-victory": attemptSinisterVictory,
-  "domination-victory": bookFinalTournament,
+  "wealth-victory": announceVictoryAttempt,
+  "sinister-victory": announceVictoryAttempt,
+  "domination-victory": announceVictoryAttempt,
   "give-up": giveUp,
 };
 
+function isResolvedElsewhere(abilityName: AbilityName): abilityName is ResolvedElsewhere {
+  return resolvedElsewhere.includes(abilityName);
+}
+
 // Carries out everything that was waiting for this moment, once each, in the order it was accepted.
-// Surveillance goes before the crimes it might see, and contract offers before anything else.
+// Long jobs go first, so that agents see every crime, and contract offers before the other orders.
 export function resolveWaitingOrders(
   gameState: GameState,
   timing: Exclude<AbilityTiming, "immediately">,
@@ -59,23 +67,14 @@ export function resolveWaitingOrders(
 
   const offers = waitingOrders.filter(({ abilityName }) => abilityName === "offer-contract");
   answerContractOffers(gameState, offers);
-  for (const offer of offers) offer.isResolved = true;
-
-  const surveillance = waitingOrders.filter(({ abilityName }) => abilityName === "do-surveillance");
-  const otherOrders = waitingOrders.filter(
-    (order) => !offers.includes(order) && !surveillance.includes(order),
-  );
-  for (const order of [...surveillance, ...otherOrders]) {
-    resolveOrder(gameState, order);
-    // The game is won, so nothing after this matters.
-    if (gameState.victoryAttempts.some(({ isSuccessful }) => isSuccessful)) return;
-  }
+  if (timing === "before-fight") carryOnLongJobs(gameState);
+  for (const order of waitingOrders) resolveOrder(gameState, order);
 }
 
 export function resolveOrder(gameState: GameState, order: ManagerOrder): void {
   order.isResolved = true;
   const { abilityName } = order;
-  if (abilityName === "offer-contract") return;
+  if (isResolvedElsewhere(abilityName)) return;
 
   const { label } = abilityDefinitions[abilityName];
   const manager = findOrderingManager(gameState, order);

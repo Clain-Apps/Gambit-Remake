@@ -1,4 +1,6 @@
-import type { Profession, Professional } from "@/shared-types/game/employee";
+import type { LongJob, Profession, Professional } from "@/shared-types/game/employee";
+import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import { AcceptPersonalOffer } from "./accept-personal-offer";
 import { AbilityList, AbilityPreview, listAbilitiesForPerformer } from "./ability-list";
 import { ContractRows } from "./contract-rows";
 import { professionDescriptions } from "./describe-profession";
@@ -11,11 +13,12 @@ import styles from "./person-card.module.scss";
 // An employee's card, or a candidate's while they are looking for work. Which one it is depends on
 // who they work for now, never on where the card was opened from.
 export function ProfessionalPage({ professionalId }: { professionalId: string }) {
-  const { employees, jobSeekers, orders } = useOffice().gameView.office;
+  const { employees, jobSeekers, orders, personalOffers } = useOffice().gameView.office;
+  const personalOffer = personalOffers.find(({ id }) => id === professionalId);
 
   const employee = employees.find(({ id }) => id === professionalId);
   if (employee !== undefined) {
-    const { actionPoints, contract, profession } = employee;
+    const { actionPoints, contract, job, profession } = employee;
     return (
       <PersonCard
         person={employee}
@@ -31,6 +34,8 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
         }
       >
         <p className={styles.role}>{professionDescriptions[profession].role}</p>
+        {job !== null && <CurrentJob job={job} />}
+        {personalOffer !== undefined && <AcceptPersonalOffer offer={personalOffer} />}
         <ContractRows personId={professionalId} contract={contract} />
         <AbilityList
           names={listAbilitiesForPerformer(false, profession)}
@@ -40,6 +45,16 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
           orders={orders.filter(({ performerId }) => performerId === professionalId)}
           describeOther={({ targetName }) => (targetName === null ? "" : `: ${targetName}`)}
         />
+      </PersonCard>
+    );
+  }
+
+  if (personalOffer !== undefined) {
+    return (
+      <PersonCard person={personalOffer} summary={<Trade professional={personalOffer} />}>
+        <p className={styles.role}>{professionDescriptions[personalOffer.profession].role}</p>
+        <AcceptPersonalOffer offer={personalOffer} />
+        <AbilityPreview names={listAbilitiesForPerformer(false, personalOffer.profession)} />
       </PersonCard>
     );
   }
@@ -57,13 +72,27 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
   );
 }
 
+// What keeps them busy for some weeks.
+function CurrentJob({ job: { order, lastWeek, evidenceFound } }: { job: LongJob }) {
+  const { abilityName, targetName } = order;
+  return (
+    <p className={styles.contractRow}>
+      <strong>{abilityDefinitions[abilityName].label}</strong>
+      <span>
+        {targetName} · {abilityName === "murder-fighter" ? "by" : "until"} week {lastWeek}
+        {abilityName === "do-surveillance" && ` · ${evidenceFound} caught`}
+      </span>
+    </p>
+  );
+}
+
 // Keeps a new player from paying for somebody they have no use for yet.
 function HiringAdvice({ profession }: { profession: Profession }) {
   const { hiringAdvice } = professionDescriptions[profession];
   if (hiringAdvice === undefined) return null;
   const { isLateGame, reasonsToHire, warning } = hiringAdvice;
   return (
-    <section className={styles.hiringAdvice}>
+    <section className={styles.advice}>
       <h3>{isLateGame ? "Best late in the game" : "When to hire"}</h3>
       <p>Hire one when:</p>
       <ul>

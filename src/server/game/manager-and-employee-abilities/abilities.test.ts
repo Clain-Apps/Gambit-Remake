@@ -18,7 +18,7 @@ import {
 import { holdTrials } from "../week-loop/hold-trials";
 import { setUpNewWeek } from "../week-loop/set-up-new-week";
 import { writeNewspapers } from "../write-newspapers";
-import { finishVictoryAttempt } from "./attempt-victory";
+import { decideVictoryAttempts, finishVictoryAttempt } from "./attempt-victory";
 import { answerContractOffers } from "./offer-contract";
 import { resolveWaitingOrders } from "./resolve-orders";
 
@@ -320,7 +320,7 @@ describe("surveillance", () => {
           ? dealerId
           : hireForTest(bob, "Bruce", profession);
     const agentId = hireForTest(alice, "Adam", "Private Agent");
-    rollEverything(0.5);
+    rollEverything(0.3);
     const targetId = crime === "sell-drugs" ? null : "seth-id";
     expect(giveOrder(gameState, bob, crime, { performerId, targetId }).isAccepted).toBe(true);
     giveOrder(gameState, alice, "do-surveillance", { performerId: agentId, targetId: bobId });
@@ -378,7 +378,7 @@ describe("prosecution", () => {
     gameState.weekNumber = 4;
     holdTrials(gameState);
     expect(bob.money).toBe(775);
-    expect(alice.money).toBe(750 - 500 + 225);
+    expect(alice.money).toBe(750 - 200 + 225);
     expect(bob.furtherWeeksInJail).toBe(1);
     expect(bob.employees.map(({ name }) => name)).toEqual(["Jake"]);
     expect(alice.evidence.map(({ crime }) => crime)).toEqual(["assault-fighter"]);
@@ -429,8 +429,8 @@ it("pays less for drugs when more dealers sell", () => {
   giveOrder(gameState, alice, "sell-drugs", { performerId: daveId });
   giveOrder(gameState, bob, "sell-drugs", { performerId: denisId });
   resolveWaitingOrders(gameState, "end-of-week");
-  expect(alice.money).toBe(750 - 200 + 351);
-  expect(bob.money).toBe(750 - 200 + 751);
+  expect(alice.money).toBe(750 - 200 + 301);
+  expect(bob.money).toBe(750 - 200 + 601);
 });
 
 describe("contract offers", () => {
@@ -524,9 +524,13 @@ describe("contract offers", () => {
 });
 
 describe("victories", () => {
-  // Decides every attempt, and lets everybody watch it to the end.
+  // Announces every attempt, lets the weeks go by, and lets everybody watch the outcome to the end.
   function resolveAttempts(gameState: GameState): void {
     resolveWaitingOrders(gameState, "before-fight");
+    decideVictoryAttempts(gameState);
+    expect(gameState.victoryAttempts).toEqual([]);
+    gameState.weekNumber += 3;
+    decideVictoryAttempts(gameState);
     for (const attempt of gameState.victoryAttempts) finishVictoryAttempt(gameState, attempt);
   }
 
@@ -534,19 +538,19 @@ describe("victories", () => {
     { abilityName: "wealth-victory", profession: "Lawyer" },
     { abilityName: "sinister-victory", profession: "Hitman" },
   ] as const)(
-    "$abilityName opens in week 15 with money and a $profession",
+    "$abilityName opens in week 12 with money and a $profession",
     ({ abilityName, profession }) => {
       const { gameState, alice } = createTestGame();
       alice.money = 20_000;
       expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
-        reason: "Opens in week 15. It is week 1.",
+        reason: "Opens in week 12. It is week 1.",
       });
-      gameState.weekNumber = 15;
+      gameState.weekNumber = 12;
       expect(giveOrder(gameState, alice, abilityName)).toMatchObject({
         reason: `You need a ${profession} on your staff.`,
       });
       hireForTest(alice, "Leo", profession);
-      alice.money = 4999;
+      alice.money = 3999;
       expect(giveOrder(gameState, alice, abilityName).isAccepted).toBe(false);
 
       alice.money = 20_000;
@@ -562,15 +566,15 @@ describe("victories", () => {
 
   it("fail with Wealth against a richer rival with equal lawyers, and keep the money", () => {
     const { gameState, alice, bob } = createTestGame();
-    gameState.weekNumber = 15;
+    gameState.weekNumber = 12;
     hireForTest(alice, "Larry", "Lawyer", 2);
     hireForTest(bob, "Leo", "Lawyer", 2);
-    alice.money = 10_500;
+    alice.money = 8500;
     giveOrder(gameState, alice, "wealth-victory");
     resolveAttempts(gameState);
     expect(gameState.victory).toBeNull();
     expect(alice.money).toBe(500);
-    expect(gameState.preFightNews[0]).toMatchObject({
+    expect(gameState.preFightNews.at(-1)).toMatchObject({
       event: "victory-attempt-failed",
       message: "Alice attempted a Wealth Victory and failed.",
     });
@@ -578,10 +582,10 @@ describe("victories", () => {
 
   it("fail with Sinister when only equal to the average rival", () => {
     const { gameState, alice, bob } = createTestGame();
-    gameState.weekNumber = 15;
+    gameState.weekNumber = 12;
     hireForTest(alice, "Hugh", "Hitman", 1);
     hireForTest(bob, "Bruce", "Thug", 2);
-    alice.money = 5000;
+    alice.money = 4000;
     giveOrder(gameState, alice, "sinister-victory");
     resolveAttempts(gameState);
     expect(gameState.victoryAttempts).toMatchObject([{ kind: "sinister", isSuccessful: false }]);
@@ -590,19 +594,25 @@ describe("victories", () => {
 
   it("start one tournament for a Domination Victory, and give a second host the money back", () => {
     const { gameState, alice, bob } = createTestGame();
-    gameState.weekNumber = 15;
-    alice.money = 5000;
+    gameState.weekNumber = 12;
+    alice.money = 4000;
     expect(giveOrder(gameState, alice, "domination-victory")).toMatchObject({
       reason: "At least 8 fighters must be under contract across all managers.",
     });
     for (const fighter of gameState.fighters.slice(0, 8)) signFighterForTest(bob, fighter);
-    bob.money = 5000;
+    bob.money = 4000;
     expect(giveOrder(gameState, alice, "domination-victory").isAccepted).toBe(true);
     expect(giveOrder(gameState, bob, "domination-victory").isAccepted).toBe(true);
     expect([alice.money, bob.money]).toEqual([0, 0]);
     resolveWaitingOrders(gameState, "before-fight");
+    expect([alice.money, bob.money]).toEqual([0, 4000]);
+    gameState.orders = [];
+    expect(giveOrder(gameState, bob, "domination-victory")).toMatchObject({
+      reason: "Alice is already attempting this. It is decided in week 15.",
+    });
+    gameState.weekNumber = 15;
+    decideVictoryAttempts(gameState);
     expect(gameState.tournamentHost?.name).toBe("Alice");
-    expect([alice.money, bob.money]).toEqual([0, 5000]);
   });
 });
 

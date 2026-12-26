@@ -10,8 +10,10 @@ export function describeContract({ weeklyPay, weeksRemaining }: Contract): strin
 }
 
 // The short form, for a card.
-export function describeTimeLeft({ weeksRemaining }: Contract): string {
-  return weeksRemaining === 0 ? "final week" : `${countWeeks(weeksRemaining)} left`;
+export function describeTimeLeft({ weeksRemaining, weeksPaidAhead = 0 }: Contract): string {
+  if (weeksRemaining === 0) return "final week";
+  const weeksPaid = Math.min(weeksRemaining, weeksPaidAhead);
+  return `${countWeeks(weeksRemaining)} left${weeksPaid === 0 ? "" : `, ${weeksPaid} already paid`}`;
 }
 
 export function describeTerms({ weeklyPay, numberOfWeeks }: RequestedContract): string {

@@ -1,31 +1,26 @@
+import type { Employee } from "@/shared-types/game/employee";
 import type { Crime, Evidence } from "@/shared-types/game/manager-office";
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
 import { calculateChanceToNoticeCrime } from "@/shared-game-rules/ability-outcomes";
 import { happensWithPercentage } from "../chance";
 import { findFighter, findManager } from "../find-in-game";
-import type { GameState, ManagerOrder, Watcher } from "../game-state";
+import type { GameState, Manager, ManagerOrder, Watcher } from "../game-state";
 import { recordActivity, referToManager } from "../record-activity";
-import { findOrderingManager, findPerformingEmployee } from "./order-participants";
+import { findOrderingManager } from "./order-participants";
 
-// Like the original game, only the last agent sent to watch somebody counts.
-export function doSurveillance(gameState: GameState, order: ManagerOrder): void {
-  const watched =
-    findFighter(gameState, order.targetId)?.condition ?? findManager(gameState, order.targetId);
-  if (watched === undefined) return;
-
-  watched.watcher = {
-    managerId: order.managerId,
-    agentName: order.performerName,
-    agentSkill: findPerformingEmployee(gameState, order)?.skill ?? 0,
-  };
-  recordActivity(gameState, findOrderingManager(gameState, order), {
-    kind: "result",
-    subject: `Watching ${order.targetName}`,
-    message: `${order.performerName} is watching ${order.targetName} this week. Any evidence will be reported here.`,
-  });
+// Lasts until the week ends. Any number of agents can watch the same person.
+export function watchTarget(
+  gameState: GameState,
+  manager: Manager,
+  agent: Employee,
+  targetId: string | null,
+): void {
+  const watched = findFighter(gameState, targetId)?.condition ?? findManager(gameState, targetId);
+  watched?.watchers.push({ managerId: manager.id, agentId: agent.id });
 }
 
-// Gives anyone watching the criminal or the victim a chance to collect evidence.
+// Gives anyone watching the criminal or the victim a chance to collect evidence. A manager with more
+// than one agent on it still gets it only once.
 export function exposeCrimeToWatchers(
   gameState: GameState,
   order: ManagerOrder,
@@ -33,8 +28,12 @@ export function exposeCrimeToWatchers(
 ): void {
   const criminal = findOrderingManager(gameState, order);
   const victim = findFighter(gameState, order.targetId);
-  for (const watcher of [criminal.watcher, victim?.condition.watcher]) {
-    if (watcher) collectEvidence(gameState, order, crime, watcher);
+  const managersWithEvidence = new Set<string>();
+  for (const watcher of [...criminal.watchers, ...(victim?.condition.watchers ?? [])]) {
+    if (managersWithEvidence.has(watcher.managerId)) continue;
+    if (collectEvidence(gameState, order, crime, watcher)) {
+      managersWithEvidence.add(watcher.managerId);
+    }
   }
 }
 
@@ -42,15 +41,14 @@ function collectEvidence(
   gameState: GameState,
   order: ManagerOrder,
   crime: Crime,
-  watcher: Watcher,
-): void {
+  { managerId, agentId }: Watcher,
+): boolean {
   // Evidence against yourself is no use to anyone.
-  if (watcher.managerId === order.managerId) return;
-  if (!happensWithPercentage(calculateChanceToNoticeCrime(watcher.agentSkill))) {
-    return;
-  }
-  const watchingManager = findManager(gameState, watcher.managerId);
-  if (watchingManager === undefined) return;
+  if (managerId === order.managerId) return false;
+  const watchingManager = findManager(gameState, managerId);
+  const agent = watchingManager?.employees.find(({ id }) => id === agentId);
+  if (watchingManager === undefined || agent === undefined) return false;
+  if (!happensWithPercentage(calculateChanceToNoticeCrime(agent.skill))) return false;
 
   const accused = findOrderingManager(gameState, order);
   const evidence: Evidence = {
@@ -62,12 +60,14 @@ function collectEvidence(
     description: describeCrime(order, crime, accused.name),
   };
   watchingManager.evidence.push(evidence);
+  if (agent.job !== null) agent.job.evidenceFound += 1;
   recordActivity(gameState, watchingManager, {
     kind: "result",
     subject: `Evidence: ${accused.name}`,
-    message: `${watcher.agentName} caught a crime. ${evidence.description} This is now in your evidence file.`,
+    message: `${agent.name} caught a crime. ${evidence.description} This is now in your evidence file.`,
     people: [referToManager(accused)],
   });
+  return true;
 }
 
 function describeCrime(order: ManagerOrder, crime: Crime, accusedName: string): string {

@@ -6,6 +6,10 @@ import { findOrderingManager } from "./order-participants";
 export function giveUp(gameState: GameState, order: ManagerOrder): void {
   const manager = findOrderingManager(gameState, order);
   manager.hasGivenUp = true;
+  for (const employee of manager.employees) employee.job = null;
+  gameState.announcedVictoryAttempts = gameState.announcedVictoryAttempts.filter(
+    (attempt) => attempt.manager.id !== manager.id,
+  );
   recordActivity(gameState, manager, {
     kind: "warning",
     subject: "You gave up",

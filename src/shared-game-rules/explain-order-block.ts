@@ -3,6 +3,7 @@ import type { PendingLawsuit } from "@/shared-types/game/manager-office";
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
+import { calculatePrice } from "./long-jobs";
 import { fighterFactCount, rivalFactCount } from "./fact-labels";
 import { maximumPublicity } from "./publicity-rules";
 import {
@@ -65,15 +66,8 @@ export function explainAbilityBlock(
     };
   }
 
-  if (ability.moneyCost > office.money && abilityName !== "give-up") {
-    return {
-      reason:
-        office.money < 0
-          ? `Your money is $${-office.money} below zero.`
-          : `It costs $${ability.moneyCost} and you have $${office.money}.`,
-      remedy: "loan-shark",
-    };
-  }
+  const priceBlock = explainPriceBlock(gameView, abilityName, null);
+  if (priceBlock !== null) return priceBlock;
 
   if (abilityName === "prosecute-manager" && office.evidence.length === 0) {
     return {
@@ -97,9 +91,8 @@ export function explainAbilityBlock(
     return { reason: "Everyone who can do this has used their time this week." };
   }
 
-  if (abilityName.endsWith("-victory") && hasOrdered(gameView, abilityName, null)) {
-    return { reason: "You are already attempting this." };
-  }
+  const attemptBlock = explainVictoryAttemptBlock(gameView, abilityName);
+  if (attemptBlock !== null) return attemptBlock;
 
   if (ability.targetKind !== null && listTargets(gameView, abilityName).length === 0) {
     return {
@@ -109,6 +102,40 @@ export function explainAbilityBlock(
   }
 
   return null;
+}
+
+function explainPriceBlock(
+  { office }: PlayerGameView,
+  abilityName: AbilityName,
+  performerId: string | null,
+): Block | null {
+  const price = calculatePrice(office.employees, abilityName, performerId);
+  if (price <= office.money || abilityName === "give-up") return null;
+  return {
+    reason:
+      office.money < 0
+        ? `Your money is $${-office.money} below zero.`
+        : `It costs $${price} and you have $${office.money}.`,
+    remedy: "loan-shark",
+  };
+}
+
+function explainVictoryAttemptBlock(gameView: PlayerGameView, abilityName: AbilityName) {
+  if (!abilityName.endsWith("-victory")) return null;
+  if (hasOrdered(gameView, abilityName, null)) {
+    return { reason: "You are already attempting this." };
+  }
+  // There is only one final tournament, whoever pays for it.
+  const attempt = gameView.announcedVictoryAttempts.find(
+    ({ kind, manager }) =>
+      abilityName === `${kind}-victory` &&
+      (kind === "domination" || manager.id === gameView.playerId),
+  );
+  if (attempt === undefined) return null;
+  const isYours = attempt.manager.id === gameView.playerId;
+  return {
+    reason: `${isYours ? "You are" : `${attempt.manager.name} is`} already attempting this. It is decided in week ${attempt.decisionWeek}.`,
+  };
 }
 
 export function explainPerformerBlock(
@@ -134,7 +161,14 @@ function explainBusyPerformer(
   performer: Performer,
 ): Block | null {
   if (performer.timeRemaining >= abilityDefinitions[abilityName].timeCost) return null;
-  if (!performer.isManager) return { reason: `${performer.name} has no time left this week.` };
+  if (!performer.isManager) {
+    const job = gameView.office.employees.find(({ id }) => id === performer.id)?.job;
+    return {
+      reason: job
+        ? `${performer.name} is busy with ${abilityDefinitions[job.order.abilityName].label}, until week ${job.lastWeek} at the latest.`
+        : `${performer.name} has no time left this week.`,
+    };
+  }
   return {
     reason: gameView.office.isInJail
       ? "You are in jail, so you have no time of your own this week."
@@ -160,6 +194,13 @@ export function explainTargetBlock(
     return {
       reason: `You already ordered ${label} on ${target.name} this week.`,
     };
+  }
+  const employeeOnIt = gameView.office.employees.find(
+    ({ job }) =>
+      job !== null && job.order.abilityName === abilityName && job.order.targetId === targetId,
+  );
+  if (employeeOnIt !== undefined && abilityName !== "prosecute-manager") {
+    return { reason: `${employeeOnIt.name} is already on it.` };
   }
   if (
     abilityName === "promote-fighter" &&
@@ -268,7 +309,8 @@ export function explainOrderBlock(gameView: PlayerGameView, order: OrderDraft): 
   const { abilityName, performerId, targetId, weeklyPay, evidenceIds } = order;
   const block =
     explainAbilityBlock(gameView, abilityName) ??
-    explainPerformerBlock(gameView, abilityName, performerId);
+    explainPerformerBlock(gameView, abilityName, performerId) ??
+    explainPriceBlock(gameView, abilityName, performerId);
   if (block !== null) return block;
 
   if (abilityDefinitions[abilityName].targetKind === null) {
@@ -282,6 +324,14 @@ export function explainOrderBlock(gameView: PlayerGameView, order: OrderDraft): 
   if (abilityName === "prosecute-manager") return explainEvidenceBlock(gameView, order);
   if (evidenceIds.length > 0) return { reason: "Evidence is only used in court." };
   return null;
+}
+
+export function explainPersonalOfferBlock(
+  { office }: PlayerGameView,
+  professionalId: string,
+): Block | null {
+  if (office.personalOffers.some(({ id }) => id === professionalId)) return null;
+  return { reason: "They are no longer offering this." };
 }
 
 export function explainAddedEvidenceBlock(

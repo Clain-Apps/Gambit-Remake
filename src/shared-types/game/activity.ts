@@ -11,7 +11,13 @@ export type PersonReference = {
 export type ActivityKind = "order" | "result" | "money" | "news" | "warning";
 
 // Something that needs attention until it is dealt with or over.
-export type ActivityAlert = "contract-ending" | "lender-threat" | "lawsuit";
+export type ActivityAlert =
+  | "contract-ending"
+  | "personal-offer"
+  | "lender-threat"
+  | "lawsuit"
+  | "being-followed"
+  | "victory-attempt";
 
 // One line in a manager's private record of the game.
 export type ActivityEntry = {

@@ -8,6 +8,7 @@ import { createPlayerGameView } from "../create-player-game-view";
 import { findManager } from "../find-in-game";
 import type { GameState, Manager } from "../game-state";
 import { acceptOrder } from "./accept-order";
+import { acceptPersonalOffer } from "./accept-personal-offer";
 import { addEvidence } from "./add-evidence";
 import { placeBet, removeBet } from "./bets";
 import { borrowMoney, repayLoan } from "./loans";
@@ -55,6 +56,8 @@ function carryOutDecision(
       return acceptOrder(gameState, manager, decision.order);
     case "add-evidence":
       return addEvidence(gameState, manager, decision);
+    case "accept-personal-offer":
+      return acceptPersonalOffer(gameState, manager, decision.professionalId);
     case "borrow-money":
       return borrowMoney(gameState, manager, decision.amount);
     case "repay-loan":

@@ -1,5 +1,5 @@
 import type { ActivityEntry } from "./activity";
-import type { Employee, JobSeeker, Professional } from "./employee";
+import type { Employee, JobSeeker, PersonalOffer, Professional } from "./employee";
 import type { FighterIdentity, FighterRecord, KnownFact } from "./fighter";
 import type { Bet } from "./manager-command";
 import type { Order } from "./order";
@@ -74,6 +74,8 @@ export type ManagerOffice = {
   fighters: FighterRecord[];
   employees: Employee[];
   jobSeekers: JobSeeker[];
+  // Only for this week.
+  personalOffers: PersonalOffer[];
   rivals: RivalRecord[];
   evidence: Evidence[];
   lawsuits: PendingLawsuit[];

@@ -60,6 +60,7 @@ src/
 │                                             # timing, why an order is blocked, betting and loan terms.
 │                                             # publicity-rules.ts: the limit, how it fades, the draw, and how much more a fight pays
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
+│                                             # long-jobs.ts: what takes longer than a week, and what it costs to keep staff for it
 │                                             # training-rules.ts: how training exhausts and injures a fighter, and how they recover
 │                                             # cinematic-lengths.ts: how long the server waits while one plays
 │
@@ -146,6 +147,8 @@ src/
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
 │           │   ├── describe-profession.ts    # What each profession does, and when the late ones are worth hiring
+│           │   ├── list-coming-events.ts     # Trials, attempts to win and long jobs, for the schedule
+│           │   ├── accept-personal-offer.tsx # Somebody who asks you for a job, or to stay
 │           │   ├── fist-marks.tsx            # The pink neon fist: on a fighter in this week's fight, and on your own
 │           │   │                             # fighters on the monitor and the schedule
 │           │   ├── how-the-game-works/       # The guide: stats, conditions, training, money and court. stat-effects.ts holds the

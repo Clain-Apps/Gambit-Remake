@@ -10,7 +10,7 @@ import { PersonButton } from "./person-button";
 // Everything that ever came in on the phone, in the same order as on the desk. A line opens to say
 // what happened.
 export function PhoneHistoryPage() {
-  const history = listPhoneHistory(useOffice().gameView.office);
+  const history = listPhoneHistory(useOffice().gameView);
 
   return (
     <>
@@ -54,6 +54,15 @@ function WhatHappened({ entry: { weekNumber, message, people, alert } }: { entry
           onClick={() => openPage({ name: "evidence" })}
         >
           Evidence and lawsuits
+        </button>
+      )}
+      {alert === "victory-attempt" && (
+        <button
+          type="button"
+          className={interfaceStyles.personButton}
+          onClick={() => openPage({ name: "how-to-win" })}
+        >
+          How to Win
         </button>
       )}
       {people.length > 0 && (

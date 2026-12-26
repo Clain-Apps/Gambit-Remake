@@ -13,6 +13,7 @@ export type ManagerDecision =
   | { kind: "give-order"; order: OrderDraft }
   // More evidence for a lawsuit that is waiting for its trial.
   | { kind: "add-evidence"; lawsuitId: string; evidenceIds: string[] }
+  | { kind: "accept-personal-offer"; professionalId: string }
   | { kind: "borrow-money"; amount: number }
   | { kind: "repay-loan"; amount: number };
 

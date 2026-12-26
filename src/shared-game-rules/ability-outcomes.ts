@@ -11,14 +11,23 @@ function limitToPercentage(percentage: number): number {
 
 // ---------------------------------------------------------------- Attacks
 
+// Every remaining week is equally likely, so whoever lasts until the final one is attacked then.
+export function calculateStrikeChance(weeksLeft: number): number {
+  return 100 / weeksLeft;
+}
+
+// Each week, for the manager of a fighter who is followed. It is the same for a Private Agent and a
+// Hitman, so that being warned never tells which of them it is.
+export const noticeFollowerChance = 40;
+
 export type AttackAbilityName = Extract<
   AbilityName,
   "assault-fighter" | "poison-fighter" | "murder-fighter"
 >;
 
 export const unguardedAttackChances: Record<AttackAbilityName, number> = {
-  "assault-fighter": 75,
-  "poison-fighter": 85,
+  "assault-fighter": 60,
+  "poison-fighter": 70,
   "murder-fighter": 65,
 };
 export const guardedAttackChance = 15;
@@ -44,7 +53,7 @@ export const overdoseChances = { ordinary: 2, whenAlreadyDoped: 10 };
 
 // ---------------------------------------------------------------- Crime and court
 
-export const noticeCrimeChances = { base: 70, perSkill: 10 };
+export const noticeCrimeChances = { base: 40, perSkill: 10 };
 
 export function calculateChanceToNoticeCrime(agentSkill: number): number {
   return limitToPercentage(noticeCrimeChances.base + noticeCrimeChances.perSkill * agentSkill);
@@ -53,7 +62,7 @@ export function calculateChanceToNoticeCrime(agentSkill: number): number {
 // A lawsuit goes to trial at the end of the week this many weeks after it was filed.
 export const weeksUntilTrial = 3;
 
-export const guiltChances = { base: 50, perLawyerSkill: 30 };
+export const guiltChances = { base: 50, perLawyerSkill: 15 };
 
 // For each piece of evidence, from the total skill of the lawyers on each side.
 export function calculateChanceOfGuilt(
@@ -111,7 +120,7 @@ export function countFighterFactsLearned(
   return (researcher.profession === "Private Agent" ? byAgent : byScout) + researcher.skill;
 }
 
-export const drugIncome = { base: 251, perSkill: 200, lostPerSeller: 50 };
+export const drugIncome = { base: 251, perSkill: 150, lostPerSeller: 50 };
 
 // The number of sellers counts everybody who sells this week, this dealer included.
 export function calculateDrugIncome(dealerSkill: number, numberOfSellers: number): number {
@@ -121,6 +130,10 @@ export function calculateDrugIncome(dealerSkill: number, numberOfSellers: number
 }
 
 // ---------------------------------------------------------------- Contract offers
+
+// How likely somebody is to come to you themselves: in the final week of their contract, and in each
+// later week.
+export const personalOfferChances = { toStay: 50, toReturn: 15 };
 
 // The least a candidate accepts, as a share of what they ask, and how likely each share is. As
 // in the original game, both ends are half as likely as the shares between.

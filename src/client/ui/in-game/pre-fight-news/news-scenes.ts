@@ -86,6 +86,8 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
   },
   "manager-prosecuted": { background: newsBackgrounds.prosecuted },
   "manager-retired": { background: newsBackgrounds.retired },
+  // Borrowed until it has a picture of its own.
+  "victory-attempt-announced": { background: newsBackgrounds.boxingRing },
   // A manager with empty pockets, and a ring with nobody in it.
   "victory-attempt-failed": { background: newsBackgrounds.retired },
   "tournament-called-off": { background: newsBackgrounds.boxingRing },

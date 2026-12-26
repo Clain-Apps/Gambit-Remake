@@ -4,6 +4,21 @@
   border-top: 1px solid var(--page-rule);
 }
 
+.events {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  list-style: none;
+
+  > li {
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--accent);
+  }
+}
+
 // Four beside each other, so every face is the same size however many fight.
 .fighters {
   display: grid;

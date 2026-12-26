@@ -20,7 +20,11 @@ export const fighterNewsEvents = [
 export type FighterNewsEvent = (typeof fighterNewsEvents)[number];
 
 export type ManagerNewsEvent =
-  "manager-prosecuted" | "manager-retired" | "victory-attempt-failed" | "tournament-called-off";
+  | "manager-prosecuted"
+  | "manager-retired"
+  | "victory-attempt-announced"
+  | "victory-attempt-failed"
+  | "tournament-called-off";
 
 export type FightNewsEvent = "battle-royale-announced" | "fight-promoted";
 

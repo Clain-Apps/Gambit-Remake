@@ -40,6 +40,7 @@ export function setUpGame(players: Player[]): GameState {
     lawsuits: [],
     preFightNews: [],
     newspaperOnShow: null,
+    announcedVictoryAttempts: [],
     victoryAttempts: [],
     victoryAttemptOnShow: null,
     tournamentHost: null,

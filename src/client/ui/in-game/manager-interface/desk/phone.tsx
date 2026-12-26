@@ -14,7 +14,7 @@ const linesOnScreen = 12;
 // The latest from the phone, newest first. Picking it up shows everything.
 export function Phone() {
   const { urgent, hiddenUrgentCount, ordinary } = pickPhoneSubjects(
-    useOffice().gameView.office,
+    useOffice().gameView,
     linesOnScreen,
   );
   const isUrgent = urgent.length > 0;

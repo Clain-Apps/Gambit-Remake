@@ -38,6 +38,6 @@ export function createFreshCondition(isInjured = false): FighterCondition {
     isHallucinating: false,
     isTakingADive: false,
     totalGuardSkill: 0,
-    watcher: null,
+    watchers: [],
   };
 }

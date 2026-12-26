@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
-import { guiltChances, weeksUntilTrial } from "@/shared-game-rules/ability-outcomes";
+import {
+  guiltChances,
+  noticeFollowerChance,
+  personalOfferChances,
+  weeksUntilTrial,
+} from "@/shared-game-rules/ability-outcomes";
+import {
+  murderWeeks,
+  stakeoutWeeks,
+  weeksUntilVictoryIsDecided,
+} from "@/shared-game-rules/long-jobs";
 import { calculateFighterMultiplier, winningsRules } from "@/shared-game-rules/betting-rules";
 import {
   battleRoyaleRules,
@@ -314,6 +324,41 @@ export function HowTheGameWorksPage() {
           <strong>Each crime</strong> is proven with a {guiltChances.base}% chance, and{" "}
           {guiltChances.perLawyerSkill}% more or less for every point your lawyers are better or
           worse than theirs.
+        </li>
+      </Stat>
+      <Stat name="Long jobs" summary="Some work takes weeks. The schedule says when it ends.">
+        <li>
+          <strong>How long:</strong> surveillance takes {stakeoutWeeks} weeks, a murder up to{" "}
+          {murderWeeks}, and a trial is {weeksUntilTrial} weeks after the lawsuit. Whoever is on it
+          does nothing else.
+        </li>
+        <li>
+          <strong>Contracts:</strong> if theirs ends too soon, they stay for the job, and the price
+          goes up by their wages for those weeks.
+        </li>
+        <li>
+          <strong>Being followed:</strong> each week there is a {noticeFollowerChance}% chance you
+          hear that somebody follows your fighter. A guard stops a Hitman, but not a Private Agent.
+        </li>
+      </Stat>
+      <Stat name="Keeping staff" summary="An employee can only stay if they ask to.">
+        <li>
+          <strong>Final week:</strong> {personalOfferChances.toStay}% of them ask to stay. The phone
+          tells you, and you accept on their card.
+        </li>
+        <li>
+          <strong>Later:</strong> somebody who used to work for you may come back, and offer
+          themselves to you alone.
+        </li>
+      </Stat>
+      <Stat name="Winning" summary="Everybody hears about an attempt before it is decided.">
+        <li>
+          <strong>Announced:</strong> it is decided {weeksUntilVictoryIsDecided} weeks later, before
+          the fight, with the money and staff everybody has then.
+        </li>
+        <li>
+          <strong>Stopping one:</strong> until then, if anybody who can help is free, they look for
+          work: a Lawyer against a Wealth Victory, a Thug or Hitman against a Sinister Victory.
         </li>
       </Stat>
       <Stat name="A week" summary="Your options, the news, then the fight.">

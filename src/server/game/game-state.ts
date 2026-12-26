@@ -1,6 +1,11 @@
 import type { ActivityEntry } from "@/shared-types/game/activity";
 import type { Contract, RequestedContract } from "@/shared-types/game/contract";
-import type { Employee, JobSeeker, Professional } from "@/shared-types/game/employee";
+import type {
+  Employee,
+  JobSeeker,
+  PersonalOffer,
+  Professional,
+} from "@/shared-types/game/employee";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
@@ -16,6 +21,7 @@ import type {
 } from "@/shared-types/game/newspaper";
 import type { PastFight, Victory, WeekStage } from "@/shared-types/game/player-game-view";
 import type {
+  AnnouncedVictoryAttempt,
   ManagerIdentity,
   TournamentMatch,
   TournamentMoment,
@@ -33,11 +39,11 @@ export type FighterCondition = {
   isHallucinating: boolean;
   isTakingADive: boolean;
   totalGuardSkill: number;
-  watcher: Watcher | null;
+  watchers: Watcher[];
 };
 
-// The private agent watching a fighter or a manager this week.
-export type Watcher = { managerId: string; agentName: string; agentSkill: number };
+// A private agent watching a fighter or a manager this week, and who sent them.
+export type Watcher = { managerId: string; agentId: string };
 
 export type Fighter = {
   id: string;
@@ -78,6 +84,9 @@ export type Manager = Player & {
   furtherWeeksInJail: number;
   bet: Bet | null;
   employees: Employee[];
+  // Anybody whose contract with this manager ran out. They may come back.
+  formerEmployeeIds: Set<string>;
+  personalOffers: PersonalOffer[];
   // Fighters this manager has heard of, by fighter id, with what they learned about each.
   fighterFacts: Map<string, FighterFacts>;
   // What this manager learned about each rival, by manager id.
@@ -85,7 +94,7 @@ export type Manager = Player & {
   evidence: Evidence[];
   loan: Loan | null;
   activity: ActivityEntry[];
-  watcher: Watcher | null;
+  watchers: Watcher[];
   // Commands already carried out, so that sending one twice changes nothing.
   carriedOutRequestIds: Set<string>;
 };
@@ -152,11 +161,13 @@ export type GameState = {
   preFightNews: (FighterNews | ManagerNews | FightNews)[];
   // The newspaper everybody is reading.
   newspaperOnShow: Newspaper | null;
+  // Public, and not decided yet.
+  announcedVictoryAttempts: AnnouncedVictoryAttempt[];
   // This week's attempts to win, decided but not yet shown. Nobody hears of the outcome before the end
   // of its cinematic.
   victoryAttempts: VictoryAttempt[];
   victoryAttemptOnShow: VictoryAttemptOnShow | null;
-  // Who paid for a final tournament this week.
+  // Who paid for the final tournament that is held this week.
   tournamentHost: ManagerIdentity | null;
   finalTournament: FinalTournament | null;
   victory: Victory | null;

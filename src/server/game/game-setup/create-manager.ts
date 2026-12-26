@@ -22,12 +22,14 @@ export function createManager(
     furtherWeeksInJail: 0,
     bet: null,
     employees: [],
+    formerEmployeeIds: new Set(),
+    personalOffers: [],
     fighterFacts: new Map(),
     rivalFacts: new Map(rivals.map(({ id }) => [id, {}])),
     evidence: [],
     loan: null,
     activity: [],
-    watcher: null,
+    watchers: [],
     carriedOutRequestIds: new Set(),
   };
 }

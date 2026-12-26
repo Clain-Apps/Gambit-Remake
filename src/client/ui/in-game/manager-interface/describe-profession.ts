@@ -1,5 +1,6 @@
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
 import { weeksUntilTrial } from "@/shared-game-rules/ability-outcomes";
+import { stakeoutWeeks } from "@/shared-game-rules/long-jobs";
 import type { Profession } from "@/shared-types/game/employee";
 
 type HiringAdvice = {
@@ -46,19 +47,19 @@ export const professionDescriptions: Record<Profession, ProfessionDescription> =
     hiringAdvice: {
       isLateGame: false,
       reasonsToHire: [
-        `You can spare $${surveillance.moneyCost} for each job`,
+        `You can spare $${surveillance.moneyCost} for ${stakeoutWeeks} weeks of surveillance`,
         "Your rivals are committing crimes",
       ],
       warning: "Evidence is worth nothing until a Lawyer takes it to court.",
     },
   },
   Hitman: {
-    role: "Murders or poisons rivals' fighters, which are crimes, and counts double in your gang for a Sinister Victory.",
+    role: "Follows and murders fighters, or poisons them, which are crimes. Counts double in your gang for a Sinister Victory.",
     hiringAdvice: {
       isLateGame: true,
       reasonsToHire: [
         `You can afford $${murder.moneyCost} for a murder, or $${poisoning.moneyCost} for a poisoning with a ${poisoning.requiredProfession} on your staff`,
-        `You are about to try for a Sinister Victory (${describeVictoryPrice(sinisterVictory)})`,
+        `You want a Sinister Victory (${describeVictoryPrice(sinisterVictory)}), or have to stop a rival's`,
       ],
       warning: "Early on, a Thug is a far cheaper way to stop a fighter.",
     },
@@ -69,8 +70,8 @@ export const professionDescriptions: Record<Profession, ProfessionDescription> =
       isLateGame: true,
       reasonsToHire: [
         `You have evidence from a Private Agent, and $${lawsuit.moneyCost} to sue`,
-        `A trial is coming up. It is ${weeksUntilTrial} weeks after the lawsuit, and only lawyers on the staff that week count`,
-        `You are about to try for a Wealth Victory (${describeVictoryPrice(wealthVictory)})`,
+        `A rival sues you. The trial is ${weeksUntilTrial} weeks later, and only lawyers who work for you that week defend you`,
+        `You want a Wealth Victory (${describeVictoryPrice(wealthVictory)}), or have to stop a rival's`,
       ],
       warning: "Without any of these, a Lawyer has nothing to do and still has to be paid.",
     },

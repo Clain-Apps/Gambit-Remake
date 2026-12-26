@@ -6,6 +6,7 @@ import type { GameState, Manager } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { findJobSeekers } from "./find-job-seekers";
 import { announceBattleRoyale } from "./plan-battle-royales";
+import { receivePersonalOffers } from "./receive-personal-offers";
 import { startThisWeeksFight } from "./schedule-fights";
 
 export function setUpNewWeek(gameState: GameState): void {
@@ -21,6 +22,7 @@ export function setUpNewWeek(gameState: GameState): void {
 
   startThisWeeksFight(gameState);
   announceBattleRoyale(gameState);
+  receivePersonalOffers(gameState);
   findJobSeekers(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);
@@ -28,7 +30,7 @@ export function setUpNewWeek(gameState: GameState): void {
 
 function startWeekForManager(gameState: GameState, manager: Manager): void {
   manager.bet = null;
-  manager.watcher = null;
+  manager.watchers = [];
   manager.isInJail = manager.furtherWeeksInJail > 0;
   if (manager.isInJail) {
     manager.furtherWeeksInJail -= 1;
@@ -39,7 +41,7 @@ function startWeekForManager(gameState: GameState, manager: Manager): void {
     });
   }
   manager.actionPoints = manager.isInJail ? 0 : gameSettings.managerActionPoints;
-  for (const employee of manager.employees) employee.actionPoints = 1;
+  for (const employee of manager.employees) employee.actionPoints = employee.job === null ? 1 : 0;
 
   const scheduledFighters = gameState.upcomingFights.flatMap(({ fighters }) => fighters);
   for (const { id } of [...gameState.weekFighters, ...scheduledFighters]) {

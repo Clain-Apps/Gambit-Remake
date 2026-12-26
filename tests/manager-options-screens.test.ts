@@ -25,6 +25,7 @@ import { StaffPage } from "@/client/ui/in-game/manager-interface/staff-page";
 import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
 import type { AbilityName } from "@/shared-types/game/order";
 import { createPlayerGameView } from "@/server/game/create-player-game-view";
+import { resolveOrdersBeforeFight } from "@/server/game/week-loop/resolve-orders-stages";
 import {
   addFighterToFight,
   createTestGame,
@@ -383,7 +384,7 @@ describe("ability card", () => {
     const markup = drawAbility(game, "do-surveillance", { initialTargetId: game.bob.id });
     expect(findSubmitButton(markup)).toContain("Watch Bob with Adam");
     expect(findSubmitButton(markup)).not.toContain("disabled");
-    expect(readText(markup)).toContain("Adam 90%");
+    expect(readText(markup)).toContain("Adam 60%");
   });
 
   it("skips people who are busy, and lists only those who are free", () => {
@@ -435,7 +436,7 @@ describe("ability card", () => {
     hireForTest(game.alice, "Dave", "Drug Dealer", 1);
     const markup = drawAbility(game, "sell-drugs");
     expect(readText(markup)).not.toContain("Target");
-    expect(readText(markup)).toContain("If nobody else sells $401");
+    expect(readText(markup)).toContain("If nobody else sells $351");
     expect(findSubmitButton(markup)).not.toContain("disabled");
   });
 
@@ -474,7 +475,7 @@ describe("ability card", () => {
     expect(answer.isAccepted).toBe(true);
     expect(drawAbility(game, "assault-fighter", { initialTargetId: sethId })).toBe(before);
     expect(readText(before)).toContain(
-      "If unguarded 85% If total guard skill is 1 20% If total guard skill is 2 15%",
+      "If unguarded 70% If total guard skill is 1 20% If total guard skill is 2 15%",
     );
   });
 
@@ -493,10 +494,10 @@ describe("how to win", () => {
   it("says once when the three ways open, and leads to each while it is locked", () => {
     const markup = drawPage(createTestGame(), createElement(HowToWinPage));
     const text = readText(markup);
-    expect(text).toContain("Week 1 · Opens week 15");
-    expect(text).toContain("Wealth $10,000 + Lawyer");
-    expect(text).toContain("Sinister $5,000 + Hitman");
-    expect(text).toMatch(/Domination \$5,000 .*last fighter standing\. Locked/);
+    expect(text).toContain("Week 1 · Opens week 12");
+    expect(text).toContain("Wealth $8,000 + Lawyer");
+    expect(text).toContain("Sinister $4,000 + Hitman");
+    expect(text).toMatch(/Domination \$4,000 .*last fighter standing\. Locked/);
     // Only the three ways: giving up is no way to win.
     expect(markup.match(/<button/g)).toHaveLength(3);
     expect(markup).not.toContain("disabled");
@@ -510,6 +511,11 @@ describe("how to win", () => {
     expect(drawSign(game)).toMatch(/Open now Wealth .* Ready Sinister .* Locked/);
     giveOrder(game.gameState, game.alice, "wealth-victory");
     expect(drawSign(game)).toMatch(/Wealth .* Submitted Sinister/);
+    const drawSchedule = () => readText(drawPage(game, createElement(SchedulePage)));
+    expect(drawSchedule().match(/Your Wealth Victory is decided/g)).toHaveLength(1);
+    resolveOrdersBeforeFight(game.gameState);
+    expect(drawSign(game)).toMatch(/Wealth .* Decided in week 18 Sinister/);
+    expect(drawSchedule().match(/Your Wealth Victory is decided/g)).toHaveLength(1);
   });
 });
 
@@ -601,6 +607,57 @@ describe("fight schedule", () => {
       for (const { name } of fighters) expect(text).toContain(name);
     }
     expect(text).not.toContain("This week");
+  });
+});
+
+describe("long jobs and personal offers", () => {
+  it("put everything with a date on the schedule", () => {
+    const game = createTestGame();
+    const { gameState, alice, bob } = game;
+    alice.money = 5000;
+    giveEvidenceForTest(alice, bob);
+    const agentId = hireForTest(alice, "Adam", "Private Agent");
+    const lawyerId = hireForTest(alice, "Larry", "Lawyer");
+    giveOrder(gameState, alice, "do-surveillance", { performerId: agentId, targetId: bob.id });
+    giveOrder(gameState, alice, "prosecute-manager", {
+      performerId: lawyerId,
+      targetId: bob.id,
+      evidenceIds: ["evidence-1"],
+    });
+    const text = readText(drawPage(game, createElement(SchedulePage)));
+    expect(text).toMatch(/Week 3 Adam stops following Bob/);
+    expect(text).toMatch(/Week 4 Trial: you against Bob/);
+    const card = drawPage(game, createElement(ProfessionalPage, { professionalId: agentId }));
+    expect(readText(card)).toContain("Do Surveillance Bob · until week 3 · 0 caught");
+  });
+
+  it("say on the card what it costs to keep somebody for the job", () => {
+    const game = createTestGame();
+    const agentId = hireForTest(game.alice, "Adam", "Private Agent");
+    game.alice.employees[0].contract = { weeklyPay: 40, weeksRemaining: 1 };
+    const card = createElement(AbilityCard, {
+      abilityName: "do-surveillance",
+      initialPerformerId: agentId,
+      initialTargetId: game.bob.id,
+      roleBeingChosen: null,
+      onChooseRole() {},
+    });
+    const text = readText(drawPage(game, card));
+    expect(text).toContain("$115 · Adam spends 1 action · 3 weeks");
+    expect(text).toContain("$40 of this keeps Adam for 1 week longer");
+  });
+
+  it.each([true, false])("offer one button to accept somebody (staying: %s)", (isStaying) => {
+    const game = createTestGame();
+    const id = hireForTest(game.alice, "Larry", "Lawyer");
+    const [larry] = game.alice.employees;
+    game.alice.personalOffers = [
+      { ...larry, requestedContract: { weeklyPay: 40, numberOfWeeks: 3 }, isStaying },
+    ];
+    if (!isStaying) game.alice.employees = [];
+    const markup = drawPage(game, createElement(ProfessionalPage, { professionalId: id }));
+    expect(readText(markup)).toContain("$40 a week, for 3 weeks");
+    expect(markup.match(/>Accept</g)).toHaveLength(1);
   });
 });
 

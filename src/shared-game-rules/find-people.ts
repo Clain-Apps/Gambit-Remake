@@ -136,7 +136,7 @@ export function explainWrongKindOfTarget(
   }
 
   if (target.kind === "rival") {
-    if (targetKind !== "rival" && targetKind !== "fighter-in-fight-or-rival") {
+    if (targetKind !== "rival" && targetKind !== "any-fighter-or-rival") {
       return `${name} is not a fighter.`;
     }
     return target.rival.hasGivenUp ? `${name} has given up.` : null;
