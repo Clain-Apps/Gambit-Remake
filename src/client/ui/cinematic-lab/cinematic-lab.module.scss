@@ -8,6 +8,16 @@
   width: var(--game-width);
   height: 100%;
   margin-inline: auto;
+
+  &[data-landscape] {
+    width: 100%;
+  }
+}
+
+.boardPreview {
+  display: grid;
+  min-height: 0;
+  height: 100%;
 }
 
 .controls {
