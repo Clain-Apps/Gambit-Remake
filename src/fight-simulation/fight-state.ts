@@ -17,6 +17,8 @@ export type FighterStats = {
 // What managers did to a fighter before the fight.
 export type FightCondition = {
   isInjured: boolean;
+  // Only for show: it is the injury that slows them down.
+  wasAssaulted: boolean;
   isDoped: boolean;
   isSick: boolean;
   isHallucinating: boolean;

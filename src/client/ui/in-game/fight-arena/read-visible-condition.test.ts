@@ -1,0 +1,61 @@
+import { expect, it } from "vitest";
+import type { RecordedFighter, RecordedMoment } from "@/shared-types/game/fight-recording";
+import { readFighterAt } from "./read-fight-at";
+import { readVisibleCondition } from "./read-visible-condition";
+
+function readConditions(moments: Partial<RecordedMoment>[], wasAssaulted = false) {
+  const fighter: RecordedFighter = {
+    id: "robert-id",
+    name: "Robert",
+    build: "ordinary",
+    wasAssaulted,
+    moments: moments.map((details, index) => ({
+      at: index * 100,
+      pose: "standing",
+      facing: "right",
+      mood: "normal",
+      stamina: 1,
+      energy: 1,
+      spirit: 3,
+      ...details,
+    })),
+    path: [[0, 0, 0]],
+  };
+  return moments.map((_, index) => readVisibleCondition(readFighterAt(fighter, index * 100)));
+}
+
+it("bruises a fighter the first time less than a quarter of their stamina is left, for good", () => {
+  const staminas = [1, 0.25, 0.24, 0.6].map((stamina) => ({ stamina }));
+  expect(readConditions(staminas).map(({ isBruised }) => isBruised)).toEqual([
+    false,
+    false,
+    true,
+    true,
+  ]);
+});
+
+it("makes a fighter sweat only while their energy is low", () => {
+  const energies = [1, 0.4, 0.2, 0.9].map((energy) => ({ energy }));
+  const sweats = readConditions(energies).map(({ sweat }) => sweat);
+  expect(sweats[0]).toBe(0);
+  expect(sweats[1]).toBeCloseTo(0.5);
+  expect(sweats[2]).toBe(1);
+  expect(sweats[3]).toBe(0);
+});
+
+it("shows an assault from the first bell", () => {
+  expect(readConditions([{}], true)[0].wasAssaulted).toBe(true);
+  expect(readConditions([{}])[0].wasAssaulted).toBe(false);
+});
+
+it("shows on the face what is most the matter", () => {
+  const faces = readConditions([
+    {},
+    { spirit: 4 },
+    { stamina: 0.1 },
+    { stamina: 0.1, energy: 0.1 },
+    { energy: 0.1, mood: "hallucinating" },
+    { pose: "victorious" },
+  ]).map(({ expression }) => expression);
+  expect(faces).toEqual(["neutral", "focus", "pain", "exhausted", "stunned", "victory"]);
+});

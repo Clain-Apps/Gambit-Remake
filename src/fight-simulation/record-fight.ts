@@ -27,8 +27,15 @@ export type FightRecorder = {
 };
 
 export function createFightRecorder(fighters: FightingFighter[]): FightRecorder {
-  const tracks: FighterTrack[] = fighters.map(({ id, name, build, position }) => ({
-    recorded: { id, name, build, moments: [], path: [[0, round(position.x), round(position.y)]] },
+  const tracks: FighterTrack[] = fighters.map(({ id, name, build, condition, position }) => ({
+    recorded: {
+      id,
+      name,
+      build,
+      wasAssaulted: condition.wasAssaulted,
+      moments: [],
+      path: [[0, round(position.x), round(position.y)]],
+    },
     previousTime: 0,
     previousPosition: position,
     isMoving: false,

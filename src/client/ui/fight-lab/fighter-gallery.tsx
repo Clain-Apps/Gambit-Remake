@@ -10,10 +10,12 @@ import {
   FighterShadowGradient,
 } from "@/client/ui/in-game/fight-arena/fighter-figure";
 import type { FighterAtTime, Strike } from "@/client/ui/in-game/fight-arena/read-fight-at";
-import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { sampleLooks } from "@/client/ui/dev-dashboard/sample-looks";
+import { chooseTemperExpression } from "@/client/ui/in-game/fighter-art/fighter-expressions";
+import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Facing, FighterMood, FighterPose } from "@/shared-types/game/fight-recording";
-import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
 import styles from "./fight-lab.module.scss";
 import { PlaybackControls, usePlayback } from "./playback";
 
@@ -44,6 +46,7 @@ const unitsPerSecond: Partial<Record<FighterPose, number>> = {
 };
 
 const moods: FighterMood[] = ["normal", "rampaging", "hallucinating"];
+const looks = Object.entries(sampleLooks);
 const highestSpirit = 5;
 const spaceBetweenFighters = 120;
 const nameSize = 11;
@@ -54,6 +57,8 @@ type Choice = {
   facing: Facing;
   spirit: number;
   isTired: boolean;
+  isBruised: boolean;
+  wasAssaulted: boolean;
 };
 
 // All the fighter art in any pose, without a fight. Nothing here is simulated.
@@ -64,9 +69,11 @@ export function FighterGallery() {
     facing: "right",
     spirit: 3,
     isTired: false,
+    isBruised: false,
+    wasAssaulted: false,
   });
-  const { pose, mood, facing, spirit, isTired } = choice;
-  const readyPortraits = useFighterArt([...fighterPortraits]);
+  const { pose, mood, facing, spirit, isTired, isBruised, wasAssaulted } = choice;
+  const isArtReady = useFighterArt(Object.values(sampleLooks));
 
   function change(changes: Partial<Choice>): void {
     setChoice({ ...choice, ...changes });
@@ -102,6 +109,20 @@ export function FighterGallery() {
         <button type="button" aria-pressed={isTired} onClick={() => change({ isTired: !isTired })}>
           Low energy
         </button>
+        <button
+          type="button"
+          aria-pressed={isBruised}
+          onClick={() => change({ isBruised: !isBruised })}
+        >
+          Bruised
+        </button>
+        <button
+          type="button"
+          aria-pressed={wasAssaulted}
+          onClick={() => change({ wasAssaulted: !wasAssaulted })}
+        >
+          Assaulted
+        </button>
         <input
           type="range"
           aria-label="Spirit"
@@ -112,10 +133,14 @@ export function FighterGallery() {
         />
         <output>Spirit {spirit}</output>
       </div>
-      <PosingFighters key={`${pose}-${mood}`} choice={choice} readyPortraits={readyPortraits} />
+      <PosingFighters key={`${pose}-${mood}`} choice={choice} isArtReady={isArtReady} />
       <div className={styles.faces}>
-        {fighterPortraits.map((portrait) => (
-          <FighterFace key={portrait} portrait={portrait} spirit={spirit} />
+        {looks.map(([name, look]) => (
+          <FighterPortrait
+            key={name}
+            look={look}
+            expression={chooseTemperExpression(spirit).expression}
+          />
         ))}
       </div>
     </div>
@@ -124,10 +149,10 @@ export function FighterGallery() {
 
 function PosingFighters({
   choice,
-  readyPortraits,
+  isArtReady,
 }: {
   choice: Choice;
-  readyPortraits: ReadonlySet<FighterPortrait>;
+  isArtReady: (look: FighterLook) => boolean;
 }) {
   const pose = choice.pose === "injured" ? "standing" : choice.pose;
   const playback = usePlayback(poseMilliseconds[pose]);
@@ -137,19 +162,19 @@ function PosingFighters({
     <>
       <svg
         className={styles.gallery}
-        viewBox={`${-spaceBetweenFighters / 2} -135 ${fighterPortraits.length * spaceBetweenFighters} 160`}
+        viewBox={`${-spaceBetweenFighters / 2} -142 ${looks.length * spaceBetweenFighters} 167`}
         role="img"
         aria-label="All the fighters"
       >
         <FighterShadowGradient />
-        {fighterPortraits.map((portrait, index) => {
-          const fighterAtTime = poseFighter(portrait, index, choice, pose, milliseconds);
+        {looks.map(([name, look], index) => {
+          const fighterAtTime = poseFighter(name, index, choice, pose, milliseconds);
           return (
-            <Fragment key={portrait}>
+            <Fragment key={name}>
               <FighterFigure
                 namesMissingArt
                 fighterAtTime={fighterAtTime}
-                portrait={readyPortraits.has(portrait) ? portrait : null}
+                look={isArtReady(look) ? look : null}
                 frame={
                   choice.pose === "injured"
                     ? readMotionFrame(holdingAnInjury, milliseconds)
@@ -173,26 +198,39 @@ function PosingFighters({
 
 function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null {
   if (pose === "punching") {
-    return { kind: "punch", milliseconds, arrivesAfter: 150, lasts: poseMilliseconds[pose] };
+    return {
+      kind: "punch",
+      startsAt: 0,
+      milliseconds,
+      arrivesAfter: 150,
+      lasts: poseMilliseconds[pose],
+    };
   }
   if (pose === "kicking") {
-    return { kind: "kick", milliseconds, arrivesAfter: 340, lasts: poseMilliseconds[pose] };
+    return {
+      kind: "kick",
+      startsAt: 0,
+      milliseconds,
+      arrivesAfter: 340,
+      lasts: poseMilliseconds[pose],
+    };
   }
   return null;
 }
 
 function poseFighter(
-  portrait: FighterPortrait,
+  name: string,
   index: number,
-  { mood, facing, spirit, isTired }: Choice,
+  { mood, facing, spirit, isTired, isBruised, wasAssaulted }: Choice,
   pose: FighterPose,
   milliseconds: number,
 ): FighterAtTime {
   return {
     fighter: {
-      id: portrait,
-      name: portrait.replace("fighter-", "").replaceAll("-", " "),
+      id: name,
+      name,
       build: "ordinary",
+      wasAssaulted,
       moments: [],
       path: [],
     },
@@ -203,6 +241,7 @@ function poseFighter(
     poseMilliseconds: poseMilliseconds[pose],
     millisecondsInMood: milliseconds,
     contact: null,
+    isBruised,
     strike: readPosedStrike(pose, milliseconds),
     distanceInPose: ((unitsPerSecond[pose] ?? 0) * milliseconds) / 1000,
     speed: unitsPerSecond[pose] ?? 0,

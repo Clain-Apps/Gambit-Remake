@@ -8,6 +8,7 @@ function standAt(name: string, x: number, y: number) {
       id: name,
       name,
       build: "ordinary",
+      wasAssaulted: false,
       moments: [
         {
           at: 0,

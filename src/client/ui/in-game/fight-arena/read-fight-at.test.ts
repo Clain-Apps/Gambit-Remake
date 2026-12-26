@@ -10,6 +10,7 @@ const fighter: RecordedFighter = {
   id: "robert-id",
   name: "Robert",
   build: "ordinary",
+  wasAssaulted: false,
   moments: [
     createMoment(0, "standing"),
     createMoment(1000, "taking-hit", 0.6),

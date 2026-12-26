@@ -1,5 +1,13 @@
 import type { Professional, Profession } from "@/shared-types/game/employee";
 import {
+  fighterFaces,
+  hairstyles,
+  handWraps,
+  shortsStyles,
+  type FighterBody,
+  type FighterLook,
+} from "@/shared-types/game/fighter-look";
+import {
   managerPortraits,
   professionalPortraits,
   type ManagerPortrait,
@@ -24,14 +32,24 @@ const suitablePortraits: Record<Profession, ProfessionalPortrait[]> = {
 };
 
 // Professionals get a face the first time anyone sees them, and keep it for the whole game. Dealing
-// only to those who are seen means no face appears twice until its pool has run out. A fighter's
-// portrait follows from their stats instead.
+// only to those who are seen means no face appears twice until its pool has run out.
 export function dealProfessionalPortrait(gameState: GameState, professional: Professional): void {
   professional.portrait ??= pickLeastUsedPortrait(
     professionalPortraits,
     listProfessionals(gameState),
     suitablePortraits[professional.profession],
   );
+}
+
+// A fighter keeps everything but their body for the whole game.
+export function dealFighterLook(body: FighterBody): FighterLook {
+  return {
+    body,
+    face: pickOne(fighterFaces) ?? fighterFaces[0],
+    hair: pickOne(hairstyles) ?? hairstyles[0],
+    shorts: pickOne(shortsStyles) ?? shortsStyles[0],
+    wraps: pickOne(handWraps) ?? handWraps[0],
+  };
 }
 
 // Everybody gets the manager they chose, and the rest are dealt from those that nobody did.

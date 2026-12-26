@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createStartingContenders } from "@/client/ui/fight-lab/contenders";
-import { fighterFrames } from "@/client/ui/in-game/fighter-art/fighter-frames";
+import { fighterFrames, type FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import type {
   FightEvent,
@@ -19,6 +19,7 @@ function recordFighter(...changes: PoseChange[]): RecordedFighter {
     id: "robert-id",
     name: "Robert",
     build: "ordinary",
+    wasAssaulted: false,
     moments: changes.map(([at, pose, details]) => ({
       at,
       pose,
@@ -43,7 +44,7 @@ function readFrames(fighter: RecordedFighter, times: number[]) {
 it("keeps the arm or leg out well after the attack has arrived", () => {
   const punch = recordFighter([0, "punch-wind-up"], [100, "punching"], [200, "standing"]);
   expect(readFrames(punch, [99, 100, 199, 200, 499, 500])).toEqual([
-    "guard",
+    "fighting-stance",
     "punch",
     "punch",
     "punch",
@@ -51,7 +52,12 @@ it("keeps the arm or leg out well after the attack has arrived", () => {
     "guard",
   ]);
   const kick = recordFighter([0, "kick-wind-up"], [200, "kicking"], [450, "standing"]);
-  expect(readFrames(kick, [199, 200, 849, 850])).toEqual(["guard", "kick", "kick", "guard"]);
+  expect(readFrames(kick, [199, 200, 849, 850])).toEqual([
+    "fighting-stance",
+    "kick",
+    "kick",
+    "guard",
+  ]);
 });
 
 it("drops the arm at once when the fighter is hit back", () => {
@@ -91,13 +97,28 @@ it("does not start a pose again when only spirit changed", () => {
   ]);
 });
 
-it("walks by the ground covered, and backwards when backing away", () => {
+it("throws one punch in three as an uppercut, for as long as it lasts", () => {
+  const punches = [0, 10, 20, 30].map((at) =>
+    recordFighter([at, "punching"], [at + 100, "standing"]),
+  );
+  expect(punches.map((punch) => readFrames(punch, [50])[0])).toEqual([
+    "punch",
+    "punch",
+    "uppercut",
+    "punch",
+  ]);
+  expect(readFrames(punches[2], [30, 100, 300])).toEqual(["uppercut", "uppercut", "uppercut"]);
+});
+
+it("walks by the ground covered, and backs away with the guard up", () => {
   const times = [0, 260, 510, 760];
   const forwards = readFrames(recordFighter([0, "walking"]), times);
   expect(forwards).toEqual(["walk-1", "walk-2", "walk-3", "walk-4"]);
   // Facing left while they are carried to the right.
-  const backwards = readFrames(recordFighter([0, "backing-away", { facing: "left" }]), times);
+  const backwards = readFrames(recordFighter([0, "walking", { facing: "left" }]), times);
   expect(backwards).toEqual(["walk-4", "walk-3", "walk-2", "walk-1"]);
+  const backingAway = readFrames(recordFighter([0, "backing-away", { facing: "left" }]), times);
+  expect(new Set(backingAway)).toEqual(new Set(["fighting-stance"]));
   // Pushing against the edge of the arena goes nowhere.
   expect(readFrames(recordFighter([0, "walking"]), [1500, 5000])).toEqual(["walk-1", "walk-1"]);
 });
@@ -105,7 +126,7 @@ it("walks by the ground covered, and backwards when backing away", () => {
 it("shows a mood only while nothing more important happens", () => {
   const rampaging = { mood: "rampaging" } as const;
   const rampage = recordFighter([0, "standing", rampaging], [1000, "punching", rampaging]);
-  expect(readFrames(rampage, [100, 600, 1050])).toEqual(["rampage", "punch-wind-up", "punch"]);
+  expect(readFrames(rampage, [100, 600, 1050])).toEqual(["rampage", "guard", "punch"]);
 
   const hallucinating = { mood: "hallucinating" } as const;
   const visions = recordFighter(
@@ -146,14 +167,15 @@ it("has a frame for every moment of a real fight, whichever way it is wound", ()
 });
 
 it("steps to where a blow meets its target", () => {
-  function measureStep(distance: number, facing: "left" | "right") {
+  function measureStep(distance: number, facing: "left" | "right", frame: FighterFrame = "punch") {
     const x = 60 + (facing === "right" ? -distance : distance);
-    return measureStepToContact({ x, facing }, { x: 60 }, 100);
+    return measureStepToContact({ x, facing }, { x: 60 }, 100, frame);
   }
   expect(measureStep(56.5, "right")).toBeCloseTo(10);
   expect(measureStep(56.5, "left")).toBeCloseTo(-10);
   expect(measureStep(40, "right")).toBeCloseTo(-6.5);
   expect(measureStep(500, "right")).toBeCloseTo(30);
+  expect(measureStep(46.6, "right", "uppercut")).toBeCloseTo(10);
 });
 
 it("knows whom a blow meets from the moment the arm goes out, unless it was dodged", () => {
@@ -179,7 +201,9 @@ it("shows every blow of a real fight just before it lands", () => {
   for (const { at, kind, fighterId, otherFighterId } of landed) {
     const fighter = recording.fighters.find(({ id }) => id === fighterId)!;
     const attacker = readFighterAt(fighter, at - 1, recording.events);
-    expect(chooseFighterFrame(attacker)).toBe(kind.replace("-landed", ""));
+    expect(chooseFighterFrame(attacker).replace("uppercut", "punch")).toBe(
+      kind.replace("-landed", ""),
+    );
     expect(attacker.contact).toEqual({ at, struckId: otherFighterId });
   }
 });

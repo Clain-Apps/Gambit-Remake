@@ -1,53 +1,30 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
-import { fighterFrames, type FighterFrame } from "./fighter-frames";
-import { findFramePicture, listPaintedPoses, type PaintedPose } from "./painted-poses";
+import picturePlaces from "./picture-places.json";
 
-// Each folder holds the same man with another physique: his body in every painted pose, and his face.
-const sources = import.meta.glob<StaticImageData>("./fighter-*/*.webp", {
-  eager: true,
-  import: "default",
-});
+// In pixels of the canvas that every fighter picture was painted on, with y growing downwards.
+export type Box = { x: number; y: number; width: number; height: number };
 
-// Frames that share a picture share the same image.
-export const fighterBodies: Record<FighterPortrait, Record<FighterFrame, GameImage>> = createRecord(
-  fighterPortraits,
-  (portrait) => {
-    const paintedBodies = createRecord(listPaintedPoses(portrait), (pose) =>
-      registerBody(portrait, pose),
-    );
-    return createRecord(
-      fighterFrames,
-      (frame) => paintedBodies[findFramePicture(portrait, frame).pose],
-    );
-  },
+export type FighterPicture = { name: string; image: GameImage; place: Box };
+
+const sources = import.meta.glob<StaticImageData>("./*/*.webp", { eager: true, import: "default" });
+
+// Every fighter's portrait is made of these, and the office shows it right away.
+const officePictures = /^(bodies\/|hair\/|heads\/.*-neutral$)/;
+
+// Named after their folder and file. scripts/prepare-fighter-art.mjs makes them and picture-places.json.
+export const fighterPictures: ReadonlyMap<string, FighterPicture> = new Map(
+  Object.entries(picturePlaces).map(([name, place]) => [
+    name,
+    {
+      name,
+      place,
+      image: registerImage({
+        source: sources[`./${name}.webp`],
+        neededFor: officePictures.test(name) ? "game-start" : "in-game",
+        // Already the size it is shown at on a sharp screen.
+        isReadyMade: true,
+      }),
+    },
+  ]),
 );
-
-// Their portrait everywhere in the office, too.
-export const fighterFaces: Record<FighterPortrait, GameImage> = createRecord(
-  fighterPortraits,
-  (portrait) =>
-    registerImage({
-      source: sources[`./${portrait}/face-neutral.webp`],
-      neededFor: "game-start",
-      width: 192,
-    }),
-);
-
-function registerBody(portrait: FighterPortrait, pose: PaintedPose): GameImage {
-  return registerImage({
-    source: sources[`./${portrait}/${pose}.webp`],
-    // The office shows this one on the fighter's card.
-    neededFor: pose === "guard" ? "game-start" : "in-game",
-    // Already the size it is shown at on a sharp phone screen.
-    isReadyMade: true,
-  });
-}
-
-function createRecord<Name extends string, Value>(
-  names: readonly Name[],
-  createValue: (name: Name) => Value,
-): Record<Name, Value> {
-  return Object.fromEntries(names.map((name) => [name, createValue(name)])) as Record<Name, Value>;
-}

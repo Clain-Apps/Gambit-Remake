@@ -1,3 +1,4 @@
+import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { weighOffer } from "@/shared-game-rules/ability-outcomes";
 import type { ManagerDecision } from "@/shared-types/game/manager-command";
@@ -85,12 +86,14 @@ describe("training", () => {
     const { gameState, alice } = createTestGame();
     const seth = gameState.weekFighters[1];
     signFighterForTest(alice, seth);
+    const look = seth.portrait;
     Object.assign(seth, { strength: 6, fitness: 6, trainingProgress: 1000 });
     giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
     expect(seth.strength).toBeGreaterThan(6);
     expect(seth.fitness).toBeGreaterThan(6);
-    expect(seth.portrait).toBe("fighter-big-and-lean");
+    expect(seth.portrait).toEqual({ ...look, body: chooseBodyForStats(seth) });
+    expect(seth.portrait.body).not.toBe(look.body);
   });
 
   it("waits for the stage to end, then happens once", () => {
@@ -208,7 +211,10 @@ describe("attacks", () => {
     rollEverything(0.5);
     giveOrder(gameState, alice, "assault-fighter", { performerId, targetId: "seth-id" });
     resolveWaitingOrders(gameState, "before-fight");
-    expect(gameState.weekFighters[1].condition.isInjured).toBe(true);
+    expect(gameState.weekFighters[1].condition).toMatchObject({
+      isInjured: true,
+      wasAssaulted: true,
+    });
   });
 
   it("are stopped by a rival's guard, and the news does not name anybody behind it", () => {

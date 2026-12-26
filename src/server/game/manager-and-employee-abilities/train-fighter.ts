@@ -2,7 +2,7 @@ import {
   calculateTrainingProgress,
   trainingProgressPerGain,
 } from "@/shared-game-rules/ability-outcomes";
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
+import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import {
   addTrainingExhaustion,
   calculateTrainingInjuryChance,
@@ -39,7 +39,7 @@ export function trainFighter(gameState: GameState, order: ManagerOrder): void {
   );
   const gains = turnProgressIntoStats(fighter);
   // A changed body shows, to every player.
-  fighter.portrait = choosePortraitForStats(fighter);
+  fighter.portrait = { ...fighter.portrait, body: chooseBodyForStats(fighter) };
 
   reportOnFighter(
     gameState,

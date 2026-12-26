@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
+import { sampleLooks } from "@/client/ui/dev-dashboard/sample-looks";
 import { newsScenes } from "@/client/ui/in-game/pre-fight-news/news-scenes";
 import { PreFightNews } from "@/client/ui/in-game/pre-fight-news/pre-fight-news";
-import { fighterPortraits, type FighterPortrait } from "@/shared-types/game/portrait";
 import type { NewsEvent } from "@/shared-types/game/newspaper";
 import styles from "./news-lab.module.scss";
 
@@ -13,7 +13,7 @@ const newsEvents = Object.keys(newsScenes) as NewsEvent[];
 // Prints a newspaper with any news about any of the painted fighters. The words are only filler: the
 // server writes the real ones.
 export function NewsLab() {
-  const [portrait, setPortrait] = useState<FighterPortrait>("fighter-average");
+  const [lookName, setLookName] = useState("Average");
   const [chosenEvents, setChosenEvents] = useState<NewsEvent[]>(["guarded-from-assault"]);
 
   function toggleEvent(event: NewsEvent): void {
@@ -27,10 +27,10 @@ export function NewsLab() {
         <DevPageHeader title="News lab" backTo="/dashboard" />
         <select
           aria-label="Fighter"
-          value={portrait}
-          onChange={({ target }) => setPortrait(target.value as FighterPortrait)}
+          value={lookName}
+          onChange={({ target }) => setLookName(target.value)}
         >
-          {fighterPortraits.map((name) => (
+          {Object.keys(sampleLooks).map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
@@ -49,9 +49,9 @@ export function NewsLab() {
         <PreFightNews
           weekNumber={18}
           newspaper={{
-            id: `${portrait} ${chosenEvents.join(" ")}`,
+            id: `${lookName} ${chosenEvents.join(" ")}`,
             headline: "Montgomery in the news",
-            fighter: { id: "montgomery", name: "Montgomery", portrait },
+            fighter: { id: "montgomery", name: "Montgomery", portrait: sampleLooks[lookName] },
             reports: chosenEvents.map((event) => ({
               event,
               message:

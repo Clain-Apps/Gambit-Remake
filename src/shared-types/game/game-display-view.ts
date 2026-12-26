@@ -4,7 +4,7 @@ import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Newspaper } from "./newspaper";
 import type { FightPlayback, Victory } from "./player-game-view";
-import type { PortraitName } from "./portrait";
+import type { AnyPortrait } from "./portrait";
 import type {
   FinalTournamentView,
   ManagerIdentity,
@@ -14,7 +14,7 @@ import type {
 // Somebody looking for work, by what they do.
 export type DisplayedJobSeeker = {
   id: string;
-  portrait: PortraitName | null;
+  portrait: AnyPortrait | null;
   role: Profession | "Fighter";
 };
 

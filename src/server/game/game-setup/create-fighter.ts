@@ -1,5 +1,6 @@
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
+import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import { pickWholeNumber } from "../chance";
+import { dealFighterLook } from "../deal-portraits";
 import type { Fighter, FighterCondition } from "../game-state";
 
 export function createFighter(name: string): Fighter {
@@ -8,7 +9,7 @@ export function createFighter(name: string): Fighter {
   return {
     id: crypto.randomUUID(),
     name,
-    portrait: choosePortraitForStats({ strength, fitness }),
+    portrait: dealFighterLook(chooseBodyForStats({ strength, fitness })),
     strength,
     fitness,
     intelligence: pickWholeNumber(1, 10),
@@ -31,6 +32,7 @@ export function createFighter(name: string): Fighter {
 export function createFreshCondition(isInjured = false): FighterCondition {
   return {
     isInjured,
+    wasAssaulted: false,
     isDoped: false,
     isSick: false,
     isHallucinating: false,

@@ -1,0 +1,40 @@
+import type { FighterLook } from "@/shared-types/game/fighter-look";
+
+// For trying things out on the dev pages: bodies from one end to the other, and every piece at least once.
+export const sampleLooks: Record<string, FighterLook> = {
+  Weak: {
+    body: "strength-1-fitness-1",
+    face: "veteran",
+    hair: "shaved",
+    shorts: "muay-thai",
+    wraps: "mismatched",
+  },
+  Wiry: {
+    body: "strength-1-fitness-5",
+    face: "young",
+    hair: "pink-mohawk",
+    shorts: "cargo",
+    wraps: "black",
+  },
+  Average: {
+    body: "strength-3-fitness-3",
+    face: "young",
+    hair: "shaved",
+    shorts: "fitted",
+    wraps: "none",
+  },
+  Heavy: {
+    body: "strength-5-fitness-1",
+    face: "veteran",
+    hair: "pink-mohawk",
+    shorts: "sports",
+    wraps: "mismatched",
+  },
+  Strong: {
+    body: "strength-5-fitness-5",
+    face: "young",
+    hair: "pink-mohawk",
+    shorts: "muay-thai",
+    wraps: "black",
+  },
+};

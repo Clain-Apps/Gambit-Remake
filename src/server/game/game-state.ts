@@ -3,6 +3,7 @@ import type { Contract, RequestedContract } from "@/shared-types/game/contract";
 import type { Employee, JobSeeker, Professional } from "@/shared-types/game/employee";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
@@ -25,6 +26,8 @@ import type { Player } from "@/shared-types/player";
 // What has happened to a fighter this week.
 export type FighterCondition = {
   isInjured: boolean;
+  // Injured by an assault, which shows in the fight. An injury from training does not.
+  wasAssaulted: boolean;
   isDoped: boolean;
   isSick: boolean;
   isHallucinating: boolean;
@@ -39,7 +42,7 @@ export type Watcher = { managerId: string; agentName: string; agentSkill: number
 export type Fighter = {
   id: string;
   name: string;
-  portrait: PortraitName | null;
+  portrait: FighterLook;
   strength: number;
   fitness: number;
   intelligence: number;

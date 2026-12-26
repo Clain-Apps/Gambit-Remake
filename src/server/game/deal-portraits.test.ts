@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { managerPortraits, professionalPortraits } from "@/shared-types/game/portrait";
+import {
+  managerPortraits,
+  professionalPortraits,
+  type AnyPortrait,
+} from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 import { createPlayerGameView } from "./create-player-game-view";
 import { dealManagerPortraits, dealProfessionalPortrait } from "./deal-portraits";
@@ -31,11 +35,11 @@ it("gives a professional a face that suits their work while one is free", () => 
 
 it("keeps every face while nobody trains, and shows every player the same one", () => {
   const gameState = createGame();
-  const facesSeen = new Map<string, string>();
+  const facesSeen = new Map<string, AnyPortrait>();
 
-  function checkFace({ id, portrait }: { id: string; portrait: string | null }): void {
+  function checkFace({ id, portrait }: { id: string; portrait: AnyPortrait | null }): void {
     expect(portrait).not.toBeNull();
-    expect(facesSeen.get(id) ?? portrait).toBe(portrait);
+    expect(facesSeen.get(id) ?? portrait).toEqual(portrait);
     facesSeen.set(id, portrait!);
   }
 

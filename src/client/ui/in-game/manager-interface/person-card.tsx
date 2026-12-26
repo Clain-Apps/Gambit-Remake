@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
-import type { PortraitName } from "@/shared-types/game/portrait";
+import type { AnyPortrait } from "@/shared-types/game/portrait";
 import { PageTitle } from "./page-title";
 import styles from "./person-card.module.scss";
 
@@ -14,7 +14,7 @@ export function PersonCard({
   mark,
   children,
 }: {
-  person: { name: string; portrait: PortraitName | null };
+  person: { name: string; portrait: AnyPortrait | null };
   summary: ReactNode;
   facts?: ReactNode;
   // Gives the name the whole width, for a card whose facts need the space beside the portrait.

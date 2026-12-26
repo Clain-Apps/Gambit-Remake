@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import type { FightSetup } from "@/fight-simulation/fight-state";
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
@@ -12,7 +11,9 @@ import {
   venueNames,
   type VenueName,
 } from "@/client/ui/in-game/fight-arena/venues/fight-venues";
-import { FighterFace } from "@/client/ui/in-game/fighter-art/fighter-face";
+import { readVisibleCondition } from "@/client/ui/in-game/fight-arena/read-visible-condition";
+import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
+import { lookOfContender } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";
@@ -31,10 +32,10 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
   const [watchedId, setWatchedId] = useState(fighters[0]?.id);
   const identities = useMemo(
     () =>
-      setup.entrants.map(({ id, name, stats }) => ({
-        id,
-        name,
-        portrait: choosePortraitForStats(stats),
+      setup.entrants.map((contender) => ({
+        id: contender.id,
+        name: contender.name,
+        portrait: lookOfContender(contender),
       })),
     [setup],
   );
@@ -99,7 +100,10 @@ export function WatchFight({ setup }: { setup: FightSetup }) {
         {watchedFighter && watchedIdentity && (
           <>
             <div className={styles.faces}>
-              <FighterFace portrait={watchedIdentity.portrait} spirit={watchedFighter.spirit} />
+              <FighterPortrait
+                look={watchedIdentity.portrait}
+                expression={readVisibleCondition(watchedFighter).expression}
+              />
             </div>
             <FighterThoughts
               fighterAtTime={watchedFighter}

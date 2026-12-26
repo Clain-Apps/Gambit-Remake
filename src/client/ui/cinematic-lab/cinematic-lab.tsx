@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
+import { sampleLooks } from "@/client/ui/dev-dashboard/sample-looks";
 import type { Cinematic } from "@/client/ui/in-game/win-conditions/cinematics/cinematic";
 import { CinematicScreen } from "@/client/ui/in-game/win-conditions/cinematics/cinematic-screen";
 import { createSinisterCinematic } from "@/client/ui/in-game/win-conditions/cinematics/create-sinister-cinematic";
@@ -10,7 +11,6 @@ import {
   createTournamentOpening,
 } from "@/client/ui/in-game/win-conditions/cinematics/create-tournament-cinematics";
 import { createWealthCinematic } from "@/client/ui/in-game/win-conditions/cinematics/create-wealth-cinematic";
-import { fighterPortraits } from "@/shared-types/game/portrait";
 import type {
   ManagerIdentity,
   TournamentFighter,
@@ -31,7 +31,7 @@ const fighters = ["Seth", "Robert", "Lee", "Omar", "Victor", "Hugh", "Dexter", "
   (name, index): TournamentFighter => ({
     id: name.toLowerCase(),
     name,
-    portrait: fighterPortraits[index % fighterPortraits.length],
+    portrait: Object.values(sampleLooks)[index % Object.keys(sampleLooks).length],
     manager: managers[index % managers.length],
   }),
 );

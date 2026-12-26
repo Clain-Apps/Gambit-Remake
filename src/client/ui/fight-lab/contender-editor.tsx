@@ -1,8 +1,6 @@
-import { GamePicture } from "@/client/ui/game-picture";
-import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import { WholeFighter } from "@/client/ui/in-game/fighter-art/whole-fighter";
 import type { FightCondition, FightEntrant } from "@/fight-simulation/fight-state";
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
-import { conditionLabels, statNames } from "./contenders";
+import { conditionLabels, lookOfContender, statNames } from "./contenders";
 import styles from "./fight-lab.module.scss";
 
 const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
@@ -33,8 +31,9 @@ export function ContenderEditor({
           Remove
         </button>
       </div>
-      <GamePicture
-        image={fighterBodies[choosePortraitForStats(stats)].guard}
+      <WholeFighter
+        look={lookOfContender(contender)}
+        frame="stand-tall"
         className={styles.physique}
       />
       {statNames.map((statName) => (

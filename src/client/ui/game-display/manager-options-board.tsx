@@ -9,7 +9,7 @@ import type {
   DisplayedManager,
   ManagerOptionsBoard as Board,
 } from "@/shared-types/game/game-display-view";
-import type { PortraitName } from "@/shared-types/game/portrait";
+import type { AnyPortrait } from "@/shared-types/game/portrait";
 import { DisplayPanel, FittedList } from "./display-panel";
 import { readyLampPictures } from "./display-pictures";
 import styles from "./manager-options-board.module.scss";
@@ -82,7 +82,7 @@ function PersonRow({
   words,
   publicity,
 }: {
-  portrait: PortraitName | null;
+  portrait: AnyPortrait | null;
   words: string;
   publicity?: number;
 }) {

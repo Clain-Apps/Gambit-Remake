@@ -21,6 +21,7 @@ export function setUpFight(fighters: Fighter[]): FightSetup {
         exhaustion,
         condition: {
           isInjured: condition.isInjured,
+          wasAssaulted: condition.wasAssaulted,
           isDoped: condition.isDoped,
           isSick: condition.isSick,
           isHallucinating: condition.isHallucinating,

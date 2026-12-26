@@ -1,11 +1,16 @@
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
+import {
+  freshCondition,
+  type VisibleCondition,
+} from "@/client/ui/in-game/fighter-art/picture-fighter";
 import type { NewsEvent } from "@/shared-types/game/newspaper";
 import { guardPictures, newsBackgrounds } from "./news-pictures";
 
 // Where the fighter stands in the picture, in percent of it. The feet are usually below the edge.
 type FighterInScene = {
   frame: FighterFrame;
+  condition?: VisibleCondition;
   centre: number;
   top: number;
   height: number;
@@ -29,7 +34,13 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
   "fighter-died-of-overdose": { background: newsBackgrounds.overdose },
   "fighter-assaulted": {
     background: newsBackgrounds.assaulted,
-    fighter: { frame: "hit", centre: 45, top: 7, height: 160 },
+    fighter: {
+      frame: "stand-tall",
+      condition: { ...freshCondition, expression: "pain", wasAssaulted: true },
+      centre: 45,
+      top: 7,
+      height: 160,
+    },
   },
   "fighter-hurt-in-training": {
     background: newsBackgrounds.training,

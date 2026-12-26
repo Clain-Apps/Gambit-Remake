@@ -1,4 +1,4 @@
-import { choosePortraitForStats } from "@/shared-game-rules/fighter-physique";
+import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import { loanRules } from "@/shared-game-rules/loan-rules";
 import { pickOne } from "../chance";
 import { listFightersOfManager } from "../find-in-game";
@@ -60,7 +60,7 @@ function hurtOneFighter(gameState: GameState, manager: Manager): void {
   }
   fighter[stat] -= statLostToViolence;
   // A changed body shows, to every player.
-  fighter.portrait = choosePortraitForStats(fighter);
+  fighter.portrait = { ...fighter.portrait, body: chooseBodyForStats(fighter) };
   recordActivity(gameState, manager, {
     kind: "warning",
     subject: `Lender hurt ${fighter.name}`,

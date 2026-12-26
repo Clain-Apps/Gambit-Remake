@@ -11,6 +11,7 @@ import type {
 // A punch or a kick, from the moment the arm or leg goes out until it is back.
 export type Strike = {
   kind: "punch" | "kick";
+  startsAt: number;
   // Since it went out.
   milliseconds: number;
   arrivesAfter: number;
@@ -33,6 +34,8 @@ export type FighterAtTime = RecordedMoment & {
   isGoingBackwards: boolean;
   millisecondsInMood: number;
   strike: Strike | null;
+  // For the rest of the fight, from the first time they were in real trouble.
+  isBruised: boolean;
   // Whom the strike they are showing met. Null when it met nobody's body or guard.
   contact: { at: number; struckId: string } | null;
 };
@@ -42,6 +45,8 @@ export type FighterAtTime = RecordedMoment & {
 const followThroughs = { punch: 3, kick: 1.6 };
 
 const millisecondsAroundNow = 40;
+
+const bruisingStamina = 0.25;
 
 const contactKinds: FightEvent["kind"][] = ["punch-landed", "kick-landed", "attack-blocked"];
 
@@ -86,6 +91,7 @@ export function readFighterAt(
     distanceInPose: measureDistanceWalked(fighter, poseStartsAt, milliseconds),
     ...readMovement(fighter, moment, milliseconds),
     strike,
+    isBruised: moments.slice(0, index + 1).some(({ stamina }) => stamina < bruisingStamina),
     millisecondsInMood: Math.max(0, milliseconds - moments[moodStart].at),
     contact: contact?.otherFighterId ? { at: contact.at, struckId: contact.otherFighterId } : null,
   };
@@ -97,7 +103,7 @@ function findStrike(
   poseStart: number,
   poseEndsAt: number,
   milliseconds: number,
-): (Strike & { startsAt: number }) | null {
+): Strike | null {
   const poseStartsAt = moments[poseStart].at;
   const kind = readStrikeKind(moments[poseStart]);
   if (kind !== null) {

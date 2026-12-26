@@ -1,3 +1,6 @@
+import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
+import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { FightCondition, FightEntrant, FighterStats } from "@/fight-simulation/fight-state";
 
 export const statNames: (keyof FighterStats)[] = [
@@ -9,6 +12,7 @@ export const statNames: (keyof FighterStats)[] = [
 
 export const conditionLabels: Record<keyof FightCondition, string> = {
   isInjured: "Injured",
+  wasAssaulted: "Marks of an assault",
   isDoped: "Doped",
   isSick: "Sick",
   isHallucinating: "Hallucinating",
@@ -17,6 +21,7 @@ export const conditionLabels: Record<keyof FightCondition, string> = {
 
 const freshCondition: FightCondition = {
   isInjured: false,
+  wasAssaulted: false,
   isDoped: false,
   isSick: false,
   isHallucinating: false,
@@ -36,6 +41,10 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
   { name: "Strong", stats: { strength: 10 } },
   { name: "Weak", stats: { strength: 0 } },
 ];
+
+export function lookOfContender({ id, stats }: FightEntrant): FighterLook {
+  return { ...findFighterLook(id, null), body: chooseBodyForStats(stats) };
+}
 
 export function createStartingContenders(): FightEntrant[] {
   return startingFighters.map(({ name, stats }, index) => createContender(index, name, stats));

@@ -1,17 +1,22 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
-import { measureFighterFrame } from "@/client/ui/in-game/fighter-art/measure-fighter-frame";
 import {
   missingArtColour,
   missingArtOutline,
 } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import { describeMissingArt } from "@/client/ui/in-game/fighter-art/painted-poses";
-import type { FighterPortrait } from "@/shared-types/game/portrait";
+import {
+  groundY,
+  measureFrame,
+  standingPixels,
+} from "@/client/ui/in-game/fighter-art/painted-poses";
+import { pictureFighter } from "@/client/ui/in-game/fighter-art/picture-fighter";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
 import { PaintedFighter } from "./painted-fighter";
 import { PlaceholderFighter } from "./placeholder-fighter";
 import { readBodyMotion } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
+import { readVisibleCondition } from "./read-visible-condition";
 
 // In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
 // never in its size. Only distance makes a fighter look larger or smaller.
@@ -21,6 +26,9 @@ export const standingHeight = 115;
 const plainFigureHeight = 90;
 
 export const fallenFrames: readonly FighterFrame[] = ["fall-back", "lying-down"];
+
+// Above the head, as a share of the standing height.
+const roomForHair = 0.09;
 
 const shadowId = "fighter-shadow";
 
@@ -40,7 +48,7 @@ export function FighterShadowGradient() {
 // A fighter where they stand: their shadow and their body.
 export function FighterFigure({
   fighterAtTime,
-  portrait,
+  look,
   frame = chooseFighterFrame(fighterAtTime),
   scale = 1,
   stepAcross = 0,
@@ -48,7 +56,7 @@ export function FighterFigure({
 }: {
   fighterAtTime: FighterAtTime;
   // Null draws the plain figure.
-  portrait: FighterPortrait | null;
+  look: FighterLook | null;
   frame?: FighterFrame;
   // How large they look from where they stand.
   scale?: number;
@@ -60,6 +68,7 @@ export function FighterFigure({
   const { pose, facing, mood, x, y } = fighterAtTime;
   const isDown = pose === "knocked-out";
   const isLying = fallenFrames.includes(frame);
+  const painted = look && pictureFighter(look, frame, readVisibleCondition(fighterAtTime));
 
   return (
     <g
@@ -80,14 +89,14 @@ export function FighterFigure({
         className={styles.figure}
         transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
-        {portrait === null ? (
+        {painted === null ? (
           <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
             <PlaceholderFighter fighterAtTime={fighterAtTime} />
           </g>
         ) : (
           <g transform={describeBodyMotion(fighterAtTime)}>
             <PaintedFighter
-              portrait={portrait}
+              layers={painted.layers}
               frame={frame}
               facing={facing}
               standingHeight={standingHeight}
@@ -95,8 +104,12 @@ export function FighterFigure({
           </g>
         )}
       </g>
-      {portrait !== null && (
-        <MissingArtAboveHead portrait={portrait} frame={frame} isNamed={namesMissingArt} />
+      {painted !== null && painted.missingArt !== null && (
+        <MissingArtAboveHead
+          missingArt={painted.missingArt}
+          frame={frame}
+          isNamed={namesMissingArt}
+        />
       )}
     </g>
   );
@@ -115,18 +128,16 @@ function describeBodyMotion(fighterAtTime: FighterAtTime): string {
 
 // Only while another picture stands in for the one this frame should have.
 function MissingArtAboveHead({
-  portrait,
+  missingArt,
   frame,
   isNamed,
 }: {
-  portrait: FighterPortrait;
+  missingArt: string;
   frame: FighterFrame;
   isNamed: boolean;
 }) {
-  const missingArt = describeMissingArt(portrait, frame);
-  if (missingArt === null) return null;
-  const { height } = measureFighterFrame(portrait, frame);
-  const y = -(height + 0.06) * standingHeight;
+  const height = (groundY - measureFrame(frame).box.y) / standingPixels;
+  const y = -(height + roomForHair) * standingHeight;
   if (!isNamed) {
     return (
       <path
@@ -139,8 +150,12 @@ function MissingArtAboveHead({
     );
   }
   return (
-    <text className={styles.missingArt} fontSize={6} y={y}>
-      {missingArt}
+    <text className={styles.missingArt} fontSize={6} y={y - 7}>
+      {missingArt.split(": ").map((line, index) => (
+        <tspan key={line} x={0} dy={index * 7}>
+          {line}
+        </tspan>
+      ))}
     </text>
   );
 }

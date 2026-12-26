@@ -21,6 +21,7 @@ export function createEntrant(
     exhaustion,
     condition: {
       isInjured: false,
+      wasAssaulted: false,
       isDoped: false,
       isSick: false,
       isHallucinating: false,

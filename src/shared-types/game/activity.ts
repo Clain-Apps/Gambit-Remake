@@ -1,11 +1,11 @@
-import type { PortraitName } from "./portrait";
+import type { AnyPortrait } from "./portrait";
 
 // Someone an activity entry mentions, so the interface can open their record.
 export type PersonReference = {
   kind: "fighter" | "manager" | "professional";
   id: string;
   name: string;
-  portrait: PortraitName | null;
+  portrait: AnyPortrait | null;
 };
 
 export type ActivityKind = "order" | "result" | "money" | "news" | "warning";

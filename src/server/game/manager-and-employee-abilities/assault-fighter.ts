@@ -25,6 +25,7 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
   switch (attemptAttack("assault-fighter", fighter, skill)) {
     case "success":
       fighter.condition.isInjured = true;
+      fighter.condition.wasAssaulted = true;
       reportOnFighter(
         gameState,
         order,

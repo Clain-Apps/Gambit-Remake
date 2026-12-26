@@ -3,13 +3,13 @@ import type { FighterRecord } from "@/shared-types/game/fighter";
 import type { RivalRecord } from "@/shared-types/game/manager-office";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
-import type { PortraitName } from "@/shared-types/game/portrait";
+import type { AnyPortrait } from "@/shared-types/game/portrait";
 import { abilityDefinitions, type TargetKind } from "./ability-definitions";
 
 export type Performer = {
   id: string;
   name: string;
-  portrait: PortraitName | null;
+  portrait: AnyPortrait | null;
   isManager: boolean;
   role: string;
   // Null for the manager, who has no skill level.
@@ -80,7 +80,7 @@ export function calculateSinisterStrength(professionals: readonly Professional[]
   );
 }
 
-export type Target = { id: string; name: string; portrait: PortraitName | null } & (
+export type Target = { id: string; name: string; portrait: AnyPortrait | null } & (
   | { kind: "fighter"; fighter: FighterRecord }
   | { kind: "rival"; rival: RivalRecord }
   | { kind: "job-seeker"; jobSeeker: JobSeeker }

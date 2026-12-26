@@ -1,12 +1,12 @@
 import type { Contract, RequestedContract } from "./contract";
-import type { PortraitName } from "./portrait";
+import type { FighterLook } from "./fighter-look";
 
 // The part of a fighter that is public.
 export type FighterIdentity = {
   id: string;
   name: string;
-  // The same for every player. It follows from strength and fitness, so training or an injury for good can change it.
-  portrait: PortraitName | null;
+  // The same for every player.
+  portrait: FighterLook | null;
 };
 
 // Everybody knows how famous a fighter is.

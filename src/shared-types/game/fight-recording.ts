@@ -1,5 +1,5 @@
 // A finished fight, as the browser plays it back. It holds only what a spectator could see: never a
-// fighter's stats, or what was done to them before the fight.
+// fighter's stats, or what was done to them before the fight, beyond the marks it left.
 export type FighterPose =
   | "standing"
   | "walking"
@@ -46,6 +46,8 @@ export type RecordedFighter = {
   id: string;
   name: string;
   build: FighterBuild;
+  // They came in with the marks of an assault.
+  wasAssaulted: boolean;
   moments: RecordedMoment[];
   path: RecordedPosition[];
 };

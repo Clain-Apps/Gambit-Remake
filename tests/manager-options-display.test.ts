@@ -25,10 +25,9 @@ it("lights only the managers who are ready, and shows minutes and seconds", () =
 
 it("keeps repeated roles, and stands without any job seekers", () => {
   const { gameState } = createTestGame();
-  const professional = gameState.jobSeekers.find(({ kind }) => kind === "professional")!;
+  const professional = gameState.jobSeekers.find((jobSeeker) => jobSeeker.kind === "professional")!;
   const trainers = ["one", "two"].map((id) => ({
     ...professional,
-    kind: "professional" as const,
     profession: "Trainer" as const,
     skill: 1,
     id,

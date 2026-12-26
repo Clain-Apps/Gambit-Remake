@@ -1,7 +1,7 @@
-import { findFighterPortrait } from "@/client/ui/in-game/fighter-art/find-fighter-portrait";
-import { fighterBodies } from "@/client/ui/in-game/fighter-art/fighter-pictures";
+import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
 import { MissingArtSymbol } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import { describeMissingArt } from "@/client/ui/in-game/fighter-art/painted-poses";
+import { pictureFighter } from "@/client/ui/in-game/fighter-art/picture-fighter";
+import { WholeFighter } from "@/client/ui/in-game/fighter-art/whole-fighter";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { NewsEvent } from "@/shared-types/game/newspaper";
@@ -17,19 +17,20 @@ export function NewsPhotograph({
   fighter: FighterIdentity | null;
 }) {
   const { background, fighter: place, guard } = newsScenes[event];
-  const portrait = fighter && findFighterPortrait(fighter.id, fighter.portrait);
-  const missingArt = portrait && place ? describeMissingArt(portrait, place.frame) : null;
+  const look = fighter && findFighterLook(fighter.id, fighter.portrait);
+  const missingArt =
+    look && place ? pictureFighter(look, place.frame, place.condition).missingArt : null;
 
   return (
     <div className={styles.photograph}>
       <GamePicture image={background} className={styles.background} />
-      {portrait && place && (
+      {look && place && (
         <div
           className={styles.fighter}
           data-faces-left={place.facesLeft}
           style={{ left: `${place.centre}%`, top: `${place.top}%`, height: `${place.height}%` }}
         >
-          <GamePicture image={fighterBodies[portrait][place.frame]} />
+          <WholeFighter look={look} frame={place.frame} condition={place.condition} />
         </div>
       )}
       {guard && (

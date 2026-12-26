@@ -127,18 +127,8 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 
-  figure {
-    display: grid;
-    align-content: start;
-    justify-items: center;
-    gap: 0.25rem;
+  svg {
     width: min(7rem, 19%);
-    margin: 0;
-  }
-
-  img {
-    width: 100%;
-    height: auto;
   }
 }
 

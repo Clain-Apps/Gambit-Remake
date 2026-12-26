@@ -1,9 +1,10 @@
 import { isOfferTooLow, lowestAcceptableShares } from "@/shared-game-rules/ability-outcomes";
+import type { PersonReference } from "@/shared-types/game/activity";
 import { pickByWeight, pickOne } from "../chance";
 import { findFighter } from "../find-in-game";
 import type { GameState, ManagerOrder } from "../game-state";
 import { identifyProfessional } from "../identify-people";
-import { recordActivity, referToFighter, referToProfessional } from "../record-activity";
+import { recordActivity } from "../record-activity";
 import { findOrderingManager } from "./order-participants";
 
 // Every offer for one candidate is answered together. Offers below what the candidate will accept are
@@ -25,7 +26,8 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
   const requestedContract = jobSeeker?.requestedContract ?? fighter?.requestedContract;
 
   function report(order: ManagerOrder, outcome: string, answer: string): void {
-    const person = {
+    const person: PersonReference = {
+      kind: fighter === undefined ? "professional" : "fighter",
       id: String(candidateId),
       name: String(order.targetName),
       portrait: (fighter ?? jobSeeker)?.portrait ?? null,
@@ -34,7 +36,7 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
       kind: "result",
       subject: `${order.targetName} ${outcome}`,
       message: `${order.targetName} ${answer}`,
-      people: [fighter === undefined ? referToProfessional(person) : referToFighter(person)],
+      people: [person],
     });
   }
 

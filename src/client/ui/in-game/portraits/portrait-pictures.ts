@@ -1,6 +1,5 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import { fighterFaces } from "@/client/ui/in-game/fighter-art/fighter-pictures";
 import type { PortraitName } from "@/shared-types/game/portrait";
 import bodyguard from "./bodyguard.webp";
 import coach from "./coach.webp";
@@ -26,7 +25,6 @@ function registerPortrait(source: StaticImageData): GameImage {
 }
 
 export const portraitPictures: Record<PortraitName, GameImage> = {
-  ...fighterFaces,
   bodyguard: registerPortrait(bodyguard),
   coach: registerPortrait(coach),
   detective: registerPortrait(detective),

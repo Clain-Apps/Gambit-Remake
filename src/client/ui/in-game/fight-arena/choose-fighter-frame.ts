@@ -1,6 +1,6 @@
 import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import type { FighterPose } from "@/shared-types/game/fight-recording";
-import type { FighterAtTime } from "./read-fight-at";
+import type { FighterAtTime, Strike } from "./read-fight-at";
 
 // Picks the painted frame for a fighter at one moment, by the same rules for everybody. It only follows from the recording and the
 // time, so winding back, pausing and slow motion show exactly the same frames.
@@ -21,26 +21,19 @@ const walkFrames: FighterFrame[] = ["walk-1", "walk-2", "walk-3", "walk-4"];
 const strides = {
   walking: { frames: walkFrames, distancePerFrame: 12 },
   running: { frames: ["run-1", "run-2", "run-3", "run-4"], distancePerFrame: 14 },
-  "backing-away": { frames: walkFrames, distancePerFrame: 10 },
+  "backing-away": { frames: ["fighting-stance"], distancePerFrame: 10 },
 } satisfies Partial<Record<FighterPose, Stride>>;
 
 // How long somebody who is knocked out is still on their feet or knees.
 export const millisecondsBeforeLying = 350;
 
 const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
-  standing: {
-    frames: [
-      ["guard", 480],
-      ["punch-wind-up", 480],
-      ["guard", 960],
-    ],
-    plays: "looped",
-  },
+  standing: { frames: [["guard", 1000]], plays: "looped" },
   // The arm or leg is out for as long as the strike lasts, which is longer than these poses. What moves
   // the body before and after is in read-body-motion.ts.
-  "punch-wind-up": { frames: [["guard", 100]], plays: "once" },
+  "punch-wind-up": { frames: [["fighting-stance", 100]], plays: "once" },
   punching: { frames: [["punch", 100]], plays: "once" },
-  "kick-wind-up": { frames: [["guard", 100]], plays: "once" },
+  "kick-wind-up": { frames: [["fighting-stance", 100]], plays: "once" },
   kicking: { frames: [["kick", 100]], plays: "once" },
   defending: {
     frames: [
@@ -151,7 +144,7 @@ export const holdingAnInjury: Motion = {
   plays: "looped",
 };
 
-const lowEnergy = 0.3;
+export const lowEnergy = 0.3;
 const lowStamina = 0.4;
 const rampageRoarMilliseconds = 420;
 
@@ -161,7 +154,7 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const { strike, isGoingBackwards } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strides;
 
-  if (strike !== null) return strike.kind;
+  if (strike !== null) return chooseStrikeFrame(strike);
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
     return "rampage";
   }
@@ -183,6 +176,12 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
     return readMotionFrame(wornOut, millisecondsInPose);
   }
   return readMotionFrame(motions[pose], millisecondsInPose, poseMilliseconds);
+}
+
+// The fight only knows punches. So that they are not all the same, one in three is an uppercut, which
+// follows from when it started.
+function chooseStrikeFrame({ kind, startsAt }: Strike): FighterFrame {
+  return kind === "punch" && Math.floor(startsAt / 10) % 3 === 2 ? "uppercut" : kind;
 }
 
 export function readMotionFrame(

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { writeMoney } from "@/client/ui/in-game/write-money";
 import type { FighterResult, GameResults, ManagerResult } from "@/shared-types/game/game-results";
-import type { PortraitName } from "@/shared-types/game/portrait";
+import type { AnyPortrait } from "@/shared-types/game/portrait";
 import styles from "./post-game-results.module.scss";
 
 // One number about everybody in a table. The bar under it is as long as its share of the highest.
@@ -142,7 +142,7 @@ function ResultsTable<Person extends { id: string }>({
   measures: Measure<Person>[];
   describePerson(person: Person): {
     name: string;
-    portrait: PortraitName | null;
+    portrait: AnyPortrait | null;
     detail: string;
     isOut: boolean;
   };

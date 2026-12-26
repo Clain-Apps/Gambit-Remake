@@ -1,0 +1,494 @@
+{
+  "bodies/strength-1-fitness-1": {
+    "x": 324,
+    "y": 207,
+    "width": 391,
+    "height": 974
+  },
+  "bodies/strength-1-fitness-2": {
+    "x": 323,
+    "y": 207,
+    "width": 392,
+    "height": 974
+  },
+  "bodies/strength-1-fitness-3": {
+    "x": 323,
+    "y": 207,
+    "width": 392,
+    "height": 974
+  },
+  "bodies/strength-1-fitness-4": {
+    "x": 318,
+    "y": 207,
+    "width": 397,
+    "height": 974
+  },
+  "bodies/strength-1-fitness-5": {
+    "x": 316,
+    "y": 207,
+    "width": 399,
+    "height": 974
+  },
+  "bodies/strength-2-fitness-1": {
+    "x": 320,
+    "y": 207,
+    "width": 395,
+    "height": 974
+  },
+  "bodies/strength-2-fitness-2": {
+    "x": 318,
+    "y": 207,
+    "width": 397,
+    "height": 974
+  },
+  "bodies/strength-2-fitness-3": {
+    "x": 316,
+    "y": 207,
+    "width": 399,
+    "height": 974
+  },
+  "bodies/strength-2-fitness-4": {
+    "x": 317,
+    "y": 207,
+    "width": 398,
+    "height": 974
+  },
+  "bodies/strength-2-fitness-5": {
+    "x": 316,
+    "y": 207,
+    "width": 399,
+    "height": 974
+  },
+  "bodies/strength-3-fitness-1": {
+    "x": 321,
+    "y": 207,
+    "width": 394,
+    "height": 974
+  },
+  "bodies/strength-3-fitness-2": {
+    "x": 317,
+    "y": 207,
+    "width": 398,
+    "height": 974
+  },
+  "bodies/strength-3-fitness-3": {
+    "x": 317,
+    "y": 207,
+    "width": 398,
+    "height": 974
+  },
+  "bodies/strength-3-fitness-4": {
+    "x": 315,
+    "y": 207,
+    "width": 400,
+    "height": 974
+  },
+  "bodies/strength-3-fitness-5": {
+    "x": 316,
+    "y": 207,
+    "width": 399,
+    "height": 974
+  },
+  "bodies/strength-4-fitness-1": {
+    "x": 302,
+    "y": 207,
+    "width": 413,
+    "height": 974
+  },
+  "bodies/strength-4-fitness-2": {
+    "x": 301,
+    "y": 207,
+    "width": 414,
+    "height": 975
+  },
+  "bodies/strength-4-fitness-3": {
+    "x": 305,
+    "y": 207,
+    "width": 410,
+    "height": 974
+  },
+  "bodies/strength-4-fitness-4": {
+    "x": 315,
+    "y": 207,
+    "width": 400,
+    "height": 974
+  },
+  "bodies/strength-4-fitness-5": {
+    "x": 316,
+    "y": 207,
+    "width": 399,
+    "height": 974
+  },
+  "bodies/strength-5-fitness-1": {
+    "x": 301,
+    "y": 207,
+    "width": 414,
+    "height": 974
+  },
+  "bodies/strength-5-fitness-2": {
+    "x": 301,
+    "y": 207,
+    "width": 414,
+    "height": 974
+  },
+  "bodies/strength-5-fitness-3": {
+    "x": 301,
+    "y": 207,
+    "width": 414,
+    "height": 974
+  },
+  "bodies/strength-5-fitness-4": {
+    "x": 301,
+    "y": 207,
+    "width": 415,
+    "height": 974
+  },
+  "bodies/strength-5-fitness-5": {
+    "x": 317,
+    "y": 207,
+    "width": 398,
+    "height": 974
+  },
+  "hair/pink-mohawk": {
+    "x": 427,
+    "y": 32,
+    "width": 202,
+    "height": 179
+  },
+  "hands/near-hand": {
+    "x": 329,
+    "y": 536,
+    "width": 80,
+    "height": 221
+  },
+  "heads/veteran-exertion": {
+    "x": 470,
+    "y": 79,
+    "width": 130,
+    "height": 155
+  },
+  "heads/veteran-exhausted": {
+    "x": 469,
+    "y": 79,
+    "width": 132,
+    "height": 155
+  },
+  "heads/veteran-focus": {
+    "x": 467,
+    "y": 79,
+    "width": 132,
+    "height": 155
+  },
+  "heads/veteran-neutral": {
+    "x": 467,
+    "y": 79,
+    "width": 131,
+    "height": 154
+  },
+  "heads/veteran-pain": {
+    "x": 468,
+    "y": 78,
+    "width": 131,
+    "height": 156
+  },
+  "heads/veteran-stunned": {
+    "x": 468,
+    "y": 79,
+    "width": 130,
+    "height": 155
+  },
+  "heads/veteran-victory": {
+    "x": 467,
+    "y": 79,
+    "width": 131,
+    "height": 155
+  },
+  "heads/young-exertion": {
+    "x": 468,
+    "y": 79,
+    "width": 129,
+    "height": 155
+  },
+  "heads/young-exhausted": {
+    "x": 469,
+    "y": 79,
+    "width": 127,
+    "height": 154
+  },
+  "heads/young-focus": {
+    "x": 467,
+    "y": 79,
+    "width": 129,
+    "height": 154
+  },
+  "heads/young-neutral": {
+    "x": 467,
+    "y": 79,
+    "width": 128,
+    "height": 153
+  },
+  "heads/young-pain": {
+    "x": 467,
+    "y": 79,
+    "width": 130,
+    "height": 154
+  },
+  "heads/young-stunned": {
+    "x": 470,
+    "y": 78,
+    "width": 127,
+    "height": 155
+  },
+  "heads/young-victory": {
+    "x": 467,
+    "y": 79,
+    "width": 130,
+    "height": 154
+  },
+  "marks/assault": {
+    "x": 324,
+    "y": 225,
+    "width": 391,
+    "height": 956
+  },
+  "marks/bruises": {
+    "x": 324,
+    "y": 225,
+    "width": 391,
+    "height": 956
+  },
+  "marks/sweat": {
+    "x": 328,
+    "y": 213,
+    "width": 387,
+    "height": 968
+  },
+  "poses/block-young-pink-mohawk": {
+    "x": 343,
+    "y": 33,
+    "width": 372,
+    "height": 1149
+  },
+  "poses/block-young-shaved": {
+    "x": 343,
+    "y": 80,
+    "width": 372,
+    "height": 1102
+  },
+  "poses/broad-punch-young-pink-mohawk": {
+    "x": 147,
+    "y": 99,
+    "width": 759,
+    "height": 1083
+  },
+  "poses/broad-punch-young-shaved": {
+    "x": 147,
+    "y": 148,
+    "width": 759,
+    "height": 1034
+  },
+  "poses/hands-on-knees-veteran-pink-mohawk": {
+    "x": 306,
+    "y": 80,
+    "width": 501,
+    "height": 1102
+  },
+  "poses/hands-on-knees-veteran-shaved": {
+    "x": 306,
+    "y": 134,
+    "width": 460,
+    "height": 1048
+  },
+  "poses/hands-on-knees-young-pink-mohawk": {
+    "x": 306,
+    "y": 80,
+    "width": 501,
+    "height": 1102
+  },
+  "poses/hands-on-knees-young-shaved": {
+    "x": 306,
+    "y": 133,
+    "width": 459,
+    "height": 1049
+  },
+  "poses/hit-veteran-pink-mohawk": {
+    "x": 207,
+    "y": 59,
+    "width": 608,
+    "height": 1123
+  },
+  "poses/hit-veteran-shaved": {
+    "x": 207,
+    "y": 117,
+    "width": 608,
+    "height": 1065
+  },
+  "poses/hit-young-pink-mohawk": {
+    "x": 207,
+    "y": 58,
+    "width": 609,
+    "height": 1124
+  },
+  "poses/hit-young-shaved": {
+    "x": 207,
+    "y": 116,
+    "width": 609,
+    "height": 1066
+  },
+  "poses/kick-young-pink-mohawk": {
+    "x": 174,
+    "y": 116,
+    "width": 752,
+    "height": 1066
+  },
+  "poses/kick-young-shaved": {
+    "x": 174,
+    "y": 167,
+    "width": 752,
+    "height": 1015
+  },
+  "poses/lying-down-veteran-pink-mohawk": {
+    "x": -63,
+    "y": 569,
+    "width": 1151,
+    "height": 612
+  },
+  "poses/lying-down-veteran-shaved": {
+    "x": -36,
+    "y": 569,
+    "width": 1097,
+    "height": 612
+  },
+  "poses/lying-down-young-pink-mohawk": {
+    "x": -64,
+    "y": 569,
+    "width": 1152,
+    "height": 612
+  },
+  "poses/lying-down-young-shaved": {
+    "x": -37,
+    "y": 569,
+    "width": 1098,
+    "height": 612
+  },
+  "poses/punch-young-pink-mohawk": {
+    "x": 146,
+    "y": 101,
+    "width": 758,
+    "height": 1081
+  },
+  "poses/punch-young-shaved": {
+    "x": 146,
+    "y": 150,
+    "width": 758,
+    "height": 1032
+  },
+  "poses/stagger-young-pink-mohawk": {
+    "x": 207,
+    "y": 54,
+    "width": 608,
+    "height": 1128
+  },
+  "poses/stagger-young-shaved": {
+    "x": 207,
+    "y": 108,
+    "width": 608,
+    "height": 1074
+  },
+  "poses/step-back-young-pink-mohawk": {
+    "x": 241,
+    "y": 71,
+    "width": 577,
+    "height": 1111
+  },
+  "poses/step-back-young-shaved": {
+    "x": 241,
+    "y": 124,
+    "width": 577,
+    "height": 1058
+  },
+  "poses/uppercut-young-pink-mohawk": {
+    "x": 147,
+    "y": 104,
+    "width": 664,
+    "height": 1078
+  },
+  "poses/uppercut-young-shaved": {
+    "x": 147,
+    "y": 153,
+    "width": 664,
+    "height": 1029
+  },
+  "poses/victory-young-pink-mohawk": {
+    "x": 321,
+    "y": 28,
+    "width": 462,
+    "height": 1154
+  },
+  "poses/victory-young-shaved": {
+    "x": 321,
+    "y": 80,
+    "width": 462,
+    "height": 1102
+  },
+  "shorts/cargo-broad": {
+    "x": 363,
+    "y": 522,
+    "width": 308,
+    "height": 340
+  },
+  "shorts/cargo-ordinary": {
+    "x": 376,
+    "y": 528,
+    "width": 282,
+    "height": 357
+  },
+  "shorts/muay-thai-broad": {
+    "x": 375,
+    "y": 501,
+    "width": 301,
+    "height": 273
+  },
+  "shorts/muay-thai-ordinary": {
+    "x": 387,
+    "y": 512,
+    "width": 270,
+    "height": 259
+  },
+  "shorts/sports-broad": {
+    "x": 376,
+    "y": 512,
+    "width": 292,
+    "height": 293
+  },
+  "shorts/sports-ordinary": {
+    "x": 388,
+    "y": 524,
+    "width": 262,
+    "height": 278
+  },
+  "wraps/black-broad": {
+    "x": 331,
+    "y": 562,
+    "width": 386,
+    "height": 146
+  },
+  "wraps/black-ordinary": {
+    "x": 337,
+    "y": 563,
+    "width": 373,
+    "height": 139
+  },
+  "wraps/mismatched-broad": {
+    "x": 320,
+    "y": 556,
+    "width": 395,
+    "height": 162
+  },
+  "wraps/mismatched-ordinary": {
+    "x": 333,
+    "y": 559,
+    "width": 379,
+    "height": 146
+  }
+}

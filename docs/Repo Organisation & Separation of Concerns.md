@@ -110,11 +110,12 @@ src/
 │           ├── _upright-screen.scss          # The game is only laid out for an upright phone: its width on bigger screens,
 │           │                                 # and when to ask for a phone on its side to be turned
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
-│           ├── fighter-art/                  # The painted fighter, a folder for each physique: his body in every painted
-│           │                                 # pose, and his face. Used by the office and the arena.
-│           │                                 # painted-poses.ts decides which picture shows each frame, and what is missing,
-│           │                                 # find-fighter-portrait.ts decides who has which physique, and
-│           │                                 # measure-fighter-frame.ts how big each frame is drawn
+│           ├── fighter-art/                  # The painted fighters, a folder for each kind of piece: bodies, heads, hair,
+│           │                                 # shorts, hands, wraps, marks and whole poses. Used by the office and the arena.
+│           │                                 # painted-poses.ts decides which pose shows each frame, and measures the poses,
+│           │                                 # picture-fighter.ts puts a look together, and says what is missing, and
+│           │                                 # fighter-expressions.ts decides which face shows how much spirit
+│           │                                 # scripts/prepare-fighter-art.mjs makes the pictures and picture-places.json
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── publicity-rating/             # The megaphone that shows how famous a fighter is, on every screen
 │           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
@@ -181,6 +182,7 @@ src/
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
 │           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
+│           │   ├── read-visible-condition.ts # Their face, sweat, bruises and marks at that moment
 │           │   ├── read-body-motion.ts       # How that picture leans, lunges, recoils and bobs at that moment
 │           │   ├── step-to-contact.ts       # Moves an attacker's body for a moment, so that the blow meets its target
 │           │   ├── fall-inside-cage.ts       # Moves a falling body away from the fence, so that it lies inside the cage
@@ -269,7 +271,14 @@ To add one, put the file beside the screen that shows it, register it in that fe
 
 Give `width` as the largest size it is ever shown at, or `isReadyMade` for small art that is already the right size. Register sounds with `registerSound`. Other media can join the same queue: call `gambitAssets.register` with a `download` function.
 
-A fighter's portrait name, which follows from their strength and fitness, is also their body in the arena. To add a physique, add its name to `fighterPortraits`, a folder with the same files to `fighter-art/`, and its place in the table in `shared-game-rules/fighter-physique.ts`. `use-fighter-art.ts` decodes only the physiques in the current fight, about 4 MB each. Without a place in the table, only the labs show it.
+A fighter's portrait is a look, from `shared-types/game/fighter-look.ts`: names for their body, face, hair, shorts and wraps. The server deals it, and their portrait and their body in the arena are both put together from it. All fighter pictures share one canvas of 1024 by 1280 pixels, so the pieces fit without any measuring.
+
+To add a haircut, a face, shorts or wraps, or another batch of pictures:
+
+1. Add the source files to the lists in `scripts/prepare-fighter-art.mjs` and run it with the folder that holds the studio's pictures. It replaces every picture in `fighter-art/`, so that folder has to hold all of them, not only the new ones.
+2. Add the name to its list in `fighter-look.ts`. New fighters then get it, and a test fails while a picture for it is missing.
+
+`use-fighter-art.ts` decodes only the pictures that the fighters in the current fight can need.
 
 ---
 
