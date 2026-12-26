@@ -72,5 +72,5 @@ it("court, surveillance, training, research and drugs have the agreed numbers", 
   expect(countFighterFactsLearned(null)).toBe(4);
   expect(countFighterFactsLearned({ profession: "Talent Scout", skill: 2 })).toBe(5);
   expect(countFighterFactsLearned({ profession: "Private Agent", skill: 2 })).toBe(7);
-  expect(calculateDrugIncome(1, 2)).toBe(301);
+  expect(calculateDrugIncome(2)).toBe(1000);
 });

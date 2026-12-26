@@ -155,6 +155,7 @@ $newspaper-ink: #26170e;
 // ---------------------------------------------------------------- Clipboard
 
 $pen-ink: #212833;
+$red-pen-ink: #a3202b;
 
 @mixin handwriting {
   color: $pen-ink;
@@ -184,6 +185,18 @@ $pen-ink: #212833;
   justify-content: flex-start;
   gap: 0;
   font: inherit;
+
+  > [data-busy] {
+    opacity: 0.5;
+  }
+}
+
+// Smaller, to fit behind the longest profession.
+.staffBusy {
+  flex: none;
+  margin-left: auto;
+  color: $red-pen-ink;
+  font-size: on-clipboard(16);
 }
 
 .staffName {

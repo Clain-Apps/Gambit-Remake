@@ -121,6 +121,36 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    line-height: 1.2;
+  }
+}
+
+.previewDuration {
+  display: block;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.abilityDurations {
+  margin-bottom: 0.75rem;
+
+  dl {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: var(--accent);
+    font-weight: 600;
+    text-align: right;
   }
 }
 

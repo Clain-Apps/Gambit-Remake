@@ -179,8 +179,8 @@ export const abilityDefinitions: Record<AbilityName, AbilityDefinition> = {
   "sell-drugs": {
     label: "Sell Drugs",
     action: "Sell drugs",
-    summary: "Make money at the end of the week.",
-    moneyCost: 200,
+    summary: "Send your dealer away with money, and get it back with a profit.",
+    moneyCost: 400,
     timeCost: 1,
     timing: "end-of-week",
     canManagerPerform: false,

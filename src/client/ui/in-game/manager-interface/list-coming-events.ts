@@ -43,11 +43,13 @@ export function listComingEvents({
     ...office.employees.flatMap(({ id, name, job }) => {
       if (job === null || job.order.abilityName === "prosecute-manager") return [];
       const { abilityName, targetName } = job.order;
-      const description =
-        abilityName === "murder-fighter"
-          ? `${name} has dealt with ${targetName} by now`
-          : `${name} stops following ${targetName}`;
-      return [{ id, weekNumber: job.lastWeek, description }];
+      const descriptions: Partial<Record<AbilityName, string>> = {
+        "do-surveillance": `${name} stops following ${targetName}`,
+        "murder-fighter": `${name} has dealt with ${targetName} by now`,
+        "sell-drugs": `${name} is back with the drug money by now`,
+      };
+      const description = descriptions[abilityName];
+      return description === undefined ? [] : [{ id, weekNumber: job.lastWeek, description }];
     }),
   ];
 }

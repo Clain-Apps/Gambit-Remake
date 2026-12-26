@@ -10,10 +10,16 @@ import { weeksUntilTrial } from "./ability-outcomes";
 export const stakeoutWeeks = 3;
 // At most: it can be over sooner.
 export const murderWeeks = 3;
+// At most: it is a week less without much competition.
+export const drugSaleWeeks = 3;
+// This many dealers selling at the same time, whoever they work for, is much competition.
+export const competingDealerCount = 3;
+
 const weeksOfWork: Partial<Record<AbilityName, number>> = {
   "do-surveillance": stakeoutWeeks,
   "murder-fighter": murderWeeks,
   "prosecute-manager": weeksUntilTrial + 1,
+  "sell-drugs": drugSaleWeeks,
 };
 
 // Everybody hears about an attempt to win this many weeks before it is decided.
@@ -34,12 +40,23 @@ export function findLastWeekOfWork(
   return numberOfWeeks === undefined ? undefined : weekNumber + numberOfWeeks - 1;
 }
 
+// The number of dealers counts everybody who is selling that week.
+export function findDrugSaleReturnWeek(lastWeek: number, numberOfDealers: number): number {
+  return numberOfDealers >= competingDealerCount ? lastWeek : lastWeek - 1;
+}
+
+// Whether the job can be over before its last week.
+export function canEndEarly(abilityName: AbilityName): boolean {
+  return abilityName === "murder-fighter" || abilityName === "sell-drugs";
+}
+
 // In a few words, for a line with the price.
 export function describeDuration(abilityName: AbilityName): string | null {
   if (abilityName.endsWith("-victory")) return `Decided in ${weeksUntilVictoryIsDecided} weeks`;
   if (abilityName === "prosecute-manager") return `Trial in ${weeksUntilTrial} weeks`;
   const numberOfWeeks = weeksOfWork[abilityName];
   if (numberOfWeeks === undefined) return null;
+  if (abilityName === "sell-drugs") return `${numberOfWeeks - 1} or ${numberOfWeeks} weeks`;
   return abilityName === "murder-fighter"
     ? `Up to ${numberOfWeeks} weeks`
     : `${numberOfWeeks} weeks`;

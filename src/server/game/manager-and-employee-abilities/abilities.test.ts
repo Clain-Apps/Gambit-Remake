@@ -422,17 +422,6 @@ describe("prosecution", () => {
   });
 });
 
-it("pays less for drugs when more dealers sell", () => {
-  const { gameState, alice, bob } = createTestGame();
-  const daveId = hireForTest(alice, "Dave", "Drug Dealer", 1);
-  const denisId = hireForTest(bob, "Denis", "Drug Dealer", 3);
-  giveOrder(gameState, alice, "sell-drugs", { performerId: daveId });
-  giveOrder(gameState, bob, "sell-drugs", { performerId: denisId });
-  resolveWaitingOrders(gameState, "end-of-week");
-  expect(alice.money).toBe(750 - 200 + 301);
-  expect(bob.money).toBe(750 - 200 + 601);
-});
-
 describe("contract offers", () => {
   function createGameWithOffers(alicePay: number, bobPay: number) {
     const game = createTestGame();

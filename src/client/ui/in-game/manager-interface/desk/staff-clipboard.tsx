@@ -98,19 +98,27 @@ export function StaffNames({ isHeldUp = false }: { isHeldUp?: boolean }) {
   );
 }
 
+// Whoever has nothing left to do this week is in faded ink, so that the others stand out.
 function StaffLine({ member: { id, name, job, actionPoints } }: { member: StaffMember }) {
+  const isBusy = actionPoints === 0;
   return (
     <>
-      <span className={styles.staffName}>{name}</span>
-      <span>
+      <span className={styles.staffName} data-busy={isBusy || undefined}>
+        {name}
+      </span>
+      <span data-busy={isBusy || undefined}>
         <span className="visually-hidden">, </span>
         {job}
-        {actionPoints !== undefined && (
-          <span className="visually-hidden">
-            , {actionPoints} {actionPoints === 1 ? "action" : "actions"} left
-          </span>
-        )}
       </span>
+      {actionPoints !== undefined &&
+        (isBusy ? (
+          <span className={styles.staffBusy}>
+            <span className="visually-hidden">, </span>
+            busy
+          </span>
+        ) : (
+          <span className="visually-hidden">, available</span>
+        ))}
       <FightsThisWeekMark fighterId={id} className={styles.staffMark} />
     </>
   );

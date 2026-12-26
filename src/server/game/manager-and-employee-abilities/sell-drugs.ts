@@ -1,24 +1,25 @@
 import { calculateDrugIncome } from "@/shared-game-rules/ability-outcomes";
-import type { GameState, ManagerOrder } from "../game-state";
+import { findDrugSaleReturnWeek } from "@/shared-game-rules/long-jobs";
+import type { GameState } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { exposeCrimeToWatchers } from "./do-surveillance";
-import { findOrderingManager, findPerformingEmployee } from "./order-participants";
+import { listEmployeesOnJob } from "./list-employees-on-job";
 
-export function sellDrugs(gameState: GameState, order: ManagerOrder): void {
-  const manager = findOrderingManager(gameState, order);
-  exposeCrimeToWatchers(gameState, order, "sell-drugs");
+// This week's part of every drug sale, the first week included. Selling is a crime in each of them.
+export function carryOnDrugSales(gameState: GameState): void {
+  const sales = listEmployeesOnJob(gameState, "sell-drugs");
+  for (const { manager, employee, job } of sales) {
+    exposeCrimeToWatchers(gameState, { ...job.order, managerId: manager.id }, "sell-drugs");
+    if (gameState.weekNumber < findDrugSaleReturnWeek(job.lastWeek, sales.length)) continue;
 
-  const numberOfSellers = gameState.orders.filter(
-    ({ abilityName }) => abilityName === "sell-drugs",
-  ).length;
-  const skill = findPerformingEmployee(gameState, order)?.skill ?? 0;
-  const income = calculateDrugIncome(skill, numberOfSellers);
-
-  manager.money += income;
-  recordActivity(gameState, manager, {
-    kind: "money",
-    subject: "Drug sales",
-    moneyChange: income,
-    message: `${order.performerName} made $${income} selling drugs.`,
-  });
+    employee.job = null;
+    const income = calculateDrugIncome(employee.skill);
+    manager.money += income;
+    recordActivity(gameState, manager, {
+      kind: "money",
+      subject: "Drug sales",
+      moneyChange: income,
+      message: `${employee.name} is back, and made $${income} selling drugs.`,
+    });
+  }
 }

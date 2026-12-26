@@ -99,6 +99,48 @@ describe("a stakeout", () => {
   });
 });
 
+describe("a drug sale", () => {
+  function sendDealers({ gameState, alice, bob }: TestGame, numberOfDealers: number): void {
+    for (let index = 0; index < numberOfDealers; index += 1) {
+      const manager = index === 0 ? alice : bob;
+      manager.money = 750;
+      const performerId = hireForTest(manager, `Dave${index}`, "Drug Dealer", 1);
+      manager.employees.at(-1)!.contract = { weeklyPay: 0, weeksRemaining: 8 };
+      const answer = giveOrder(gameState, manager, "sell-drugs", { performerId });
+      expect(answer.isAccepted).toBe(true);
+    }
+  }
+
+  it.each([
+    { numberOfDealers: 2, weeksAway: 2 },
+    { numberOfDealers: 3, weeksAway: 3 },
+  ])("takes $weeksAway weeks with $numberOfDealers dealers", ({ numberOfDealers, weeksAway }) => {
+    const game = createTestGame();
+    const { gameState, alice } = game;
+    sendDealers(game, numberOfDealers);
+    const [dealer] = alice.employees;
+    for (let week = 1; week <= weeksAway; week += 1) {
+      expect(alice.money).toBe(350);
+      expect(dealer.actionPoints).toBe(0);
+      endWeek(gameState);
+      startNextWeek(gameState);
+    }
+    expect(alice.money).toBe(350 + 700);
+    expect(dealer).toMatchObject({ job: null, actionPoints: 1 });
+  });
+
+  it("does not come back when the dealer leaves", () => {
+    const game = createTestGame();
+    sendDealers(game, 1);
+    game.alice.employees = [];
+    for (let week = 1; week <= 3; week += 1) {
+      endWeek(game.gameState);
+      startNextWeek(game.gameState);
+    }
+    expect(game.alice.money).toBe(350);
+  });
+});
+
 describe("a contract that is too short for the job", () => {
   it("is extended for the job, paid in advance, and costs no wages for those weeks", () => {
     const { gameState, alice } = createTestGame();

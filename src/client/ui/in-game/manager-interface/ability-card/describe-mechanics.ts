@@ -14,7 +14,6 @@ import {
   calculateSentence,
   calculateTrainingProgress,
   countFighterFactsLearned,
-  drugIncome,
   fighterFactsLearned,
   guardedAttackChance,
   guiltChances,
@@ -48,6 +47,8 @@ import {
 } from "@/shared-game-rules/find-people";
 import {
   calculatePrice,
+  competingDealerCount,
+  drugSaleWeeks,
   murderWeeks,
   stakeoutWeeks,
   weeksUntilVictoryIsDecided,
@@ -491,29 +492,28 @@ function describeProsecution({ gameView, evidence }: AbilityChoices): Mechanics 
   };
 }
 
-function describeDrugSale({ performer }: AbilityChoices): Mechanics {
-  const skill = performer?.skill;
+function describeDrugSale({ performer, gameView }: AbilityChoices): Mechanics {
+  const lastWeek = gameView.weekNumber + drugSaleWeeks - 1;
+  const { moneyCost } = abilityDefinitions["sell-drugs"];
+  const skills = performer?.skill == null ? [1, 2, 3] : [performer.skill];
   return {
-    heading: "Income",
-    rows:
-      skill == null
-        ? [
-            { label: "Only dealer selling", value: `$${calculateDrugIncome(0, 1)}` },
-            { label: "Per skill", value: `+$${drugIncome.perSkill}` },
-            { label: "Per other dealer selling", value: `−$${drugIncome.lostPerSeller}` },
-          ]
-        : [0, 1, 2].map((others) => ({
-            label:
-              others === 0
-                ? "If nobody else sells"
-                : `If ${others} other ${others === 1 ? "dealer sells" : "dealers sell"}`,
-            value: `$${calculateDrugIncome(skill, others + 1)}`,
-          })),
+    heading: "What comes back",
+    rows: skills.map((skill) => {
+      const income = calculateDrugIncome(skill);
+      return {
+        label: `Dealer with skill ${skill}`,
+        value: `$${income} ($${income - moneyCost} profit)`,
+      };
+    }),
     notes: [
-      "Paid at the end of the week, after the fight. The $200 it costs comes off that.",
-      `Every dealer who sells this week, whoever they work for, takes $${drugIncome.lostPerSeller} off everybody's sale. Your own other dealers count too.`,
+      `Your dealer takes the $${moneyCost} along, and is back with the profit at the end of week ${lastWeek - 1}.`,
+      `If ${competingDealerCount} or more dealers are selling by then, whoever they work for, it takes until the end of week ${lastWeek}. The money stays the same.`,
     ],
-    risks: ["Illegal. An agent watching you may get evidence."],
+    risks: [
+      "Illegal. An agent watching you may get evidence in every week that your dealer is away.",
+      "The dealer does nothing else until they are back.",
+      "If you go to jail in the meantime, the dealer is gone, and so is the money.",
+    ],
   };
 }
 

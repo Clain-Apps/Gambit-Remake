@@ -5,7 +5,7 @@ import type { GameState, ManagerOrder } from "../game-state";
 import { recordActivity } from "../record-activity";
 import { assaultFighter } from "./assault-fighter";
 import { announceVictoryAttempt } from "./attempt-victory";
-import { carryOnLongJobs } from "./carry-on-long-jobs";
+import { carryOnFollowing } from "./carry-on-following";
 import { dopeFighter } from "./dope-fighter";
 import { giveUp } from "./give-up";
 import { guardFighter } from "./guard-fighter";
@@ -16,7 +16,7 @@ import { poisonFighter } from "./poison-fighter";
 import { promoteFighter } from "./promote-fighter";
 import { prosecuteManager } from "./prosecute-manager";
 import { researchFighter } from "./research-fighter";
-import { sellDrugs } from "./sell-drugs";
+import { carryOnDrugSales } from "./sell-drugs";
 import { takeADive } from "./take-a-dive";
 import { trainFighter } from "./train-fighter";
 
@@ -24,12 +24,13 @@ import { trainFighter } from "./train-fighter";
 type ResolveOrder = (gameState: GameState, order: ManagerOrder) => void;
 
 // Contract offers are missing because competing offers are answered together, and the others because
-// they go on for weeks: see carry-on-long-jobs.ts.
-type ResolvedElsewhere = "offer-contract" | "do-surveillance" | "murder-fighter";
+// they go on for weeks: see carry-on-following.ts and sell-drugs.ts.
+type ResolvedElsewhere = "offer-contract" | "do-surveillance" | "murder-fighter" | "sell-drugs";
 const resolvedElsewhere: AbilityName[] = [
   "offer-contract",
   "do-surveillance",
   "murder-fighter",
+  "sell-drugs",
 ] satisfies ResolvedElsewhere[];
 
 const orderResolvers: Record<Exclude<AbilityName, ResolvedElsewhere>, ResolveOrder> = {
@@ -43,7 +44,6 @@ const orderResolvers: Record<Exclude<AbilityName, ResolvedElsewhere>, ResolveOrd
   "poison-fighter": poisonFighter,
   "investigate-manager": investigateManager,
   "prosecute-manager": prosecuteManager,
-  "sell-drugs": sellDrugs,
   "wealth-victory": announceVictoryAttempt,
   "sinister-victory": announceVictoryAttempt,
   "domination-victory": announceVictoryAttempt,
@@ -67,7 +67,8 @@ export function resolveWaitingOrders(
 
   const offers = waitingOrders.filter(({ abilityName }) => abilityName === "offer-contract");
   answerContractOffers(gameState, offers);
-  if (timing === "before-fight") carryOnLongJobs(gameState);
+  if (timing === "before-fight") carryOnFollowing(gameState);
+  if (timing === "end-of-week") carryOnDrugSales(gameState);
   for (const order of waitingOrders) resolveOrder(gameState, order);
 }
 

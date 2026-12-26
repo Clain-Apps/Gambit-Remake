@@ -8,6 +8,7 @@ import {
   explainTargetBlock,
   type Block,
 } from "@/shared-game-rules/explain-order-block";
+import { describeDuration } from "@/shared-game-rules/long-jobs";
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import styles from "./ability-list.module.scss";
@@ -137,12 +138,36 @@ export function AbilityPreview({ names }: { names: AbilityName[] }) {
         {names.map((abilityName) => (
           <li key={abilityName}>
             <GamePicture image={abilityPictures[abilityName]} className={styles.previewPicture} />
-            {abilityDefinitions[abilityName].label}
+            <span>
+              {abilityDefinitions[abilityName].label}
+              <span className={styles.previewDuration}>{describeTimeAway(abilityName)}</span>
+            </span>
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+// How long each of these keeps somebody from doing anything else.
+export function AbilityDurations({ names }: { names: AbilityName[] }) {
+  return (
+    <section className={styles.abilityDurations}>
+      <h3>How long it takes</h3>
+      <dl>
+        {names.map((abilityName) => (
+          <div key={abilityName}>
+            <dt>{abilityDefinitions[abilityName].label}</dt>
+            <dd>{describeTimeAway(abilityName)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function describeTimeAway(abilityName: AbilityName): string {
+  return describeDuration(abilityName) ?? "1 week";
 }
 
 export function listAbilitiesForPerformer(isManager: boolean, profession?: string): AbilityName[] {

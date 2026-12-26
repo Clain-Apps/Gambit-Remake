@@ -1,6 +1,6 @@
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
 import { weeksUntilTrial } from "@/shared-game-rules/ability-outcomes";
-import { stakeoutWeeks } from "@/shared-game-rules/long-jobs";
+import { drugSaleWeeks, stakeoutWeeks } from "@/shared-game-rules/long-jobs";
 import type { Profession } from "@/shared-types/game/employee";
 
 type HiringAdvice = {
@@ -22,6 +22,7 @@ const {
   "poison-fighter": poisoning,
   "prosecute-manager": lawsuit,
   "do-surveillance": surveillance,
+  "sell-drugs": drugSale,
   "sinister-victory": sinisterVictory,
   "wealth-victory": wealthVictory,
 } = abilityDefinitions;
@@ -40,7 +41,15 @@ export const professionDescriptions: Record<Profession, ProfessionDescription> =
     role: "Guards a fighter against attacks, or injures a rival's fighter before the fight. Assault is a crime.",
   },
   "Drug Dealer": {
-    role: "Sells drugs for extra money, and lets you dope fighters. Both are crimes.",
+    role: "Takes your money away to sell drugs, and comes back with a profit. Also lets you dope fighters. Both are crimes.",
+    hiringAdvice: {
+      isLateGame: false,
+      reasonsToHire: [
+        `You can do without $${drugSale.moneyCost} for ${drugSaleWeeks - 1} or ${drugSaleWeeks} weeks`,
+        "You want to dope your fighters",
+      ],
+      warning: "A rival's Private Agent can catch them in every week that they are away.",
+    },
   },
   "Private Agent": {
     role: "Spies on rivals and fighters. Uncovers secrets, and catches crimes as evidence for a lawsuit.",

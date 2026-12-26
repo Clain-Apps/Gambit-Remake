@@ -2,7 +2,7 @@ import type { GameState } from "../game-state";
 import { recordActivity } from "../record-activity";
 
 // Whoever has done the last week of a long job is free again. A stakeout ends with a report, also when
-// there was nothing to see. Trials and murders report for themselves.
+// there was nothing to see. Trials, murders and drug sales report for themselves.
 export function finishLongJobs(gameState: GameState): void {
   for (const manager of gameState.managers) {
     for (const employee of manager.employees) {

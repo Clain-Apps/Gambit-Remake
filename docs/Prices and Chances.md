@@ -10,27 +10,29 @@ What every ability costs, how long it takes and how likely it is to work. The nu
 
 ## Long jobs
 
-| Ability           | Price                            | How long                            | Chance                                                                                                                                      |
-| ----------------- | -------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Do Surveillance   | $75                              | 3 weeks                             | 50 / 60 / 70% for each crime (skill 1 / 2 / 3)                                                                                              |
-| Murder Fighter    | $500                             | Up to 3 weeks, each equally likely  | 70 / 75 / 80% once, on any fighter who is not yours. Guards who are there that week bring it down to 20 / 25 / 30%, less 5% per guard skill |
-| Prosecute Manager | $200                             | Trial 3 weeks later                 | 50% for each crime, 15% more or less for each point of lawyer skill                                                                         |
-| Any victory       | $8,000 (Wealth), $4,000 (others) | Decided 3 weeks later, from week 12 | Follows from everybody's money, staff and fighters at that moment                                                                           |
+| Ability           | Price                            | How long                                                  | Chance                                                                                                                                      |
+| ----------------- | -------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Do Surveillance   | $75                              | 3 weeks                                                   | 50 / 60 / 70% for each crime (skill 1 / 2 / 3)                                                                                              |
+| Murder Fighter    | $500                             | Up to 3 weeks, each equally likely                        | 70 / 75 / 80% once, on any fighter who is not yours. Guards who are there that week bring it down to 20 / 25 / 30%, less 5% per guard skill |
+| Prosecute Manager | $200                             | Trial 3 weeks later                                       | 50% for each crime, 15% more or less for each point of lawyer skill                                                                         |
+| Sell Drugs        | $400                             | 2 weeks, or 3 when 3 or more dealers are selling anywhere | Always brings back $700 / $1,000 / $1,300, so $300 / $600 / $900 profit                                                                     |
+| Any victory       | $8,000 (Wealth), $4,000 (others) | Decided 3 weeks later, from week 12                       | Follows from everybody's money, staff and fighters at that moment                                                                           |
 
 If somebody's contract ends before the job does, they stay for it. The price goes up by their weekly pay for the missing weeks, and those weeks cost no wages. For a Wealth or Sinister Victory this keeps all Lawyers, or all Thugs and Hitmen.
 
 **Being followed.** Every week that a Private Agent or a Hitman follows a fighter, that fighter's manager has a 40% chance of hearing about it, in the same words for both. About one murder in three is preceded by a warning.
 
+**Selling drugs** is a crime in every week that the dealer is away. Two weeks bring in as much as two of the earlier one-week sales did, so a dealer is worth the same as before, but the money is out of reach until then. It is lost when the manager goes to jail, because the dealer leaves. More competition no longer lowers the income: it costs a week, which takes a third off the weekly profit.
+
 **Answers.** While a lawsuit or a Wealth Victory is pending, a Lawyer is among the job seekers every week, as long as one is free. While a Sinister Victory is pending, a Thug or a Hitman is.
 
 ## Within the week
 
-| Ability             | Price | Was  | Chance (skill 1 / 2 / 3)      | Was                |
-| ------------------- | ----- | ---- | ----------------------------- | ------------------ |
-| Assault Fighter     | $40   | $10  | 65 / 70 / 75%                 | 80 / 85 / 90%      |
-| Poison Fighter      | $60   | $150 | 75 / 80 / 85%                 | 90 / 95 / 100%     |
-| Investigate Manager | $30   | $50  | Always, 1 fact per skill      |                    |
-| Sell Drugs          | $200  | $200 | Earns $151 / $301 / $451 more | $201 / $401 / $601 |
+| Ability             | Price | Was  | Chance (skill 1 / 2 / 3) | Was            |
+| ------------------- | ----- | ---- | ------------------------ | -------------- |
+| Assault Fighter     | $40   | $10  | 65 / 70 / 75%            | 80 / 85 / 90%  |
+| Poison Fighter      | $60   | $150 | 75 / 80 / 85%            | 90 / 95 / 100% |
+| Investigate Manager | $30   | $50  | Always, 1 fact per skill |                |
 
 Unchanged: Research $5, Train $5, Guard $5, Promote $30, Dope $40, Take A Dive $200.
 

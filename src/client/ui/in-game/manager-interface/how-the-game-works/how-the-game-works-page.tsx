@@ -6,6 +6,7 @@ import {
   weeksUntilTrial,
 } from "@/shared-game-rules/ability-outcomes";
 import {
+  drugSaleWeeks,
   murderWeeks,
   stakeoutWeeks,
   weeksUntilVictoryIsDecided,
@@ -329,8 +330,9 @@ export function HowTheGameWorksPage() {
       <Stat name="Long jobs" summary="Some work takes weeks. The schedule says when it ends.">
         <li>
           <strong>How long:</strong> surveillance takes {stakeoutWeeks} weeks, a murder up to{" "}
-          {murderWeeks}, and a trial is {weeksUntilTrial} weeks after the lawsuit. Whoever is on it
-          does nothing else.
+          {murderWeeks}, selling drugs {drugSaleWeeks - 1} or {drugSaleWeeks}, and a trial is{" "}
+          {weeksUntilTrial} weeks after the lawsuit. Whoever is on it does nothing else. Everything
+          else takes 1 week.
         </li>
         <li>
           <strong>Contracts:</strong> if theirs ends too soon, they stay for the job, and the price

@@ -3,7 +3,7 @@ import type { PendingLawsuit } from "@/shared-types/game/manager-office";
 import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
-import { calculatePrice } from "./long-jobs";
+import { calculatePrice, canEndEarly } from "./long-jobs";
 import { fighterFactCount, rivalFactCount } from "./fact-labels";
 import { maximumPublicity } from "./publicity-rules";
 import {
@@ -88,7 +88,7 @@ export function explainAbilityBlock(
   );
   if (performerBlocks.every((block) => block !== null)) {
     if (performerBlocks.length === 1) return performerBlocks[0];
-    return { reason: "Everyone who can do this has used their time this week." };
+    return { reason: "Everyone who can do this is already busy with something else." };
   }
 
   const attemptBlock = explainVictoryAttemptBlock(gameView, abilityName);
@@ -155,6 +155,24 @@ export function explainPerformerBlock(
   return explainBusyPerformer(gameView, abilityName, performer);
 }
 
+// What an employee without time left is doing, and until when. Null when they are free, or have only
+// just been hired.
+export function describeCurrentWork({ office }: PlayerGameView, employeeId: string): string | null {
+  const employee = office.employees.find(({ id }) => id === employeeId);
+  if (employee === undefined || employee.actionPoints > 0) return null;
+  const order =
+    employee.job?.order ?? office.orders.find(({ performerId }) => performerId === employeeId);
+  if (order === undefined) return null;
+
+  const { label } = abilityDefinitions[order.abilityName];
+  const work = order.targetName === null ? label : `${label} (${order.targetName})`;
+  const end =
+    employee.job === null
+      ? "for the rest of this week"
+      : `until the end of week ${employee.job.lastWeek}${canEndEarly(order.abilityName) ? " at the latest" : ""}`;
+  return `${employee.name} is already busy with ${work}, ${end}.`;
+}
+
 function explainBusyPerformer(
   gameView: PlayerGameView,
   abilityName: AbilityName,
@@ -162,12 +180,8 @@ function explainBusyPerformer(
 ): Block | null {
   if (performer.timeRemaining >= abilityDefinitions[abilityName].timeCost) return null;
   if (!performer.isManager) {
-    const job = gameView.office.employees.find(({ id }) => id === performer.id)?.job;
-    return {
-      reason: job
-        ? `${performer.name} is busy with ${abilityDefinitions[job.order.abilityName].label}, until week ${job.lastWeek} at the latest.`
-        : `${performer.name} has no time left this week.`,
-    };
+    const work = describeCurrentWork(gameView, performer.id);
+    return { reason: work ?? `${performer.name} has no time left this week.` };
   }
   return {
     reason: gameView.office.isInJail

@@ -114,7 +114,7 @@ describe("orders", () => {
     // A second order, not a repeat of the first.
     expect(giveOrder(gameState, alice, "train-fighter", order)).toEqual({
       isAccepted: false,
-      reason: "Jake has no time left this week.",
+      reason: "Jake is already busy with Train Fighter (Seth), for the rest of this week.",
     });
     expect(alice.money).toBe(745);
     expect(gameState.orders).toHaveLength(1);

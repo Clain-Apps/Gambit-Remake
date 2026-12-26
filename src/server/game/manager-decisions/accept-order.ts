@@ -4,7 +4,11 @@ import {
   timingDescriptions,
 } from "@/shared-game-rules/ability-definitions";
 import { explainOrderBlock } from "@/shared-game-rules/explain-order-block";
-import { calculatePrice, listContractExtensions } from "@/shared-game-rules/long-jobs";
+import {
+  calculatePrice,
+  describeDuration,
+  listContractExtensions,
+} from "@/shared-game-rules/long-jobs";
 import { findPerformer, findTarget, type Target } from "@/shared-game-rules/find-people";
 import type { PersonReference } from "@/shared-types/game/activity";
 import type { OrderDraft } from "@/shared-types/game/order";
@@ -41,6 +45,7 @@ export function acceptOrder(
     isResolved: false,
   };
 
+  const duration = describeDuration(draft.abilityName);
   const price = calculatePrice(manager.employees, draft.abilityName, draft.performerId);
   const extensions = listContractExtensions(
     manager.employees,
@@ -66,7 +71,10 @@ export function acceptOrder(
         ({ name, furtherWeeks, cost }) =>
           `$${cost} of that keeps ${name} for ${furtherWeeks} more ${furtherWeeks === 1 ? "week" : "weeks"}.`,
       ),
-      timing !== "immediately" && `Happens ${timingDescriptions[timing].toLowerCase()}.`,
+      duration !== null && `${duration}: see the schedule.`,
+      duration === null &&
+        timing !== "immediately" &&
+        `Happens ${timingDescriptions[timing].toLowerCase()}.`,
     ]
       .filter(Boolean)
       .join(" "),

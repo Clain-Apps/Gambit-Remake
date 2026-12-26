@@ -1,7 +1,12 @@
-import type { LongJob, Profession, Professional } from "@/shared-types/game/employee";
-import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import type { Employee, Profession, Professional } from "@/shared-types/game/employee";
+import { describeCurrentWork } from "@/shared-game-rules/explain-order-block";
 import { AcceptPersonalOffer } from "./accept-personal-offer";
-import { AbilityList, AbilityPreview, listAbilitiesForPerformer } from "./ability-list";
+import {
+  AbilityDurations,
+  AbilityList,
+  AbilityPreview,
+  listAbilitiesForPerformer,
+} from "./ability-list";
 import { ContractRows } from "./contract-rows";
 import { professionDescriptions } from "./describe-profession";
 import { useOffice } from "./office-context";
@@ -18,29 +23,26 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
 
   const employee = employees.find(({ id }) => id === professionalId);
   if (employee !== undefined) {
-    const { actionPoints, contract, job, profession } = employee;
+    const { actionPoints, contract, profession } = employee;
     return (
       <PersonCard
         person={employee}
         summary={
           <>
             <Trade professional={employee} />
-            <span>
-              {actionPoints === 0
-                ? "Busy this week"
-                : `${actionPoints} action ${actionPoints === 1 ? "point" : "points"}`}
-            </span>
+            <span>{actionPoints === 0 ? "Not available" : "Available"}</span>
           </>
         }
       >
         <p className={styles.role}>{professionDescriptions[profession].role}</p>
-        {job !== null && <CurrentJob job={job} />}
+        <CurrentWork employee={employee} />
         {personalOffer !== undefined && <AcceptPersonalOffer offer={personalOffer} />}
         <ContractRows personId={professionalId} contract={contract} />
         <AbilityList
           names={listAbilitiesForPerformer(false, profession)}
           performerId={professionalId}
         />
+        <AbilityDurations names={listAbilitiesForPerformer(false, profession)} />
         <OrdersForPerson
           orders={orders.filter(({ performerId }) => performerId === professionalId)}
           describeOther={({ targetName }) => (targetName === null ? "" : `: ${targetName}`)}
@@ -72,17 +74,18 @@ export function ProfessionalPage({ professionalId }: { professionalId: string })
   );
 }
 
-// What keeps them busy for some weeks.
-function CurrentJob({ job: { order, lastWeek, evidenceFound } }: { job: LongJob }) {
-  const { abilityName, targetName } = order;
+// Why nothing can be ordered from them now.
+function CurrentWork({ employee: { id, name, actionPoints, job } }: { employee: Employee }) {
+  const work = describeCurrentWork(useOffice().gameView, id);
+  if (actionPoints > 0) return null;
   return (
-    <p className={styles.contractRow}>
-      <strong>{abilityDefinitions[abilityName].label}</strong>
-      <span>
-        {targetName} · {abilityName === "murder-fighter" ? "by" : "until"} week {lastWeek}
-        {abilityName === "do-surveillance" && ` · ${evidenceFound} caught`}
-      </span>
-    </p>
+    <section className={styles.advice}>
+      <h3>{work === null ? "Starts next week" : "On a job"}</h3>
+      <p>{work ?? `${name} has only just been hired.`}</p>
+      {job?.order.abilityName === "do-surveillance" && (
+        <p>Crimes caught so far: {job.evidenceFound}.</p>
+      )}
+    </section>
   );
 }
 

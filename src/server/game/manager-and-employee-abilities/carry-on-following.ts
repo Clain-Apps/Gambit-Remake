@@ -1,25 +1,23 @@
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
 import { calculateStrikeChance, noticeFollowerChance } from "@/shared-game-rules/ability-outcomes";
-import type { Employee, LongJob } from "@/shared-types/game/employee";
 import { happensWithPercentage } from "../chance";
 import { findFighter, findManager } from "../find-in-game";
-import type { GameState, Manager } from "../game-state";
+import type { GameState } from "../game-state";
 import { recordActivity, referToFighter } from "../record-activity";
 import { watchTarget } from "./do-surveillance";
+import { listEmployeesOnJob, type EmployeeOnJob } from "./list-employees-on-job";
 import { murderFighter } from "./murder-fighter";
 
-type EmployeeOnJob = { manager: Manager; employee: Employee; job: LongJob };
-
-// This week's part of every job that takes longer than a week, the first week included. Everybody is
+// This week's part of every stakeout and murder, the first week included. Everybody is
 // being watched before anybody strikes, so that no crime is missed.
-export function carryOnLongJobs(gameState: GameState): void {
-  for (const onJob of listEmployeesOn(gameState, "do-surveillance")) {
+export function carryOnFollowing(gameState: GameState): void {
+  for (const onJob of listEmployeesOnJob(gameState, "do-surveillance")) {
     if (callOffPointlessJob(gameState, onJob)) continue;
     watchTarget(gameState, onJob.manager, onJob.employee, onJob.job.order.targetId);
     warnFollowedFightersManager(gameState, onJob);
   }
 
-  for (const onJob of listEmployeesOn(gameState, "murder-fighter")) {
+  for (const onJob of listEmployeesOnJob(gameState, "murder-fighter")) {
     if (callOffPointlessJob(gameState, onJob)) continue;
     const { manager, employee, job } = onJob;
     const weeksLeft = job.lastWeek - gameState.weekNumber + 1;
@@ -30,19 +28,6 @@ export function carryOnLongJobs(gameState: GameState): void {
       warnFollowedFightersManager(gameState, onJob);
     }
   }
-}
-
-function listEmployeesOn(
-  { managers }: GameState,
-  abilityName: "do-surveillance" | "murder-fighter",
-): EmployeeOnJob[] {
-  return managers.flatMap((manager) =>
-    manager.employees.flatMap((employee) =>
-      employee.job?.order.abilityName === abilityName
-        ? [{ manager, employee, job: employee.job }]
-        : [],
-    ),
-  );
 }
 
 // Returns whether the job is over, because of what happened to the fighter in the meantime.

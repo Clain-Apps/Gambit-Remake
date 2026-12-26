@@ -262,7 +262,9 @@ src/
                                               # promote-fighter, sell-drugs, take-a-dive, wealth-victory,
                                               # domination-victory, sinister-victory, give-up.
                                               # What several share: attempt-attack, kill-fighter,
-                                              # report-on-fighter, order-participants
+                                              # report-on-fighter, order-participants.
+                                              # Work of several weeks: start-long-job, carry-on-following
+                                              # (agents and hitmen), sell-drugs, list-employees-on-job
 ```
 
 ---

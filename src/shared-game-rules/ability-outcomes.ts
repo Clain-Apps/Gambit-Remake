@@ -120,13 +120,11 @@ export function countFighterFactsLearned(
   return (researcher.profession === "Private Agent" ? byAgent : byScout) + researcher.skill;
 }
 
-export const drugIncome = { base: 251, perSkill: 150, lostPerSeller: 50 };
+export const drugIncome = { base: 400, perSkill: 300 };
 
-// The number of sellers counts everybody who sells this week, this dealer included.
-export function calculateDrugIncome(dealerSkill: number, numberOfSellers: number): number {
-  return (
-    drugIncome.base + drugIncome.perSkill * dealerSkill - drugIncome.lostPerSeller * numberOfSellers
-  );
+// What a dealer comes back with, the money they left with included.
+export function calculateDrugIncome(dealerSkill: number): number {
+  return drugIncome.base + drugIncome.perSkill * dealerSkill;
 }
 
 // ---------------------------------------------------------------- Contract offers

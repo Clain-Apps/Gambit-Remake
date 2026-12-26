@@ -147,11 +147,13 @@ describe("home view", () => {
     expect(readText(drawPage(game, createElement(JobSeekersPage)))).toContain("Turn page 1/2");
   });
 
-  it("shows your staff on the clipboard, with the actions they have left", () => {
+  it("shows your staff on the clipboard, and who of them is available", () => {
     const game = createTestGame();
     hireForTest(game.alice, "Jake", "Trainer");
-    expect(readText(drawHome(game))).toMatch(/Jake , Trainer , 1 action left/);
+    expect(readText(drawHome(game))).toMatch(/Jake , Trainer , available/);
     expect(readText(drawPage(game, createElement(StaffPage)))).toContain("Jake , Trainer");
+    game.alice.employees[0].actionPoints = 0;
+    expect(readText(drawHome(game))).toMatch(/Jake , Trainer , busy/);
   });
 
   it("lists your own fighters on the clipboard, before the staff", () => {
@@ -260,7 +262,7 @@ describe("person cards", () => {
     const leeId = hireForTest(game.alice, "Lee", "Lawyer");
     const markup = drawPage(game, createElement(ProfessionalPage, { professionalId: leeId }));
     expect(readText(markup)).toContain("Active contract $10/wk · 3 weeks left");
-    expect(readText(markup)).toContain("1 action point");
+    expect(readText(markup)).toContain("Available");
     expect(markup.match(/<button/g)).toHaveLength(1);
     expect(findTile(markup, "Prosecute Manager")).toContain('aria-disabled="true"');
   });
@@ -436,7 +438,8 @@ describe("ability card", () => {
     hireForTest(game.alice, "Dave", "Drug Dealer", 1);
     const markup = drawAbility(game, "sell-drugs");
     expect(readText(markup)).not.toContain("Target");
-    expect(readText(markup)).toContain("If nobody else sells $351");
+    expect(readText(markup)).toContain("Dealer with skill 1 $700 ($300 profit)");
+    expect(readText(markup)).toContain("back with the profit at the end of week 2.");
     expect(findSubmitButton(markup)).not.toContain("disabled");
   });
 
@@ -628,7 +631,10 @@ describe("long jobs and personal offers", () => {
     expect(text).toMatch(/Week 3 Adam stops following Bob/);
     expect(text).toMatch(/Week 4 Trial: you against Bob/);
     const card = drawPage(game, createElement(ProfessionalPage, { professionalId: agentId }));
-    expect(readText(card)).toContain("Do Surveillance Bob · until week 3 · 0 caught");
+    expect(readText(card)).toContain(
+      "Adam is already busy with Do Surveillance (Bob), until the end of week 3. Crimes caught so far: 0.",
+    );
+    expect(readText(card)).toContain("Do Surveillance 3 weeks");
   });
 
   it("say on the card what it costs to keep somebody for the job", () => {
