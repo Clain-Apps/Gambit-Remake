@@ -25,6 +25,7 @@ const soundsOfEvents: Partial<Record<FightEvent["kind"], GameSound>> = {
   "kick-landed": fightSounds.criticalStrike,
   "attack-blocked": fightSounds.block,
   "attack-dodged": fightSounds.dodge,
+  "attack-missed": fightSounds.dodge,
 };
 
 // Everything heard after one time and up to another. The fight itself starts at zero, with the call.

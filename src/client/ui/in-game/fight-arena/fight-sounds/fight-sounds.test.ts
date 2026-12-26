@@ -11,7 +11,7 @@ function recordEvents(...events: [at: number, kind: FightEvent["kind"]][]): Figh
   };
 }
 
-it("gives every kind of blow its own sound, once", () => {
+it("gives every blow its sound once, with a miss sounding like a dodge", () => {
   const recording = recordEvents(
     [100, "punch-landed"],
     [200, "kick-landed"],
@@ -20,7 +20,13 @@ it("gives every kind of blow its own sound, once", () => {
     [500, "attack-missed"],
   );
   const { punch, criticalStrike, block, dodge } = fightSounds;
-  expect(findSoundsBetween(recording, 0, 600)).toEqual([punch, criticalStrike, block, dodge]);
+  expect(findSoundsBetween(recording, 0, 600)).toEqual([
+    punch,
+    criticalStrike,
+    block,
+    dodge,
+    dodge,
+  ]);
   expect(findSoundsBetween(recording, 0, 100)).toEqual([punch]);
   expect(findSoundsBetween(recording, 100, 199)).toEqual([]);
 });
