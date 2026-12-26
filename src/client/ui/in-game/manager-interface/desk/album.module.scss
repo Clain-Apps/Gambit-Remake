@@ -193,6 +193,16 @@ $open-delay: 0.22s;
   }
 }
 
+// Over the top right corner of the photo.
+.photoMark {
+  position: absolute;
+  z-index: 1;
+  top: -1.4cqw;
+  right: -1.4cqw;
+  width: 4.6cqw;
+  height: 4.6cqw;
+}
+
 .name {
   min-width: 0;
   max-width: 100%;

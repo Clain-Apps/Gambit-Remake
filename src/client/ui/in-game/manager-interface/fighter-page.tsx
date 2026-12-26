@@ -7,9 +7,8 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { AbilityList, listAbilitiesForFighter } from "./ability-list";
 import { ContractRows } from "./contract-rows";
 import { FactLine, FactValue } from "./fact-line";
-import { NeonFist } from "./neon-fist";
+import { FightsThisWeekMark } from "./fist-marks";
 import { useOffice } from "./office-context";
-import { describeFightWeek, findNextFightWeek } from "./find-next-fight";
 import { OrdersForPerson } from "./orders-for-person";
 import { PageTitle } from "./page-title";
 import { PersonButton } from "./person-button";
@@ -32,7 +31,6 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
 
   const { isYours, isDead, facts, contract, requestedContract } = fighter;
-  const nextFightWeek = isDead ? null : findNextFightWeek(gameView, fighterId);
   const fightsSeen = pastFights.filter(({ fighters }) =>
     fighters.some(({ id }) => id === fighterId),
   );
@@ -41,6 +39,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
     <PersonCard
       person={fighter}
       isNameAbove
+      mark={<FightsThisWeekMark fighterId={fighterId} className={styles.cornerMark} />}
       summary={
         <>
           <span>{isDead ? "Dead" : isYours ? "Your fighter" : "Fighter"}</span>
@@ -60,12 +59,6 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             <PublicityRating publicity={fighter.publicity} />{" "}
             <span aria-hidden="true">of {maximumPublicity}</span>
           </span>
-          {nextFightWeek !== null && (
-            <span className={styles.record}>
-              <NeonFist className={styles.symbol} /> Next fight{" "}
-              <span className={styles.factValue}>{describeFightWeek(nextFightWeek, gameView)}</span>
-            </span>
-          )}
         </>
       }
       facts={

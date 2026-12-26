@@ -1,6 +1,7 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import type { JobSeeker } from "@/shared-types/game/employee";
 import { readJobSeekerRole } from "../job-seeker-role";
+import { FightsThisWeekMark } from "../fist-marks";
 import { useOffice } from "../office-context";
 import { findPageForPerson } from "../office-page";
 import { jobSeekerPictures } from "../pictures/job-seeker-pictures";
@@ -88,6 +89,7 @@ function Listing({ jobSeeker }: { jobSeeker: JobSeeker }) {
         {!isFighter && <span className="visually-hidden">{jobSeeker.name}, </span>}
         {words}
       </span>
+      <FightsThisWeekMark fighterId={jobSeeker.id} className={styles.listingMark} />
       <span>
         ${jobSeeker.requestedContract.weeklyPay}
         <span className="visually-hidden"> a week</span>

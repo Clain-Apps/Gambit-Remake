@@ -1,3 +1,4 @@
+import { FightsThisWeekMark } from "../fist-marks";
 import { useOffice } from "../office-context";
 import type { OfficePage } from "../office-page";
 import { deskPictures } from "../pictures/office-pictures";
@@ -97,7 +98,7 @@ export function StaffNames({ isHeldUp = false }: { isHeldUp?: boolean }) {
   );
 }
 
-function StaffLine({ member: { name, job, actionPoints } }: { member: StaffMember }) {
+function StaffLine({ member: { id, name, job, actionPoints } }: { member: StaffMember }) {
   return (
     <>
       <span className={styles.staffName}>{name}</span>
@@ -110,6 +111,7 @@ function StaffLine({ member: { name, job, actionPoints } }: { member: StaffMembe
           </span>
         )}
       </span>
+      <FightsThisWeekMark fighterId={id} className={styles.staffMark} />
     </>
   );
 }

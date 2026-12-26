@@ -134,6 +134,16 @@ $newspaper-ink: #26170e;
   }
 }
 
+// In the margin, where it takes no room from a long name.
+.listingMark {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + #{on-newspaper(3)});
+  width: on-newspaper(24);
+  height: on-newspaper(24);
+  translate: 0 -50%;
+}
+
 .turnNewspaperPage {
   @include page-to-turn;
   @include newspaper-print;
@@ -182,6 +192,13 @@ $pen-ink: #212833;
   padding-right: on-clipboard(6);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.staffMark {
+  flex: none;
+  width: on-clipboard(21);
+  height: on-clipboard(21);
+  margin-left: on-clipboard(10);
 }
 
 .turnClipboardPage {

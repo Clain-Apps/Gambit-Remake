@@ -10,7 +10,7 @@ import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
 import { fighterCardPicture } from "./pictures/office-pictures";
 import { isSameBet, useBetting, type Betting } from "./use-betting";
-import { YourFighterMark } from "./your-fighter-mark";
+import { YourFighterMark } from "./fist-marks";
 
 const rowsInSight = 4;
 

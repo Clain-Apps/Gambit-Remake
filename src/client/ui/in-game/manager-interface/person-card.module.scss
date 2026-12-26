@@ -2,7 +2,13 @@
 // colours, is the "card" look in manager-interface.module.scss.
 
 .heading {
+  position: relative;
   min-width: 0;
+
+  // Keeps a long name clear of the mark.
+  &:has(.cornerMark) h2 {
+    padding-right: 3rem;
+  }
 
   &:not(:last-child) {
     margin-bottom: 0.6rem;
@@ -12,6 +18,14 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+}
+
+.cornerMark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2.4rem;
+  height: 2.4rem;
 }
 
 .summary {

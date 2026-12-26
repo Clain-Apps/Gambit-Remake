@@ -9,6 +9,7 @@ import {
 import type { AbilityName } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { describeTerms } from "../contract-text";
+import { FightsThisWeekMark } from "../fist-marks";
 import { PageTitle } from "../page-title";
 import styles from "./ability-card.module.scss";
 import { nameSource } from "./describe-mechanics";
@@ -59,6 +60,7 @@ export function ParticipantPicker({
                       <span key={detail}>{detail}</span>
                     ))}
                   </span>
+                  <FightsThisWeekMark fighterId={id} className={styles.optionMark} />
                 </button>
               </li>
             )
@@ -94,7 +96,7 @@ function describeTarget(
 
 // What tells one target from another, out of what the player already knows.
 function listTargetDetails(
-  { weekFighters, office }: PlayerGameView,
+  { office }: PlayerGameView,
   abilityName: AbilityName,
   target: Target,
 ): string[] {
@@ -108,21 +110,20 @@ function listTargetDetails(
   if (target.kind === "job-seeker") {
     const { jobSeeker } = target;
     return [
-      jobSeeker.kind === "professional"
-        ? `${jobSeeker.profession} · Skill ${jobSeeker.skill}`
-        : "Fighter",
+      ...(jobSeeker.kind === "professional"
+        ? [`${jobSeeker.profession} · Skill ${jobSeeker.skill}`]
+        : []),
       `Asks ${describeTerms(jobSeeker.requestedContract)}`,
     ];
   }
 
   const { isYours, facts, requestedContract } = target.fighter;
-  const isFighting = weekFighters.some(({ id }) => id === target.id);
   const knownStats = [
     facts.strength && `Strength ${facts.strength.value}`,
     facts.fitness && `Fitness ${facts.fitness.value}`,
   ].filter((stat) => stat !== undefined);
   return [
-    `${isYours ? "Your fighter" : "Fighter"}${isFighting ? " · Fights this week" : ""}`,
+    ...(isYours ? ["Your fighter"] : []),
     ...(knownStats.length > 0 ? [knownStats.join(" · ")] : []),
     ...(abilityName === "offer-contract" && requestedContract !== null
       ? [`Asks ${describeTerms(requestedContract)}`]

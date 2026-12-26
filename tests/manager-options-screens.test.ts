@@ -157,7 +157,7 @@ describe("home view", () => {
     hireForTest(game.alice, "Jake", "Trainer");
     signFighterForTest(game.alice, game.gameState.weekFighters[1]);
     const text = readText(drawPage(game, createElement(StaffPage)));
-    expect(text).toMatch(/Seth , Fighter Jake , Trainer/);
+    expect(text).toMatch(/Seth , Fighter , fights this week Jake , Trainer/);
     expect(text).not.toContain("Robert");
   });
 
@@ -175,7 +175,8 @@ describe("fighter record", () => {
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
     expect(readText(markup)).toMatch(/Aggression 0 seen in wk 1/);
     expect(readText(markup)).toContain("Strength ? unknown");
-    expect(readText(markup)).toMatch(/publicity 0 of 5 .*Next fight .*Strength/);
+    expect(readText(markup)).toMatch(/Seth , fights this week .*publicity 0 of 5 .*Strength/);
+    expect(readText(markup)).not.toContain("Next fight");
   });
 });
 

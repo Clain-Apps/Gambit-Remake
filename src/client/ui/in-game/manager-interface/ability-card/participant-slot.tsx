@@ -1,5 +1,6 @@
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { PortraitName } from "@/shared-types/game/portrait";
+import { FightsThisWeekMark } from "../fist-marks";
 import styles from "./ability-card.module.scss";
 import type { ParticipantRole, ResolvedParticipant } from "./resolve-participant";
 
@@ -16,7 +17,7 @@ export function ParticipantSlot({
 }: {
   role: ParticipantRole;
   participant: ResolvedParticipant;
-  person: { name: string; portrait: PortraitName | null; details?: string } | undefined;
+  person: { id: string; name: string; portrait: PortraitName | null; details?: string } | undefined;
   isDisabled: boolean;
   onChoose(): void;
 }) {
@@ -68,6 +69,7 @@ export function ParticipantSlot({
       ) : (
         face
       )}
+      <FightsThisWeekMark fighterId={person.id} className={styles.participantMark} />
       <strong>{person.name}</strong>
       {person.details !== undefined && <span>{person.details}</span>}
     </div>

@@ -222,6 +222,7 @@ export function AbilityCard({
             onChoose={() => onChooseRole("source")}
             person={
               performer && {
+                id: performer.id,
                 name: nameSource(performer),
                 portrait: performer.portrait,
                 details:
@@ -239,6 +240,7 @@ export function AbilityCard({
               onChoose={() => onChooseRole("target")}
               person={
                 targetPerson && {
+                  id: targetPerson.id,
                   name: targetPerson.name,
                   portrait: targetPerson.portrait,
                   details:

@@ -144,8 +144,8 @@ src/
 │           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page and other-managers-page fill it in
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
-│           │   ├── your-fighter-mark.tsx     # The pink neon fist on the portrait of a fighter you manage
-│           │   ├── neon-fist.tsx             # The fist itself, also beside a fighter's next fight on their card
+│           │   ├── fist-marks.tsx            # The pink neon fist: on a fighter in this week's fight, and on your own
+│           │   │                             # fighters on the monitor and the schedule
 │           │   ├── how-the-game-works/       # The guide: stats, conditions, training, money and court. stat-effects.ts holds the
 │           │   │                             # numbers, which its test checks against the fight simulation
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not

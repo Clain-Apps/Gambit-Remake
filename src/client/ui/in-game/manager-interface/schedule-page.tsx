@@ -6,7 +6,7 @@ import sharedStyles from "./manager-interface.module.scss";
 import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import styles from "./schedule-page.module.scss";
-import { YourFighterMark } from "./your-fighter-mark";
+import { YourFighterMark } from "./fist-marks";
 
 // Who fights in the coming weeks. This week's fight is on the monitor.
 export function SchedulePage() {
