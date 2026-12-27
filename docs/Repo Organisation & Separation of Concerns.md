@@ -27,6 +27,7 @@ A player who loses their connection has 5 seconds to come back before the lobby 
 - **Top-level split:** Separate the codebase into `shared-types/`, `shared-game-rules/`, `fight-simulation/`, `client/`, and `server/`.
 - **Thin Next.js routing layer:** Next.js App Router requires `src/app/` for pages, layouts, and API routes. Keep `src/app/` as thin entrypoints that render from `src/client/` and delegate to `src/server/`.
 - **Co-located assets:** Images, sprites, sound effects, videos, and styles live inside the specific feature/concern that owns them—not in a global media folder.
+- **The 3D fighter is the exception:** its model, manifest and textures are loaded by address, so they live in `public/fighter-model`. `scripts/blender-fighter` makes them from the Blender file; never change them by hand.
 - **Chronological week loop:** `week-loop/week-stages.ts` lists the stages in the order they run. File names carry no numbers, so adding a stage never means renaming others.
 - **Folders are earned:** A module starts as one file, and becomes a folder when it has several. Do not create empty or single-file folders ahead of time.
 - **Stages set up what they use:** Each week stage prepares its own state when it starts, so no later stage has to reset it.

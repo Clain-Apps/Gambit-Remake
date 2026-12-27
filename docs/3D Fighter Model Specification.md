@@ -3,8 +3,9 @@
 The brief for making 3D fighters and getting them into the game. A new session should be able to work
 from this document alone. Keep it true: record every decision and every number that a test changes.
 
-**Status (27 December 2026): nothing built for the game yet.** One detailed fighter exists in Blender.
-The game cannot show 3D models. The numbers here are starting targets that no phone has tested.
+**Status (27 December 2026): the version 1 model is built and exported; the game cannot show it yet.**
+The next job is stage 6, described under [Putting it in the game](#putting-it-in-the-game). The user has
+not yet judged the model, and no phone has tested the numbers here.
 
 ## The goal: version 1
 
@@ -197,6 +198,101 @@ A faceted look would need roughly 5,000 triangles and very small maps.
   are approved.
 - Read `docs/Repo Organisation & Separation of Concerns.md` and the Next.js guides first.
 
+## Putting it in the game
+
+The user asked for the model to be finished in one go, so stages 1 to 5 were built without stopping for
+approval. Show them the fighter in a test page on their phone first, then carry on into the fight.
+
+### What exists
+
+`public/fighter-model`, about 4.7 MB to download. It is loaded by address (`/fighter-model/fighter.glb`);
+its textures are not game pictures, so they stay out of `src/client` and its picture preloader. Preload
+them alongside, when the game starts to draw them.
+
+| File                    | What it is                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `fighter.glb`           | The fighter: five meshes, a 52 bone skeleton and 21 animations               |
+| `fighter-manifest.json` | Height, animation lengths, contact moments and points, walking speeds        |
+| `skin-normal-soft.webp` | The relief of an unfit body. The one inside the model is the toned one       |
+| `skin-bruises.webp`     | Marks, laid over the skin colour by their alpha                              |
+| `skin-assault.webp`     | The heavier marks of an assault, the same way                                |
+| `skin-sweat.webp`       | A mask, white where the skin gets wet. Make those places glossier and darker |
+
+- **Meshes:** `Body`, `Shorts`, `Wraps`, `Hair`, `Eyes`. About 29,700 triangles together.
+- **Materials:** `Skin` (colour and relief, 2048 px), `Shorts` (alpha mask, two sided), `Gear` (wraps, hair
+  and eyes on one 1024 px map, two sided).
+- **The file needs** `EXT_meshopt_compression` and `EXT_texture_webp`. In three.js, set
+  `MeshoptDecoder` on the `GLTFLoader`. Textures are WebP, not yet KTX2, so each takes its full size in
+  graphics memory: measure before adding KTX2.
+- **Space:** metres, y up, origin on the floor between the feet, facing +z. Height 1.75 with the mohawk.
+  Turn the fighter to face left or right; do not mirror.
+
+### Physique
+
+`Body`, `Shorts` and `Wraps` have morphs named `physique_s{1,3,5}_f{1,3,5}` (strength, fitness);
+`s3_f3` is the base shape and has no morph. For any pair of steps 1 to 5, share the weight between the
+neighbouring shapes: on each axis, step 2 is half of 1 and half of 3, and the weight of a shape is the
+product of its two shares. `readPhysiqueStep` gives the steps. Set it once when the fighter is loaded.
+Blend the skin relief from the soft map to the toned one by `(fitness step - 1) / 4`.
+
+### Faces
+
+`Body` also has `face_focus`, `face_exertion`, `face_pain`, `face_exhausted`, `face_stunned` and
+`face_victory`, matching `fighter-expressions.ts`; neutral is no face morph. `read-visible-condition.ts`
+already says which to show, and when sweat and marks show.
+
+### Animations
+
+Clips are named `fighter.<name>`, keyed at 50 frames a second, and all stay in place. Play an action so
+that it lasts as long as the recording says it did. The manifest gives each contact moment.
+
+| Recorded pose or state               | Clip                                                               |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `standing`                           | `guard`                                                            |
+| `walking`, `running`, `backing-away` | `walk`, `run`, `back-away`, sped to the ground covered             |
+| `punch-wind-up` and `punching`       | `punch` or `uppercut` as one clip, picked as today                 |
+| `kick-wind-up` and `kicking`         | `kick` as one clip                                                 |
+| `defending`                          | `cover-up`, held on its last frame                                 |
+| `blocking`, `dodging`, `taking-hit`  | `block`, `dodge`, `take-hit`                                       |
+| `flinching`                          | `flinch`                                                           |
+| `recovering`                         | `rest`, or `exhausted` with low energy, or `hurt` with low stamina |
+| `standing`, tired or hurt            | `exhausted`, `hurt`                                                |
+| `being-sick`                         | `be-sick`                                                          |
+| hallucinating                        | `hallucinate`                                                      |
+| a rampage starting                   | `rampage-roar`                                                     |
+| `knocked-out`                        | `knocked-out`, held on its last frame                              |
+| `victorious`                         | `victory`, held on its last frame                                  |
+
+`stand` is a relaxed pose for outside a fight. `choose-fighter-frame.ts` holds the rules in use today.
+
+- A strike is one clip with its wind-up inside it. The recording splits them into two poses, so start the
+  clip at the wind-up and line its contact moment up with the recorded one.
+- Cross-fade between clips over about 90 ms. The body movement in `read-body-motion.ts` is for the
+  painted pictures: the clips already lunge, recoil and bob.
+- **Making blows meet:** the manifest gives where the fist or foot is at contact and where a jaw is in
+  guard, both as `[left, up, forwards]`. The fighters should stand the sum of the two forwards values
+  apart, which replaces `distanceAtContact` in `step-to-contact.ts`. The arena's standing height
+  corresponds to `heightMetres`.
+
+### Changing the model
+
+The game fighter is made from the master by script, so change the scripts in
+`scripts/blender-fighter`, not the meshes by hand. Open `first figher.blend` in Blender and run
+`make_fighter.py`; it takes under a minute. The `Game view` scene in that file shows the model with a
+side-on orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view
+transform. The safety copy from before this work is
+`old versions\before game version and animations.blend`.
+
+### Known weak spots
+
+- The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
+  simpler than captured movement.
+- A small pinch shows at the armpit of the biggest bodies at full stretch, and a slight pouch at the back
+  of the shorts when the rear leg drives.
+- Roughness is one number for each material, not a map.
+- The faceted look was not tried. Muscle relief still shows on soft bodies through the colour map.
+- Clips were checked by eye on chosen frames, not on every physique at every frame.
+
 ## Done means
 
 - [ ] All nine physiques tell apart at phone size, and are the same man
@@ -211,3 +307,5 @@ A faceted look would need roughly 5,000 triangles and very small maps.
 ## Progress
 
 Add a line for each stage approved, with what was decided.
+
+- 27 December 2026: stages 1 to 5 built as the detailed look, waiting for the user to judge them.
