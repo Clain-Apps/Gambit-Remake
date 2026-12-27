@@ -56,7 +56,6 @@ describe("Framework integration files", () => {
     expect(config).toEqual({
       capabilities: {
         "app-config": true,
-        "cursor-standards": true,
         deploy: true,
         "dev-tools": false,
         realtime: true,
@@ -98,9 +97,6 @@ describe.skipIf(frameworkCli === undefined)("Framework CLI", () => {
     const result = runFramework(["modules"], repoRoot);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("app-config  core  default-enabled  available  selectable  on");
-    expect(result.stdout).toContain(
-      "cursor-standards  standard  default-enabled  available  selectable  on",
-    );
     expect(result.stdout).toContain("deploy  standard  opt-in  available  selectable  on");
     expect(result.stdout).toContain("dev-tools  core  default-enabled  available  selectable  off");
     expect(result.stdout).toContain("ui  core  default-enabled  available  selectable  off");
@@ -110,7 +106,6 @@ describe.skipIf(frameworkCli === undefined)("Framework CLI", () => {
     const adopt = runFramework(["adopt", "--dry-run"], repoRoot);
     expect(adopt.status).toBe(0);
     expect(adopt.stdout).toContain("config  unchanged  framework.config.json");
-    expect(adopt.stdout).toMatch(/cursor-standards  (unchanged|write)  /);
     expect(adopt.stdout).toContain("deploy  unchanged  .github/workflows/deploy.yml ref main");
     expect(adopt.stdout).toContain("app-config  unchanged");
 
