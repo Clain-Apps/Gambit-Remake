@@ -148,7 +148,7 @@ export function FightScene({
       nameHeight,
     ).map(({ fighterAtTime, x, y }) => (
       <FighterName
-        key={fighterAtTime.fighter.id}
+        key={`name-${fighterAtTime.fighter.id}`}
         fighterAtTime={fighterAtTime}
         x={x}
         y={y}
