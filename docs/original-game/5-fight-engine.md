@@ -175,7 +175,7 @@ A walking fighter decides every 20 ms, so "10% per decision" happens almost at o
 
 ### Distances
 
-Measured between striking centres: a point 0.4 of the Idle image width in front of the fighter, and 0.7 of its height up.
+Measured between striking centres: a point 0.4 of the Idle image width in front of the fighter, and 0.7 of its height up. In striking range means these points are close and have not passed each other: the gap between them is 0 to 16 units across, and about 10 up or down. So two fighters standing too close cannot hit each other until they separate. A target facing away has its point behind it.
 
 | Name           | Distance                                  |
 | -------------- | ----------------------------------------- |

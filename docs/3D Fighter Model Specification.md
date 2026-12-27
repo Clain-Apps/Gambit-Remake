@@ -59,7 +59,11 @@ Body, hair, shorts and wraps together.
 
 ## Look
 
-- Gritty and semi-realistic, to match the painted rooms. Not cartoon.
+- **Not settled.** It does not need to be hyper-realistic: simpler, faceted low-triangle looks are
+  being considered. The limits and map rules here assume a detailed look, and would drop a lot for a
+  simple one.
+- What Blender shows must be what the game shows. Model and light in Blender the way the game draws,
+  and check every model in the game before it counts as finished.
 - Materials are plain image maps: colour, relief (normal) and roughness. Blender's procedural
   materials, hair curves and smoothing modifiers do not carry over, so bake or apply them first.
 - Colour maps carry soft shading in creases, and no light or shadow from any direction. The game
