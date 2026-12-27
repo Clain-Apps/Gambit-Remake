@@ -1,7 +1,7 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
 import { MissingArtSymbol } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import { pictureFighter } from "@/client/ui/in-game/fighter-art/picture-fighter";
 import { WholeFighter } from "@/client/ui/in-game/fighter-art/whole-fighter";
+import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { NewsEvent } from "@/shared-types/game/newspaper";
@@ -19,7 +19,7 @@ export function NewsPhotograph({
   const { background, fighter: place, guard } = newsScenes[event];
   const look = fighter && findFighterLook(fighter.id, fighter.portrait);
   const missingArt =
-    look && place ? pictureFighter(look, place.frame, place.condition).missingArt : null;
+    look && place ? readFighterSprite(look, place.frame, place.condition).missingArt : null;
 
   return (
     <div className={styles.photograph}>

@@ -1,0 +1,16 @@
+.plainFigure {
+  color: #a9a196;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.farLimbs {
+  filter: brightness(0.62);
+}
+
+.head {
+  fill: currentColor;
+  stroke: none;
+}

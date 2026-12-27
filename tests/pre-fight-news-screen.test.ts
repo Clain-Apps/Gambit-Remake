@@ -18,6 +18,8 @@ it.each(fighterNewsEvents)(
   async (event) => {
     const { gameState } = createTestGame();
     const seth = gameState.weekFighters[1];
+    // The layered pictures are all in the page as soon as it is drawn.
+    seth.portrait = { ...seth.portrait, generation: "layered" };
     publishFighterNews(gameState, event, seth);
 
     const screens: string[][] = [];

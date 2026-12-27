@@ -180,7 +180,7 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
 
 // The fight only knows punches. So that they are not all the same, one in three is an uppercut, which
 // follows from when it started.
-function chooseStrikeFrame({ kind, startsAt }: Strike): FighterFrame {
+export function chooseStrikeFrame({ kind, startsAt }: Strike): FighterFrame {
   return kind === "punch" && Math.floor(startsAt / 10) % 3 === 2 ? "uppercut" : kind;
 }
 

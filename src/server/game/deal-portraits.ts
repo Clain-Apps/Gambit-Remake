@@ -1,6 +1,7 @@
 import type { Professional, Profession } from "@/shared-types/game/employee";
 import {
   fighterFaces,
+  fighterGenerations,
   hairstyles,
   handWraps,
   shortsStyles,
@@ -44,12 +45,21 @@ export function dealProfessionalPortrait(gameState: GameState, professional: Pro
 // A fighter keeps everything but their body for the whole game.
 export function dealFighterLook(body: FighterBody): FighterLook {
   return {
+    generation: "layered",
     body,
     face: pickOne(fighterFaces) ?? fighterFaces[0],
     hair: pickOne(hairstyles) ?? hairstyles[0],
     shorts: pickOne(shortsStyles) ?? shortsStyles[0],
     wraps: pickOne(handWraps) ?? handWraps[0],
   };
+}
+
+// Shares the generations of fighter art as evenly as the numbers allow.
+export function dealFighterGenerations(fighters: { portrait: FighterLook }[]): void {
+  const generations = shuffle(fighterGenerations);
+  shuffle(fighters).forEach((fighter, index) => {
+    fighter.portrait = { ...fighter.portrait, generation: generations[index % generations.length] };
+  });
 }
 
 // Everybody gets the manager they chose, and the rest are dealt from those that nobody did.

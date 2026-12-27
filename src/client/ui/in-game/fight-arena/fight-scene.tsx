@@ -1,9 +1,7 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
-import {
-  groundY,
-  measureFrame,
-  standingPixels,
-} from "@/client/ui/in-game/fighter-art/painted-poses";
+import { useFighterModel } from "@/client/ui/in-game/fighter-generations/blender-model/load-fighter-model";
+import { ModelInArena } from "@/client/ui/in-game/fighter-generations/blender-model/model-in-arena";
+import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
@@ -28,6 +26,7 @@ import {
 import { placeNames } from "./place-names";
 import { readReach } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
+import type { ReactNode } from "react";
 import { measureStepToContact } from "./step-to-contact";
 import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
@@ -71,13 +70,18 @@ export function FightScene({
     findFighterLook(id, identities.find((identity) => identity.id === id)?.portrait),
   );
   const isArtReady = useFighterArt(looks);
+  const model = useFighterModel(looks.some(({ generation }) => generation === "blender-model"));
   const camera = followFight(recording, milliseconds, venue);
   const { centreX, centreY, width, height } = camera;
   // Whoever stands lower on the screen is nearer, so they are drawn last. The fallen lie underneath.
   const fighters = readFightersInVenue(recording, milliseconds, venue)
     .map((fighterAtTime, index) => {
-      const look = !showsPlainFigures && isArtReady(looks[index]) ? looks[index] : null;
-      return { fighterAtTime: fallInsideCage(fighterAtTime, look !== null, venue), look };
+      let look = !showsPlainFigures && isArtReady(looks[index]) ? looks[index] : null;
+      // Until the 3D model is ready, or where a phone cannot draw it, the painted pieces stand in.
+      if (look?.generation === "blender-model" && model === null) {
+        look = { ...look, generation: "layered" };
+      }
+      return { fighterAtTime: fallInsideCage(fighterAtTime, look, venue), look };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
   const viewBox = [centreX - width / 2, -centreY - height / 2, width, height]
@@ -86,46 +90,83 @@ export function FightScene({
 
   const nameHeight = width * (isBattleRoyale(fighters.length) ? battleRoyaleNameSize : nameSize);
 
-  return (
-    <svg
-      className={styles.scene}
-      style={{ maskImage: fadeOutsideRoom(camera) }}
-      viewBox={viewBox}
-      role="img"
-      aria-label="The fight"
-    >
-      <FighterShadowGradient />
-      <VenueRoom venue={venue} />
-      <WallClock venue={venue} milliseconds={milliseconds} />
-      {fighters.map(({ fighterAtTime, look }) => (
+  // A 3D fighter is drawn on a canvas, so the drawing is split around each one, to keep whoever is
+  // nearer in front.
+  const layers: ReactNode[] = [];
+  let drawing: ReactNode[] = [
+    <VenueRoom key="room" venue={venue} />,
+    <WallClock key="clock" venue={venue} milliseconds={milliseconds} />,
+  ];
+  function finishDrawing(): void {
+    layers.push(
+      <svg key={layers.length} className={styles.wholeLayer} viewBox={viewBox}>
+        {layers.length === 0 && <FighterShadowGradient />}
+        {drawing}
+      </svg>,
+    );
+    drawing = [];
+  }
+
+  for (const { fighterAtTime, look } of fighters) {
+    const { id } = fighterAtTime.fighter;
+    const stepAcross = findStepToContact(recording, fighterAtTime, venue, look);
+    if (look?.generation === "blender-model" && model !== null) {
+      finishDrawing();
+      layers.push(
+        <ModelInArena
+          key={id}
+          model={model}
+          body={look.body}
+          fighterAtTime={fighterAtTime}
+          camera={camera}
+          stepAcross={stepAcross}
+        />,
+      );
+    } else {
+      drawing.push(
         <FighterFigure
-          key={fighterAtTime.fighter.id}
+          key={id}
           fighterAtTime={fighterAtTime}
           look={look}
           scale={fighterAtTime.scale}
-          stepAcross={findStepToContact(recording, fighterAtTime, venue)}
-        />
-      ))}
-      <NearFence venue={venue} faces={fighters.flatMap(findFaceInVenue)} />
-      <Spectators
-        venue={venue}
-        milliseconds={milliseconds}
-        isFightOn={milliseconds >= 0 && milliseconds < recording.durationMilliseconds}
-        seed={crowdSeed}
+          stepAcross={stepAcross}
+        />,
+      );
+    }
+  }
+  drawing.push(
+    <NearFence key="fence" venue={venue} faces={fighters.flatMap(findFaceInVenue)} />,
+    <Spectators
+      key="spectators"
+      venue={venue}
+      milliseconds={milliseconds}
+      isFightOn={milliseconds >= 0 && milliseconds < recording.durationMilliseconds}
+      seed={crowdSeed}
+    />,
+    ...placeNames(
+      fighters.map(({ fighterAtTime }) => fighterAtTime),
+      nameHeight,
+    ).map(({ fighterAtTime, x, y }) => (
+      <FighterName
+        key={fighterAtTime.fighter.id}
+        fighterAtTime={fighterAtTime}
+        x={x}
+        y={y}
+        size={nameHeight}
       />
-      {placeNames(
-        fighters.map(({ fighterAtTime }) => fighterAtTime),
-        nameHeight,
-      ).map(({ fighterAtTime, x, y }) => (
-        <FighterName
-          key={fighterAtTime.fighter.id}
-          fighterAtTime={fighterAtTime}
-          x={x}
-          y={y}
-          size={nameHeight}
-        />
-      ))}
-    </svg>
+    )),
+  );
+  finishDrawing();
+
+  return (
+    <div
+      className={styles.scene}
+      style={{ maskImage: fadeOutsideRoom(camera) }}
+      role="img"
+      aria-label="The fight"
+    >
+      {layers}
+    </div>
   );
 }
 
@@ -152,6 +193,7 @@ function findStepToContact(
   recording: FightRecording,
   fighterAtTime: FighterAtTime,
   venue: VenueName,
+  look: FighterLook | null,
 ): number {
   const { fighter, contact, strike } = fighterAtTime;
   if (contact === null || strike === null) return 0;
@@ -164,6 +206,7 @@ function findStepToContact(
     target,
     standingHeight * attacker.scale,
     chooseFighterFrame(fighterAtTime),
+    look?.generation === "blender-model",
   );
   return step * readReach(strike);
 }
@@ -180,11 +223,12 @@ function findFaceInVenue({
   const height = standingHeight * scale;
   const frame = chooseFighterFrame(fighterAtTime);
   if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
-  if (look === null) return [{ x, y: y + height * plainFaceHeight, scale }];
-  const { face, feetX } = measureFrame(frame);
-  const forwards = ((face.x - feetX) / standingPixels) * height;
-  const up = ((groundY - face.y) / standingPixels) * height;
-  return [{ x: x + (facing === "left" ? -forwards : forwards), y: y + up, scale }];
+  if (look === null || look.generation === "stick-figure") {
+    return [{ x, y: y + height * plainFaceHeight, scale }];
+  }
+  const { face } = readFighterSprite(look, frame);
+  const across = face.across * height;
+  return [{ x: x + (facing === "left" ? -across : across), y: y + face.up * height, scale }];
 }
 
 function readDepth({ y, pose }: { y: number; pose: string }): number {

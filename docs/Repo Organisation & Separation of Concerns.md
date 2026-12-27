@@ -118,6 +118,14 @@ src/
 │           │                                 # picture-fighter.ts puts a look together, and says what is missing, and
 │           │                                 # fighter-expressions.ts decides which face shows how much spirit
 │           │                                 # scripts/prepare-fighter-art.mjs makes the pictures and picture-places.json
+│           ├── fighter-generations/          # Every way fighters have been drawn, all in the game at once. The server
+│           │   │                             # shares them evenly over the fighter pool. read-fighter-sprite.ts gives a
+│           │   │                             # still of any of them, and generation-portrait.tsx their face
+│           │   ├── original-game/, stick-figure/, painted-men/, ash/, rook/, bald-man/
+│           │   │                             # One folder for each, with its own pictures. The newest painted one, the
+│           │   │                             # layered pieces, is fighter-art/
+│           │   └── blender-model/            # The 3D fighter from public/fighter-model. In the arena each is drawn on
+│           │                                 # its own canvas, and choose-clips.ts picks the animation
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name
 │           ├── publicity-rating/             # The megaphone that shows how famous a fighter is, on every screen
 │           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
@@ -185,13 +193,12 @@ src/
 │           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
 │           │   ├── fighter-figure.tsx        # One fighter: shadow, body and name
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
-│           │   ├── painted-fighter.tsx       # The painted body
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
 │           │   ├── read-visible-condition.ts # Their face, sweat, bruises and marks at that moment
 │           │   ├── read-body-motion.ts       # How that picture leans, lunges, recoils and bobs at that moment
 │           │   ├── step-to-contact.ts       # Moves an attacker's body for a moment, so that the blow meets its target
 │           │   ├── fall-inside-cage.ts       # Moves a falling body away from the fence, so that it lies inside the cage
-│           │   └── placeholder-…             # Plain figures, for when the art is missing
+│           │   └── …                         # Who is drawn how is up to fighter-generations/
 │           ├── win-conditions/
 │           │   ├── victory-attempt-cinematic.tsx # Everybody watches a Wealth or Sinister Victory being tried
 │           │   ├── final-tournament/         # A Domination Victory: the opening, the board, every fight, the champion

@@ -1,6 +1,6 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
 import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
-import type { FighterLook } from "@/shared-types/game/fighter-look";
+import { fighterGenerations, type FighterLook } from "@/shared-types/game/fighter-look";
 import type { FightCondition, FightEntrant, FighterStats } from "@/fight-simulation/fight-state";
 
 export const statNames: (keyof FighterStats)[] = [
@@ -43,7 +43,10 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
 ];
 
 export function lookOfContender({ id, stats }: FightEntrant): FighterLook {
-  return { ...findFighterLook(id, null), body: chooseBodyForStats(stats) };
+  // One of each generation of art, going round.
+  const number = Number(id.split("-").pop()) || 0;
+  const generation = fighterGenerations[number % fighterGenerations.length];
+  return { ...findFighterLook(id, null), generation, body: chooseBodyForStats(stats) };
 }
 
 export function createStartingContenders(): FightEntrant[] {

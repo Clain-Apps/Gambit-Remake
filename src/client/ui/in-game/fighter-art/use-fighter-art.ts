@@ -1,35 +1,37 @@
 import { useEffect, useRef, useState } from "react";
-import { decodeImage } from "@/client/asset-preloading/game-image";
+import { decodeImage, type GameImage } from "@/client/asset-preloading/game-image";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import { fighterPictures } from "./fighter-pictures";
-import { listPicturesInFight } from "./picture-fighter";
+import { listFighterImages } from "../fighter-generations/read-fighter-sprite";
 
 // Gets the pictures of everybody in a fight ready to draw, and says whether somebody's are. Only these
 // are decoded, and they are let go afterwards, because decoding all the art would fill a phone's memory.
 export function useFighterArt(looks: FighterLook[]): (look: FighterLook) => boolean {
-  const [readyNames, setReadyNames] = useState<ReadonlySet<string>>(new Set());
+  const [readyAddresses, setReadyAddresses] = useState<ReadonlySet<string>>(new Set());
   // Keeps the browser from throwing the pictures away between two frames.
   const decodedPictures = useRef<HTMLImageElement[]>([]);
-  const neededNames = [
-    ...new Set(looks.flatMap((look) => listPicturesInFight(look).map(({ name }) => name))),
-  ]
-    .toSorted()
-    .join(" ");
+  const neededImages = new Map<string, GameImage>(
+    looks.flatMap(listFighterImages).map((image) => [image.attributes.src, image]),
+  );
+  const neededAddresses = [...neededImages.keys()].toSorted().join(" ");
+  const images = useRef(neededImages);
+  useEffect(() => {
+    images.current = neededImages;
+  });
 
   useEffect(() => {
     let isWatching = true;
 
     async function prepare(): Promise<void> {
-      const names = neededNames.split(" ").filter((name) => fighterPictures.has(name));
+      const addresses = neededAddresses.split(" ").filter((address) => images.current.has(address));
       const pictures = await Promise.all(
-        names.map((name) =>
-          // Without all of their pictures, a fighter stays a plain figure.
-          decodeImage(fighterPictures.get(name)!.image).catch(() => null),
+        addresses.map((address) =>
+          // Without all of their pictures, a fighter stays a stick figure.
+          decodeImage(images.current.get(address)!).catch(() => null),
         ),
       );
       if (!isWatching) return;
       decodedPictures.current = pictures.filter((picture) => picture !== null);
-      setReadyNames(new Set(names.filter((_, index) => pictures[index] !== null)));
+      setReadyAddresses(new Set(addresses.filter((_, index) => pictures[index] !== null)));
     }
 
     void prepare();
@@ -37,7 +39,8 @@ export function useFighterArt(looks: FighterLook[]): (look: FighterLook) => bool
       isWatching = false;
       decodedPictures.current = [];
     };
-  }, [neededNames]);
+  }, [neededAddresses]);
 
-  return (look) => listPicturesInFight(look).every(({ name }) => readyNames.has(name));
+  return (look) =>
+    listFighterImages(look).every((image) => readyAddresses.has(image.attributes.src));
 }

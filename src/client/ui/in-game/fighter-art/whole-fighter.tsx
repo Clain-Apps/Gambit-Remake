@@ -1,8 +1,7 @@
 import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { FighterFrame } from "./fighter-frames";
-import { FighterLayers } from "./fighter-layers";
-import { measureFrame } from "./painted-poses";
-import { pictureFighter, type VisibleCondition } from "./picture-fighter";
+import { readFighterSprite } from "../fighter-generations/read-fighter-sprite";
+import type { VisibleCondition } from "./picture-fighter";
 
 // A fighter from head to toe, outside a fight. They fill the height they are given.
 export function WholeFighter({
@@ -16,15 +15,15 @@ export function WholeFighter({
   condition?: VisibleCondition;
   className?: string;
 }) {
-  const { x, y, width, height } = measureFrame(frame).box;
+  const { box, picture } = readFighterSprite(look, frame, condition);
   return (
     <svg
       className={className}
-      viewBox={`${x} ${y} ${width} ${height}`}
+      viewBox={[box.left, box.top, box.width, box.height].join(" ")}
       overflow="visible"
       aria-hidden="true"
     >
-      <FighterLayers layers={pictureFighter(look, frame, condition).layers} />
+      {picture}
     </svg>
   );
 }

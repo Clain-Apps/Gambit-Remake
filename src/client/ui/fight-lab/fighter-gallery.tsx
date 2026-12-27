@@ -15,7 +15,11 @@ import { chooseTemperExpression } from "@/client/ui/in-game/fighter-art/fighter-
 import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Facing, FighterMood, FighterPose } from "@/shared-types/game/fight-recording";
-import type { FighterLook } from "@/shared-types/game/fighter-look";
+import {
+  fighterGenerations,
+  type FighterGeneration,
+  type FighterLook,
+} from "@/shared-types/game/fighter-look";
 import styles from "./fight-lab.module.scss";
 import { PlaybackControls, usePlayback } from "./playback";
 
@@ -52,6 +56,7 @@ const spaceBetweenFighters = 120;
 const nameSize = 11;
 
 type Choice = {
+  generation: FighterGeneration;
   pose: FighterPose | "injured";
   mood: FighterMood;
   facing: Facing;
@@ -64,6 +69,7 @@ type Choice = {
 // All the fighter art in any pose, without a fight. Nothing here is simulated.
 export function FighterGallery() {
   const [choice, setChoice] = useState<Choice>({
+    generation: "layered",
     pose: "standing",
     mood: "normal",
     facing: "right",
@@ -72,8 +78,9 @@ export function FighterGallery() {
     isBruised: false,
     wasAssaulted: false,
   });
-  const { pose, mood, facing, spirit, isTired, isBruised, wasAssaulted } = choice;
-  const isArtReady = useFighterArt(Object.values(sampleLooks));
+  const { generation, pose, mood, facing, spirit, isTired, isBruised, wasAssaulted } = choice;
+  const galleryLooks = looks.map(([name, look]) => [name, { ...look, generation }] as const);
+  const isArtReady = useFighterArt(galleryLooks.map(([, look]) => look));
 
   function change(changes: Partial<Choice>): void {
     setChoice({ ...choice, ...changes });
@@ -82,6 +89,15 @@ export function FighterGallery() {
   return (
     <div>
       <div className={styles.controls}>
+        <select
+          aria-label="Fighter art"
+          value={generation}
+          onChange={({ target }) => change({ generation: target.value as FighterGeneration })}
+        >
+          {fighterGenerations.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
         <select
           aria-label="Pose"
           value={pose}
@@ -133,9 +149,13 @@ export function FighterGallery() {
         />
         <output>Spirit {spirit}</output>
       </div>
-      <PosingFighters key={`${pose}-${mood}`} choice={choice} isArtReady={isArtReady} />
+      <PosingFighters
+        key={`${generation}-${pose}-${mood}`}
+        choice={choice}
+        isArtReady={isArtReady}
+      />
       <div className={styles.faces}>
-        {looks.map(([name, look]) => (
+        {galleryLooks.map(([name, look]) => (
           <FighterPortrait
             key={name}
             look={look}
@@ -167,7 +187,8 @@ function PosingFighters({
         aria-label="All the fighters"
       >
         <FighterShadowGradient />
-        {looks.map(([name, look], index) => {
+        {looks.map(([name, sampleLook], index) => {
+          const look: FighterLook = { ...sampleLook, generation: choice.generation };
           const fighterAtTime = poseFighter(name, index, choice, pose, milliseconds);
           return (
             <Fragment key={name}>

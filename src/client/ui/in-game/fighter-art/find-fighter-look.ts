@@ -22,6 +22,7 @@ export function findFighterLook(
   }
 
   return {
+    generation: "layered",
     body: "strength-3-fitness-3",
     face: pick(fighterFaces),
     hair: pick(hairstyles),

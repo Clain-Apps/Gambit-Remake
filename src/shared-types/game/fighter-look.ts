@@ -5,11 +5,27 @@ export const hairstyles = ["shaved", "pink-mohawk"] as const;
 export const shortsStyles = ["fitted", "sports", "cargo", "muay-thai"] as const;
 export const handWraps = ["none", "mismatched", "black"] as const;
 
+// Every way fighters have been drawn from the original Gambit onwards, oldest first. They are all in the game
+// at once, and a fighter keeps theirs for the whole game.
+export const fighterGenerations = [
+  "original-game",
+  "stick-figure",
+  "painted-men",
+  "ash",
+  "rook",
+  "bald-man",
+  "layered",
+  "blender-model",
+] as const;
+export type FighterGeneration = (typeof fighterGenerations)[number];
+
 // From the least to the most.
 export type PhysiqueStep = 1 | 2 | 3 | 4 | 5;
 export type FighterBody = `strength-${PhysiqueStep}-fitness-${PhysiqueStep}`;
 
 export type FighterLook = {
+  // The other pieces below only dress the layered generation. Every generation follows the body.
+  generation: FighterGeneration;
   // Follows from strength and fitness, so training or an injury for good can change it. The rest stays
   // the same for the whole game, so that everybody recognises the fighter.
   body: FighterBody;

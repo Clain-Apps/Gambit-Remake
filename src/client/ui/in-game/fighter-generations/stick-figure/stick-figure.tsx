@@ -1,7 +1,7 @@
 import type { FighterBuild } from "@/shared-types/game/fight-recording";
-import styles from "./fight-scene.module.scss";
-import { readJoints, type Joints } from "./placeholder-poses";
-import type { FighterAtTime } from "./read-fight-at";
+import type { FighterAtTime } from "../../fight-arena/read-fight-at";
+import styles from "./stick-figure.module.scss";
+import { readJoints, type Joints } from "./stick-figure-poses";
 
 const shapes: Record<FighterBuild, { width: number; limb: number }> = {
   ordinary: { width: 1, limb: 9 },
@@ -9,12 +9,18 @@ const shapes: Record<FighterBuild, { width: number; limb: number }> = {
   muscular: { width: 1.25, limb: 13 },
 };
 
-// A plain figure, for when the painted art is missing or not wanted. Drawn
-// from the middle of the feet, at the size the fight itself uses.
-export function PlaceholderFighter({
+// The very first fighters: a stick figure in pink or blue. It also stands in for art that has not
+// arrived yet. Drawn from the middle of the feet, at a standing height of 90.
+export function StickFigure({
   fighterAtTime: { fighter, pose, previousPose, millisecondsInPose, facing },
+  colour,
 }: {
-  fighterAtTime: FighterAtTime;
+  fighterAtTime: Pick<
+    FighterAtTime,
+    "fighter" | "pose" | "previousPose" | "millisecondsInPose" | "facing"
+  >;
+  // Without one, the figure is grey.
+  colour?: string;
 }) {
   const { width, limb } = shapes[fighter.build];
   const joints = readJoints(pose, previousPose, millisecondsInPose);
@@ -29,6 +35,7 @@ export function PlaceholderFighter({
       className={styles.plainFigure}
       transform={`scale(${direction * width} -1)`}
       strokeWidth={limb}
+      style={colour === undefined ? undefined : { color: colour }}
     >
       <g className={styles.farLimbs}>
         <polyline points={drawLine("neck", "backElbow", "backHand")} />

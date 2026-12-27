@@ -3,17 +3,12 @@ import {
   missingArtColour,
   missingArtOutline,
 } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import {
-  groundY,
-  measureFrame,
-  standingPixels,
-} from "@/client/ui/in-game/fighter-art/painted-poses";
-import { pictureFighter } from "@/client/ui/in-game/fighter-art/picture-fighter";
+import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
+import { StickFigure } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure";
+import { chooseStickColour } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure-sprite";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
 import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
-import { PaintedFighter } from "./painted-fighter";
-import { PlaceholderFighter } from "./placeholder-fighter";
 import { readBodyMotion } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
 import { readVisibleCondition } from "./read-visible-condition";
@@ -55,7 +50,7 @@ export function FighterFigure({
   namesMissingArt = false,
 }: {
   fighterAtTime: FighterAtTime;
-  // Null draws the plain figure.
+  // Null draws a stick figure, as for those whose generation is one.
   look: FighterLook | null;
   frame?: FighterFrame;
   // How large they look from where they stand.
@@ -68,7 +63,10 @@ export function FighterFigure({
   const { pose, facing, mood, x, y } = fighterAtTime;
   const isDown = pose === "knocked-out";
   const isLying = fallenFrames.includes(frame);
-  const painted = look && pictureFighter(look, frame, readVisibleCondition(fighterAtTime));
+  const sprite =
+    look && look.generation !== "stick-figure"
+      ? readFighterSprite(look, frame, readVisibleCondition(fighterAtTime), fighterAtTime.spirit)
+      : null;
 
   return (
     <g
@@ -89,25 +87,33 @@ export function FighterFigure({
         className={styles.figure}
         transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
-        {painted === null ? (
+        {sprite === null ? (
           <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
-            <PlaceholderFighter fighterAtTime={fighterAtTime} />
+            <StickFigure
+              fighterAtTime={fighterAtTime}
+              colour={look === null ? undefined : chooseStickColour(look)}
+            />
           </g>
         ) : (
-          <g transform={describeBodyMotion(fighterAtTime)}>
-            <PaintedFighter
-              layers={painted.layers}
-              frame={frame}
-              facing={facing}
-              standingHeight={standingHeight}
-            />
+          // The 3D fighter's own animations move their body.
+          <g
+            transform={
+              look?.generation === "blender-model" ? undefined : describeBodyMotion(fighterAtTime)
+            }
+          >
+            {/* The art faces right, and is turned round about the feet. */}
+            <g
+              transform={`scale(${facing === "left" ? -standingHeight : standingHeight} ${standingHeight})`}
+            >
+              {sprite.picture}
+            </g>
           </g>
         )}
       </g>
-      {painted !== null && painted.missingArt !== null && (
+      {sprite !== null && sprite.missingArt !== null && (
         <MissingArtAboveHead
-          missingArt={painted.missingArt}
-          frame={frame}
+          missingArt={sprite.missingArt}
+          height={-sprite.box.top}
           isNamed={namesMissingArt}
         />
       )}
@@ -129,14 +135,14 @@ function describeBodyMotion(fighterAtTime: FighterAtTime): string {
 // Only while another picture stands in for the one this frame should have.
 function MissingArtAboveHead({
   missingArt,
-  frame,
+  height,
   isNamed,
 }: {
   missingArt: string;
-  frame: FighterFrame;
+  // Of the picture below, in standing heights.
+  height: number;
   isNamed: boolean;
 }) {
-  const height = (groundY - measureFrame(frame).box.y) / standingPixels;
   const y = -(height + roomForHair) * standingHeight;
   if (!isNamed) {
     return (

@@ -4,8 +4,7 @@ import {
   missingArtColour,
   missingArtOutline,
 } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import { measureFrame } from "@/client/ui/in-game/fighter-art/painted-poses";
-import { pictureFighter } from "@/client/ui/in-game/fighter-art/picture-fighter";
+import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import { cinematicSeconds } from "@/shared-game-rules/cinematic-lengths";
 import type {
   FinalTournamentView,
@@ -83,7 +82,7 @@ export function createTournamentOpening({
       backdropsImage,
       closeUpsImage,
       ...listManagerImages(host),
-      ...new Set(parade.flatMap(({ body }) => listBodyImages(body))),
+      ...new Set(parade.flatMap(({ body }) => body.images)),
     ],
     soundAddress: cinematicSounds.tournamentOpening,
   };
@@ -121,7 +120,7 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
       },
     ],
     flashes: [0, 0.6, 1.5].map((at) => ({ at, colour: "#ffffff" })),
-    pictures: [backdropsImage, ...listBodyImages(body), ...listManagerImages(manager)],
+    pictures: [backdropsImage, ...body.images, ...listManagerImages(manager)],
     soundAddress: cinematicSounds.tournamentChampion,
   };
 }
@@ -129,14 +128,7 @@ export function createChampionCinematic(champion: TournamentFighter): Cinematic 
 type PaintedBody = ReturnType<typeof posePaintedBody>;
 
 function posePaintedBody({ id, portrait }: TournamentFighter, frame: FighterFrame) {
-  return {
-    ...pictureFighter(findFighterLook(id, portrait), frame),
-    box: measureFrame(frame).box,
-  };
-}
-
-function listBodyImages({ layers }: PaintedBody): GameImage[] {
-  return layers.map(({ image }) => image);
+  return readFighterSprite(findFighterLook(id, portrait), frame);
 }
 
 function listManagerImages({ portrait }: ManagerIdentity): GameImage[] {
@@ -151,7 +143,7 @@ const feetAt = 0.84;
 function drawFighter(
   stage: Stage,
   seconds: number,
-  { layers, box, missingArt }: PaintedBody,
+  { paint, box, missingArt }: PaintedBody,
   { isFacingLeft = false }: { isFacingLeft?: boolean } = {},
 ): void {
   const { context, width, height, findPicture } = stage;
@@ -173,11 +165,8 @@ function drawFighter(
   context.ellipse(0, 0, bodyWidth * 0.55, height * 0.018, 0, 0, Math.PI * 2);
   context.fill();
   context.scale(scale, scale);
-  context.translate(-box.x - box.width / 2, -box.y - box.height);
-  for (const { image, place } of layers) {
-    const picture = findPicture(image);
-    if (picture) context.drawImage(picture, place.x, place.y, place.width, place.height);
-  }
+  context.translate(-box.left - box.width / 2, -box.top - box.height);
+  paint(context, findPicture);
   context.restore();
 
   if (missingArt === null) return;

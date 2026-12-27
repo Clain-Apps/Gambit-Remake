@@ -1,0 +1,94 @@
+import { useLayoutEffect, useRef } from "react";
+import styles from "../../fight-arena/fight-scene.module.scss";
+import { standingHeight } from "../../fight-arena/fighter-figure";
+import type { CameraView, FighterInVenue } from "../../fight-arena/follow-fight";
+import { readVisibleCondition } from "../../fight-arena/read-visible-condition";
+import type { FighterBody } from "@/shared-types/game/fighter-look";
+import { chooseClips } from "./choose-clips";
+import type { FighterModel } from "./fighter-model";
+import { describeModelArea } from "./model-sprite";
+
+// What the canvas covers, in standing heights with y growing downwards. It has to hold a kick, raised
+// arms and a body lying down, facing either way.
+const area = { left: -1.1, top: -1.45, width: 2.2, height: 1.6 };
+
+const mostPixelsAcross = 700;
+
+// One 3D fighter in the arena, on a canvas of their own between the drawings around them.
+export function ModelInArena({
+  model,
+  body,
+  fighterAtTime,
+  camera,
+  stepAcross,
+}: {
+  model: FighterModel;
+  body: FighterBody;
+  fighterAtTime: FighterInVenue;
+  camera: CameraView;
+  stepAcross: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { x, y, scale, pose, mood, facing } = fighterAtTime;
+  const height = standingHeight * scale;
+  const viewLeft = camera.centreX - camera.width / 2;
+  const viewTop = -camera.centreY - camera.height / 2;
+  const share = (length: number, of: number) => `${((length / of) * 100).toFixed(3)}%`;
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context || canvas.clientWidth === 0) return;
+    const sharpness = Math.min(2, window.devicePixelRatio);
+    const width = Math.min(mostPixelsAcross, Math.round(canvas.clientWidth * sharpness));
+    const pixelsHigh = Math.round((width * area.height) / area.width);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    const picture = model.render({
+      ...readVisibleCondition(fighterAtTime),
+      body,
+      clips: chooseClips(fighterAtTime),
+      facing,
+      area: describeModelArea(area),
+      width,
+      height: pixelsHigh,
+    });
+    context.clearRect(0, 0, width, pixelsHigh);
+    context.drawImage(picture, 0, 0);
+  });
+
+  return (
+    <div
+      className={styles.fighter}
+      data-mood={pose === "knocked-out" ? undefined : mood}
+      data-down={pose === "knocked-out" || undefined}
+    >
+      {pose !== "knocked-out" && (
+        <svg
+          viewBox={[viewLeft, viewTop, camera.width, camera.height].join(" ")}
+          className={styles.wholeLayer}
+          aria-hidden="true"
+        >
+          <ellipse
+            cx={x}
+            cy={-y}
+            rx={height * 0.29}
+            ry={height * 0.069}
+            fill="url(#fighter-shadow)"
+          />
+        </svg>
+      )}
+      <canvas
+        ref={canvasRef}
+        className={styles.figure}
+        style={{
+          position: "absolute",
+          left: share(x + stepAcross + area.left * height - viewLeft, camera.width),
+          top: share(-y + area.top * height - viewTop, camera.height),
+          width: share(area.width * height, camera.width),
+          height: share(area.height * height, camera.height),
+        }}
+      />
+    </div>
+  );
+}

@@ -3,9 +3,9 @@
 The brief for making 3D fighters and getting them into the game. A new session should be able to work
 from this document alone. Keep it true: record every decision and every number that a test changes.
 
-**Status (27 December 2026): the version 1 model is built and exported; the game cannot show it yet.**
-The next job is stage 6, described under [Putting it in the game](#putting-it-in-the-game). The user has
-not yet judged the model, and no phone has tested the numbers here.
+**Status (27 December 2026): the version 1 model is in the game, as one of several generations of
+fighter art** (`src/client/ui/in-game/fighter-generations/blender-model`). The user has not yet judged
+it, and no phone has tested the numbers here.
 
 ## The goal: version 1
 
@@ -309,3 +309,6 @@ transform. The safety copy from before this work is
 Add a line for each stage approved, with what was decided.
 
 - 27 December 2026: stages 1 to 5 built as the detailed look, waiting for the user to judge them.
+- 27 December 2026: stage 6. The user asked for it to fight beside every earlier generation of
+  fighter art rather than replace them, flaws and all. The layered painted pieces stand in while it
+  loads, or on a phone that cannot draw it. It runs on plain three.js with one copy of the model.

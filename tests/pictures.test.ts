@@ -14,7 +14,11 @@ it("registers every picture for downloading ahead of time", async () => {
   await import("@/client/ui/gambit");
   // Sounds are registered too.
   const registeredNames = register.mock.calls.flatMap(
-    ([{ key }]) => decodeURIComponent(key).match(/([\w-]+)\.webp/)?.[1] ?? [],
+    // The 3D model's textures are served from public, so they are not among these files.
+    ([{ key }]) =>
+      key.startsWith("/fighter-model/")
+        ? []
+        : (decodeURIComponent(key).match(/([\w-]+)\.webp/)?.[1] ?? []),
   );
   const fileNames = globSync("src/client/**/*.{webp,png,jpg,jpeg,avif,gif}").map(
     (file) => path.parse(file).name,

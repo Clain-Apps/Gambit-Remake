@@ -3,6 +3,7 @@ import type { FighterLook } from "@/shared-types/game/fighter-look";
 // For trying things out on the dev pages: bodies from one end to the other, and every piece at least once.
 export const sampleLooks: Record<string, FighterLook> = {
   Weak: {
+    generation: "layered",
     body: "strength-1-fitness-1",
     face: "veteran",
     hair: "shaved",
@@ -10,6 +11,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     wraps: "mismatched",
   },
   Wiry: {
+    generation: "layered",
     body: "strength-1-fitness-5",
     face: "young",
     hair: "pink-mohawk",
@@ -17,6 +19,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     wraps: "black",
   },
   Average: {
+    generation: "layered",
     body: "strength-3-fitness-3",
     face: "young",
     hair: "shaved",
@@ -24,6 +27,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     wraps: "none",
   },
   Heavy: {
+    generation: "layered",
     body: "strength-5-fitness-1",
     face: "veteran",
     hair: "pink-mohawk",
@@ -31,6 +35,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     wraps: "mismatched",
   },
   Strong: {
+    generation: "layered",
     body: "strength-5-fitness-5",
     face: "young",
     hair: "pink-mohawk",

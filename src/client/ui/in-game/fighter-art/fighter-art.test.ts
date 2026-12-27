@@ -17,6 +17,7 @@ import { poseMeasurements } from "./painted-poses";
 import { freshCondition, listPicturesInFight, pictureFighter } from "./picture-fighter";
 
 const plainLook: FighterLook = {
+  generation: "layered",
   body: "strength-3-fitness-3",
   face: "young",
   hair: "shaved",
@@ -31,7 +32,8 @@ const allLooks = stats.flatMap((strength) =>
       hairstyles.flatMap((hair) =>
         shortsStyles.flatMap((shorts) =>
           handWraps.map((wraps): FighterLook => {
-            return { body: chooseBodyForStats({ strength, fitness }), face, hair, shorts, wraps };
+            const body = chooseBodyForStats({ strength, fitness });
+            return { generation: "layered", body, face, hair, shorts, wraps };
           }),
         ),
       ),

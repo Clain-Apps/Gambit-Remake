@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { sampleLooks } from "@/client/ui/dev-dashboard/sample-looks";
+import { fighterGenerations } from "@/shared-types/game/fighter-look";
 import { arenaCentre, findEdges, keepInsideArena, type Point } from "@/fight-simulation/arena";
 import { measureLyingBody } from "../fall-inside-cage";
 import { venueNames, type VenueName } from "./fight-venues";
@@ -29,9 +31,9 @@ function measureRoomToFence(venue: VenueName, feet: Point, reach: BodyReach): nu
 }
 
 describe.each(venueNames)("somebody knocked out in the %s", (venue) => {
-  it.each([true, false])("lies inside the fence, painted: %s", (isPainted) => {
+  it.each(fighterGenerations)("lies inside the fence, drawn as %s", (generation) => {
     for (const facing of ["left", "right"] as const) {
-      const reach = measureLyingBody(isPainted, facing);
+      const reach = measureLyingBody({ ...sampleLooks.Strong, generation }, facing);
       const rooms = placesToFall.map((place) => {
         const feet = placeOnPaintedFloor(venue, place);
         return measureRoomToFence(venue, keepBodyOnFloor(venue, feet, reach), reach);
@@ -42,7 +44,7 @@ describe.each(venueNames)("somebody knocked out in the %s", (venue) => {
 
   it("stays where they fell when there is room", () => {
     const feet = placeOnPaintedFloor(venue, arenaCentre);
-    const reach = measureLyingBody(true, "right");
+    const reach = measureLyingBody(sampleLooks.Average, "right");
     expect(keepBodyOnFloor(venue, feet, reach)).toEqual(feet);
   });
 });

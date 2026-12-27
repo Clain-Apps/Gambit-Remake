@@ -1,24 +1,15 @@
 .scene {
-  display: block;
+  position: relative;
   width: 100%;
   aspect-ratio: 5 / 4;
 }
 
-.plainFigure {
-  color: #a9a196;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.farLimbs {
-  filter: brightness(0.62);
-}
-
-.head {
-  fill: currentColor;
-  stroke: none;
+// The drawings and the 3D fighters lie exactly over each other.
+.wholeLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 // Darkened rather than see-through, so that the mat does not show through a body.

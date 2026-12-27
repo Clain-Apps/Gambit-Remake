@@ -1,5 +1,5 @@
 import type { Player } from "@/shared-types/player";
-import { dealManagerPortraits } from "../deal-portraits";
+import { dealFighterGenerations, dealManagerPortraits } from "../deal-portraits";
 import type { GameState } from "../game-state";
 import { gameSettings } from "../game-settings";
 import { shuffle } from "../shuffle";
@@ -15,6 +15,7 @@ export function setUpGame(players: Player[]): GameState {
     names.filter((name) => !players.some((player) => player.name === name)),
   );
   const fighters = availableNames.slice(0, fighterCount).map(createFighter);
+  dealFighterGenerations(fighters);
   createFightingRecords(fighters, fightsOfHistoryPerFighter);
   const portraits = dealManagerPortraits(players);
 
