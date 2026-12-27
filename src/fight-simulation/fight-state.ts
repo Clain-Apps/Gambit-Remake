@@ -55,10 +55,10 @@ export type Plan = {
   reconsiderAt: number;
 };
 
-export type Pace = "slow" | "normal" | "fast" | "very-fast";
+export type Pace = "swinging" | "slow" | "normal" | "fast" | "very-fast";
 
 export type MovementAction =
-  "approach" | "charge" | "back-away" | "find-better-position" | "flee" | "wander";
+  "approach" | "charge" | "make-room" | "back-away" | "find-better-position" | "flee" | "wander";
 
 export type Movement = {
   action: MovementAction;
@@ -120,6 +120,8 @@ export type RememberedOpponent = {
   staminaShare: number;
   energy: number;
   spirit: number;
+  // How quick they are on their feet just now.
+  speed: number;
   // When they will have recovered from an attack, a hit or a rest. In the past if they already have.
   busyUntil: number;
   isRampaging: boolean;

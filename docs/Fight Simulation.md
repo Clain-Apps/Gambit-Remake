@@ -61,6 +61,16 @@ Players bet on fighters they have watched, so a clever fighter and a stupid one 
 
 Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
 
+## Closing in and getting away
+
+- **No room to swing.** Fighters almost on top of each other step apart to side by side before either attacks, as the hit areas of the original made them.
+- **A swing comes with a step.** While winding up, an attacker keeps coming at their target, straight in and never past them. So backing away only works for somebody quick enough. Speed comes from fitness, aggression and energy, less strength.
+- **Judging it.** A clever fighter weighs how quick they are and how much breath they have against whoever is after them. If they would only be hit in the back, they stay and cover up.
+- **Rampage.** A clever fighter keeps clear of one, but once it is on top of them they guard until it wears off.
+- **Going by feel.** The stupider a fighter, the more their spirit decides: low spirit sends them running, high spirit sends them in.
+
+Between two ordinary fighters about half the attacks on somebody backing away miss, and about three quarters of those on somebody running.
+
 ## What aggression does
 
 3 is ordinary. More of it is a trade: strong one on one, and no help in a crowd. Less of it is only ever a weakness.
@@ -68,7 +78,7 @@ Countering works because of the original's timings. At average speed an attack t
 - **Above 3**, a fighter hits harder (a quarter of what the same strength would add), moves faster and attacks 2% faster a point. They get no extra stamina or recovery. They attack more, go on more rampages, and seldom guard, retreat or look behind.
 - **Below 3**, a fighter hits less hard and is slower. When it is time to attack they often just stand there (`do-nothing`). Everything else they decide exactly as an ordinary fighter would. Weights are relative, so making them want to attack less would make them guard, look around and rest more, which looks clever and saves energy. That once won them 42% of four-way fights.
 
-In a four-way fight, with everything else ordinary:
+In a four-way fight, with everything else ordinary (measured before attackers followed through):
 
 | Aggression | Attacks a fight | Looks behind | Rampages | Damage a hit |
 | ---------- | --------------- | ------------ | -------- | ------------ |
@@ -116,6 +126,7 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 | Weights are new, and there are far fewer                                                                                                                      | Same influences, simpler sums. The original author called his too complex |
 | Stats and times are not rounded                                                                                                                               | Every point of training matters                                           |
 | Running costs less energy, and an exhausted fighter still flees, only slower                                                                                  | A desperate retreat used to end after a second                            |
+| An attacker steps in while swinging                                                                                                                           | Nearly every attack on somebody backing away missed                       |
 | Moving fighters can block and dodge, less well                                                                                                                | They never could, by mistake                                              |
 | Injury costs 25% of strength and fitness (was 40%) and 35% of stamina (was half), sickness 10% (was 40%), and sick fighters start with more energy and spirit | Sickness alone used to decide a duel                                      |
 | Exhaustion from training weakens hits and costs stamina, energy and recovery, up to 35%, 50%, 90% and half                                                    | New: too much training before a fight should lose it                      |
@@ -160,31 +171,33 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 
 | Fighter         | Wins one on one | Wins against three |
 | --------------- | --------------- | ------------------ |
-| Ordinary        | 51%             | 24%                |
-| Strength 5      | 76%             | 35%                |
-| Fitness 5       | 66%             | 35%                |
-| Aggression 0    | 3%              | 12%                |
+| Ordinary        | 49%             | 27%                |
+| Strength 5      | 80%             | 39%                |
+| Fitness 5       | 67%             | 36%                |
+| Aggression 0    | 3%              | 9%                 |
 | Aggression 1    | 17%             | 14%                |
-| Aggression 2    | 34%             | 20%                |
-| Aggression 5    | 57%             | 23%                |
-| Aggression 8    | 58%             | 23%                |
-| Aggression 10   | 63%             | 25%                |
-| Intelligence 10 | 66%             | 45%                |
-| Intelligence 7  | 55%             | -                  |
-| Intelligence 3  | 24%             | -                  |
-| Intelligence 1  | 9%              | 3%                 |
-| 5 / 5 / 3 / 8   | 95%             | 61%                |
-| Exhausted 25%   | 43%             | -                  |
-| Exhausted 50%   | 32%             | -                  |
-| Exhausted 75%   | 22%             | -                  |
-| Exhausted 100%  | 12%             | -                  |
+| Aggression 2    | 35%             | 23%                |
+| Aggression 5    | 58%             | 25%                |
+| Aggression 8    | 64%             | 25%                |
+| Aggression 10   | 66%             | 29%                |
+| Intelligence 10 | 62%             | 43%                |
+| Intelligence 7  | 54%             | 34%                |
+| Intelligence 3  | 40%             | 13%                |
+| Intelligence 1  | 11%             | 2%                 |
+| 5 / 5 / 3 / 8   | 93%             | 57%                |
+| Exhausted 25%   | 42%             | -                  |
+| Exhausted 50%   | 28%             | -                  |
+| Exhausted 75%   | 17%             | -                  |
+| Exhausted 100%  | 10%             | -                  |
 | Doped           | 81%             | -                  |
-| Hallucinating   | 25%             | -                  |
-| Sick            | 20%             | -                  |
-| Injured         | 11%             | -                  |
+| Hallucinating   | 28%             | -                  |
+| Sick            | 15%             | -                  |
+| Injured         | 13%             | -                  |
 | Taking a dive   | 0%              | -                  |
 
-Half of the one-on-one fights end within 45 seconds, and half of the four-way fights within 72. Draws are rare.
+The figures in the rest of this section were measured before attackers followed through.
+
+Half of the one-on-one fights end within 42 seconds, and half of the four-way fights within 72. Draws are rare.
 
 Advantages multiply one on one, where a fighter two or three points ahead in several stats almost never loses. In a crowd the others gang up on them, clever ones most of all.
 

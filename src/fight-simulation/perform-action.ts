@@ -41,6 +41,7 @@ export const attackTimes: Record<
 const movements: Record<MovementAction, { pace: Pace; pose: FighterPose }> = {
   approach: { pace: "normal", pose: "walking" },
   charge: { pace: "fast", pose: "running" },
+  "make-room": { pace: "normal", pose: "backing-away" },
   "back-away": { pace: "slow", pose: "backing-away" },
   "find-better-position": { pace: "fast", pose: "running" },
   flee: { pace: "very-fast", pose: "running" },

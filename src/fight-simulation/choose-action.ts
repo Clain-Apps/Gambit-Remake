@@ -14,6 +14,7 @@ export type ActionName =
   | "guard"
   | "approach"
   | "charge"
+  | "make-room"
   | "back-away"
   | "find-better-position"
   | "flee"
@@ -67,6 +68,7 @@ function listActionsFor(
   const { judgement } = situation.capabilities;
   switch (intention) {
     case "engage":
+      if (situation.opponent?.isCrowding) return [weighMakingRoom()];
       return situation.opponent?.isInReach
         ? [weighPunching(situation), weighKicking(situation)]
         : [weighApproaching(situation), weighCharging(situation)];
@@ -99,6 +101,11 @@ function listActionsFor(
         weighTurningRound(situation),
       ];
   }
+}
+
+// Nobody can swing at somebody who is on top of them.
+function weighMakingRoom(): Option<ActionName> {
+  return weighOption("make-room", [["No room to swing", 100]]);
 }
 
 // Quick and cheap, so it suits an opponent who is ready.

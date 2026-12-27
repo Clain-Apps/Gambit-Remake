@@ -15,7 +15,14 @@ import {
   type Capabilities,
 } from "./fighter-capabilities";
 import { listRememberedOpponents } from "./fighter-awareness";
-import { isFacing, isWithinReach, measureGap, readBody, readSideOf } from "./fighter-reach";
+import {
+  isFacing,
+  isTooClose,
+  isWithinReach,
+  measureGap,
+  readBody,
+  readSideOf,
+} from "./fighter-reach";
 import type { AttackKind, FightingFighter, RememberedOpponent } from "./fight-state";
 import { blend, limitToShare } from "./number-ranges";
 import { attackTimes } from "./perform-action";
@@ -26,10 +33,13 @@ import { attackTimes } from "./perform-action";
 
 const threatRange = 240;
 const lookBehindFadeMilliseconds = 2500;
+const engagedGap = 60;
 
 export type OpponentReading = RememberedOpponent & {
   gap: number;
   isInReach: boolean;
+  // Too close to swing at.
+  isCrowding: boolean;
   isBehind: boolean;
   isTargetingMe: boolean;
   isBackTurned: boolean;
@@ -91,6 +101,11 @@ export type Situation = {
   outmatched: number;
   // How much more energy they have than the opponent, from -1 to 1. It decides who wins a chase.
   energyLead: number;
+  // Whether they could get away, from -1, sure to be run down, to 1, easily. Poor judgement gives it
+  // no thought.
+  escapeLead: number;
+  // The opponent is after them and close enough to stay on them.
+  isEngaged: boolean;
   othersAreFighting: boolean;
   tiredness: number;
   hurt: number;
@@ -172,6 +187,8 @@ export function readSituation(
       now - fighter.lastAvoidedAttackAt < 1300 ? fighter.lastAvoidedAttackBy : null,
     outmatched: opponent === null ? 0 : limitToShare((0.5 - opponent.odds) * 3),
     energyLead: opponent === null ? 0 : (fighter.energy - opponent.energy) / maximumEnergy,
+    escapeLead: opponent === null ? 0 : readEscapeLead(fighter, opponent, capabilities),
+    isEngaged: opponent !== null && opponent.isTargetingMe && opponent.gap < engagedGap,
     othersAreFighting: opponents.some(({ id, targetId, isTargetingMe }) => {
       const target = opponents.find((other) => other.id === targetId);
       return !isTargetingMe && target?.targetId === id;
@@ -226,6 +243,7 @@ function readOpponent(
     vigour,
     gap,
     isInReach: isWithinReach(body, opponent),
+    isCrowding: isTooClose(body, opponent),
     isBehind: !isFacing(fighter.position, fighter.facing, opponent.position),
     isTargetingMe,
     threat,
@@ -234,6 +252,17 @@ function readOpponent(
     readiness: 1 - trueOpening,
     odds: blend(0.5, trueOdds, judgement),
   };
+}
+
+// Quicker feet and more breath than whoever is after them.
+function readEscapeLead(
+  { energy }: FightingFighter,
+  opponent: RememberedOpponent,
+  { speed, judgement }: Capabilities,
+): number {
+  const quicker = (speed - opponent.speed) / Math.max(1, opponent.speed);
+  const fresher = (energy - opponent.energy) / maximumEnergy;
+  return Math.max(-1, Math.min(1, quicker * 2 + fresher)) * judgement;
 }
 
 function combineThreats(threats: number[]): number {

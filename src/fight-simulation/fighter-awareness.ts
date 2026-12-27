@@ -44,7 +44,7 @@ export function noticeOpponent(
 function describeSight(fighter: FightingFighter, now: number): RememberedOpponent {
   const { activity, plan, build } = fighter;
   const [stage] = activity.stages;
-  const { strength, fitness, isRampaging } = readCapabilities(fighter, now);
+  const { strength, fitness, speed, isRampaging } = readCapabilities(fighter, now);
   const staminaShare = readStaminaShare(fighter);
   return {
     id: fighter.id,
@@ -63,6 +63,7 @@ function describeSight(fighter: FightingFighter, now: number): RememberedOpponen
     staminaShare,
     energy: fighter.energy,
     spirit: fighter.spirit,
+    speed,
     busyUntil: readBusyUntil(fighter),
     isRampaging,
   };

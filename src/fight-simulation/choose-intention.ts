@@ -94,7 +94,8 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
   return weighOption("engage", [
     ["Ready to fight", 10],
     ["Aggression", eagerness * 7],
-    ["Confidence", (fighter.spirit - steadySpirit) * 5],
+    // Poor judgement goes by how it feels.
+    ["Confidence", (fighter.spirit - steadySpirit) * blend(7, 5, judgement)],
     // Against somebody better, the clever use of an opening is to get away.
     [
       "Sees an opening",
@@ -158,7 +159,7 @@ function isFacingMainThreatAlone({ opponent, mainThreat }: Situation): boolean {
 
 function weighDefending(situation: Situation): Option<Intention> {
   const { opponent, capabilities, incomingAttack, surrounded, tiredness, hurt } = situation;
-  const { energyLead } = situation;
+  const { energyLead, escapeLead, isEngaged, recoveryNeed } = situation;
   const { eagerness, judgement, isRampaging } = capabilities;
   const isPossible = opponent !== null && opponent.gap < 70 && opponent.isInSight;
   if (!isPossible || isRampaging) return weighOption("defend", []);
@@ -169,6 +170,11 @@ function weighDefending(situation: Situation): Option<Intention> {
     ["Waits to counter", isTheirTarget ? opponent.readiness * 55 * judgement : 0],
     ["Attack is coming", incomingAttack ? 5 + 45 * judgement : 0],
     ["Opponent is on a rampage", opponent.isRampaging ? 35 * judgement : 0],
+    ["Too late to run from the rampage", opponent.isRampaging && isEngaged ? 60 * judgement : 0],
+    [
+      "Could not get away, so covers up",
+      isTheirTarget ? Math.max(0, -escapeLead) * recoveryNeed * 70 * judgement : 0,
+    ],
     ["Hurt or tired", Math.max(tiredness, hurt) * 18 * judgement],
     [
       "Lets them tire themselves out",
@@ -232,14 +238,17 @@ function weighEscaping(
   now: number,
 ): Option<Intention> {
   const { capabilities, danger, hurt, tiredness, discouraged, isTrapped, opponent } = situation;
-  const { justStoppedAttackBy, outmatched, energyLead } = situation;
+  const { justStoppedAttackBy, outmatched, escapeLead, isEngaged, recoveryNeed } = situation;
   const { eagerness, judgement, isRampaging, isHallucinating } = capabilities;
   if (opponent === null || isTrapped || isRampaging) return weighOption("escape", []);
   const urgency = limitToShare(danger * 1.4);
   const weakness = Math.max(tiredness, hurt * 0.8, discouraged);
   const isPressed = opponent.isTargetingMe && opponent.gap < 70;
   return weighOption("escape", [
-    ["Lost their nerve", Math.max(0, steadySpirit - fighter.spirit) * 16 * urgency],
+    [
+      "Lost their nerve",
+      Math.max(0, steadySpirit - fighter.spirit) * blend(26, 13, judgement) * urgency,
+    ],
     ["Badly hurt", limitToShare((hurt - 0.4) / 0.6) * blend(35, 50, judgement) * urgency],
     [
       "Too weak to face somebody strong",
@@ -252,15 +261,19 @@ function weighEscaping(
     ["Just dodged, so can slip away", justStoppedAttackBy === "dodge" ? 30 : 0],
     [
       "Uses the opening to get away",
-      isPressed ? opponent.opening * outmatched * 200 * judgement : 0,
+      isPressed ? opponent.opening * Math.max(outmatched, recoveryNeed * 0.5) * 200 * judgement : 0,
     ],
     [
       "Can outrun them and rest",
-      isPressed ? Math.max(0, energyLead) * Math.max(hurt, outmatched) * 200 * judgement : 0,
+      isPressed ? Math.max(0, escapeLead) * Math.max(hurt, outmatched) * 200 * judgement : 0,
     ],
-    ["Could not outrun them", isPressed ? Math.min(0, energyLead) * 90 * judgement : 0],
+    ["Would only be hit in the back", isPressed ? Math.min(0, escapeLead) * 110 * judgement : 0],
     ["Just took a hit", now - fighter.lastTookHitAt < 1500 ? 14 * urgency : 0],
-    ["Opponent is on a rampage", opponent.isRampaging ? (10 + 40 * judgement) * urgency : 0],
+    [
+      "Keeps clear of the rampage",
+      opponent.isRampaging && !isEngaged ? (10 + 50 * judgement) * urgency : 0,
+    ],
+    ["The rampage would run them down", opponent.isRampaging && isEngaged ? -80 * judgement : 0],
     ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
     ["Can rest right here", -readChanceToRest(situation) * 60],
     ["Seeing things", isHallucinating ? 25 : 0],

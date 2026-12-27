@@ -24,6 +24,18 @@ export function isWithinReach(one: Body, other: Body): boolean {
   return across <= measureStrikingDistance(one, other) + reachAcross && upAndDown <= reachUpAndDown;
 }
 
+// How much closer than striking distance two fighters may stand before there is no room to swing.
+const closestForASwing = 8;
+
+// Almost on top of each other. They step apart to side by side before trading blows.
+export function isTooClose(one: Body, other: Body): boolean {
+  const across = Math.abs(one.position.x - other.position.x);
+  const upAndDown = Math.abs(one.position.y - other.position.y);
+  return (
+    across < measureStrikingDistance(one, other) - closestForASwing && upAndDown <= reachUpAndDown
+  );
+}
+
 // The open ground between two fighters, which is zero when they could trade blows.
 export function measureGap(one: Body, other: Body): number {
   const across = Math.abs(one.position.x - other.position.x) - measureStrikingDistance(one, other);

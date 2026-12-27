@@ -49,7 +49,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   if (condition.isDoped) {
     strength = strength * 1.3 + 1;
     fitness = fitness * 1.2 + 0.8;
-    aggression += 3;
+    aggression += 2;
   }
   if (condition.isTakingADive && !isRampaging) aggression = 0;
   if (isRampaging) aggression *= 1.6;
@@ -158,6 +158,8 @@ export function scaleActionTime(
 }
 
 const paces: Record<Pace, { speedFactor: number; energyPerSecond: number }> = {
+  // Stepping in behind a punch or a kick.
+  swinging: { speedFactor: 0.2, energyPerSecond: 0 },
   slow: { speedFactor: 0.5, energyPerSecond: 0 },
   normal: { speedFactor: 0.6, energyPerSecond: 0 },
   fast: { speedFactor: 0.8, energyPerSecond: 1.5 },
