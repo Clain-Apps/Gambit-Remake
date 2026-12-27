@@ -200,7 +200,8 @@ export function readSituation(
     // Poor judgement takes for granted that there is time to rest.
     recoverySafety: blend(0.42, safety, limitToShare(judgement * 1.6)),
     secondsSinceStart: now / 1000,
-    secondsSinceCombat: (now - Math.max(0, fighter.lastCombatAt)) / 1000,
+    // Until their first exchange, a fighter is as impatient as if they had waited for ever.
+    secondsSinceCombat: fighter.lastCombatAt < 0 ? Infinity : (now - fighter.lastCombatAt) / 1000,
   };
 }
 

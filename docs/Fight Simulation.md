@@ -34,6 +34,8 @@ Everything is in `src/fight-simulation/`. It is pure code: the server runs it fo
 3. **Want.** They pick an intention: engage, defend, observe, reposition, escape or recover. It lasts about a second, or until something important happens, and being set on it makes picking it again more likely.
 4. **Act.** They pick an action that serves the intention and is physically possible.
 
+**The opening.** Everybody starts facing the middle, and as impatient as a fighter can be, so they go for each other as soon as the fight is called. A fighter’s first exchange resets this, and the wait builds again from there, as in the original.
+
 Both picks are weighted chances, as in the original. Each weight is a list of named reasons, and better judgement favours the best option more strongly.
 
 ## What intelligence does

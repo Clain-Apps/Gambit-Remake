@@ -307,8 +307,9 @@ function readChanceToRest(situation: Situation): number {
   return Math.sqrt(recoveryNeed) * recoverySafety * capabilities.judgement * timeLeft;
 }
 
-// Stops two careful fighters from circling each other until time runs out. While others are busy
-// wearing each other out, waiting is the clever thing to do.
+// Stops two careful fighters from circling each other until time runs out. It is at its strongest
+// from the start of a fight until their first exchange. While others are busy wearing each other out,
+// waiting is the clever thing to do.
 function readImpatience(situation: Situation): number {
   const { secondsSinceCombat, secondsSinceStart, othersAreFighting, capabilities } = situation;
   const impatience = Math.min(80, Math.max(0, secondsSinceCombat - 4) * 6);

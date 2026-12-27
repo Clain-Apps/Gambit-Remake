@@ -45,7 +45,8 @@ function createFightingFighter(
     ...entrant,
     build: chooseBuild(stats),
     position,
-    facing: chance.happens(0.5) ? "left" : "right",
+    // Everybody starts with their eyes on the middle, so nobody has to look for an opponent.
+    facing: position.x > arenaCentre.x ? "left" : "right",
     stamina:
       calculateMaximumStamina(entrant) * (condition.isInjured ? 0.65 : 1) * freshness.stamina,
     energy: (condition.isSick ? 5 : maximumEnergy) * freshness.energy,
