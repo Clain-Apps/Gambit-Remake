@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "realtime-server dev",
+    "dev": "node scripts/framework-sync.mjs --quiet && realtime-server dev",
     "framework": "framework",
     "framework:setup": "framework-setup",
     "framework:check": "framework-check",
@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
+    "test": "node scripts/framework-sync.mjs --quiet && vitest run",
     "build": "next build",
     "start": "realtime-server start",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build",
