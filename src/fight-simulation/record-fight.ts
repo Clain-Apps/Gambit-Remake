@@ -1,5 +1,6 @@
 import type {
   FighterMood,
+  FighterStatus,
   FightRecording,
   RecordedFighter,
   RecordedMoment,
@@ -38,6 +39,7 @@ export function createFightRecorder(fighters: FightingFighter[]): FightRecorder 
         build,
         wasAssaulted: condition.wasAssaulted,
         wasHurtInTraining: condition.isInjured && !condition.wasAssaulted,
+        statuses: listStatuses(condition),
         sweatFromTraining: roundShare(Math.min(1, exhaustion / drippingExhaustion)),
         moments: [],
         path: [[0, round(position.x), round(position.y)]],
@@ -66,6 +68,14 @@ export function createFightRecorder(fighters: FightingFighter[]): FightRecorder 
   }
 
   return { recordMoments, recordPositions, finish };
+}
+
+function listStatuses({ isInjured, isSick, isHallucinating }: FightingFighter["condition"]) {
+  const statuses: FighterStatus[] = [];
+  if (isInjured) statuses.push("injured");
+  if (isSick) statuses.push("poisoned");
+  if (isHallucinating) statuses.push("hallucinating");
+  return statuses;
 }
 
 function recordMoment({ recorded }: FighterTrack, fighter: FightingFighter, now: number): void {

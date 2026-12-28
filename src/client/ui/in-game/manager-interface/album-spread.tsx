@@ -4,7 +4,7 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
 import styles from "./desk/album.module.scss";
-import { FightsThisWeekMark } from "./fist-marks";
+import { FightsThisWeekMark, InjuredMark } from "./fist-marks";
 import { useOffice } from "./office-context";
 import type { OfficePage } from "./office-page";
 
@@ -92,6 +92,7 @@ function AlbumEntry({ person, isLongName }: { person: PersonInAlbum; isLongName:
       <span className={styles.photo} style={{ "--tilt": `${tiltPhoto(id)}deg` } as CSSProperties}>
         <Portrait portrait={portrait} name={name} className={styles.face} />
         <FightsThisWeekMark fighterId={id} className={styles.photoMark} />
+        <InjuredMark fighterId={id} className={`${styles.photoMark} ${styles.injuredPhotoMark}`} />
       </span>
       <span className={styles.nameAndBadge}>
         {badge !== undefined && <GamePicture image={badge.image} className={styles.badge} />}

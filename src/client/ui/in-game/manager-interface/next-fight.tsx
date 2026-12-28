@@ -10,7 +10,7 @@ import styles from "./next-fight.module.scss";
 import { useOffice } from "./office-context";
 import { fighterCardPicture } from "./pictures/office-pictures";
 import { isSameBet, useBetting, type Betting } from "./use-betting";
-import { YourFighterMark } from "./fist-marks";
+import { InjuredMark, YourFighterMark } from "./fist-marks";
 
 const rowsInSight = 4;
 
@@ -140,6 +140,7 @@ function FighterToBackOrInspect({
         <span className={styles.fighterName}>{name}</span>
         {publicity > 0 && <PublicityRating publicity={publicity} className={styles.publicity} />}
         {isYours && <YourFighterMark className={styles.yourFighter} />}
+        <InjuredMark fighterId={id} className={`${styles.yourFighter} ${styles.injuredFighter}`} />
       </button>
 
       <div className={styles.betSizes}>

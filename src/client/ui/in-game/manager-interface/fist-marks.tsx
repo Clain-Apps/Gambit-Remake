@@ -1,3 +1,4 @@
+import { ArtPlaceholder } from "@/client/ui/art-placeholder";
 import styles from "./fist-marks.module.scss";
 import { useOffice } from "./office-context";
 
@@ -12,6 +13,14 @@ export function FightsThisWeekMark({
   const { weekFighters } = useOffice().gameView;
   if (!weekFighters.some(({ id }) => id === fighterId)) return null;
   return <FistMark meaning="fights this week" className={className} />;
+}
+
+// On your own injured fighters. The icon is still to come, so it is a marked empty slot.
+export function InjuredMark({ fighterId, className }: { fighterId: string; className?: string }) {
+  const { fighters } = useOffice().gameView.office;
+  const fighter = fighters.find(({ id }) => id === fighterId);
+  if (!fighter?.shape?.injuredUntilWeek) return null;
+  return <ArtPlaceholder name="INJ" className={`${styles.injured} ${className ?? ""}`} />;
 }
 
 // For the monitor and the schedule, which already say who fights when: there it marks your own fighters.

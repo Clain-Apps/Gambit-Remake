@@ -12,6 +12,7 @@ const fighter: RecordedFighter = {
   build: "ordinary",
   wasAssaulted: false,
   wasHurtInTraining: false,
+  statuses: [],
   sweatFromTraining: 0,
   moments: [
     createMoment(0, "standing"),

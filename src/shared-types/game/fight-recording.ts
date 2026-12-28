@@ -43,6 +43,9 @@ export type RecordedMoment = {
 // [milliseconds, x, y], with y growing upwards. A fighter moves in a straight line between two.
 export type RecordedPosition = [number, number, number];
 
+// What had been done to a fighter before the fight, which the news has told everybody.
+export type FighterStatus = "injured" | "poisoned" | "hallucinating";
+
 export type RecordedFighter = {
   id: string;
   name: string;
@@ -51,6 +54,8 @@ export type RecordedFighter = {
   wasAssaulted: boolean;
   // They came in with an injury from training, which shows as bruises.
   wasHurtInTraining: boolean;
+  // Shown as icons during the fight.
+  statuses: FighterStatus[];
   // How sweaty training left them before the fight, from 0 to 1. It stays that way throughout.
   sweatFromTraining: number;
   moments: RecordedMoment[];

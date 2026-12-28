@@ -203,6 +203,12 @@ $open-delay: 0.22s;
   height: 4.6cqw;
 }
 
+// In the other corner, beside the fist.
+.photoMark.injuredPhotoMark {
+  right: auto;
+  left: -1.4cqw;
+}
+
 .name {
   min-width: 0;
   max-width: 100%;

@@ -1,4 +1,4 @@
-import { FightsThisWeekMark } from "../fist-marks";
+import { FightsThisWeekMark, InjuredMark } from "../fist-marks";
 import { useOffice } from "../office-context";
 import type { OfficePage } from "../office-page";
 import { deskPictures } from "../pictures/office-pictures";
@@ -120,6 +120,7 @@ function StaffLine({ member: { id, name, job, actionPoints } }: { member: StaffM
           <span className="visually-hidden">, available</span>
         ))}
       <FightsThisWeekMark fighterId={id} className={styles.staffMark} />
+      <InjuredMark fighterId={id} className={styles.staffMark} />
     </>
   );
 }

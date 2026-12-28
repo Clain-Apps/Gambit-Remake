@@ -21,6 +21,7 @@ function recordFighter(...changes: PoseChange[]): RecordedFighter {
     build: "ordinary",
     wasAssaulted: false,
     wasHurtInTraining: false,
+    statuses: [],
     sweatFromTraining: 0,
     moments: changes.map(([at, pose, details]) => ({
       at,

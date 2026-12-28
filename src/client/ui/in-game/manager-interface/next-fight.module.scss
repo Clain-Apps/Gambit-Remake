@@ -453,3 +453,8 @@ $page-width: 622;
   border-radius: inherit;
   background: #7b8688;
 }
+
+// Just inside the fist. Written last, to win over where each layout puts the fist.
+.fighterRecord .injuredFighter {
+  transform: translateX(-115%);
+}

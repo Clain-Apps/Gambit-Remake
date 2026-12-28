@@ -13,6 +13,7 @@ import styles from "./fight-scene.module.scss";
 import { readBodyMotion } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
 import { readVisibleCondition } from "./read-visible-condition";
+import { StatusIconSlots } from "./status-icon-slots";
 
 // In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
 // never in its size. Only distance makes a fighter look larger or smaller.
@@ -182,14 +183,17 @@ export function FighterName({
   size: number;
 }) {
   return (
-    <text
-      className={styles.fighterName}
-      data-down={pose === "knocked-out" || undefined}
-      fontSize={size.toFixed(1)}
-      x={x.toFixed(1)}
-      y={(size * 1.5 - y).toFixed(1)}
-    >
-      {fighter.name}
-    </text>
+    <>
+      <text
+        className={styles.fighterName}
+        data-down={pose === "knocked-out" || undefined}
+        fontSize={size.toFixed(1)}
+        x={x.toFixed(1)}
+        y={(size * 1.5 - y).toFixed(1)}
+      >
+        {fighter.name}
+      </text>
+      <StatusIconSlots statuses={fighter.statuses} x={x} y={size * 1.75 - y} size={size * 1.2} />
+    </>
   );
 }

@@ -13,6 +13,7 @@ function readConditions(
     build: "ordinary",
     wasAssaulted: false,
     wasHurtInTraining: false,
+    statuses: [],
     sweatFromTraining: 0,
     moments: moments.map((details, index) => ({
       at: index * 100,
