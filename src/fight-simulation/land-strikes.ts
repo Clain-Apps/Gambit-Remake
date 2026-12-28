@@ -184,6 +184,7 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
     kind: eventKinds[outcome],
     fighterId: attacker.id,
     otherFighterId: target.id,
+    isFromBehind: hasLanded && !isFacing(target.position, target.facing, attacker.position),
   });
   if (outcome === "missed") return;
   attacker.lastCombatAt = now;

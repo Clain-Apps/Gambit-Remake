@@ -46,7 +46,7 @@ function createServer() {
     return pause?.disconnectedPlayers.map(({ name }) => name) ?? [];
   }
 
-  void activeGames.startGame("game-id", alice.id, [alice, bob]);
+  void activeGames.startGame("game-id", alice.id, [alice, bob], "latest");
   return { activeGames, rooms, connect, listMissingPlayers };
 }
 
@@ -94,11 +94,11 @@ it("notices that somebody left the game even while they are in the lobby", () =>
 it("takes a player out of their old game when they start another", () => {
   const { activeGames, connect } = createServer();
   connect(alice.id, true);
-  void activeGames.startGame("other-game-id", bob.id, [bob]);
+  void activeGames.startGame("other-game-id", bob.id, [bob], "latest");
   expect(activeGames.listGames().map(({ id, players }) => [id, players])).toEqual([
     ["game-id", [alice]],
     ["other-game-id", [bob]],
   ]);
-  void activeGames.startGame("last-game-id", alice.id, [alice]);
+  void activeGames.startGame("last-game-id", alice.id, [alice], "latest");
   expect(activeGames.listGames().map(({ id }) => id)).toEqual(["other-game-id", "last-game-id"]);
 });

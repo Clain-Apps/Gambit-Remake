@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import styles from "../../fight-arena/fight-scene.module.scss";
-import { standingHeight } from "../../fight-arena/fighter-figure";
+import { MissingArtAboveHead, standingHeight } from "../../fight-arena/fighter-figure";
+import { describeMissingMomentArt } from "../../fight-arena/describe-missing-moment-art";
 import type { CameraView, FighterInVenue } from "../../fight-arena/follow-fight";
 import { readVisibleCondition } from "../../fight-arena/read-visible-condition";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
@@ -34,6 +35,7 @@ export function ModelInArena({
   const viewLeft = camera.centreX - camera.width / 2;
   const viewTop = -camera.centreY - camera.height / 2;
   const share = (length: number, of: number) => `${((length / of) * 100).toFixed(3)}%`;
+  const missingArt = describeMissingMomentArt(fighterAtTime);
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -89,6 +91,17 @@ export function ModelInArena({
           height: share(area.height * height, camera.height),
         }}
       />
+      {missingArt !== null && (
+        <svg
+          viewBox={[viewLeft, viewTop, camera.width, camera.height].join(" ")}
+          className={styles.wholeLayer}
+          aria-hidden="true"
+        >
+          <g transform={`translate(${x + stepAcross} ${-y}) scale(${scale})`}>
+            <MissingArtAboveHead missingArt={missingArt} height={1} isNamed={false} />
+          </g>
+        </svg>
+      )}
     </div>
   );
 }

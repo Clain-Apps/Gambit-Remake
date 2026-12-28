@@ -2,6 +2,7 @@ import type { ClientSocket, ClientSockets } from "@/server/client-communications
 import { readText } from "@/server/client-communications/read-text";
 import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
 import type { ActiveGames } from "@/server/game/active-games";
+import { fighterModelChoices } from "@/shared-types/game/fighter-look";
 import { managerPortraits } from "@/shared-types/game/portrait";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
@@ -70,11 +71,18 @@ export function handleLobbyMessages(
     announceLobbyState();
   });
 
+  socket.on("chooseFighterModels", (value: unknown) => {
+    const fighterModels = fighterModelChoices.find((choice) => choice === value);
+    if (fighterModels === undefined) return;
+    matchmakingLobby.chooseFighterModels(clientId, fighterModels);
+    announceLobbyState();
+  });
+
   socket.on("startGame", () => {
     const game = matchmakingLobby.startGame(clientId);
     if (game === undefined) return;
     // The players hear about their game first, so they never see a lobby that has lost it.
-    void activeGames.startGame(game.id, game.creator.id, game.players);
+    void activeGames.startGame(game.id, game.creator.id, game.players, game.fighterModels);
     announceLobbyState();
   });
 

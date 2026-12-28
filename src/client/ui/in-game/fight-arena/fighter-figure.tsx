@@ -3,6 +3,7 @@ import {
   missingArtColour,
   missingArtOutline,
 } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
+import { describeMissingMomentArt } from "./describe-missing-moment-art";
 import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import { StickFigure } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure";
 import { chooseStickColour } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure-sprite";
@@ -67,6 +68,7 @@ export function FighterFigure({
     look && look.generation !== "stick-figure"
       ? readFighterSprite(look, frame, readVisibleCondition(fighterAtTime), fighterAtTime.spirit)
       : null;
+  const missingArt = sprite && (sprite.missingArt ?? describeMissingMomentArt(fighterAtTime));
 
   return (
     <g
@@ -110,9 +112,9 @@ export function FighterFigure({
           </g>
         )}
       </g>
-      {sprite !== null && sprite.missingArt !== null && (
+      {sprite !== null && missingArt !== null && (
         <MissingArtAboveHead
-          missingArt={sprite.missingArt}
+          missingArt={missingArt}
           height={-sprite.box.top}
           isNamed={namesMissingArt}
         />
@@ -133,7 +135,7 @@ function describeBodyMotion(fighterAtTime: FighterAtTime): string {
 }
 
 // Only while another picture stands in for the one this frame should have.
-function MissingArtAboveHead({
+export function MissingArtAboveHead({
   missingArt,
   height,
   isNamed,

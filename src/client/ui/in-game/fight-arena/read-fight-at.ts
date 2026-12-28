@@ -38,6 +38,8 @@ export type FighterAtTime = RecordedMoment & {
   isBruised: boolean;
   // Whom the strike they are showing met. Null when it met nobody's body or guard.
   contact: { at: number; struckId: string } | null;
+  // The latest punch or kick to have landed on them. Null before the first.
+  lastHit: { kind: Strike["kind"]; isFromBehind: boolean } | null;
 };
 
 // After it arrives, the arm or leg stays out for this many times as long as it took to get there. That
@@ -94,6 +96,25 @@ export function readFighterAt(
     isBruised: moments.slice(0, index + 1).some(({ stamina }) => stamina < bruisingStamina),
     millisecondsInMood: Math.max(0, milliseconds - moments[moodStart].at),
     contact: contact?.otherFighterId ? { at: contact.at, struckId: contact.otherFighterId } : null,
+    lastHit: findLastHit(events, fighter.id, milliseconds),
+  };
+}
+
+function findLastHit(
+  events: FightEvent[],
+  fighterId: string,
+  milliseconds: number,
+): FighterAtTime["lastHit"] {
+  const hit = events.findLast(
+    ({ at, kind, otherFighterId }) =>
+      at <= milliseconds &&
+      otherFighterId === fighterId &&
+      (kind === "punch-landed" || kind === "kick-landed"),
+  );
+  if (hit === undefined) return null;
+  return {
+    kind: hit.kind === "kick-landed" ? "kick" : "punch",
+    isFromBehind: hit.isFromBehind ?? false,
   };
 }
 

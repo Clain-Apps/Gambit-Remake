@@ -1,4 +1,5 @@
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
+import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 
@@ -11,6 +12,8 @@ export type MatchmakingLobby = {
   createGame(playerId: string): void;
   joinGame(playerId: string, gameId: string): void;
   leaveGame(playerId: string): void;
+  // Only for a game they created.
+  chooseFighterModels(playerId: string, fighterModels: FighterModelChoice): void;
   startGame(playerId: string): GameBeingCreated | undefined;
   // Undefined when the display leaves its game.
   setGameOnDisplay(displayId: string, gameId: string | undefined): void;
@@ -64,7 +67,7 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     if (creator === undefined || findGameWithPlayer(playerId) !== undefined) return;
     gamesBeingCreated = [
       ...gamesBeingCreated,
-      { id: crypto.randomUUID(), creator, players: [creator] },
+      { id: crypto.randomUUID(), creator, players: [creator], fighterModels: "latest" },
     ];
   }
 
@@ -94,6 +97,12 @@ export function createMatchmakingLobby(): MatchmakingLobby {
       otherGame.id === game.id
         ? { ...otherGame, players: otherGame.players.filter((player) => player.id !== playerId) }
         : otherGame,
+    );
+  }
+
+  function chooseFighterModels(playerId: string, fighterModels: FighterModelChoice): void {
+    gamesBeingCreated = gamesBeingCreated.map((game) =>
+      game.creator.id === playerId ? { ...game, fighterModels } : game,
     );
   }
 
@@ -133,6 +142,7 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     createGame,
     joinGame,
     leaveGame,
+    chooseFighterModels,
     startGame,
     setGameOnDisplay,
     isGameOnDisplay,

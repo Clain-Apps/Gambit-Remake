@@ -7,7 +7,7 @@ it("finds a player's game only while it is running, which is not long once every
   vi.useFakeTimers();
   const alice = { id: "alice-id", name: "Alice" };
   const activeGames = createActiveGames(createTestAnnouncements());
-  const gameOver = activeGames.startGame("game-id", alice.id, [alice]);
+  const gameOver = activeGames.startGame("game-id", alice.id, [alice], "latest");
 
   expect(activeGames.findGameView(alice.id)).toBeDefined();
   expect(activeGames.findGameView("bob-id")).toBeUndefined();

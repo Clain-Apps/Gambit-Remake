@@ -5,8 +5,8 @@ export const hairstyles = ["shaved", "pink-mohawk"] as const;
 export const shortsStyles = ["fitted", "sports", "cargo", "muay-thai"] as const;
 export const handWraps = ["none", "mismatched", "black"] as const;
 
-// Every way fighters have been drawn from the original Gambit onwards, oldest first. They are all in the game
-// at once, and a fighter keeps theirs for the whole game.
+// Every way fighters have been drawn from the original Gambit onwards, oldest first. A new one goes at the
+// end, which makes it the latest. A fighter keeps theirs for the whole game.
 export const fighterGenerations = [
   "original-game",
   "stick-figure",
@@ -18,6 +18,10 @@ export const fighterGenerations = [
   "blender-model",
 ] as const;
 export type FighterGeneration = (typeof fighterGenerations)[number];
+
+// What the host chooses for a game: only the latest way of drawing fighters, or all of them at once.
+export const fighterModelChoices = ["latest", "legacy"] as const;
+export type FighterModelChoice = (typeof fighterModelChoices)[number];
 
 // From the least to the most.
 export type PhysiqueStep = 1 | 2 | 3 | 4 | 5;

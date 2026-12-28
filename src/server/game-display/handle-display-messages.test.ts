@@ -77,7 +77,7 @@ it("goes straight back to its game after losing the connection", () => {
   // The game is left waiting for Alice.
   vi.useFakeTimers();
   const { activeGames, socket, connect } = connectDisplay("game-id");
-  void activeGames.startGame("game-id", alice.id, [alice]);
+  void activeGames.startGame("game-id", alice.id, [alice], "latest");
   connect();
   expect(socket.emit).toHaveBeenCalledWith(
     "gameDisplayViewUpdated",
@@ -90,7 +90,7 @@ it("tells the players when it joins their game and when it has gone, so that pho
   // The game is left waiting for Alice.
   vi.useFakeTimers();
   const { activeGames, sendGameView, handlers, connect } = connectDisplay();
-  void activeGames.startGame("game-id", alice.id, [alice]);
+  void activeGames.startGame("game-id", alice.id, [alice], "latest");
   expect(activeGames.findGameView(alice.id)?.isOnGameDisplay).toBe(false);
   connect();
   function expectLastView(isOnGameDisplay: boolean): void {

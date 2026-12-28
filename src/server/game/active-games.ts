@@ -1,3 +1,4 @@
+import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
@@ -17,7 +18,12 @@ export type GameAnnouncements = {
 };
 
 export type ActiveGames = {
-  startGame(gameId: string, hostId: string, players: Player[]): Promise<void>;
+  startGame(
+    gameId: string,
+    hostId: string,
+    players: Player[],
+    fighterModels: FighterModelChoice,
+  ): Promise<void>;
   listGames(): GameBeingPlayed[];
   arrive(playerId: string): void;
   setReady(playerId: string, isReady: boolean, weekNumber: number): void;
@@ -56,7 +62,12 @@ export function createActiveGames({
   }
 
   // Resolves when the game is over.
-  async function startGame(gameId: string, hostId: string, players: Player[]): Promise<void> {
+  async function startGame(
+    gameId: string,
+    hostId: string,
+    players: Player[],
+    fighterModels: FighterModelChoice,
+  ): Promise<void> {
     for (const { id } of players) leaveCurrentGame(id);
     const game = createGame(
       hostId,
@@ -64,6 +75,7 @@ export function createActiveGames({
       sendGameView,
       (gameDisplayView) => sendGameDisplayView(gameId, gameDisplayView),
       () => readIsOnGameDisplay(gameId),
+      fighterModels,
     );
     activeGames.set(gameId, game);
     bringPlayersIntoGame(players);

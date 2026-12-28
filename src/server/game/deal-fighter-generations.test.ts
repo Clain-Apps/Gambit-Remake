@@ -1,17 +1,27 @@
 import { expect, it } from "vitest";
-import { fighterGenerations } from "@/shared-types/game/fighter-look";
+import { fighterGenerations, type FighterModelChoice } from "@/shared-types/game/fighter-look";
 import { createTestGame } from "./game-for-tests";
 import { gameSettings } from "./game-settings";
 import { setUpGame } from "./game-setup/set-up-game";
 
-it("shares the generations of fighter art evenly over the pool", () => {
+function dealFighters(fighterModels: FighterModelChoice) {
   const { gameState } = createTestGame();
   const players = gameState.managers.map(({ id, name }) => ({
     id,
     name,
     chosenManager: undefined,
   }));
-  const { fighters } = setUpGame(players);
+  return setUpGame(players, fighterModels).fighters;
+}
+
+it("gives every fighter the newest generation of fighter art in a latest game", () => {
+  const generations = new Set(dealFighters("latest").map(({ portrait }) => portrait.generation));
+
+  expect([...generations]).toEqual([fighterGenerations.at(-1)]);
+});
+
+it("shares all the generations of fighter art evenly over the pool in a legacy game", () => {
+  const fighters = dealFighters("legacy");
   const counts = fighterGenerations.map(
     (generation) => fighters.filter(({ portrait }) => portrait.generation === generation).length,
   );

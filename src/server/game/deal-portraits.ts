@@ -7,6 +7,7 @@ import {
   shortsStyles,
   type FighterBody,
   type FighterLook,
+  type FighterModelChoice,
 } from "@/shared-types/game/fighter-look";
 import {
   managerPortraits,
@@ -54,9 +55,15 @@ export function dealFighterLook(body: FighterBody): FighterLook {
   };
 }
 
-// Shares the generations of fighter art as evenly as the numbers allow.
-export function dealFighterGenerations(fighters: { portrait: FighterLook }[]): void {
-  const generations = shuffle(fighterGenerations);
+// Gives everybody the latest generation of fighter art, or for a legacy game shares all of them as
+// evenly as the numbers allow.
+export function dealFighterGenerations(
+  fighters: { portrait: FighterLook }[],
+  fighterModels: FighterModelChoice,
+): void {
+  const generations = shuffle(
+    fighterModels === "latest" ? fighterGenerations.slice(-1) : fighterGenerations,
+  );
   shuffle(fighters).forEach((fighter, index) => {
     fighter.portrait = { ...fighter.portrait, generation: generations[index % generations.length] };
   });

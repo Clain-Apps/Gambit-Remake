@@ -24,7 +24,7 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.joinGame(bob.id, game.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice, bob] },
+      { id: game.id, creator: alice, players: [alice, bob], fighterModels: "latest" },
     ]);
   });
 
@@ -36,7 +36,7 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.joinGame(alice.id, game.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice] },
+      { id: game.id, creator: alice, players: [alice], fighterModels: "latest" },
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.leaveGame(bob.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice] },
+      { id: game.id, creator: alice, players: [alice], fighterModels: "latest" },
     ]);
   });
 
@@ -72,8 +72,25 @@ describe("matchmaking lobby", () => {
       id: game.id,
       creator: alice,
       players: [alice, bob],
+      fighterModels: "latest",
     });
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([]);
+  });
+
+  it("starts a game with the latest fighter models unless its creator chooses legacy", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    matchmakingLobby.joinGame(bob.id, game.id);
+    function readChoice() {
+      return matchmakingLobby.readLobbyState().gamesBeingCreated[0].fighterModels;
+    }
+
+    matchmakingLobby.chooseFighterModels(bob.id, "legacy");
+    expect(readChoice()).toBe("latest");
+    matchmakingLobby.chooseFighterModels(alice.id, "legacy");
+    expect(readChoice()).toBe("legacy");
+    expect(matchmakingLobby.startGame(alice.id)?.fighterModels).toBe("legacy");
   });
 
   it("takes a player out of the lobby and their game when they leave", () => {

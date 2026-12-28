@@ -5,6 +5,7 @@ import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
+import { FighterModelsPicker } from "./fighter-models-picker";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
 import { HowTheGameWorksButton } from "./how-the-game-works-button";
@@ -94,6 +95,15 @@ export function MatchmakingLobby({
           playerId={player.id}
           gameIdsOnDisplays={lobbyState?.gameIdsOnDisplays}
           headingReference={game === joinedGame ? joinedGameHeadingReference : undefined}
+          settings={
+            game.creator.id === player.id && (
+              <FighterModelsPicker
+                chosenModels={game.fighterModels}
+                isConnected={isConnected}
+                onChoose={(fighterModels) => sendToServer("chooseFighterModels", fighterModels)}
+              />
+            )
+          }
         >
           <GameButtons
             game={game}

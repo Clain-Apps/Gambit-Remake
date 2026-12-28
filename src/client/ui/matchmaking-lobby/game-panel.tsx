@@ -10,6 +10,7 @@ export function GamePanel({
   rosterHeading = "Joined players",
   gameIdsOnDisplays = [],
   headingReference,
+  settings,
   children,
 }: {
   game: GameRoster & { id: string };
@@ -19,6 +20,8 @@ export function GamePanel({
   // The game that each display has joined.
   gameIdsOnDisplays?: string[];
   headingReference?: RefObject<HTMLHeadingElement | null>;
+  // What the host can set before starting.
+  settings?: ReactNode;
   // The buttons.
   children: ReactNode;
 }) {
@@ -54,6 +57,7 @@ export function GamePanel({
           </>
         )}
       </p>
+      {settings}
       <div className={styles.actions}>{children}</div>
     </article>
   );

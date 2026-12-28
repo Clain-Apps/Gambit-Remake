@@ -107,6 +107,7 @@ src/
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, co-located here
 │       │                                     # manager-picker.tsx: who a player wants to be. The faces are the game's own
+│       │                                     # fighter-models-picker.tsx: the host chooses latest or legacy fighter models
 │       │                                     # lobby-screen.tsx is what players and game displays both see
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
@@ -120,8 +121,8 @@ src/
 │           │                                 # picture-fighter.ts puts a look together, and says what is missing, and
 │           │                                 # fighter-expressions.ts decides which face shows how much spirit
 │           │                                 # scripts/prepare-fighter-art.mjs makes the pictures and picture-places.json
-│           ├── fighter-generations/          # Every way fighters have been drawn, all in the game at once. The server
-│           │   │                             # shares them evenly over the fighter pool. read-fighter-sprite.ts gives a
+│           ├── fighter-generations/          # Every way fighters have been drawn. The host picks the latest or all of them;
+│           │   │                             # a new one joins both by going at the end of fighterGenerations. read-fighter-sprite.ts gives a
 │           │   │                             # still of any of them, and generation-portrait.tsx their face
 │           │   ├── original-game/, stick-figure/, painted-men/, ash/, rook/, bald-man/
 │           │   │                             # One folder for each, with its own pictures. The newest painted one, the
@@ -179,6 +180,7 @@ src/
 │           │   ├── fight-arena.tsx           # The week's fight
 │           │   ├── fight-show.tsx            # The countdown and the fight, with the room out of focus around it. The final
 │           │   │                             # tournament uses it too
+│           │   │                             # describe-missing-moment-art.ts: stuns and hits that no generation has a picture for
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
 │           │   ├── follow-fight.ts           # Where the camera points
