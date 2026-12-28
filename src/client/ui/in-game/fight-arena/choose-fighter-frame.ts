@@ -218,3 +218,11 @@ function readStrideFrame(
   const index = Math.floor(distance / distancePerFrame) % frames.length;
   return frames[isGoingBackwards ? frames.length - 1 - index : index];
 }
+
+// Every frame that shows a fighter doing this, without what tiredness or injuries change.
+export function listFramesOfPose(pose: FighterPose): FighterFrame[] {
+  const frames = isStride(pose)
+    ? strides[pose].frames
+    : motions[pose].frames.map(([frame]) => frame);
+  return [...new Set(frames)];
+}

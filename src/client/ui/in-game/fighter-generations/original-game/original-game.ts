@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
+import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterFrame } from "../../fighter-art/fighter-frames";
 import { createPictureSprite, type FighterSprite } from "../fighter-sprite";
@@ -110,4 +111,24 @@ export function findOriginalSprite(body: FighterBody, frame: FighterFrame): Figh
 export function findOriginalPortrait(body: FighterBody) {
   const skin = chooseSkin(body);
   return { image: findPicture(skin, "idle"), head: skins[skin].head };
+}
+
+// The original game drew fewer things than a fight can now ask for.
+const originalPoses: Partial<Record<FighterPose, Pose>> = {
+  standing: "idle",
+  walking: "walking",
+  punching: "punching",
+  kicking: "kicking",
+  defending: "defending",
+  blocking: "blocking",
+  dodging: "dodging",
+  "taking-hit": "taking-hit",
+  recovering: "recovering",
+  "knocked-out": "knocked-out",
+  victorious: "victory",
+};
+
+export function hasOriginalPicture(body: FighterBody, pose: FighterPose): boolean {
+  const originalPose = originalPoses[pose];
+  return originalPose !== undefined && pictures.has(`${chooseSkin(body)}/${originalPose}`);
 }

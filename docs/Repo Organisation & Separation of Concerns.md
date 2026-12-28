@@ -100,6 +100,8 @@ src/
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
 │       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic
+│       ├── fighter-model-lab/                # /fighter-model-lab: every model, physique and stance, and what art is missing
+│       ├── art-placeholder.tsx               # Holds the place of a picture that has not been made yet
 │       ├── news-lab/                         # /news-lab, for developing the game: prints any news about any fighter
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Install Gambit or set your name, outside
