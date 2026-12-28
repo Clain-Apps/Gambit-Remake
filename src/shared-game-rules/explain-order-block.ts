@@ -4,6 +4,7 @@ import type { AbilityName, OrderDraft } from "@/shared-types/game/order";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { abilityDefinitions, tournamentFighterCount } from "./ability-definitions";
 import { calculatePrice, canEndEarly } from "./long-jobs";
+import { gameContents, isAbilityInMode } from "./game-modes";
 import { fighterFactCount, rivalFactCount } from "./fact-labels";
 import { maximumPublicity } from "./publicity-rules";
 import {
@@ -41,7 +42,11 @@ export function explainAbilityBlock(
   if (decisionBlock !== null) return decisionBlock;
 
   const ability = abilityDefinitions[abilityName];
-  const { office, weekNumber } = gameView;
+  const { office, weekNumber, gameMode } = gameView;
+
+  if (!isAbilityInMode(gameMode, abilityName)) {
+    return { reason: "That is not part of this game." };
+  }
 
   if (ability.availableFromWeek !== undefined && weekNumber < ability.availableFromWeek) {
     return { reason: `Opens in week ${ability.availableFromWeek}. It is week ${weekNumber}.` };
@@ -105,7 +110,7 @@ export function explainAbilityBlock(
 }
 
 function explainPriceBlock(
-  { office }: PlayerGameView,
+  { office, gameMode }: PlayerGameView,
   abilityName: AbilityName,
   performerId: string | null,
 ): Block | null {
@@ -116,7 +121,7 @@ function explainPriceBlock(
       office.money < 0
         ? `Your money is $${-office.money} below zero.`
         : `It costs $${price} and you have $${office.money}.`,
-    remedy: "loan-shark",
+    ...(gameContents[gameMode].hasLoanShark && { remedy: "loan-shark" as const }),
   };
 }
 

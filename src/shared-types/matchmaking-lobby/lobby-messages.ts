@@ -1,4 +1,5 @@
 import type { FighterModelChoice } from "../game/fighter-look";
+import type { GameMode } from "../game/game-mode";
 import type { ManagerPortrait } from "../game/portrait";
 import type { Player } from "../player";
 import type { LobbyState } from "./lobby-state";
@@ -20,6 +21,7 @@ export type MessagesToLobby = {
   leaveGame: () => void;
   // Only the host's choice counts.
   chooseFighterModels: (fighterModels: FighterModelChoice) => void;
+  chooseGameMode: (gameMode: GameMode) => void;
   startGame: () => void;
   sendGlobalChatMessage: (message: string) => void;
 };

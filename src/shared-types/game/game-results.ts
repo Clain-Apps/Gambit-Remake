@@ -1,5 +1,6 @@
 import type { Profession } from "./employee";
 import type { FighterIdentity } from "./fighter";
+import type { GameMode } from "./game-mode";
 import type { AbilityName } from "./order";
 import type { ManagerIdentity } from "./win-conditions";
 
@@ -64,6 +65,7 @@ export type FighterResult = FighterIdentity & {
 
 // Everything that was hidden during the game. Only sent once it is over, and the same for everybody.
 export type GameResults = {
+  gameMode: GameMode;
   // From the winner down.
   managers: ManagerResult[];
   // In the order of their managers, and then the fighters nobody had.

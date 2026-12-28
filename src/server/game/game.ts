@@ -1,6 +1,7 @@
 import { setTimeout as waitMilliseconds } from "node:timers/promises";
 import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { GameRoster, Player } from "@/shared-types/player";
@@ -54,8 +55,9 @@ export function createGame(
   showOnDisplays: ShowOnDisplays,
   readIsOnGameDisplay: () => boolean,
   fighterModels: FighterModelChoice = "latest",
+  gameMode: GameMode = "advanced",
 ): Game {
-  const gameState = setUpGame(players, fighterModels);
+  const gameState = setUpGame(players, fighterModels, gameMode);
   const stopController = new AbortController();
   const { signal } = stopController;
   let abandonmentTimer: NodeJS.Timeout | undefined;

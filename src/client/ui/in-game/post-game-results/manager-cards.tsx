@@ -1,4 +1,5 @@
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
+import { gameContents, type GameContents } from "@/shared-game-rules/game-modes";
 import { GamePicture } from "@/client/ui/game-picture";
 import { abilityPictures } from "@/client/ui/in-game/manager-interface/pictures/ability-pictures";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
@@ -10,7 +11,7 @@ import styles from "./post-game-results.module.scss";
 
 // One panel each: what matters at a glance, and everything else behind "More information".
 export function ManagerCards({
-  results: { managers, fighters },
+  results: { gameMode, managers, fighters },
   winnerId,
   playerId,
 }: {
@@ -18,6 +19,7 @@ export function ManagerCards({
   winnerId: string | undefined;
   playerId: string | undefined;
 }) {
+  const contents = gameContents[gameMode];
   return (
     <ul className={styles.managers}>
       {managers.map((manager, place) => {
@@ -43,13 +45,14 @@ export function ManagerCards({
             </header>
             <dl className={styles.figures}>
               <Figure label="Money" value={writeMoney(money)} />
-              <Figure label="Debt" value={writeMoney(debt)} />
+              {contents.hasLoanShark && <Figure label="Debt" value={writeMoney(debt)} />}
               <Figure label="Fights won" value={record.fightsWon} />
               <Figure label="Fighters" value={numberOfFighters} />
             </dl>
             <details className={styles.more}>
               <summary>More information</summary>
               <ManagerDetails
+                contents={contents}
                 manager={manager}
                 theirFighters={fighters.filter(({ managerId }) => managerId === id)}
               />
@@ -62,13 +65,17 @@ export function ManagerCards({
 }
 
 function ManagerDetails({
+  contents: { professions, hasLoanShark },
   manager: { staff, lawyerSkill, strength, record },
   theirFighters,
 }: {
+  contents: GameContents;
   manager: ManagerResult;
   theirFighters: GameResults["fighters"];
 }) {
   const orders = Object.entries(record.orderCounts) as [AbilityName, number][];
+  // Courts, jail, killing and the gang strength all come with the other professions.
+  const hasEveryProfession = professions === "all";
   return (
     <>
       <h4>Money</h4>
@@ -82,11 +89,15 @@ function ManagerDetails({
 
       <h4>Trouble</h4>
       <dl className={styles.figures}>
-        <Figure label="Cases won" value={record.casesWon} />
-        <Figure label="Cases lost" value={record.casesLost} />
-        <Figure label="Weeks in jail" value={record.weeksInJail} />
+        {hasEveryProfession && (
+          <>
+            <Figure label="Cases won" value={record.casesWon} />
+            <Figure label="Cases lost" value={record.casesLost} />
+            <Figure label="Weeks in jail" value={record.weeksInJail} />
+            <Figure label="Fighters killed" value={record.fightersLost} />
+          </>
+        )}
         <Figure label="Injuries" value={record.injuries} />
-        <Figure label="Fighters killed" value={record.fightersLost} />
       </dl>
 
       <h4>Orders given</h4>
@@ -107,9 +118,7 @@ function ManagerDetails({
         </ul>
       )}
 
-      <h4>
-        Staff (lawyer skill {lawyerSkill}, muscle {strength})
-      </h4>
+      <h4>Staff{hasEveryProfession && ` (lawyer skill ${lawyerSkill}, muscle ${strength})`}</h4>
       <p>
         {staff
           .map(({ name, profession, skill }) => `${name}, ${profession} ${skill}`)
@@ -132,7 +141,7 @@ function ManagerDetails({
           <tr>
             <th scope="col">Week</th>
             <th scope="col">Money</th>
-            <th scope="col">Debt</th>
+            {hasLoanShark && <th scope="col">Debt</th>}
             <th scope="col">Fighters</th>
             <th scope="col">Staff</th>
           </tr>
@@ -142,7 +151,7 @@ function ManagerDetails({
             <tr key={week.weekNumber}>
               <th scope="row">{week.weekNumber}</th>
               <td>{writeMoney(week.money)}</td>
-              <td>{writeMoney(week.debt)}</td>
+              {hasLoanShark && <td>{writeMoney(week.debt)}</td>}
               <td>{week.fighters}</td>
               <td>{week.staff}</td>
             </tr>

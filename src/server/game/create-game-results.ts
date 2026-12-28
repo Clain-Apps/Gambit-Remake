@@ -23,6 +23,7 @@ export function createGameResults(gameState: GameState): GameResults {
   }
 
   return {
+    gameMode: gameState.gameMode,
     managers,
     fighters: gameState.fighters
       .map(describeFighter)

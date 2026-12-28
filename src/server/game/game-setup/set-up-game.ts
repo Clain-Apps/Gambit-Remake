@@ -1,4 +1,5 @@
 import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { Player } from "@/shared-types/player";
 import { dealFighterGenerations, dealManagerPortraits } from "../deal-portraits";
 import type { GameState } from "../game-state";
@@ -13,6 +14,7 @@ import { names } from "./names";
 export function setUpGame(
   players: Player[],
   fighterModels: FighterModelChoice = "latest",
+  gameMode: GameMode = "advanced",
 ): GameState {
   const { fighterCount, professionalCount, fightsOfHistoryPerFighter } = gameSettings;
   const availableNames = shuffle(
@@ -24,6 +26,7 @@ export function setUpGame(
   const portraits = dealManagerPortraits(players);
 
   return {
+    gameMode,
     hasStartedAlone: players.length === 1,
     clock: { pausedAt: null, millisecondsPaused: 0 },
     disconnectedPlayers: [],

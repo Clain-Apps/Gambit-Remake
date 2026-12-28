@@ -24,7 +24,13 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.joinGame(bob.id, game.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice, bob], fighterModels: "latest" },
+      {
+        id: game.id,
+        creator: alice,
+        players: [alice, bob],
+        fighterModels: "latest",
+        gameMode: "advanced",
+      },
     ]);
   });
 
@@ -36,7 +42,13 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.joinGame(alice.id, game.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice], fighterModels: "latest" },
+      {
+        id: game.id,
+        creator: alice,
+        players: [alice],
+        fighterModels: "latest",
+        gameMode: "advanced",
+      },
     ]);
   });
 
@@ -57,7 +69,13 @@ describe("matchmaking lobby", () => {
     matchmakingLobby.leaveGame(bob.id);
 
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([
-      { id: game.id, creator: alice, players: [alice], fighterModels: "latest" },
+      {
+        id: game.id,
+        creator: alice,
+        players: [alice],
+        fighterModels: "latest",
+        gameMode: "advanced",
+      },
     ]);
   });
 
@@ -73,6 +91,7 @@ describe("matchmaking lobby", () => {
       creator: alice,
       players: [alice, bob],
       fighterModels: "latest",
+      gameMode: "advanced",
     });
     expect(matchmakingLobby.readLobbyState().gamesBeingCreated).toEqual([]);
   });

@@ -1,6 +1,6 @@
 # Game Modes & Monetisation
 
-**Nothing here is built.** It records the idea, and what is proposed so far, as of 28 December 2026. The game as it is today is Advanced mode.
+**Only Simple mode is built.** The rest records the idea, and what is proposed so far, as of 28 December 2026. The full game is Advanced mode.
 
 ## Why
 
@@ -26,7 +26,7 @@ It first shows how small the game loop is, then that skill matters in it. The sc
 2. Research both, see that one is much better, and bet again. The fight shows what each of the four stats does.
 3. Sign a fighter, train them, and earn from their win.
 
-## Simple (proposed)
+## Simple (built)
 
 Simple removes things from Advanced. It does not change how anything left in it works. The line: **what a manager can do personally, plus one person to hire, the Thug.**
 
@@ -38,7 +38,16 @@ Simple removes things from Advanced. It does not change how anything left in it 
 | Thug: guard a fighter, or assault one | Loan shark                                                          |
 | Domination Victory and giving up      | Wealth and Sinister Victories                                       |
 
-It will probably be unbalanced. Build it, play it, and judge from that. Things to watch:
+The host picks the mode in the lobby, and Advanced is preselected. `shared-game-rules/game-modes.ts` says what each mode has.
+
+What follows from the line:
+
+- Only a Promoter raises publicity, so it is not shown at all.
+- Professionals are drawn as in Advanced and only the Thugs among them look for work, so some weeks there is no Thug to hire.
+- Nothing can find out anything about a rival, so their card shows only their face and whether they are ready.
+- Injuries from training, fights and assault stay. With no courts, nothing punishes an assault.
+
+It will probably be unbalanced. Play it, and judge from that. Things to watch:
 
 - How long a match takes. Domination opens in week 12 and is decided three weeks later.
 - Whether enough fighters get signed for the tournament, which needs eight across all managers.
@@ -59,7 +68,8 @@ Keep them with the Framework's `database` module, which is PostgreSQL through Pr
 
 ## Order of building
 
+Simple was built first. Still to build:
+
 1. Tutorial
-2. Simple
-3. Saved players
-4. Payment
+2. Saved players
+3. Payment

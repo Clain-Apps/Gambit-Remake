@@ -1,5 +1,6 @@
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 
@@ -14,6 +15,7 @@ export type MatchmakingLobby = {
   leaveGame(playerId: string): void;
   // Only for a game they created.
   chooseFighterModels(playerId: string, fighterModels: FighterModelChoice): void;
+  chooseGameMode(playerId: string, gameMode: GameMode): void;
   startGame(playerId: string): GameBeingCreated | undefined;
   // Undefined when the display leaves its game.
   setGameOnDisplay(displayId: string, gameId: string | undefined): void;
@@ -67,7 +69,13 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     if (creator === undefined || findGameWithPlayer(playerId) !== undefined) return;
     gamesBeingCreated = [
       ...gamesBeingCreated,
-      { id: crypto.randomUUID(), creator, players: [creator], fighterModels: "latest" },
+      {
+        id: crypto.randomUUID(),
+        creator,
+        players: [creator],
+        fighterModels: "latest",
+        gameMode: "advanced",
+      },
     ];
   }
 
@@ -103,6 +111,12 @@ export function createMatchmakingLobby(): MatchmakingLobby {
   function chooseFighterModels(playerId: string, fighterModels: FighterModelChoice): void {
     gamesBeingCreated = gamesBeingCreated.map((game) =>
       game.creator.id === playerId ? { ...game, fighterModels } : game,
+    );
+  }
+
+  function chooseGameMode(playerId: string, gameMode: GameMode): void {
+    gamesBeingCreated = gamesBeingCreated.map((game) =>
+      game.creator.id === playerId ? { ...game, gameMode } : game,
     );
   }
 
@@ -143,6 +157,7 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     joinGame,
     leaveGame,
     chooseFighterModels,
+    chooseGameMode,
     startGame,
     setGameOnDisplay,
     isGameOnDisplay,

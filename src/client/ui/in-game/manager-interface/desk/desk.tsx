@@ -1,4 +1,5 @@
 import { GamePicture } from "@/client/ui/game-picture";
+import { gameContents } from "@/shared-game-rules/game-modes";
 import { useOffice } from "../office-context";
 import { deskPictures } from "../pictures/office-pictures";
 import { Album } from "./album";
@@ -35,19 +36,21 @@ export function Desk() {
           </span>
         </button>
       )}
-      <button
-        type="button"
-        className={`${styles.deskObject} ${styles.loanSharkCard}`}
-        onClick={() => openPage({ name: "loan-shark" })}
-      >
-        <GamePicture image={deskPictures.loanSharkCard} className={styles.objectArt} />
-        <span className="visually-hidden">Loan Shark</span>
-        {loan !== null && loan.debt > 0 && (
-          <span className={styles.debt}>
-            <span className="visually-hidden">, you </span>owe ${loan.debt}
-          </span>
-        )}
-      </button>
+      {gameContents[gameView.gameMode].hasLoanShark && (
+        <button
+          type="button"
+          className={`${styles.deskObject} ${styles.loanSharkCard}`}
+          onClick={() => openPage({ name: "loan-shark" })}
+        >
+          <GamePicture image={deskPictures.loanSharkCard} className={styles.objectArt} />
+          <span className="visually-hidden">Loan Shark</span>
+          {loan !== null && loan.debt > 0 && (
+            <span className={styles.debt}>
+              <span className="visually-hidden">, you </span>owe ${loan.debt}
+            </span>
+          )}
+        </button>
+      )}
     </nav>
   );
 }

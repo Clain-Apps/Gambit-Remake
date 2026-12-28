@@ -16,8 +16,12 @@ export function LobbyOnDisplay({
   watchGame,
 }: DisplayConnection) {
   const gamesToWatch = [
-    ...(lobbyState?.gamesBeingCreated ?? []).map((game) => ({ game, heading: "Joined players" })),
-    ...gamesBeingPlayed.map((game) => ({ game, heading: "Playing now" })),
+    ...(lobbyState?.gamesBeingCreated ?? []).map((game) => ({
+      game,
+      heading: "Joined players",
+      gameMode: game.gameMode,
+    })),
+    ...gamesBeingPlayed.map((game) => ({ game, heading: "Playing now", gameMode: undefined })),
   ];
   // A game that was called off is no longer in the list, so the choice comes back.
   const watched = gamesToWatch.find(({ game }) => game.id === watchedGameId);
@@ -32,11 +36,12 @@ export function LobbyOnDisplay({
       {lobbyState !== undefined && gamesToWatch.length === 0 && (
         <LobbyMessage>No games yet. Create one on a phone, and it appears here.</LobbyMessage>
       )}
-      {(watched === undefined ? gamesToWatch : [watched]).map(({ game, heading }) => (
+      {(watched === undefined ? gamesToWatch : [watched]).map(({ game, heading, gameMode }) => (
         <GamePanel
           key={game.id}
           game={game}
           rosterHeading={heading}
+          gameMode={gameMode}
           gameIdsOnDisplays={lobbyState?.gameIdsOnDisplays}
         >
           {watched === undefined ? (

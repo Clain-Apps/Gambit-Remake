@@ -5,7 +5,9 @@ import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
+import { GuideGameMode } from "@/client/ui/game-guide/guide-game-mode";
 import { FighterModelsPicker } from "./fighter-models-picker";
+import { GameModePicker } from "./game-mode-picker";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
 import { HowTheGameWorksButton } from "./how-the-game-works-button";
@@ -62,7 +64,12 @@ export function MatchmakingLobby({
           onChooseManager={onChooseManager}
         />
       }
-      guideButton={<HowTheGameWorksButton />}
+      // The guide explains the game they have joined.
+      guideButton={
+        <GuideGameMode value={joinedGame?.gameMode ?? "advanced"}>
+          <HowTheGameWorksButton />
+        </GuideGameMode>
+      }
       createGameButton={
         lobbyState !== undefined &&
         !isInGame && (
@@ -95,13 +102,21 @@ export function MatchmakingLobby({
           playerId={player.id}
           gameIdsOnDisplays={lobbyState?.gameIdsOnDisplays}
           headingReference={game === joinedGame ? joinedGameHeadingReference : undefined}
+          gameMode={game.gameMode}
           settings={
             game.creator.id === player.id && (
-              <FighterModelsPicker
-                chosenModels={game.fighterModels}
-                isConnected={isConnected}
-                onChoose={(fighterModels) => sendToServer("chooseFighterModels", fighterModels)}
-              />
+              <>
+                <GameModePicker
+                  chosenMode={game.gameMode}
+                  isConnected={isConnected}
+                  onChoose={(gameMode) => sendToServer("chooseGameMode", gameMode)}
+                />
+                <FighterModelsPicker
+                  chosenModels={game.fighterModels}
+                  isConnected={isConnected}
+                  onChoose={(fighterModels) => sendToServer("chooseFighterModels", fighterModels)}
+                />
+              </>
             )
           }
         >

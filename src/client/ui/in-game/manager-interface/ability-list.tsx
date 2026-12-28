@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import { GamePicture } from "@/client/ui/game-picture";
 import { abilityDefinitions, abilityNames } from "@/shared-game-rules/ability-definitions";
+import { isAbilityInMode } from "@/shared-game-rules/game-modes";
 import {
   explainAbilityBlock,
   explainPerformerBlock,
@@ -35,6 +36,7 @@ export function AbilityList({
   const { gameView, openPage } = useOffice();
   const [explainedName, setExplainedName] = useState<AbilityName>();
   const explanationReference = useRef<HTMLDivElement>(null);
+  const shownNames = names.filter((name) => isAbilityInMode(gameView.gameMode, name));
   // Worked out again on every update, so the reason goes away together with the block.
   const explainedBlock =
     explainedName === undefined ? null : findBlock(gameView, explainedName, performerId, targetId);
@@ -48,7 +50,7 @@ export function AbilityList({
   return (
     <div className={styles.abilities}>
       <ul className={styles.abilityTiles} data-large-grid={isLargeGrid || undefined}>
-        {names.map((abilityName) => {
+        {shownNames.map((abilityName) => {
           const { label, moneyCost } = abilityDefinitions[abilityName];
           const isBlocked = findBlock(gameView, abilityName, performerId, targetId) !== null;
           return (

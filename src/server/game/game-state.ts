@@ -11,6 +11,7 @@ import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
 import type { ManagerRecord } from "@/shared-types/game/game-results";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
 import type { Order } from "@/shared-types/game/order";
@@ -139,6 +140,7 @@ export type PlayerBeingWaitedFor = { id: string; votersToDrop: Set<string> };
 
 // The full truth of one game, including anything players must not see.
 export type GameState = {
+  gameMode: GameMode;
   // Nobody was there to beat from the start, so being the last one left wins nothing.
   hasStartedAlone: boolean;
   // Read it through game-clock.ts. pausedAt is null while the game goes on.

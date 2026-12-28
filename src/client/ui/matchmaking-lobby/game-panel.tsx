@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { GameRoster } from "@/shared-types/player";
+import { gameModeNames } from "./game-mode-names";
 import styles from "./game-panel.module.scss";
 
 // One game: whose it is, who plays, and what can be done with it.
@@ -10,6 +12,7 @@ export function GamePanel({
   rosterHeading = "Joined players",
   gameIdsOnDisplays = [],
   headingReference,
+  gameMode,
   settings,
   children,
 }: {
@@ -20,6 +23,8 @@ export function GamePanel({
   // The game that each display has joined.
   gameIdsOnDisplays?: string[];
   headingReference?: RefObject<HTMLHeadingElement | null>;
+  // Shown to whoever does not choose it, before the game starts.
+  gameMode?: GameMode;
   // What the host can set before starting.
   settings?: ReactNode;
   // The buttons.
@@ -57,7 +62,10 @@ export function GamePanel({
           </>
         )}
       </p>
-      {settings}
+      {gameMode !== undefined && !settings && (
+        <p className={styles.gameMode}>{gameModeNames[gameMode]} mode</p>
+      )}
+      {settings && <div className={styles.settings}>{settings}</div>}
       <div className={styles.actions}>{children}</div>
     </article>
   );

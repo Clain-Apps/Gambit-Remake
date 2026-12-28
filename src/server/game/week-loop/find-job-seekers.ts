@@ -1,3 +1,4 @@
+import { isProfessionInMode } from "@/shared-game-rules/game-modes";
 import type { RequestedContract } from "@/shared-types/game/contract";
 import type { JobSeeker, Profession, Professional } from "@/shared-types/game/employee";
 import { pickWholeNumber } from "../chance";
@@ -30,10 +31,12 @@ export function findJobSeekers(gameState: GameState): void {
   returnUnhiredProfessionals(gameState);
 
   const furtherPlayers = gameState.managers.length - 2;
+  // Drawn from everybody and then thinned, so that somebody who is in a simpler game turns up as often
+  // as in the full one.
   const professionals = pickProfessionals(
     gameState,
     gameSettings.professionalJobSeekersPerWeek + furtherPlayers,
-  );
+  ).filter(({ profession }) => isProfessionInMode(gameState.gameMode, profession));
   for (const professional of professionals) dealProfessionalPortrait(gameState, professional);
   gameState.professionals = gameState.professionals.filter(
     (professional) => !professionals.includes(professional),

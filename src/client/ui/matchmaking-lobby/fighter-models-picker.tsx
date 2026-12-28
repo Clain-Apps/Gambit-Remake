@@ -1,9 +1,9 @@
 import { fighterModelChoices, type FighterModelChoice } from "@/shared-types/game/fighter-look";
-import styles from "./fighter-models-picker.module.scss";
+import styles from "./game-settings-picker.module.scss";
 
 const choiceNames: Record<FighterModelChoice, string> = {
-  latest: "Latest fighter models",
-  legacy: "All legacy fighter models",
+  latest: "Latest",
+  legacy: "All legacy",
 };
 
 // The host's choice of how the fighters in their game are drawn.
@@ -17,7 +17,7 @@ export function FighterModelsPicker({
   onChoose(fighterModels: FighterModelChoice): void;
 }) {
   return (
-    <fieldset className={styles.fighterModels} disabled={!isConnected}>
+    <fieldset className={styles.gameSetting} disabled={!isConnected}>
       <legend>Fighter models</legend>
       {fighterModelChoices.map((choice) => (
         <label key={choice}>

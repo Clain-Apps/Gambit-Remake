@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import styles from "./game-guide.module.scss";
+import { GuideGameMode } from "./guide-game-mode";
 import { listOnwardTopicIds, readTopic, type TopicId } from "./topics/all-topics";
 
 // How something works, wherever it is explained. It opens at the topic it is given, and goes one level
@@ -20,12 +21,13 @@ function TopicTrail({
   rootTopicId: TopicId;
   isRootTitleHidden?: boolean;
 }) {
+  const gameMode = useContext(GuideGameMode);
   const [trail, setTrail] = useState<TopicId[]>([rootTopicId]);
   const titleReference = useRef<HTMLHeadingElement>(null);
   const hasMoved = useRef(false);
   const topicId = trail[trail.length - 1];
-  const { title, summary, points = [] } = readTopic(topicId);
-  const onwardTopicIds = listOnwardTopicIds(trail);
+  const { title, summary, points = [] } = readTopic(topicId, gameMode);
+  const onwardTopicIds = listOnwardTopicIds(trail, gameMode);
   const isRoot = trail.length === 1;
 
   // The link that was pressed has gone, so focus moves to what it opened.

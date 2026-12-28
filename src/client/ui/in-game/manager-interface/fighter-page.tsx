@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
+import { gameContents } from "@/shared-game-rules/game-modes";
 import { maximumPublicity } from "@/shared-game-rules/publicity-rules";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
 import type { FighterFactName, FighterRecord, FighterShape } from "@/shared-types/game/fighter";
@@ -56,10 +57,12 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             {fighterFactLabels.managerName}{" "}
             <FactValue fact={facts.managerName}>{describeManager(gameView, facts)}</FactValue>
           </span>
-          <span>
-            <PublicityRating publicity={fighter.publicity} />{" "}
-            <span aria-hidden="true">of {maximumPublicity}</span>
-          </span>
+          {gameContents[gameView.gameMode].hasPublicity && (
+            <span>
+              <PublicityRating publicity={fighter.publicity} />{" "}
+              <span aria-hidden="true">of {maximumPublicity}</span>
+            </span>
+          )}
         </>
       }
       facts={

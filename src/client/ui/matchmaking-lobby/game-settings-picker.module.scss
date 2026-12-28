@@ -1,8 +1,8 @@
 @use "../pre-game-look/pre-game-styles" as *;
 
-.fighterModels {
+.gameSetting {
   flex: none;
-  margin: scaled(12) 0 0;
+  margin: scaled(8) 0 0;
   padding: 0;
   border: 0;
   text-align: left;
@@ -13,8 +13,10 @@
     font-size: scaled(11.75);
   }
 
+  // Every choice has a short name, so the two share a line and leave room for the buttons.
   label {
-    display: flex;
+    display: inline-flex;
+    width: 50%;
     align-items: center;
     gap: scaled(8);
     min-height: scaled(29);

@@ -1,4 +1,5 @@
 import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
+import type { GameMode } from "@/shared-types/game/game-mode";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { GameDisplayView } from "@/shared-types/game/game-display-view";
@@ -23,6 +24,7 @@ export type ActiveGames = {
     hostId: string,
     players: Player[],
     fighterModels: FighterModelChoice,
+    gameMode?: GameMode,
   ): Promise<void>;
   listGames(): GameBeingPlayed[];
   arrive(playerId: string): void;
@@ -67,6 +69,7 @@ export function createActiveGames({
     hostId: string,
     players: Player[],
     fighterModels: FighterModelChoice,
+    gameMode?: GameMode,
   ): Promise<void> {
     for (const { id } of players) leaveCurrentGame(id);
     const game = createGame(
@@ -76,6 +79,7 @@ export function createActiveGames({
       (gameDisplayView) => sendGameDisplayView(gameId, gameDisplayView),
       () => readIsOnGameDisplay(gameId),
       fighterModels,
+      gameMode,
     );
     activeGames.set(gameId, game);
     bringPlayersIntoGame(players);

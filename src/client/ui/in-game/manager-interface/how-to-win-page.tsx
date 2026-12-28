@@ -6,6 +6,7 @@ import {
   victoryGoals,
   type VictoryAbilityName,
 } from "@/shared-game-rules/ability-definitions";
+import { isAbilityInMode } from "@/shared-game-rules/game-modes";
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
 import styles from "./how-to-win-page.module.scss";
 import { useOffice } from "./office-context";
@@ -15,7 +16,7 @@ import { goldVictoryPictures } from "./pictures/office-pictures";
 // The sign from the wall, close enough to read. Each way to win opens its own card, which shows
 // how far along you are and is the only place to try it.
 export function HowToWinPage() {
-  const { weekNumber } = useOffice().gameView;
+  const { weekNumber, gameMode } = useOffice().gameView;
 
   return (
     <div className={styles.plaque}>
@@ -23,9 +24,11 @@ export function HowToWinPage() {
       <p className={styles.weeks}>
         Week {weekNumber} · {describeOpening(weekNumber)}
       </p>
-      {victoryAbilityNames.map((abilityName) => (
-        <WayToWin key={abilityName} abilityName={abilityName} />
-      ))}
+      {victoryAbilityNames
+        .filter((abilityName) => isAbilityInMode(gameMode, abilityName))
+        .map((abilityName) => (
+          <WayToWin key={abilityName} abilityName={abilityName} />
+        ))}
       <GameGuide rootTopicId="winning" />
     </div>
   );

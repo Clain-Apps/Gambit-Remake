@@ -1,8 +1,10 @@
+import { gameContents } from "@/shared-game-rules/game-modes";
 import { explainLoanBlock, explainRepaymentBlock } from "@/shared-game-rules/loan-rules";
 import type { GameState, Manager } from "../game-state";
 import { recordActivity } from "../record-activity";
 
 export function borrowMoney(gameState: GameState, manager: Manager, amount: number): string | null {
+  if (!gameContents[gameState.gameMode].hasLoanShark) return "That is not part of this game.";
   const refusal = explainLoanBlock(manager, amount);
   if (refusal !== null) return refusal;
 

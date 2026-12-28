@@ -89,6 +89,23 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
   }
 }
 
+.gameMode {
+  flex: none;
+  margin: scaled(10) 0 0;
+  color: #62cbff;
+  font-size: scaled(12.5);
+  font-weight: 600;
+}
+
+// On a short screen the choices scroll, so that the buttons below them stay in view.
+.settings {
+  @include thin-scrollbar;
+
+  flex: 0 1000 auto;
+  min-height: scaled(40);
+  overflow-y: auto;
+}
+
 .managerFace {
   width: scaled(22);
   border-radius: scaled(5);

@@ -53,12 +53,14 @@ src/
 │   │                                         # game-messages.ts: what a player in a game and the server tell each other
 │   │                                         # GameDisplayView: all that the shared screen may see
 │   │                                         # GameResults: what was hidden, once the game is over
+│   │                                         # game-mode.ts: Advanced or Simple
 │   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   └── communications/                       # How a client identifies itself; the full list of messages
 │
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
 │                                             # timing, why an order is blocked, betting and loan terms.
+│                                             # game-modes.ts: what Simple leaves out of the game
 │                                             # publicity-rules.ts: the limit, how it fades, the draw, and how much more a fight pays
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
 │                                             # long-jobs.ts: what takes longer than a week, and what it costs to keep staff for it
@@ -112,6 +114,7 @@ src/
 │       │                                     # name; alley, bouncer and sign art, co-located here
 │       │                                     # manager-picker.tsx: who a player wants to be. The faces are the game's own
 │       │                                     # fighter-models-picker.tsx: the host chooses latest or legacy fighter models
+│       │                                     # game-mode-picker.tsx: the host chooses Advanced or Simple
 │       │                                     # lobby-screen.tsx is what players and game displays both see
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
@@ -316,6 +319,7 @@ Every explanation of how something works is a topic in `client/ui/game-guide/top
 - Numbers come from the game's rules, not typed in, wherever the client may import them. Those measured by running fights are in `measured-effects.ts`.
 - The compiler rejects a link to a topic that does not exist. `game-guide.test.ts` rejects one that cannot be reached from the top, a repeated title and a topic that is too long.
 - When a rule of the game changes, change its topic in the same change.
+- `simple-mode-topics.ts` says which topics Simple mode leaves out and which it words differently. A test fails when a topic it shows mentions something that is not in that game.
 - Live facts about this game, such as a chance for the people chosen or what is owed, stay on the screen they belong to.
 
 ## Dependency Rules (for Humans & AI Agents)

@@ -21,6 +21,7 @@ export function createPlayerGameView(
   const { managers, weekStage } = gameState;
   return {
     playerId,
+    gameMode: gameState.gameMode,
     isOnGameDisplay,
     pause: createGamePause(gameState),
     players: managers.map(({ id, name, portrait, hasArrived, isReady, hasGivenUp }) => ({

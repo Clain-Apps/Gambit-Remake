@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { gameContents } from "@/shared-game-rules/game-modes";
 import type { FighterResult, GameResults } from "@/shared-types/game/game-results";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
 import styles from "./post-game-results.module.scss";
@@ -29,7 +30,15 @@ const fighterMeasures: Measure<FighterResult>[] = [
 ];
 
 // Every fighter, with whoever they fought for.
-export function FighterResults({ results: { fighters, managers } }: { results: GameResults }) {
+export function FighterResults({
+  results: { gameMode, fighters, managers },
+}: {
+  results: GameResults;
+}) {
+  const measures = gameContents[gameMode].hasPublicity
+    ? fighterMeasures
+    : fighterMeasures.filter(({ heading }) => heading !== "Pub");
+
   function describeDetail({ managerId, isDead }: FighterResult): string {
     const manager = managers.find(({ id }) => id === managerId);
     return [isDead && "Dead", manager?.name ?? (!isDead && "No manager")]
@@ -42,7 +51,7 @@ export function FighterResults({ results: { fighters, managers } }: { results: G
       title="Fighters"
       people={fighters}
       everybody={fighters}
-      measures={fighterMeasures}
+      measures={measures}
       describePerson={(fighter) => ({
         name: fighter.name,
         portrait: fighter.portrait,

@@ -2,6 +2,7 @@ import type { Player } from "../player";
 import type { CourtCasePlayback } from "./court-case";
 import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity, RankedFighter } from "./fighter";
+import type { GameMode } from "./game-mode";
 import type { GamePause } from "./game-pause";
 import type { GameResults } from "./game-results";
 import type { Bet } from "./manager-command";
@@ -67,6 +68,7 @@ export type FightPlayback = {
 // Everything one player is allowed to see. The server's full game state never leaves the server.
 export type PlayerGameView = {
   playerId: string;
+  gameMode: GameMode;
   // A shared screen shows this game, so phones leave the sounds to it.
   isOnGameDisplay: boolean;
   // Null while the game goes on.

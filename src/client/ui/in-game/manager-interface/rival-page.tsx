@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { gameContents } from "@/shared-game-rules/game-modes";
 import { rivalFactLabels } from "@/shared-game-rules/fact-labels";
 import type { RivalFactName, RivalFacts } from "@/shared-types/game/manager-office";
 import { abilitiesForRival, AbilityList } from "./ability-list";
@@ -12,7 +13,7 @@ import styles from "./person-card.module.scss";
 const factNames = Object.keys(rivalFactLabels) as RivalFactName[];
 
 export function RivalPage({ rivalId }: { rivalId: string }) {
-  const { players, office } = useOffice().gameView;
+  const { players, office, gameMode } = useOffice().gameView;
   const rival = office.rivals.find(({ id }) => id === rivalId);
   if (rival === undefined) return <PageTitle>Unknown manager</PageTitle>;
 
@@ -26,16 +27,18 @@ export function RivalPage({ rivalId }: { rivalId: string }) {
         <span>Manager · {hasGivenUp ? "Has given up" : isReady ? "Ready" : "Not ready"}</span>
       }
       facts={
-        <>
-          <h3>Known facts</h3>
-          <dl className={styles.factTable}>
-            {factNames.map((factName) => (
-              <FactLine key={factName} label={rivalFactLabels[factName]} fact={facts[factName]}>
-                {summariseFact(facts, factName)}
-              </FactLine>
-            ))}
-          </dl>
-        </>
+        gameContents[gameMode].hasRivalFacts && (
+          <>
+            <h3>Known facts</h3>
+            <dl className={styles.factTable}>
+              {factNames.map((factName) => (
+                <FactLine key={factName} label={rivalFactLabels[factName]} fact={facts[factName]}>
+                  {summariseFact(facts, factName)}
+                </FactLine>
+              ))}
+            </dl>
+          </>
+        )
       }
     >
       {!hasGivenUp && <AbilityList names={abilitiesForRival} targetId={rivalId} />}

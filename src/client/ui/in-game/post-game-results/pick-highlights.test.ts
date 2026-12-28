@@ -38,6 +38,7 @@ function createManagerResult(name: string, peakMoney: number): ManagerResult {
 
 it("praises only what somebody actually did", () => {
   const results: GameResults = {
+    gameMode: "advanced",
     managers: [createManagerResult("Alice", 800), createManagerResult("Bob", 1200)],
     fighters: [],
   };
