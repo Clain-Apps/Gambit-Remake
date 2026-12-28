@@ -46,6 +46,8 @@ def make_game_view():
         light = bpy.data.lights.get(name) or bpy.data.lights.new(name, "SUN")
         light.color, light.energy = colour, energy
         light.angle = math.radians(20)
+        # Cast shadows speckle the skin of a model this coarse.
+        light.use_shadow = False
         thing(name, light).rotation_euler = Euler([math.radians(a) for a in turn])
     return scene
 

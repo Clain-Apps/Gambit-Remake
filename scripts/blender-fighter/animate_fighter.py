@@ -111,7 +111,7 @@ PALMS = {side: palm_normal(side) for side in ("Left", "Right")}
 
 def curl_hand(pose, side, amount):
     fingers = {"Index": (62, 80, 55), "Middle": (68, 85, 55), "Ring": (72, 85, 55),
-               "Pinky": (76, 85, 55), "Thumb": (18, 30, 45)}
+               "Pinky": (76, 85, 55), "Thumb": (28, 45, 65)}
     for finger, angles in fingers.items():
         total = 0
         for joint, angle in enumerate(angles, 1):
@@ -226,15 +226,17 @@ def solve(p):
 
 
 # ------------------------------------------------------------------ poses
+# Elbows carried clear of the ribs and hands wide of the face, so that even the heaviest build has room for
+# its arms and the face can be seen.
 GUARD = {
     "hips": (0.0, -0.01, 0.875), "turn": 28.0, "lean": 7.0, "tilt": 0.0,
-    "spine": (10.0, -4.0, 0.0), "head": (6.0, 8.0, 0.0), "shrug": 8.0,
-    "foot_left": (0.14, 0.20, 0.075), "foot_turn_left": 12.0, "foot_pitch_left": 0.0,
-    "foot_right": (-0.17, -0.23, 0.085), "foot_turn_right": 52.0, "foot_pitch_right": 6.0,
-    "hand_left": (0.085, 0.37, 1.38), "elbow_left": (0.35, -0.1, -1.0), "fist_left": 1.0,
-    "hand_right": (-0.10, 0.22, 1.40), "elbow_right": (0.45, -0.15, -1.0), "fist_right": 1.0,
+    "spine": (10.0, -4.0, 0.0), "head": (6.0, 8.0, 0.0), "shrug": 6.0,
+    "foot_left": (0.162, 0.24, 0.075), "foot_turn_left": 4.0, "foot_pitch_left": 0.0,
+    "foot_right": (-0.183, -0.24, 0.085), "foot_turn_right": 45.0, "foot_pitch_right": 4.0,
+    "hand_left": (0.17, 0.43, 1.385), "elbow_left": (0.875, 0.12, -1.0), "fist_left": 1.0,
+    "hand_right": (-0.19, 0.33, 1.37), "elbow_right": (0.84, 0.08, -1.0), "fist_right": 1.0,
     "palm_left": (-1.0, -0.2, 0.0), "palm_right": (-1.0, 0.0, 0.0),
-    "point_left": (-0.1, 0.35, 1.0), "point_right": (-0.05, 0.3, 1.0),
+    "point_left": (-0.14, 0.44, 1.0), "point_right": (0.05, 0.42, 1.0),
     "reach_left": 6.0, "reach_right": 0.0,
 }
 
@@ -262,7 +264,7 @@ PUNCH_WIND_UP = make(
 # The rear straight: hips and shoulders drive through, the fist arrives at jaw height.
 PUNCH_CONTACT = make(
     hips=(0.0, 0.02, 0.85), turn=-34.0, lean=12.0, spine=(11.0, -20.0, 4.0), head=(10.0, -4.0, 0.0),
-    hand_right=(-0.01, 0.71, 1.48), elbow_right=(0.45, 0.0, -1.0), point_right=(0.02, 1.0, 0.0),
+    hand_right=(-0.01, 0.71, 1.47), elbow_right=(1.0, 0.0, -0.3), point_right=(0.02, 1.0, 0.25),
     palm_right=(0.0, 0.0, -1.0), reach_right=24.0, shrug=14.0,
     hand_left=(0.10, 0.27, 1.40), elbow_left=(0.1, 0.5, -1.0), foot_turn_right=8.0, foot_pitch_right=28.0,
     foot_right=(-0.16, -0.19, 0.125), foot_left=(0.14, 0.30, 0.075),

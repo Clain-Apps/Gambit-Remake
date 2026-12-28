@@ -29,6 +29,24 @@ WEIGHT_BY_FITNESS = {1: 0.62, 3: 0.0, 5: -0.42}
 # Share of the muscle sculpted onto the master that each strength keeps.
 SCULPTED_MUSCLE_BY_STRENGTH = {1: 0.0, 3: 0.5, 5: 1.2}
 
+# The four corners are tuned one by one. Muscle and weight are as above, "sculpted" is the share of the
+# muscle sculpted onto the master, "elbow" is how far its point stands out in metres, "gut" is how hard the
+# waistband presses in (1 for a paunch, 0 for a flat stomach), and "targets" are MPFB targets by amount.
+CORNER_RECIPES = {
+    (1, 1): {"muscle": -1.0, "weight": -0.05, "sculpted": 0.0, "elbow": 0.013, "gut": 1.0,
+             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.38, "measure-waist-circ-incr": 0.45}},
+    (5, 1): {"muscle": 0.75, "weight": 1.0, "sculpted": 0.25, "elbow": 0.006, "gut": 1.0,
+             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.36, "measure-waist-circ-incr": 1.2,
+                         "torso-scale-horiz-incr": 0.35, "torso-scale-depth-incr": 0.35, "hip-scale-horiz-incr": 0.35,
+                         "torso-muscle-pectoral-incr": 0.35, "torso-muscle-dorsi-incr": 0.5,
+                         "measure-neck-circ-incr": 0.6}},
+    (1, 5): {"muscle": -0.2, "weight": -0.45, "sculpted": 0.3, "elbow": 0.01, "gut": 0.25,
+             "targets": {"stomach-tone-incr": 0.6}},
+    (5, 5): {"muscle": 1.0, "weight": -0.2, "sculpted": 1.2, "elbow": 0.005, "gut": 0.25,
+             "targets": {"stomach-tone-incr": 1.0, "torso-muscle-pectoral-incr": 0.35,
+                         "torso-muscle-dorsi-incr": 0.5, "measure-neck-circ-incr": 0.6}},
+}
+
 FACES = {
     "focus": {"eyebrows-left-down": 0.7, "eyebrows-right-down": 0.7, "eye-left-slit": 0.45,
               "eye-right-slit": 0.45, "mouth-compression": 0.5},
@@ -90,6 +108,9 @@ def read_all_targets():
         paths[name] = os.path.join(TARGETS, "stomach", name + ".target.gz")
     for name in ("torso-muscle-pectoral-incr", "torso-muscle-dorsi-incr", "measure-waist-circ-incr"):
         paths[name] = os.path.join(TARGETS, "torso", name + ".target.gz")
+    for name in ("torso-scale-horiz-incr", "torso-scale-depth-incr"):
+        paths[name] = os.path.join(TARGETS, "torso", name + ".target.gz")
+    paths["hip-scale-horiz-incr"] = os.path.join(TARGETS, "hip", "hip-scale-horiz-incr.target.gz")
     paths["measure-neck-circ-incr"] = os.path.join(TARGETS, "neck", "measure-neck-circ-incr.target.gz")
     for face in FACES.values():
         for unit in face:
@@ -129,10 +150,7 @@ def sculpted_muscle():
     )
 
 
-def physique_delta(targets, strength, fitness):
-    delta = blend_universal(targets, MUSCLE_BY_STRENGTH[strength], WEIGHT_BY_FITNESS[fitness])
-    delta = delta - master_universal(targets)
-    delta = delta + (SCULPTED_MUSCLE_BY_STRENGTH[strength] - 1) * sculpted_muscle()
+def general_recipe(strength, fitness):
     extra = {}
     if fitness == 5:
         extra = {"stomach-tone-incr": 1.0}
@@ -142,7 +160,16 @@ def physique_delta(targets, strength, fitness):
     if strength == 5:
         extra.update({"torso-muscle-pectoral-incr": 0.35, "torso-muscle-dorsi-incr": 0.5,
                       "measure-neck-circ-incr": 0.6})
-    for name, amount in extra.items():
+    return {"muscle": MUSCLE_BY_STRENGTH[strength], "weight": WEIGHT_BY_FITNESS[fitness],
+            "sculpted": SCULPTED_MUSCLE_BY_STRENGTH[strength], "targets": extra}
+
+
+def physique_delta(targets, strength, fitness):
+    recipe = CORNER_RECIPES.get((strength, fitness)) or general_recipe(strength, fitness)
+    delta = blend_universal(targets, recipe["muscle"], recipe["weight"])
+    delta = delta - master_universal(targets)
+    delta = delta + (recipe["sculpted"] - 1) * sculpted_muscle()
+    for name, amount in recipe["targets"].items():
         delta = delta + amount * targets[name]
     return delta
 
@@ -289,6 +316,159 @@ def smooth_weights(mesh, weights, rounds, fixed=()):
         held = original[:, keep].sum(1) > 0.5
         table[held] = original[held]
     return [{names[i]: row[i] for i in np.flatnonzero(row > 0.005)} for row in table]
+
+
+def ramp(value, start, end):
+    share = np.clip((value - start) / (end - start), 0, 1)
+    return share * share * (3 - 2 * share)
+
+
+# Elbows and knees bend over a short band, like a hinge. Weights spread far along the limb make the arm
+# curve like a hose and lose the point of the elbow.
+def sharpen_hinges(points, weights, rig):
+    bones = rig.data.bones
+    for side in ("Left", "Right"):
+        for upper_name, lower_name, half_width in (("Arm", "ForeArm", 0.038), ("UpLeg", "Leg", 0.05)):
+            upper, lower = "mixamorig:" + side + upper_name, "mixamorig:" + side + lower_name
+            joint = np.array(bones[lower].head_local)
+            axis = np.array(bones[lower].tail_local) - np.array(bones[upper].head_local)
+            axis /= np.linalg.norm(axis)
+            for point, row in zip(points, weights):
+                total = row.get(upper, 0) + row.get(lower, 0)
+                if total < 0.9:
+                    continue
+                share = float(ramp((point - joint) @ axis, -half_width, half_width))
+                row[upper], row[lower] = total * (1 - share), total * share
+    return weights
+
+
+# A raised arm drags the side of the chest up into a sharp point unless the change from trunk to arm is
+# spread wide round the shoulder, and the skin of the armpit and the ribs is then given back to the chest.
+def soften_armpits(mesh, points, weights, rig):
+    joints = {side: np.array(rig.data.bones[f"mixamorig:{side}Arm"].head_local) for side in ("Left", "Right")}
+    shoulder = [float(ramp(min(np.linalg.norm(point - joint) for joint in joints.values()), 0.24, 0.13))
+                for point in points]
+
+    # Only the shoulders take the smoothed weights. Smoothing the whole body would smear the fingers.
+    def blend_in(current, rounds):
+        return [{name: row.get(name, 0) * (1 - share) + spread.get(name, 0) * share for name in set(row) | set(spread)}
+                for row, spread, share in zip(current, smooth_weights(mesh, current, rounds), shoulder)]
+
+    result = blend_in(weights, 60)
+    for side, sign in (("Left", 1), ("Right", -1)):
+        arm, joint = f"mixamorig:{side}Arm", joints[side]
+        for point, row in zip(points, result):
+            if arm not in row or point[0] * sign > joint[0] * sign + 0.03:
+                continue
+            moved = row[arm] * 0.6 * float(1 - ramp(point[2], joint[2] - 0.16, joint[2] + 0.03))
+            row[arm] -= moved
+            row["mixamorig:Spine2"] = row.get("mixamorig:Spine2", 0) + moved
+    return blend_in(result, 30)
+
+
+# The wrist turns with the hand and the forearm only, so that the wraps and the skin in them move as one.
+def bind_wrists(points, weights, rig, has_fingers):
+    bones = rig.data.bones
+    for side in ("Left", "Right"):
+        forearm, hand = "mixamorig:" + side + "ForeArm", "mixamorig:" + side + "Hand"
+        start = np.array(bones[hand].head_local)
+        axis = np.array(bones[hand + "Middle1"].head_local) - start
+        axis /= np.linalg.norm(axis)
+        for point, row in zip(points, weights):
+            along = (point - start) @ axis
+            is_thumb = sum(w for name, w in row.items() if "Thumb" in name) > 0.15
+            if along < -0.126 or np.linalg.norm(point - start) > 0.2 or is_thumb:
+                continue
+            palm = float(ramp(along, -0.045, 0.025))
+            fingers = float(ramp(along, 0.075, 0.099)) if has_fingers else 0.0
+            for name in row:
+                row[name] *= fingers
+            row[hand] = row.get(hand, 0) + (1 - fingers) * palm
+            row[forearm] = row.get(forearm, 0) + (1 - fingers) * (1 - palm)
+    return weights
+
+
+# Draws cloth in where it stands further off the skin than it should at that height: closely at the waist
+# and seat, loosely round the thighs.
+def fit_close(mesh, points, surface_positions, surface_triangles, floor):
+    tree = BVHTree.FromPolygons([Vector(p) for p in surface_positions], surface_triangles)
+    limits = np.interp(points[:, 2] - floor, (0.55, 0.75, 0.86, 0.95, 1.05), (0.032, 0.022, 0.009, 0.006, 0.005))
+    pull = np.zeros_like(points)
+    for i, point in enumerate(points):
+        hit, normal, _, distance = tree.find_nearest(Vector(point))
+        if distance > limits[i]:
+            pull[i] = (np.array(hit) - point) * (1 - limits[i] / distance)
+    return points + smooth_field(mesh, pull, 3)
+
+
+# The waistband presses into the belly and seat, so that the gut sits over the top of the shorts instead of
+# carrying on inside them like a second belly. Returns how far the front and back may reach at each height.
+def waist_limits(body_points, gut):
+    height = body_points[:, 2]
+    middle = body_points[(np.abs(body_points[:, 0]) < 0.15) & (height > 0.95) & (height < 1.09)]
+    front, back = middle[:, 1].min(), middle[:, 1].max()
+    heights = (0.62, 0.74, 0.84, 0.9, 0.95, 1.0, 1.06)
+    return (lambda z: front + gut * np.interp(z, heights, (0.095, 0.09, 0.082, 0.06, 0.042, 0.027, 0.014)),
+            lambda z: back + np.interp(z, heights, (-0.04, -0.035, -0.012, -0.002, -0.001, 0.001, 0.003)))
+
+
+def press_in(mesh, points, limits, covered, inset):
+    front, back = limits
+    z, y = points[:, 2], points[:, 1]
+    pull = np.zeros_like(points)
+    pull[:, 1] = np.where(covered, np.clip(front(z) + inset - y, 0, None) + np.clip(back(z) - inset - y, None, 0), 0)
+    return points + smooth_field(mesh, pull, 1)
+
+
+# Which points lie below the top edge of the shorts, going round the waist.
+def below_waistband(garment, garment_points, points):
+    bm = bmesh.new()
+    bm.from_mesh(garment.data)
+    top = np.array([garment_points[v.index] for v in bm.verts if v.is_boundary and garment_points[v.index][2] > 0.85])
+    bm.free()
+    centre = top[:, :2].mean(0)
+    around = np.arctan2(top[:, 1] - centre[1], top[:, 0] - centre[0])
+    order = np.argsort(around)
+    angle = np.arctan2(points[:, 1] - centre[1], points[:, 0] - centre[0])
+    edge = np.interp(angle, around[order], top[order, 2], period=2 * np.pi)
+    return (points[:, 2] < edge) & (points[:, 2] > 0.7) & (np.abs(points[:, 0]) < 0.21)
+
+
+# The game bends a joint by averaging the two bones, which rounds off the point of a folded elbow. A
+# little extra bone at the back of it keeps the point.
+def point_elbows(mesh, points, rig, size):
+    result = points.copy()
+    for side in ("Left", "Right"):
+        upper, lower = rig.data.bones[f"mixamorig:{side}Arm"], rig.data.bones[f"mixamorig:{side}ForeArm"]
+        joint = np.array(lower.head_local)
+        axis = np.array(lower.tail_local) - np.array(upper.head_local)
+        axis /= np.linalg.norm(axis)
+        back = np.array((0.0, 1.0, 0.0)) - axis * axis[1]
+        back /= np.linalg.norm(back)
+        near = np.linalg.norm(points - (joint + back * 0.035), axis=1)
+        result += back * (size * np.exp(-((near / 0.028) ** 2)))[:, None]
+    return result
+
+
+# The shorts are far lighter than the body, so a thick thigh can cut through between their points. Skin that
+# reaches the cloth from inside is drawn back under it, well clear of the hem where it can be seen.
+# The same is done behind the waistband, which the belly would otherwise cut through in jagged points.
+def tuck_under(mesh, points, cloth, cloth_polygons, under_waistband):
+    tree = BVHTree.FromPolygons([Vector(p) for p in cloth], cloth_polygons)
+    mesh_copy = mesh.copy()
+    mesh_copy.vertices.foreach_set("co", np.asarray(points, np.float32).ravel())
+    mesh_copy.update()
+    normals = [vertex.normal.copy() for vertex in mesh_copy.vertices]
+    bpy.data.meshes.remove(mesh_copy)
+    hem = cloth[:, 2].min()
+    result = points.copy()
+    for i, (point, normal) in enumerate(zip(points, normals)):
+        if not (under_waistband[i] or hem + 0.04 < point[2] < 0.8):
+            continue
+        hit = tree.ray_cast(Vector(point) - normal * 0.035, normal, 0.045)[0]
+        if hit is not None:
+            result[i] = np.array(hit - normal * 0.009)
+    return result
 
 
 def add_shapes(obj, basis, shapes):
@@ -460,8 +640,20 @@ def build():
         shapes = {}
         for key, positions in physiques.items():
             moved = points + smooth_field(garment.data, carry(surface_map, positions - full), 12)
+            if name == "Shorts" and key in CORNER_RECIPES:
+                moved = fit_close(garment.data, moved, positions, surface_triangles, offset[2])
             shapes[key] = keep_outside(moved, positions, surface_triangles, gap)
-        set_weights(garment, smooth_weights(garment.data, carry_weights(surface_map, surface_weights), 10 if name == "Shorts" else 2))
+        weights = smooth_weights(garment.data, carry_weights(surface_map, surface_weights), 10 if name == "Shorts" else 2)
+        if name == "Wraps":
+            weights = bind_wrists(points - offset, weights, rig, has_fingers=False)
+        if name == "Shorts":
+            # They end above the knee, so they follow the thigh. Bending with the shin lets the thigh through.
+            for row in weights:
+                for side in ("Left", "Right"):
+                    shin = row.pop(f"mixamorig:{side}Leg", 0)
+                    if shin:
+                        row[f"mixamorig:{side}UpLeg"] = row.get(f"mixamorig:{side}UpLeg", 0) + shin
+        set_weights(garment, weights)
         garments[name] = (garment, shapes)
 
     # ---------- body
@@ -480,12 +672,26 @@ def build():
     points = vertex_positions(body)
     exact = {int(i): full[i] for i in np.flatnonzero(in_body)}
     surface_map = make_surface_map(points, full, surface_triangles, exact)
-    set_weights(body, smooth_weights(body.data, carry_weights(surface_map, surface_weights), 5, fixed=("Hand", "Head", "Foot", "Toe")))
     basis = carry(surface_map, ordinary) - offset
+    weights = smooth_weights(body.data, carry_weights(surface_map, surface_weights), 5, fixed=("Hand", "Head", "Foot", "Toe"))
+    weights = soften_armpits(body.data, points - offset, weights, rig)
+    weights = sharpen_hinges(points - offset, weights, rig)
+    set_weights(body, bind_wrists(points - offset, weights, rig, has_fingers=True))
     shapes = {
         f"physique_s{s}_f{f}": carry(surface_map, physiques[(s, f)]) - offset
         for s, f in physiques if (s, f) != (3, 3)
     }
+    for (s, f), recipe in CORNER_RECIPES.items():
+        key = f"physique_s{s}_f{f}"
+        shapes[key] = point_elbows(body.data, shapes[key], rig, recipe.get("elbow", 0.0))
+        shorts, shorts_shapes = garments["Shorts"]
+        cloth = shorts_shapes[(s, f)] - offset
+        limits = waist_limits(shapes[key], recipe["gut"])
+        covered = below_waistband(shorts, cloth, shapes[key])
+        shapes[key] = press_in(body.data, shapes[key], limits, covered, 0.004)
+        cloth = press_in(shorts.data, cloth, limits, np.abs(cloth[:, 0]) < 0.3, 0.0)
+        shorts_shapes[(s, f)] = cloth + offset
+        shapes[key] = tuck_under(body.data, shapes[key], cloth, [list(p.vertices) for p in shorts.data.polygons], covered)
     for name, delta in faces.items():
         shapes[f"face_{name}"] = basis + carry(surface_map, delta)
     for attribute in [a.name for a in body.data.attributes if a.name == "Shaved"]:

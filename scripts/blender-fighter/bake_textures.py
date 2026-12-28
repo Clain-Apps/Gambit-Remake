@@ -93,6 +93,28 @@ def select_for_bake(active, others=()):
 
 
 def bake_skin():
+    # Where the arm meets the chest a ray can hit the wrong surface and leave a pixel facing into the body,
+    # which shows as a mark in the armpit. Such pixels take the colour of the good ones around them.
+    def fill_stray_normals(image):
+        width, height = image.size
+        pixels = np.empty(width * height * 4, np.float32)
+        image.pixels.foreach_get(pixels)
+        pixels = pixels.reshape(height, width, 4)
+        stray = (pixels[..., 3] > 0) & (pixels[..., 2] < 0.7)
+        while stray.any():
+            rows, columns = np.nonzero(stray)
+            around_rows = np.clip(rows[:, None] + (-1, 1, 0, 0), 0, height - 1)
+            around_columns = np.clip(columns[:, None] + (0, 0, -1, 1), 0, width - 1)
+            good = ~stray[around_rows, around_columns]
+            count = good.sum(1)
+            ready = count > 0
+            if not ready.any():
+                break
+            total = (pixels[around_rows, around_columns] * good[..., None]).sum(1)
+            pixels[rows[ready], columns[ready]] = total[ready] / count[ready, None]
+            stray[rows[ready], columns[ready]] = False
+        image.pixels.foreach_set(pixels.ravel())
+
     master = bpy.data.objects["Human"]
     full = build["mixed_coordinates"](master)
     targets = build["read_all_targets"]()
@@ -140,6 +162,7 @@ def bake_skin():
         bpy.ops.object.bake(
             type="NORMAL", use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=0.03, margin=12
         )
+        fill_stray_normals(image)
         reliefs[name] = image
         for obj in (high, low):
             bpy.data.objects.remove(obj, do_unlink=True)

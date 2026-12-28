@@ -34,6 +34,7 @@ def make_fighter():
     animate = run("animate_fighter.py")
     animate["animate"]()
     export = run("export_fighter.py", build=build, animate=animate)
+    run("shade_skin_by_fitness.py")
     run("game_view.py")["make_game_view"]()
     for image in bpy.data.images:
         if image.name.startswith(("skin_", "gear_", "shorts_colour")):

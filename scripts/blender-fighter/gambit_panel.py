@@ -93,7 +93,9 @@ def fighter_objects():
 
 
 def image_named(name):
-    return bpy.data.images.get(name) or bpy.data.images.load(beside_file("textures", "game", name + ".png"))
+    return bpy.data.images.get(name) or bpy.data.images.load(
+        beside_file("textures", "game", name + ".png"), check_existing=True
+    )
 
 
 # ---------- the removable layer of colours, tattoos and scars
@@ -112,7 +114,9 @@ def plain_texture(material):
     normals = {
         link.from_node for node in tree.nodes if node.type == "NORMAL_MAP" for link in node.inputs["Color"].links
     }
-    texture = next(n for n in tree.nodes if n.type == "TEX_IMAGE" and n not in normals)
+    texture = tree.nodes.get("Physique skin colour") or next(
+        n for n in tree.nodes if n.type == "TEX_IMAGE" and n not in normals
+    )
     tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
     return texture
 
@@ -168,6 +172,8 @@ def set_relief(is_soft):
     material = bpy.data.materials["Skin"]
     texture = find_node(material, "NORMAL_MAP").inputs["Color"].links[0].from_node
     texture.image = image_named("skin_normal_soft" if is_soft else "skin_normal_toned")
+    if is_soft:
+        texture.image.colorspace_settings.name = "Non-Color"
 
 
 def set_physique(strength, fitness):
@@ -178,6 +184,14 @@ def set_physique(strength, fitness):
                 if key.name.startswith("physique_"):
                     key.value = 1 if key.name == wanted else 0
     set_relief(fitness < 3)
+    nodes = bpy.data.materials["Skin"].node_tree.nodes
+    definition = nodes.get("Physique softness")
+    if definition:
+        softness, relief = {(1, 1): (1, 0.075), (5, 1): (1, 0.075), (1, 5): (0.32, 0.55)}.get(
+            (strength, fitness), (0, 1)
+        )
+        definition.inputs[1].default_value = softness
+        find_node(bpy.data.materials["Skin"], "NORMAL_MAP").inputs["Strength"].default_value = relief
 
 
 def dress(scene):

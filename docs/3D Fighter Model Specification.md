@@ -288,10 +288,12 @@ transform. The safety copy from before this work is
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
   simpler than captured movement.
-- A small pinch shows at the armpit of the biggest bodies at full stretch, and a slight pouch at the back
-  of the shorts when the rear leg drives.
+- A small triangle of skin shows at the waistband while the kicking leg is raised.
 - Roughness is one number for each material, not a map.
-- The faceted look was not tried. Muscle relief still shows on soft bodies through the colour map.
+- The faceted look was not tried.
+- Painted muscles are faded off soft bodies in Blender only (`shade_skin_by_fitness.py`). The game still
+  shows them until the export and the game read the same shading. Run `export_fighter.py` only as part of
+  `make_fighter.py`: the export cannot read a skin that already has the shading on it.
 - Clips were checked by eye on chosen frames, not on every physique at every frame.
 
 ## Done means
