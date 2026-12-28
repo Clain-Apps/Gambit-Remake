@@ -1,9 +1,9 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import type { FighterBody } from "@/shared-types/game/fighter-look";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import { createPictureSprite, describeMissingArt } from "../fighter-sprite";
-import { readBodySteps } from "../read-body-steps";
+import type { FighterBody, FighterLook } from "@/shared-types/game/fighter-look";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import { createPictureSprite, describeMissingArt } from "../../fighter-sprite";
+import { readBodySteps } from "../../read-body-steps";
 
 // One bald man in five physiques, with only a handful of poses each.
 type Physique = "average" | "big-and-soft" | "big-and-lean" | "thin-and-soft" | "thin-and-lean";
@@ -112,7 +112,7 @@ function findPose(physique: Physique, frame: FighterFrame): FramePicture {
   return framePictures[frame];
 }
 
-export function findBaldManSprite(body: FighterBody, frame: FighterFrame) {
+export function readBaldManSprite({ body }: FighterLook, frame: FighterFrame) {
   const physique = choosePhysique(body);
   const { pose, missingArt } = findPose(physique, frame);
   const image = pictures.get(`${physique}/${pose}`)!;

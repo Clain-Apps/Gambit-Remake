@@ -1,33 +1,21 @@
-import type { FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import {
   missingArtColour,
   missingArtOutline,
 } from "@/client/ui/in-game/fighter-art/missing-art-symbol";
-import { describeMissingMomentArt } from "./describe-missing-moment-art";
-import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
-import { StickFigure } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure";
-import { chooseStickColour } from "@/client/ui/in-game/fighter-generations/stick-figure/stick-figure-sprite";
-import type { FighterLook } from "@/shared-types/game/fighter-look";
-import { chooseFighterFrame } from "./choose-fighter-frame";
 import styles from "./fight-scene.module.scss";
-import { readBodyMotion } from "./read-body-motion";
 import type { FighterAtTime } from "./read-fight-at";
-import { readVisibleCondition } from "./read-visible-condition";
 import { StatusIconSlots } from "./status-icon-slots";
+
+// What every fighter in the arena has around them, however their body is drawn.
 
 // In the middle of the floor, and the same for everybody: strength and fitness show in the painted body,
 // never in its size. Only distance makes a fighter look larger or smaller.
 export const standingHeight = 115;
 
-// The plain figure is drawn at the size the fight itself uses.
-const plainFigureHeight = 90;
-
-export const fallenFrames: readonly FighterFrame[] = ["fall-back", "lying-down"];
-
 // Above the head, as a share of the standing height.
 const roomForHair = 0.09;
 
-const shadowId = "fighter-shadow";
+export const shadowId = "fighter-shadow";
 
 // The soft edge every shadow shares. A drawing with fighters in it needs this once.
 export function FighterShadowGradient() {
@@ -40,99 +28,6 @@ export function FighterShadowGradient() {
       </radialGradient>
     </defs>
   );
-}
-
-// A fighter where they stand: their shadow and their body.
-export function FighterFigure({
-  fighterAtTime,
-  look,
-  frame = chooseFighterFrame(fighterAtTime),
-  scale = 1,
-  stepAcross = 0,
-  namesMissingArt = false,
-}: {
-  fighterAtTime: FighterAtTime;
-  // Null draws a stick figure, as for those whose generation is one.
-  look: FighterLook | null;
-  frame?: FighterFrame;
-  // How large they look from where they stand.
-  scale?: number;
-  // Draws the body this far to the right of where they stand. Their shadow stays.
-  stepAcross?: number;
-  // Writes which art is missing, where a fight only shows a symbol.
-  namesMissingArt?: boolean;
-}) {
-  const { pose, facing, mood, x, y } = fighterAtTime;
-  const isDown = pose === "knocked-out";
-  const isLying = fallenFrames.includes(frame);
-  const sprite =
-    look && look.generation !== "stick-figure"
-      ? readFighterSprite(look, frame, readVisibleCondition(fighterAtTime), fighterAtTime.spirit)
-      : null;
-  const missingArt = sprite && (sprite.missingArt ?? describeMissingMomentArt(fighterAtTime));
-
-  return (
-    <g
-      transform={`translate(${x.toFixed(1)} ${(-y).toFixed(1)}) scale(${scale.toFixed(3)})`}
-      data-mood={isDown ? undefined : mood}
-      data-down={isLying || undefined}
-      className={styles.fighter}
-    >
-      {/* A shadow under somebody lying down makes them look as if they hover. */}
-      {!isLying && (
-        <ellipse
-          rx={standingHeight * 0.29}
-          ry={standingHeight * 0.069}
-          fill={`url(#${shadowId})`}
-        />
-      )}
-      <g
-        className={styles.figure}
-        transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
-      >
-        {sprite === null ? (
-          <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
-            <StickFigure
-              fighterAtTime={fighterAtTime}
-              colour={look === null ? undefined : chooseStickColour(look)}
-            />
-          </g>
-        ) : (
-          // The 3D fighter's own animations move their body.
-          <g
-            transform={
-              look?.generation === "blender-model" ? undefined : describeBodyMotion(fighterAtTime)
-            }
-          >
-            {/* The art faces right, and is turned round about the feet. */}
-            <g
-              transform={`scale(${facing === "left" ? -standingHeight : standingHeight} ${standingHeight})`}
-            >
-              {sprite.picture}
-            </g>
-          </g>
-        )}
-      </g>
-      {sprite !== null && missingArt !== null && (
-        <MissingArtAboveHead
-          missingArt={missingArt}
-          height={-sprite.box.top}
-          isNamed={namesMissingArt}
-        />
-      )}
-    </g>
-  );
-}
-
-function describeBodyMotion(fighterAtTime: FighterAtTime): string {
-  const { forwards, up, lean, width, height } = readBodyMotion(fighterAtTime);
-  const direction = fighterAtTime.facing === "right" ? 1 : -1;
-  const across = (forwards * standingHeight * direction).toFixed(2);
-  return [
-    `translate(${across} ${(-up * standingHeight).toFixed(2)})`,
-    `rotate(${(lean * direction).toFixed(2)})`,
-    `scale(${width.toFixed(3)} ${height.toFixed(3)})`,
-  ].join(" ");
 }
 
 // Only while another picture stands in for the one this frame should have.

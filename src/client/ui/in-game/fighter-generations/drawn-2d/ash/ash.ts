@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
 import {
   createPaintedFrameSprite,
   readPaintedFrame,
@@ -28,7 +29,7 @@ const pictures = new Map(
   }),
 );
 
-export function findAshSprite(frame: FighterFrame) {
+export function readAshSprite(_look: FighterLook, frame: FighterFrame) {
   const painted: PaintedFrame = readPaintedFrame(frame);
   return createPaintedFrameSprite(pictures.get(painted)!, painted, frameSizes[painted]);
 }

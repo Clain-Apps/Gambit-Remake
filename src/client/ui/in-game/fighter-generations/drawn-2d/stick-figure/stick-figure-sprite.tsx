@@ -1,7 +1,7 @@
 import type { FighterPose, RecordedFighter } from "@/shared-types/game/fight-recording";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import type { FighterSprite } from "../fighter-sprite";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import type { FighterSprite } from "../../fighter-sprite";
 import { StickFigure } from "./stick-figure";
 import { readJoints, type Joints } from "./stick-figure-poses";
 
@@ -41,7 +41,7 @@ export function chooseStickColour({ face }: FighterLook): string {
   return face === "young" ? "#ff5fa8" : "#4db8ff";
 }
 
-export function createStickFigureSprite(look: FighterLook, frame: FighterFrame): FighterSprite {
+export function readStickFigureSprite(look: FighterLook, frame: FighterFrame): FighterSprite {
   const pose = framePoses[frame] ?? "standing";
   const colour = chooseStickColour(look);
   const joints = readJoints(pose, "standing", settledMilliseconds);

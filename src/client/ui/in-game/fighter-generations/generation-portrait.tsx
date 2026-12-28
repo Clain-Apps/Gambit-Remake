@@ -1,13 +1,13 @@
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { FighterExpression } from "../fighter-art/fighter-expressions";
-import { findAshFace } from "./ash/ash";
-import { findBaldManFace } from "./bald-man/bald-man";
-import { ModelPortrait } from "./blender-model/model-sprite";
-import { findOriginalPortrait } from "./original-game/original-game";
-import { findPaintedManFace } from "./painted-men/painted-men";
-import { findRookHead } from "./rook/rook";
-import { chooseStickColour } from "./stick-figure/stick-figure-sprite";
+import { findAshFace } from "./drawn-2d/ash/ash";
+import { findBaldManFace } from "./drawn-2d/bald-man/bald-man";
+import { ModelPortrait } from "./model-3d/model-sprite";
+import { findOriginalPortrait } from "./drawn-2d/original-game/original-game";
+import { findPaintedManFace } from "./drawn-2d/painted-men/painted-men";
+import { findRookHead } from "./drawn-2d/rook/rook";
+import { chooseStickColour } from "./drawn-2d/stick-figure/stick-figure-sprite";
 
 export type EarlierLook = FighterLook & {
   generation: Exclude<FighterLook["generation"], "layered">;

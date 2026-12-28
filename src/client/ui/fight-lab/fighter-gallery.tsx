@@ -3,23 +3,20 @@ import {
   chooseFighterFrame,
   holdingAnInjury,
   readMotionFrame,
-} from "@/client/ui/in-game/fight-arena/choose-fighter-frame";
+} from "@/client/ui/in-game/fighter-generations/drawn-2d/choose-fighter-frame";
+import { FighterName, FighterShadowGradient } from "@/client/ui/in-game/fight-arena/fighter-figure";
+import { DrawnFighter } from "@/client/ui/in-game/fighter-generations/drawn-2d/drawn-fighter";
 import {
-  FighterFigure,
-  FighterName,
-  FighterShadowGradient,
-} from "@/client/ui/in-game/fight-arena/fighter-figure";
+  drawnSprites,
+  type DrawnGeneration,
+} from "@/client/ui/in-game/fighter-generations/drawn-2d/read-drawn-sprite";
 import type { FighterAtTime, Strike } from "@/client/ui/in-game/fight-arena/read-fight-at";
 import { sampleLooks } from "@/client/ui/dev-dashboard/sample-looks";
 import { chooseTemperExpression } from "@/client/ui/in-game/fighter-art/fighter-expressions";
 import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import type { Facing, FighterMood, FighterPose } from "@/shared-types/game/fight-recording";
-import {
-  fighterGenerations,
-  type FighterGeneration,
-  type FighterLook,
-} from "@/shared-types/game/fighter-look";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
 import styles from "./fight-lab.module.scss";
 import { PlaybackControls, usePlayback } from "./playback";
 
@@ -57,7 +54,7 @@ const spaceBetweenFighters = 120;
 const nameSize = 11;
 
 type Choice = {
-  generation: FighterGeneration;
+  generation: DrawnGeneration;
   pose: FighterPose | "injured";
   mood: FighterMood;
   facing: Facing;
@@ -67,7 +64,7 @@ type Choice = {
   wasAssaulted: boolean;
 };
 
-// All the fighter art in any pose, without a fight. Nothing here is simulated.
+// All the 2D fighter art in any pose, without a fight. Nothing here is simulated.
 export function FighterGallery() {
   const [choice, setChoice] = useState<Choice>({
     generation: "layered",
@@ -93,9 +90,9 @@ export function FighterGallery() {
         <select
           aria-label="Fighter art"
           value={generation}
-          onChange={({ target }) => change({ generation: target.value as FighterGeneration })}
+          onChange={({ target }) => change({ generation: target.value as DrawnGeneration })}
         >
-          {fighterGenerations.map((name) => (
+          {Object.keys(drawnSprites).map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
@@ -193,7 +190,7 @@ function PosingFighters({
           const fighterAtTime = poseFighter(name, index, choice, pose, milliseconds);
           return (
             <Fragment key={name}>
-              <FighterFigure
+              <DrawnFighter
                 namesMissingArt
                 fighterAtTime={fighterAtTime}
                 look={isArtReady(look) ? look : null}
@@ -222,6 +219,7 @@ function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null
   if (pose === "punching") {
     return {
       kind: "punch",
+      move: "punch",
       startsAt: 0,
       milliseconds,
       arrivesAfter: 150,
@@ -231,6 +229,7 @@ function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null
   if (pose === "kicking") {
     return {
       kind: "kick",
+      move: "kick",
       startsAt: 0,
       milliseconds,
       arrivesAfter: 340,

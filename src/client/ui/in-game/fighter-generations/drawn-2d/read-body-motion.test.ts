@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { FighterPose, RecordedFighter } from "@/shared-types/game/fight-recording";
 import { readBodyMotion } from "./read-body-motion";
-import { readFighterAt } from "./read-fight-at";
+import { readFighterAt } from "../../fight-arena/read-fight-at";
 
 function moveFighter(pose: FighterPose, distance: number, facing: "left" | "right" = "right") {
   const fighter: RecordedFighter = {

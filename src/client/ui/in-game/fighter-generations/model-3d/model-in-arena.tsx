@@ -7,11 +7,8 @@ import { readVisibleCondition } from "../../fight-arena/read-visible-condition";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
 import { chooseClips } from "./choose-clips";
 import type { FighterModel } from "./fighter-model";
+import { modelPictureArea as area } from "./model-measurements";
 import { describeModelArea } from "./model-sprite";
-
-// What the canvas covers, in standing heights with y growing downwards. It has to hold a kick, raised
-// arms and a body lying down, facing either way.
-const area = { left: -1.1, top: -1.45, width: 2.2, height: 1.6 };
 
 const mostPixelsAcross = 700;
 

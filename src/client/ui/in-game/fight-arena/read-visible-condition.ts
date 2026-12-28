@@ -3,8 +3,7 @@ import {
   type ShownExpression,
 } from "@/client/ui/in-game/fighter-art/fighter-expressions";
 import type { VisibleCondition } from "@/client/ui/in-game/fighter-art/picture-fighter";
-import { lowEnergy } from "./choose-fighter-frame";
-import type { FighterAtTime } from "./read-fight-at";
+import { lowEnergy, type FighterAtTime } from "./read-fight-at";
 
 // Sweat starts to show here, and is all there once energy is low.
 const firstSweatEnergy = 0.5;

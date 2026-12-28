@@ -4,7 +4,7 @@ The brief for making 3D fighters and getting them into the game. A new session s
 from this document alone. Keep it true: record every decision and every number that a test changes.
 
 **Status (27 December 2026): the version 1 model is in the game, as one of several generations of
-fighter art** (`src/client/ui/in-game/fighter-generations/blender-model`). The user has not yet judged
+fighter art** (`src/client/ui/in-game/fighter-generations/model-3d`). The user has not yet judged
 it, and no phone has tested the numbers here.
 
 ## The goal: version 1
@@ -194,8 +194,8 @@ A faceted look would need roughly 5,000 triangles and very small maps.
   the same camera (`follow-fight.ts`) and the same floor positions and depth scale.
 - Turn a fighter to face left rather than mirroring them, so that marks stay on the same side.
 - Load fighters before the first week, as pictures are loaded now (`src/client/asset-preloading`).
-- The TV and phones show the same fight. Keep the painted fighters as the fallback until the 3D ones
-  are approved.
+- The TV and phones show the same fight. No 2D art stands in for the 3D fighter: a stick figure shows
+  for the moment it takes the model to load.
 - Read `docs/Repo Organisation & Separation of Concerns.md` and the Next.js guides first.
 
 ## Putting it in the game
@@ -263,11 +263,11 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
 | `victorious`                         | `victory`, held on its last frame                                  |
 
-`stand` is a relaxed pose for outside a fight. `choose-fighter-frame.ts` holds the rules in use today.
+`stand` is a relaxed pose for outside a fight. `model-3d/choose-clips.ts` holds the rules in use today.
 
 - A strike is one clip with its wind-up inside it. The recording splits them into two poses, so start the
   clip at the wind-up and line its contact moment up with the recorded one.
-- Cross-fade between clips over about 90 ms. The body movement in `read-body-motion.ts` is for the
+- Cross-fade between clips over about 90 ms. The body movement in `drawn-2d/read-body-motion.ts` is for the
   painted pictures: the clips already lunge, recoil and bob.
 - **Making blows meet:** the manifest gives where the fist or foot is at contact and where a jaw is in
   guard, both as `[left, up, forwards]`. The fighters should stand the sum of the two forwards values

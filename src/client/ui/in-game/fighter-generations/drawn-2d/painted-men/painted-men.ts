@@ -1,8 +1,8 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import type { FighterBody } from "@/shared-types/game/fighter-look";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import { readBodySteps } from "../read-body-steps";
+import type { FighterBody, FighterLook } from "@/shared-types/game/fighter-look";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import { readBodySteps } from "../../read-body-steps";
 import { measurePaintedFrame } from "./measure-painted-frame";
 import { createPaintedFrameSprite, readPaintedFrame, type PaintedFrame } from "./painted-frames";
 
@@ -43,7 +43,7 @@ function findPicture(man: PaintedMan, name: string): GameImage {
   return pictures.get(`${man}/${name}`)!;
 }
 
-export function findPaintedManSprite(body: FighterBody, frame: FighterFrame) {
+export function readPaintedManSprite({ body }: FighterLook, frame: FighterFrame) {
   const man = choosePaintedMan(body);
   const painted = readPaintedFrame(frame);
   const size = measurePaintedFrame(

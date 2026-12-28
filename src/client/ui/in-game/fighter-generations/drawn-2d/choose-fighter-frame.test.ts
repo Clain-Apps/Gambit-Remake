@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createStartingContenders } from "@/client/ui/fight-lab/contenders";
-import { fighterFrames, type FighterFrame } from "@/client/ui/in-game/fighter-art/fighter-frames";
+import { fighterFrames } from "@/client/ui/in-game/fighter-art/fighter-frames";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import type {
   FightEvent,
@@ -9,8 +9,9 @@ import type {
   RecordedMoment,
 } from "@/shared-types/game/fight-recording";
 import { chooseFighterFrame } from "./choose-fighter-frame";
-import { readFighterAt } from "./read-fight-at";
-import { measureStepToContact } from "./step-to-contact";
+import { drawnContactDistances } from "./drawn-fighter";
+import { readFighterAt } from "../../fight-arena/read-fight-at";
+import { measureStepToContact } from "../../fight-arena/step-to-contact";
 
 type PoseChange = [at: number, pose: FighterPose, details?: Partial<RecordedMoment>];
 
@@ -171,9 +172,13 @@ it("has a frame for every moment of a real fight, whichever way it is wound", ()
 });
 
 it("steps to where a blow meets its target", () => {
-  function measureStep(distance: number, facing: "left" | "right", frame: FighterFrame = "punch") {
+  function measureStep(
+    distance: number,
+    facing: "left" | "right",
+    move: "punch" | "uppercut" = "punch",
+  ) {
     const x = 60 + (facing === "right" ? -distance : distance);
-    return measureStepToContact({ x, facing }, { x: 60 }, 100, frame);
+    return measureStepToContact({ x, facing }, { x: 60 }, 100, drawnContactDistances[move]);
   }
   expect(measureStep(56.5, "right")).toBeCloseTo(10);
   expect(measureStep(56.5, "left")).toBeCloseTo(-10);

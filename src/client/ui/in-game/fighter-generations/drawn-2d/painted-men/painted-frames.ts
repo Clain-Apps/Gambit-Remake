@@ -1,5 +1,5 @@
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import { createPictureSprite, type FighterSprite } from "../fighter-sprite";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import { createPictureSprite, type FighterSprite } from "../../fighter-sprite";
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { FrameSize } from "./measure-painted-frame";
 

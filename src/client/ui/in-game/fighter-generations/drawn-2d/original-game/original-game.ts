@@ -1,10 +1,10 @@
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
 import type { FighterPose } from "@/shared-types/game/fight-recording";
-import type { FighterBody } from "@/shared-types/game/fighter-look";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import { createPictureSprite, type FighterSprite } from "../fighter-sprite";
-import { readBodySteps } from "../read-body-steps";
+import type { FighterBody, FighterLook } from "@/shared-types/game/fighter-look";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import { createPictureSprite, type FighterSprite } from "../../fighter-sprite";
+import { readBodySteps } from "../../read-body-steps";
 
 // The fighters of the original Gambit: its default, fast and muscle skins.
 type Skin = "default" | "fast" | "muscle";
@@ -90,7 +90,7 @@ function findPicture(skin: Skin, pose: Pose): GameImage {
   return pictures.get(`${skin}/${pose}`) ?? pictures.get(`${skin}/walking`)!;
 }
 
-export function findOriginalSprite(body: FighterBody, frame: FighterFrame): FighterSprite {
+export function readOriginalSprite({ body }: FighterLook, frame: FighterFrame): FighterSprite {
   const skin = chooseSkin(body);
   const pose = framePoses[frame];
   const image = findPicture(skin, pose);

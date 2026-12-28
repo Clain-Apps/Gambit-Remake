@@ -1,5 +1,6 @@
-import { listFramesOfPose } from "@/client/ui/in-game/fight-arena/choose-fighter-frame";
-import { hasOriginalPicture } from "@/client/ui/in-game/fighter-generations/original-game/original-game";
+import { listFramesOfPose } from "@/client/ui/in-game/fighter-generations/drawn-2d/choose-fighter-frame";
+import { hasOriginalPicture } from "@/client/ui/in-game/fighter-generations/drawn-2d/original-game/original-game";
+import type { DrawnGeneration } from "@/client/ui/in-game/fighter-generations/drawn-2d/read-drawn-sprite";
 import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type {
@@ -9,7 +10,7 @@ import type {
   PhysiqueStep,
 } from "@/shared-types/game/fighter-look";
 
-// Which of the things a fighter does in a fight each generation has its own art for.
+// Which of the things a fighter does in a fight each 2D generation has its own art for.
 
 // In the order they are shown.
 export const stanceNames: Record<FighterPose, string> = {
@@ -48,14 +49,12 @@ export function createLabLook(generation: FighterGeneration, body: FighterBody):
 
 export function hasStanceArt(look: FighterLook, stance: FighterPose): boolean {
   if (look.generation === "original-game") return hasOriginalPicture(look.body, stance);
-  // Drawn by code or posed from one model, so there is nothing they cannot do.
-  if (look.generation === "blender-model") return true;
   return listFramesOfPose(stance).every(
     (frame) => readFighterSprite(look, frame).missingArt === null,
   );
 }
 
-export function countStanceArt(generation: FighterGeneration, bodies: FighterBody[]): number {
+export function countStanceArt(generation: DrawnGeneration, bodies: FighterBody[]): number {
   return bodies.reduce((total, body) => {
     const look = createLabLook(generation, body);
     return total + stances.filter((stance) => hasStanceArt(look, stance)).length;

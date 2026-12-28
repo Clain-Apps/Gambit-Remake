@@ -1,8 +1,8 @@
 import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import { millisecondsBeforeLying } from "./choose-fighter-frame";
 import { standingHeight } from "./fighter-figure";
 import type { FighterInVenue } from "./follow-fight";
+import { millisecondsBeforeLying } from "./read-fight-at";
 import type { VenueName } from "./venues/fight-venues";
 import { keepBodyOnFloor, type BodyReach } from "./venues/keep-body-on-floor";
 import { measureScaleOnFloor } from "./venues/place-on-painted-floor";

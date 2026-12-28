@@ -1,22 +1,23 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
-import { useFighterModel } from "@/client/ui/in-game/fighter-generations/blender-model/load-fighter-model";
-import { ModelInArena } from "@/client/ui/in-game/fighter-generations/blender-model/model-in-arena";
-import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
+import { useFighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
+import { ModelInArena } from "@/client/ui/in-game/fighter-generations/model-3d/model-in-arena";
+import {
+  DrawnFighter,
+  drawnContactDistances,
+  findDrawnFace,
+} from "@/client/ui/in-game/fighter-generations/drawn-2d/drawn-fighter";
+import {
+  modelContactDistances,
+  modelFace,
+} from "@/client/ui/in-game/fighter-generations/model-3d/model-measurements";
 import { useFighterArt } from "@/client/ui/in-game/fighter-art/use-fighter-art";
 import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import { chooseFighterFrame } from "./choose-fighter-frame";
 import { fallInsideCage } from "./fall-inside-cage";
 import styles from "./fight-scene.module.scss";
-import {
-  fallenFrames,
-  FighterFigure,
-  FighterName,
-  FighterShadowGradient,
-  standingHeight,
-} from "./fighter-figure";
+import { FighterName, FighterShadowGradient, standingHeight } from "./fighter-figure";
 import {
   followFight,
   readFightersInVenue,
@@ -24,8 +25,7 @@ import {
   type FighterInVenue,
 } from "./follow-fight";
 import { placeNames } from "./place-names";
-import { readReach } from "./read-body-motion";
-import type { FighterAtTime } from "./read-fight-at";
+import { readReach, type FighterAtTime } from "./read-fight-at";
 import type { ReactNode } from "react";
 import { measureStepToContact } from "./step-to-contact";
 import { Spectators } from "./venues/crowd/spectators";
@@ -34,9 +34,6 @@ import { NearFence, type FaceInVenue } from "./venues/near-fence";
 import { venueSize } from "./venues/painted-pixels";
 import { VenueRoom } from "./venues/venue-room";
 import { WallClock } from "./venues/wall-clock";
-
-// How high the face of a plain figure is, as a share of their height.
-const plainFaceHeight = 0.88;
 
 // As a share of what the camera sees, so that names are as easy to read from far away.
 const nameSize = 0.042;
@@ -77,10 +74,8 @@ export function FightScene({
   const fighters = readFightersInVenue(recording, milliseconds, venue)
     .map((fighterAtTime, index) => {
       let look = !showsPlainFigures && isArtReady(looks[index]) ? looks[index] : null;
-      // Until the 3D model is ready, or where a phone cannot draw it, the painted pieces stand in.
-      if (look?.generation === "blender-model" && model === null) {
-        look = { ...look, generation: "layered" };
-      }
+      // A stick figure for the moment it takes the 3D model to arrive.
+      if (look?.generation === "blender-model" && model === null) look = null;
       return { fighterAtTime: fallInsideCage(fighterAtTime, look, venue), look };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
@@ -124,7 +119,7 @@ export function FightScene({
       );
     } else {
       drawing.push(
-        <FighterFigure
+        <DrawnFighter
           key={id}
           fighterAtTime={fighterAtTime}
           look={look}
@@ -205,8 +200,9 @@ function findStepToContact(
     attacker,
     target,
     standingHeight * attacker.scale,
-    chooseFighterFrame(fighterAtTime),
-    look?.generation === "blender-model",
+    (look?.generation === "blender-model" ? modelContactDistances : drawnContactDistances)[
+      strike.move
+    ],
   );
   return step * readReach(strike);
 }
@@ -219,14 +215,15 @@ function findFaceInVenue({
   fighterAtTime: FighterInVenue;
   look: FighterLook | null;
 }): FaceInVenue[] {
-  const { x, y, facing, scale } = fighterAtTime;
+  const { x, y, facing, scale, pose } = fighterAtTime;
   const height = standingHeight * scale;
-  const frame = chooseFighterFrame(fighterAtTime);
-  if (fighterAtTime.pose === "knocked-out" || fallenFrames.includes(frame)) return [];
-  if (look === null || look.generation === "stick-figure") {
-    return [{ x, y: y + height * plainFaceHeight, scale }];
-  }
-  const { face } = readFighterSprite(look, frame);
+  const face =
+    look?.generation === "blender-model"
+      ? pose === "knocked-out"
+        ? null
+        : modelFace
+      : findDrawnFace(fighterAtTime, look);
+  if (face === null) return [];
   const across = face.across * height;
   return [{ x: x + (facing === "left" ? -across : across), y: y + face.up * height, scale }];
 }

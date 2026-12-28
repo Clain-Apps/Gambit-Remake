@@ -6,13 +6,13 @@ import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterSprite } from "../fighter-sprite";
 import { modelHeightMetres, type ModelView } from "./fighter-model";
 import { loadFighterModel, readFighterModel } from "./load-fighter-model";
+import { modelFace, modelPictureArea as wholeArea } from "./model-measurements";
 
 // A still of the 3D fighter, for everywhere outside the arena.
 
 const stillPixelsPerMetre = 340;
 
 // Areas of the model, in standing heights with y growing downwards.
-const wholeArea = { left: -1.1, top: -1.45, width: 2.2, height: 1.6 };
 const headArea = { left: -0.07, top: -1.02, width: 0.22, height: 0.22 };
 
 const frameClips: Partial<Record<FighterFrame, [name: string, seconds: number]>> = {
@@ -96,7 +96,7 @@ export function createModelSprite(
     box: isLying
       ? { left: -0.85, top: -0.3, width: 1.3, height: 0.3 }
       : { left: -0.35, top: -1, width: 0.75, height: 1 },
-    face: isLying ? { across: -0.7, up: 0.1 } : { across: 0.08, up: 0.85 },
+    face: isLying ? { across: -0.7, up: 0.1 } : modelFace,
     missingArt: null,
   };
 }

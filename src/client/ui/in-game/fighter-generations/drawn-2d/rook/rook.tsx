@@ -1,11 +1,12 @@
 import { useId } from "react";
 import type { StaticImageData } from "next/image";
 import { registerImage, type GameImage } from "@/client/asset-preloading/game-image";
-import type { FighterBody } from "@/shared-types/game/fighter-look";
-import type { FighterFrame } from "../../fighter-art/fighter-frames";
-import type { FighterSprite } from "../fighter-sprite";
+import type { FighterLook } from "@/shared-types/game/fighter-look";
+import type { FighterFrame } from "../../../fighter-art/fighter-frames";
+import type { VisibleCondition } from "../../../fighter-art/picture-fighter";
+import type { FighterSprite } from "../../fighter-sprite";
 import { readPaintedFrame, type PaintedFrame } from "../painted-men/painted-frames";
-import { readBodySteps } from "../read-body-steps";
+import { readBodySteps } from "../../read-body-steps";
 import type { Physique } from "./body-joints";
 import { layOutJointedFighter, type PlacedBodyPart } from "./lay-out-jointed-fighter";
 
@@ -65,12 +66,13 @@ export function findRookHead(spirit: number = calmSpirit): GameImage {
   return heads.get(`spirit-${step}` as HeadExpression)!;
 }
 
-export function createRookSprite(
-  look: FighterBody,
+export function readRookSprite(
+  { body: fighterBody }: FighterLook,
   frame: FighterFrame,
+  _condition: VisibleCondition,
   spirit?: number,
 ): FighterSprite {
-  const { strength, fitness } = readBodySteps(look);
+  const { strength, fitness } = readBodySteps(fighterBody);
   const physique: Physique = { size: strength - 1, tone: fitness - 1 };
   const painted = readPaintedFrame(frame);
   const body = bodies[physique.size][physique.tone];

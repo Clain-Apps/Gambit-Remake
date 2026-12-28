@@ -13,5 +13,5 @@ it("counts a pose painted for another body as no art", () => {
 
 it("adds up every physique asked about", () => {
   const bodies = ["strength-1-fitness-1", "strength-5-fitness-5"] as const;
-  expect(countStanceArt("blender-model", [...bodies])).toBe(stances.length * 2);
+  expect(countStanceArt("stick-figure", [...bodies])).toBe(stances.length * 2);
 });

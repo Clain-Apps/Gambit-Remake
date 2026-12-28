@@ -1,5 +1,10 @@
-import { chooseStrikeFrame, lowEnergy } from "../../fight-arena/choose-fighter-frame";
-import type { FighterAtTime, Strike } from "../../fight-arena/read-fight-at";
+import {
+  lowEnergy,
+  lowStamina,
+  rampageRoarMilliseconds,
+  type FighterAtTime,
+  type Strike,
+} from "../../fight-arena/read-fight-at";
 import type { ModelClip } from "./fighter-model";
 
 // Which of the model's animations show a fighter at one moment, and how far into each. It only follows
@@ -38,10 +43,23 @@ const contactSeconds = { punch: 0.28, uppercut: 0.28, kick: 0.62 };
 const strideLengths = { walking: 48, running: 56, "backing-away": 40 };
 
 const fadeMilliseconds = 90;
-const roarMilliseconds = 420;
-const lowStamina = 0.4;
 
-export function chooseClips(fighterAtTime: FighterAtTime): ModelClip[] {
+// What the animations follow from.
+export type ShownMoment = Pick<
+  FighterAtTime,
+  | "pose"
+  | "previousPose"
+  | "mood"
+  | "strike"
+  | "stamina"
+  | "energy"
+  | "distanceInPose"
+  | "millisecondsInPose"
+  | "millisecondsInMood"
+  | "poseMilliseconds"
+>;
+
+export function chooseClips(fighterAtTime: ShownMoment): ModelClip[] {
   const clip = chooseClip(fighterAtTime);
   const { millisecondsInPose, previousPose, strike, pose } = fighterAtTime;
   const share = millisecondsInPose / fadeMilliseconds;
@@ -59,7 +77,7 @@ export function chooseClips(fighterAtTime: FighterAtTime): ModelClip[] {
   ];
 }
 
-function chooseClip(fighterAtTime: FighterAtTime): Omit<ModelClip, "weight"> {
+function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   const { pose, mood, strike, stamina, energy, distanceInPose } = fighterAtTime;
   const { millisecondsInPose, millisecondsInMood, poseMilliseconds } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strideLengths;
@@ -80,7 +98,7 @@ function chooseClip(fighterAtTime: FighterAtTime): Omit<ModelClip, "weight"> {
   }
 
   if (strike !== null) return chooseStrikeClip(strike);
-  if (mood === "rampaging" && isQuiet && millisecondsInMood < roarMilliseconds) {
+  if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
     return { name: "rampage-roar", seconds: millisecondsInMood / 1000 };
   }
   switch (pose) {
@@ -128,8 +146,7 @@ function chooseClip(fighterAtTime: FighterAtTime): Omit<ModelClip, "weight"> {
 
 // The wind-up has been shown, so this goes on from there, meeting at the moment the fight says it did.
 function chooseStrikeClip(strike: Strike): Omit<ModelClip, "weight"> {
-  const { milliseconds, arrivesAfter, lasts } = strike;
-  const name = chooseStrikeFrame(strike) as "punch" | "uppercut" | "kick";
+  const { move: name, milliseconds, arrivesAfter, lasts } = strike;
   const contact = contactSeconds[name];
   if (milliseconds < arrivesAfter) {
     const windUp = windUpSeconds[name];

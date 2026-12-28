@@ -1,5 +1,5 @@
 import type { FighterBuild } from "@/shared-types/game/fight-recording";
-import type { FighterAtTime } from "../../fight-arena/read-fight-at";
+import type { FighterAtTime } from "../../../fight-arena/read-fight-at";
 import styles from "./stick-figure.module.scss";
 import { readJoints, type Joints } from "./stick-figure-poses";
 

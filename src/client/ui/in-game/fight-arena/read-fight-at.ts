@@ -11,6 +11,8 @@ import type {
 // A punch or a kick, from the moment the arm or leg goes out until it is back.
 export type Strike = {
   kind: "punch" | "kick";
+  // Which arm or leg movement is shown for it.
+  move: "punch" | "uppercut" | "kick";
   startsAt: number;
   // Since it went out.
   milliseconds: number;
@@ -48,9 +50,28 @@ const followThroughs = { punch: 3, kick: 1.6 };
 
 const millisecondsAroundNow = 40;
 
+// Below these shares a fighter is shown worn out or hurt.
+export const lowEnergy = 0.3;
+export const lowStamina = 0.4;
+export const rampageRoarMilliseconds = 420;
+// How long somebody who is knocked out is still on their feet or knees.
+export const millisecondsBeforeLying = 350;
+
 const bruisingStamina = 0.25;
 
 const contactKinds: FightEvent["kind"][] = ["punch-landed", "kick-landed", "attack-blocked"];
+
+// How far out the arm or leg is, from 0 to 1. It shoots out, stays out for the whole blow, and comes
+// back quickly at the end.
+export function readReach({ milliseconds, arrivesAfter, lasts }: Strike): number {
+  const goingOut = 1 - (1 - limitToShare(milliseconds / (arrivesAfter * 0.6))) ** 3;
+  const comingBack = limitToShare((milliseconds - lasts * 0.82) / (lasts * 0.18));
+  return goingOut * (1 - comingBack ** 2);
+}
+
+function limitToShare(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
 
 export function readFightersAt({ fighters, events }: FightRecording, milliseconds: number) {
   return fighters.map((fighter) => readFighterAt(fighter, milliseconds, events));
@@ -159,6 +180,12 @@ function findStrike(
   function createStrike(strikeKind: Strike["kind"], startsAt: number, arrivesAfter: number) {
     return {
       kind: strikeKind,
+      // The fight only knows punches. So that they are not all the same, one in three is shown as an
+      // uppercut, which follows from when it started.
+      move:
+        strikeKind === "punch" && Math.floor(startsAt / 10) % 3 === 2
+          ? ("uppercut" as const)
+          : strikeKind,
       startsAt,
       milliseconds: milliseconds - startsAt,
       arrivesAfter,

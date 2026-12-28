@@ -1,4 +1,4 @@
-import type { FighterAtTime, Strike } from "./read-fight-at";
+import { readReach, type FighterAtTime, type Strike } from "../../fight-arena/read-fight-at";
 
 // How the painted picture is moved about, so that a few pictures make a living fighter: it winds up,
 // lunges, recoils, and bobs with every step. Like the frames, it only follows from the recording and
@@ -57,14 +57,6 @@ export function readBodyMotion(fighterAtTime: FighterAtTime): BodyMotion {
     default:
       return still;
   }
-}
-
-// How far out the arm or leg is, from 0 to 1. It shoots out, stays out for the whole blow, and comes
-// back quickly at the end.
-export function readReach({ milliseconds, arrivesAfter, lasts }: Strike): number {
-  const goingOut = easeOut(milliseconds / (arrivesAfter * 0.6));
-  const comingBack = limitToShare((milliseconds - lasts * 0.82) / (lasts * 0.18));
-  return goingOut * (1 - comingBack ** 2);
 }
 
 function throwStrike(strike: Strike): BodyMotion {
