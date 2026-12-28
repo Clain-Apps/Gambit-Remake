@@ -9,6 +9,7 @@ export function DevDashboard() {
       <Link href="/cinematic-lab">Cinematic lab</Link>
       <Link href="/fight-lab">Fight lab</Link>
       <Link href="/fighter-model-lab">Fighter models</Link>
+      <Link href="/manager-options-lab">Manager options lab</Link>
       <Link href="/news-lab">News lab</Link>
     </div>
   );

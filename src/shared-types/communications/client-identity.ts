@@ -15,3 +15,8 @@ export type GameDisplayIdentity = {
   // Missing until somebody has chosen a game on it.
   watchedGameId?: string;
 };
+
+// What the manager options lab says instead. Its game is its own, so it needs no name either.
+export type ManagerOptionsLabIdentity = {
+  isManagerOptionsLab: true;
+};

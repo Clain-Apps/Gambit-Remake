@@ -102,6 +102,8 @@ src/
 │       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic
 │       ├── fighter-model-lab/                # /fighter-model-lab: every model, physique and stance, and what art is missing
 │       ├── art-placeholder.tsx               # Holds the place of a picture that has not been made yet
+│       ├── manager-options-lab/              # /manager-options-lab: the game's own manager screens beside controls that
+│       │                                     # change anything about a throwaway game
 │       ├── news-lab/                         # /news-lab, for developing the game: prints any news about any fighter
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── landing-page/                     # Install Gambit or set your name, outside
@@ -227,6 +229,7 @@ src/
     │   ├── matchmaking-lobby.ts              # Online players, games being created
     │   └── handle-lobby-messages.ts          # Connects lobby messages to the lobby
     ├── game-display/                         # Serves the shared screens: which games they can show, and the chosen one
+    ├── manager-options-lab/                  # One connection, one lab game: checks what the lab's controls send
     └── game/
         ├── active-games.ts                   # The entry: which games are running, and who is in which
         ├── handle-game-messages.ts           # Connects game messages to the player's game, and knows which of
@@ -237,6 +240,7 @@ src/
         ├── game-clock.ts                     # The game's own time, which stands still during a pause
         ├── disconnected-players.ts           # Pausing for somebody who is missing, and the vote to drop them
         ├── drop-manager.ts                   # Takes a manager out: their staff and fighters are free again
+        ├── manager-options-lab/              # The lab's game: a real one whose opponents are always ready, which can be edited
         ├── wait-for-managers-to-arrive.ts    # Holds week 1 back until every browser has its pictures, or time is up
         ├── deal-portraits.ts                 # Gives managers the face they chose, or any, and professionals one to keep
         ├── create-player-game-view.ts        # Picks what one player is allowed to see
@@ -265,6 +269,7 @@ src/
         │                                     # - resolve orders at the end of the week
         │                                     # - court-cases: the lawsuits whose three weeks are over are heard
         │                                     #   (hold-trials decides them), and reminders until then
+        │                                     # - set-up-new-week also sends report-progress: what is still going on
         │                                     # - end of week updates: wages, contracts, loans, jail
         ├── manager-decisions/                # One manager's command: read it, check it, then change a bet, a loan
         │                                     # or a lawsuit's evidence, or accept an order

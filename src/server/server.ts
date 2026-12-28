@@ -11,6 +11,7 @@ import {
   sendGameView,
 } from "./game/handle-game-messages";
 import { handleDisplayMessages, sendGameDisplayView } from "./game-display/handle-display-messages";
+import { handleLabMessages } from "./manager-options-lab/handle-lab-messages";
 import { handleLobbyMessages } from "./matchmaking-lobby/handle-lobby-messages";
 import { createMatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 
@@ -37,6 +38,13 @@ export function startServer(): void {
     if (socket.handshake.auth.isGameDisplay === true) {
       socket.emit("serverIdentified", serverStartId);
       handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames);
+      return;
+    }
+
+    // Nor is the lab, which only ever plays with itself.
+    if (socket.handshake.auth.isManagerOptionsLab === true) {
+      socket.emit("serverIdentified", serverStartId);
+      handleLabMessages(socket);
       return;
     }
 

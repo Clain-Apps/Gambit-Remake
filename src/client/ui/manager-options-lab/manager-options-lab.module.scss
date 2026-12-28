@@ -1,0 +1,105 @@
+.lab {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+
+/* Holds what the game would pin to the whole window. */
+.screen {
+  contain: layout paint;
+  flex: none;
+  height: 100%;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 34rem;
+  min-width: 18rem;
+  overflow-y: auto;
+  border-left: 1px solid rgb(255 255 255 / 0.25);
+  padding: 0.75rem;
+  font-size: 0.85rem;
+
+  > * {
+    flex: none;
+  }
+
+  fieldset {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  button,
+  select,
+  input {
+    min-height: 2rem;
+    padding-block: 0.2rem;
+  }
+
+  select option {
+    background: var(--gambit-night);
+  }
+
+  label {
+    margin-bottom: 0.4rem;
+  }
+}
+
+.group {
+  border: 1px solid rgb(255 255 255 / 0.4);
+  padding: 0.5rem 0.75rem;
+
+  summary {
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.field {
+  input,
+  select {
+    width: 100%;
+  }
+}
+
+.panel .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input {
+    min-height: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.3rem;
+}
+
+.person {
+  margin-bottom: 0.5rem;
+}
