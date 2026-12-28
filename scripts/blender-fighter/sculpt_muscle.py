@@ -177,7 +177,6 @@ def sculpt_muscle(build):
         return swell - definition * furrow * (1 + 0.3 * size), furrow
 
     refine(body, ("Head", "Hand", "Foot", "Toe"))
-    refine(shorts, ())
     for obj in (body, shorts, wraps):
         shares = bone_shares(obj)
         for corner, (size, arm_size, definition) in MUSCLE_BY_CORNER.items():
@@ -207,14 +206,14 @@ def sculpt_muscle(build):
             if obj is body and not definition:
                 moved = rounded(obj.data, moved, np.clip(sum(shares.get(name, 0 * heights) for name in (
                     "LeftArm", "RightArm", "LeftShoulder", "RightShoulder", "Spine2")), 0, 1))
+            # Skin that now reaches through the shorts is drawn back under them, which leaves the cloth smooth.
             if obj is shorts:
                 skin = body.data.shape_keys.key_blocks[key.name]
-                surface = np.array([point.co for point in skin.data])
-                body.data.calc_loop_triangles()
-                triangles = [list(triangle.vertices) for triangle in body.data.loop_triangles]
-                cleared = build["keep_outside"](moved, surface, triangles, 0.013)
-                moved = moved + build["smooth_field"](obj.data, cleared - moved, 4)
-                moved = build["keep_outside"](moved, surface, triangles, 0.006)
+                under = np.array([point.co for point in skin.data], np.float64)
+                covered = build["below_waistband"](shorts, moved, under)
+                polygons = [list(polygon.vertices) for polygon in shorts.data.polygons]
+                under = build["tuck_under"](body.data, under, moved, polygons, covered)
+                skin.data.foreach_set("co", np.asarray(under, np.float32).ravel())
             key.data.foreach_set("co", np.asarray(moved, np.float32).ravel())
         obj.data.update()
 
