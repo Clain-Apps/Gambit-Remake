@@ -23,6 +23,7 @@ export function addEvidence(
   lawsuit.evidence.push(...added);
   recordActivity(gameState, manager, {
     kind: "result",
+    topic: "prosecute-manager",
     subject: `Evidence added: ${accused.name}`,
     message: `Your lawsuit against ${accused.name} now has ${lawsuit.evidence.length} pieces of evidence. The trial is at the end of week ${lawsuit.trialWeek}.`,
     people: [referToManager(accused)],

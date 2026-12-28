@@ -34,6 +34,7 @@ function answerOffersToCandidate(gameState: GameState, offers: ManagerOrder[]): 
     };
     recordActivity(gameState, findOrderingManager(gameState, order), {
       kind: "result",
+      topic: "offer-contract",
       subject: `${order.targetName} ${outcome}`,
       message: `${order.targetName} ${answer}`,
       people: [person],

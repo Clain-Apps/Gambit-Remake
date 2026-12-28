@@ -8,6 +8,7 @@ import { findJobSeekers } from "./find-job-seekers";
 import { announceBattleRoyale } from "./plan-battle-royales";
 import { receivePersonalOffers } from "./receive-personal-offers";
 import { remindOfLawsuits } from "./remind-of-lawsuits";
+import { reportProgress } from "./report-progress";
 import { startThisWeeksFight } from "./schedule-fights";
 
 export function setUpNewWeek(gameState: GameState): void {
@@ -26,6 +27,7 @@ export function setUpNewWeek(gameState: GameState): void {
   receivePersonalOffers(gameState);
   findJobSeekers(gameState);
   remindOfLawsuits(gameState);
+  reportProgress(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);
 }
@@ -38,6 +40,7 @@ function startWeekForManager(gameState: GameState, manager: Manager): void {
     manager.furtherWeeksInJail -= 1;
     recordActivity(gameState, manager, {
       kind: "warning",
+      topic: "jail",
       subject: "In jail",
       message: "You are in jail this week, so you have no time of your own.",
     });

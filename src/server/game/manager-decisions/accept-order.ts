@@ -61,6 +61,7 @@ export function acceptOrder(
 
   recordActivity(gameState, manager, {
     kind: "order",
+    topic: draft.abilityName,
     subject: describeOrder(draft.abilityName, undefined, target?.name),
     moneyChange: price > 0 ? -price : undefined,
     message: [

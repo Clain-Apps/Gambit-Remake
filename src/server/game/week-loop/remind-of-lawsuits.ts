@@ -36,6 +36,7 @@ function remindBothSides(
 
   recordActivity(gameState, accused, {
     kind: "warning",
+    topic: "court",
     subject: `Court ${when}`,
     alert: "lawsuit",
     message: `${prosecutor.name}'s lawsuit against you is heard ${when}, after the fight. The charges: ${charges}. ${describeLawyers(accused)}`,
@@ -43,6 +44,7 @@ function remindBothSides(
   });
   recordActivity(gameState, prosecutor, {
     kind: "result",
+    topic: "court",
     subject: `Case: court ${when}`,
     message: `Your case against ${accused.name} is heard ${when}, after the fight. The charges: ${charges}. ${describeLawyers(prosecutor)}`,
     people: [referToManager(accused)],

@@ -111,6 +111,7 @@ function declareDominationVictory(gameState: GameState, champion: TournamentFigh
     const hasWon = manager.id === id;
     recordActivity(gameState, manager, {
       kind: "result",
+      topic: "domination-victory",
       subject: hasWon ? "You won the game" : `${name} won the game`,
       message: hasWon
         ? `Your fighter ${champion.name} won the final tournament. You have won the game.`
@@ -127,6 +128,7 @@ function callOffTournament(gameState: GameState, host: ManagerIdentity): void {
   manager.money += moneyCost;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: "domination-victory",
     subject: "Tournament called off",
     moneyChange: moneyCost,
     message: `There was nobody left to fight in the final tournament, so you got your $${moneyCost} back.`,

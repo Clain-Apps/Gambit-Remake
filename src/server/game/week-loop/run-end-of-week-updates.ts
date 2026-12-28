@@ -31,6 +31,7 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     gameState.professionals.push(identifyProfessional(employee));
     recordActivity(gameState, manager, {
       kind: "result",
+      topic: "offer-contract",
       subject: `${name} left`,
       message: `${profession} ${name}'s contract ended and they have left.`,
     });
@@ -44,6 +45,7 @@ function releaseExpiredContracts(gameState: GameState, manager: Manager): void {
     fighter.requestedContract = null;
     recordActivity(gameState, manager, {
       kind: "result",
+      topic: "offer-contract",
       subject: `${fighter.name} left`,
       message: `Your fighter ${fighter.name}'s contract ended and they have left.`,
       people: [referToFighter(fighter)],
@@ -55,9 +57,10 @@ function countDownContracts(gameState: GameState, manager: Manager): void {
   for (const employee of manager.employees) {
     employee.contract.weeksRemaining -= 1;
     if (employee.contract.weeksRemaining > 0) continue;
-    // No alert: there is only something to decide if they ask to stay, in receive-personal-offers.ts.
     recordActivity(gameState, manager, {
       kind: "warning",
+      topic: "offer-contract",
+      alert: "staff-contract-ending",
       subject: `${employee.name}: final week`,
       message: `Next week is the last for ${employee.profession} ${employee.name}, unless they ask to stay.`,
       people: [referToProfessional(employee)],
@@ -70,6 +73,7 @@ function countDownContracts(gameState: GameState, manager: Manager): void {
     fighter.requestedContract = decideFighterTerms(fighter);
     recordActivity(gameState, manager, {
       kind: "warning",
+      topic: "offer-contract",
       subject: `${fighter.name}: final week`,
       alert: "contract-ending",
       message: `Next week is the last for your fighter ${fighter.name}. Offer a new contract then to keep them.`,
@@ -87,6 +91,7 @@ function payWages(gameState: GameState, manager: Manager): void {
   manager.money -= wages;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: "wages",
     subject: "Wages",
     moneyChange: -wages,
     message: `Paid $${wages} in wages: ${people.map(({ name, contract }) => `${name} $${contract?.weeklyPay}`).join(", ")}. You have $${manager.money}.`,

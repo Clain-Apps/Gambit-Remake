@@ -56,6 +56,7 @@ function announceOffer(gameState: GameState, manager: Manager, offer: PersonalOf
   const { weeklyPay, numberOfWeeks } = requestedContract;
   recordActivity(gameState, manager, {
     kind: "result",
+    topic: "offer-contract",
     subject: isStaying ? `${name} wants to stay` : `${name} is back`,
     alert: "personal-offer",
     message: `${isStaying ? `${profession} ${name}'s contract ends this week, but they would like to stay` : `${profession} ${name} used to work for you, and came to your office to ask for a job`}: $${weeklyPay} a week for ${numberOfWeeks} weeks. The offer is only for you, and only for this week.`,

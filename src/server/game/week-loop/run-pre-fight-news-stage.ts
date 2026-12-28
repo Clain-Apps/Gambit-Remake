@@ -25,7 +25,12 @@ export async function runPreFightNewsStage(
 function keepInActivity(gameState: GameState, { headline, reports }: Newspaper): void {
   for (const manager of gameState.managers) {
     for (const { message } of reports) {
-      recordActivity(gameState, manager, { kind: "news", subject: headline, message });
+      recordActivity(gameState, manager, {
+        kind: "news",
+        topic: "news",
+        subject: headline,
+        message,
+      });
     }
   }
 }

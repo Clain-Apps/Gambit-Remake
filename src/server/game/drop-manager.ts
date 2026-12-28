@@ -41,6 +41,7 @@ function callOffLawsuits(gameState: GameState, { id: managerId, name }: Manager)
       if (accused === undefined) continue;
       recordActivity(gameState, accused, {
         kind: "result",
+        topic: "prosecute-manager",
         subject: "Lawsuit called off",
         message: `${name} has left the game, so the lawsuit against you is off.`,
       });
@@ -89,6 +90,7 @@ function refund(
   manager.money += moneyCost;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: abilityName,
     subject: `${label} called off`,
     moneyChange: moneyCost,
     message: `${targetName} has left the game, so you got your $${moneyCost} back.`,

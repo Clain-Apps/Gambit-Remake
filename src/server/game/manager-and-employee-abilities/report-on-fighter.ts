@@ -11,6 +11,7 @@ export function reportOnFighter(
 ): void {
   recordActivity(gameState, findOrderingManager(gameState, order), {
     kind: "result",
+    topic: order.abilityName,
     subject,
     message,
     people: [referToFighter(findTargetFighter(gameState, order))],

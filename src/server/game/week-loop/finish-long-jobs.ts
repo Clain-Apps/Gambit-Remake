@@ -13,6 +13,7 @@ export function finishLongJobs(gameState: GameState): void {
       if (abilityName !== "do-surveillance") continue;
       recordActivity(gameState, manager, {
         kind: "result",
+        topic: "do-surveillance",
         subject: `${targetName}: stakeout over`,
         message:
           job.evidenceFound === 0

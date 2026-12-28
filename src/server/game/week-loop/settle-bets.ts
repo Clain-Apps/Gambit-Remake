@@ -20,6 +20,7 @@ export function settleBets(gameState: GameState, winner: Fighter | null): void {
   for (const manager of gameState.managers) {
     recordActivity(gameState, manager, {
       kind: "result",
+      topic: "bet",
       subject: winner === null ? "Fight drawn" : `${winner.name} won`,
       message:
         winner === null ? "This week's fight was a draw." : `${winner.name} won this week's fight.`,
@@ -49,6 +50,7 @@ function settleBet(
   function report(subject: string, moneyChange: number | undefined, message: string): void {
     recordActivity(gameState, manager, {
       kind: "money",
+      topic: "bet",
       subject,
       moneyChange,
       message: `${message} You have $${manager.money}.`,
@@ -112,6 +114,7 @@ function payPrize(
   manager.money += amount;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: "fight",
     subject: `${winner.name} prize`,
     moneyChange: amount,
     message: `Your fighter ${winner.name} won, which earned you $${amount} as their manager. You have $${manager.money}.`,
@@ -123,6 +126,7 @@ function payCut(gameState: GameState, manager: Manager, winner: Fighter, amount:
   manager.money += amount;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: "bet",
     subject: `Cut of ${winner.name} bets`,
     moneyChange: amount,
     message: `Rivals won money on ${winner.name}, and your cut was $${amount}. You have $${manager.money}.`,

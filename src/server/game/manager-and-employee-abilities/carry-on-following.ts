@@ -45,6 +45,7 @@ function callOffPointlessJob(
   employee.job = null;
   recordActivity(gameState, manager, {
     kind: "warning",
+    topic: abilityName,
     subject: `${label} called off`,
     message: `${employee.name} has stopped following ${fighter.name}, who ${fighter.isDead ? "was found dead" : "fights for you now"}.`,
     people: [referToFighter(fighter)],
@@ -60,6 +61,7 @@ function warnFollowedFightersManager(gameState: GameState, { manager, job }: Emp
   if (owner === undefined || !happensWithPercentage(noticeFollowerChance)) return;
   recordActivity(gameState, owner, {
     kind: "warning",
+    topic: "do-surveillance",
     subject: `${fighter.name} is followed`,
     alert: "being-followed",
     message: `Somebody has been following ${fighter.name}. It could be a Private Agent looking for evidence, or a Hitman. A guard helps against only one of them.`,

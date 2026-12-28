@@ -17,6 +17,7 @@ export function carryOnDrugSales(gameState: GameState): void {
     manager.money += income;
     recordActivity(gameState, manager, {
       kind: "money",
+      topic: "sell-drugs",
       subject: "Drug sales",
       moneyChange: income,
       message: `${employee.name} is back, and made $${income} selling drugs.`,

@@ -53,6 +53,7 @@ export function announceVictoryAttempt(gameState: GameState, order: ManagerOrder
   for (const rival of listRivals(gameState, manager)) {
     recordActivity(gameState, rival, {
       kind: "warning",
+      topic: "victory",
       subject: `${manager.name} may win soon`,
       alert: "victory-attempt",
       message: `${announcement} ${waysToStopThem[kind]}`,
@@ -67,6 +68,7 @@ function payBackSecondTournament(gameState: GameState, manager: Manager, hostNam
   manager.money += moneyCost;
   recordActivity(gameState, manager, {
     kind: "money",
+    topic: "domination-victory",
     subject: "Tournament money back",
     moneyChange: moneyCost,
     message: `${hostName} had already paid for the final tournament, so you got your $${moneyCost} back.`,
@@ -141,6 +143,7 @@ export function finishVictoryAttempt(
   const attempt = victoryNames[kind];
   recordActivity(gameState, manager, {
     kind: isVictory ? "result" : "warning",
+    topic: "victory",
     subject: isVictory ? "You won the game" : `${attempt} failed`,
     message: isVictory
       ? `Your ${attempt} succeeded. You have won the game.`

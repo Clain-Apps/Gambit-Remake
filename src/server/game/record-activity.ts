@@ -3,7 +3,7 @@ import type { Professional } from "@/shared-types/game/employee";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { GameState, Manager } from "./game-state";
 
-type NewActivity = Omit<ActivityEntry, "id" | "weekNumber" | "people"> & {
+type NewActivity = Omit<ActivityEntry, "id" | "weekNumber" | "people" | "isRead"> & {
   people?: PersonReference[];
 };
 
@@ -13,7 +13,13 @@ export function recordActivity(
   manager: Manager,
   { people = [], ...entry }: NewActivity,
 ): void {
-  manager.activity.push({ id: manager.activity.length + 1, weekNumber, ...entry, people });
+  manager.activity.push({
+    id: manager.activity.length + 1,
+    weekNumber,
+    ...entry,
+    people,
+    isRead: false,
+  });
 }
 
 export function referToFighter({ id, name, portrait }: FighterIdentity): PersonReference {

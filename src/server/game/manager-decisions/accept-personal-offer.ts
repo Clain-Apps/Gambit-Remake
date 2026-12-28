@@ -37,6 +37,7 @@ export function acceptPersonalOffer(
   manager.personalOffers = manager.personalOffers.filter((other) => other !== offer);
   recordActivity(gameState, manager, {
     kind: "result",
+    topic: "offer-contract",
     subject: `${name} ${isStaying ? "stays" : "signed"}`,
     message: `${name} ${isStaying ? "stays with you" : "works for you again from next week"}: $${weeklyPay} a week for ${numberOfWeeks} weeks.`,
     people: [referToProfessional(offer)],

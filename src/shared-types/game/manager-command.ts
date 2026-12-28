@@ -10,6 +10,8 @@ export type Bet = {
 export type ManagerDecision =
   | ({ kind: "place-bet" } & Bet)
   | { kind: "remove-bet" }
+  // Opening a message on the phone.
+  | { kind: "read-message"; messageId: number }
   | { kind: "give-order"; order: OrderDraft }
   // More evidence for a lawsuit that is waiting for its trial.
   | { kind: "add-evidence"; lawsuitId: string; evidenceIds: string[] }

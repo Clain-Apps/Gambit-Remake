@@ -60,6 +60,7 @@ function riskAnInjury(gameState: GameState, fighter: Fighter): void {
   if (manager === undefined) return;
   recordActivity(gameState, manager, {
     kind: "warning",
+    topic: "injury",
     subject: `${fighter.name} ${isInjured ? "hurt again" : "injured"}`,
     message: `${fighter.name} was ${isInjured ? "hurt again" : "injured"} in the fight, and is injured until the end of week ${fighter.injuredUntilWeek}.`,
     people: [referToFighter(fighter)],

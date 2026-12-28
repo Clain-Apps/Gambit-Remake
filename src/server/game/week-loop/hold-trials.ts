@@ -72,12 +72,14 @@ function deliverVerdict(
   if (provenCrimes.length === 0) {
     recordActivity(gameState, prosecutor, {
       kind: "result",
+      topic: "court",
       subject: "Case lost",
       message: `The case against ${accused.name} failed. The evidence has been used up.`,
       people: [referToManager(accused)],
     });
     recordActivity(gameState, accused, {
       kind: "result",
+      topic: "court",
       subject: "Cleared in court",
       message: `${prosecutor.name} took you to court and lost.`,
       people: [referToManager(prosecutor)],
@@ -95,6 +97,7 @@ function deliverVerdict(
   const sentence = weeksInJail > 0 ? ` and ${describeWeeks(weeksInJail)} in jail` : "";
   recordActivity(gameState, prosecutor, {
     kind: "money",
+    topic: "court",
     subject: `${accused.name} guilty`,
     moneyChange: fine,
     message: `${accused.name} was found guilty (${crimeList}). You were awarded their fine of $${fine}. The evidence has been used up.`,
@@ -102,6 +105,7 @@ function deliverVerdict(
   });
   recordActivity(gameState, accused, {
     kind: "warning",
+    topic: "court",
     subject: "Found guilty",
     moneyChange: -fine,
     message: `${prosecutor.name} took you to court and you were found guilty (${crimeList}). You were sentenced to a fine of $${fine}${sentence}.${lostStaff.length > 0 ? ` These employees left you: ${lostStaff.join(", ")}.` : ""}`,

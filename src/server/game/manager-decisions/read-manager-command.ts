@@ -28,6 +28,9 @@ function readDecision(value: unknown): ManagerDecision | undefined {
     }
     case "remove-bet":
       return { kind: "remove-bet" };
+    case "read-message":
+      if (typeof value.messageId !== "number") return undefined;
+      return { kind: "read-message", messageId: value.messageId };
     case "borrow-money":
     case "repay-loan":
       if (typeof value.amount !== "number") return undefined;

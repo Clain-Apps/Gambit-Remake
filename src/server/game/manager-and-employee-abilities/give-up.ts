@@ -12,6 +12,7 @@ export function giveUp(gameState: GameState, order: ManagerOrder): void {
   );
   recordActivity(gameState, manager, {
     kind: "warning",
+    topic: "give-up",
     subject: "You gave up",
     message: "You have given up. You can keep watching.",
   });

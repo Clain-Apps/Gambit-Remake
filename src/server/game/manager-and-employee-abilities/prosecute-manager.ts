@@ -15,6 +15,7 @@ export function prosecuteManager(gameState: GameState, order: ManagerOrder): voi
   if (isAlreadyInCourt) {
     recordActivity(gameState, prosecutor, {
       kind: "result",
+      topic: "prosecute-manager",
       subject: "Lawsuit not filed",
       message: `Your lawyers are tied up in a court case, so nothing was filed against ${accused.name}. You keep the evidence.`,
       people: [referToManager(accused)],
@@ -32,12 +33,14 @@ export function prosecuteManager(gameState: GameState, order: ManagerOrder): voi
 
   recordActivity(gameState, prosecutor, {
     kind: "result",
+    topic: "prosecute-manager",
     subject: `Lawsuit: ${accused.name}`,
     message: `Your lawsuit against ${accused.name} goes to trial at the end of week ${trialWeek}. Until then you can add more evidence to it in your evidence file.`,
     people: [referToManager(accused)],
   });
   recordActivity(gameState, accused, {
     kind: "warning",
+    topic: "prosecute-manager",
     subject: `Sued by ${prosecutor.name}`,
     alert: "lawsuit",
     message: `${prosecutor.name} has filed a lawsuit against you. The trial is at the end of week ${trialWeek}, and they can add evidence until then. The lawyers you employ that week defend you.`,

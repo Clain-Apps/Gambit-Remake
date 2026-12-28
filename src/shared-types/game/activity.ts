@@ -1,3 +1,4 @@
+import type { AbilityName } from "./order";
 import type { AnyPortrait } from "./portrait";
 
 // Someone an activity entry mentions, so the interface can open their record.
@@ -10,11 +11,26 @@ export type PersonReference = {
 
 export type ActivityKind = "order" | "result" | "money" | "news" | "warning";
 
-// Something that needs attention until it is dealt with or over.
+// What a message is about, which its icon shows.
+export type ActivityTopic =
+  | AbilityName
+  | "bet"
+  | "court"
+  | "fight"
+  | "injury"
+  | "jail"
+  | "loan"
+  | "news"
+  | "victory"
+  | "wages";
+
+// Something that needs attention. phone-subjects.ts says how badly.
 export type ActivityAlert =
   | "contract-ending"
+  | "staff-contract-ending"
   | "personal-offer"
   | "lender-threat"
+  | "lender-violence"
   | "lawsuit"
   | "being-followed"
   | "victory-attempt";
@@ -25,6 +41,9 @@ export type ActivityEntry = {
   id: number;
   weekNumber: number;
   kind: ActivityKind;
+  topic: ActivityTopic;
+  // The manager has opened it on their phone.
+  isRead: boolean;
   // A few words, short enough for a line on the phone.
   subject: string;
   // What it did to the manager's cash, when it did anything.

@@ -22,6 +22,14 @@ export function carryOutCommand(
   const manager = findManager(gameState, managerId);
   if (manager === undefined) return { isAccepted: false, reason: "You are not in this game." };
 
+  // Reading changes nothing in the game, so it is allowed whenever the phone can be in somebody's hand.
+  if (decision.kind === "read-message") {
+    const message = manager.activity.find(({ id }) => id === decision.messageId);
+    if (message === undefined) return { isAccepted: false, reason: "There is no such message." };
+    message.isRead = true;
+    return { isAccepted: true };
+  }
+
   // The answer may have been lost on the way, so repeating a command gets the same answer again.
   if (manager.carriedOutRequestIds.has(requestId)) return { isAccepted: true };
 
@@ -45,7 +53,7 @@ export function carryOutCommand(
 function carryOutDecision(
   gameState: GameState,
   manager: Manager,
-  decision: ManagerDecision,
+  decision: Exclude<ManagerDecision, { kind: "read-message" }>,
 ): string | null {
   switch (decision.kind) {
     case "place-bet":

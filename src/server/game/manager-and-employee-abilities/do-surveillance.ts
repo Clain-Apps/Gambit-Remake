@@ -63,6 +63,7 @@ function collectEvidence(
   if (agent.job !== null) agent.job.evidenceFound += 1;
   recordActivity(gameState, watchingManager, {
     kind: "result",
+    topic: "do-surveillance",
     subject: `Evidence: ${accused.name}`,
     message: `${agent.name} caught a crime. ${evidence.description} This is now in your evidence file.`,
     people: [referToManager(accused)],

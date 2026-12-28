@@ -33,6 +33,7 @@ function losePoint(gameState: GameState, fighter: Fighter, reason: string): void
   if (manager === undefined) return;
   recordActivity(gameState, manager, {
     kind: "result",
+    topic: "promote-fighter",
     subject: `${fighter.name} less famous`,
     message: `${fighter.name} ${reason}, so their publicity went down by 1, to ${fighter.publicity}.`,
     people: [referToFighter(fighter)],

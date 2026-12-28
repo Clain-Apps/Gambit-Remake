@@ -146,7 +146,7 @@ src/
 │           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
 │           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in
 │           │   │                             # the hand: object-face.module.scss places them on the picture.
-│           │   │                             # phone-subjects.ts sums up the week's activity for the phone, and decides what it vibrates for
+│           │   │                             # phone-subjects.ts orders the phone's messages and says which are critical
 │           │   │                             # album.tsx is both photo albums: closed on the desk, and the cover that
 │           │   │                             # swings open in the hand
 │           │   ├── lift-from-desk.ts         # Moves those from the desk into the hand and back

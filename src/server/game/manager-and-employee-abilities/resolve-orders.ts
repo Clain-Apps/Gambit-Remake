@@ -84,6 +84,7 @@ export function resolveOrder(gameState: GameState, order: ManagerOrder): void {
   if (!isPerformerStillHere) {
     recordActivity(gameState, manager, {
       kind: "warning",
+      topic: abilityName,
       subject: `${label} called off`,
       message: `${label} did not happen, because ${order.performerName} no longer works for you.`,
     });
@@ -92,6 +93,7 @@ export function resolveOrder(gameState: GameState, order: ManagerOrder): void {
   if (findFighter(gameState, order.targetId)?.isDead) {
     recordActivity(gameState, manager, {
       kind: "warning",
+      topic: abilityName,
       subject: `${label} called off`,
       message: `${label} did not happen, because ${order.targetName} was found dead.`,
     });
