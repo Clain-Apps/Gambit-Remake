@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
-import { writeMoney } from "@/client/ui/in-game/write-money";
 import type { FighterResult, GameResults } from "@/shared-types/game/game-results";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
 import styles from "./post-game-results.module.scss";
