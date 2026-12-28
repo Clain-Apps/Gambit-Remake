@@ -42,9 +42,24 @@ def shade_skin_by_fitness():
         average = np.bincount(vertices, green) / np.maximum(1, np.bincount(vertices))
         return np.clip((average / 0.675) ** 2.2, 0.72, 1.18)
 
+    # The painted knees are redder than those of a big man should be, and the painted arms have a pale patch
+    # that does not lie on his biceps.
+    def misplaced_paint():
+        bones = bpy.data.collections["Game fighter"].objects["FighterRig"].data.bones
+        points = np.array([point.co for point in body.data.shape_keys.key_blocks[0].data])
+        def spot(centre, size):
+            return np.exp(-(np.linalg.norm(points - centre, axis=1) / size) ** 4)
+
+        def head(name):
+            return np.array(bones["mixamorig:" + name].head_local)
+
+        return sum(0.5 * spot(head(side + "Leg"), 0.095) + spot(0.4 * head(side + "Arm") + 0.6 * head(side + "ForeArm"), 0.115)
+                   for side in ("Left", "Right"))
+
     body = bpy.data.collections["Game fighter"].objects["Body"]
     store("_SOFTNESS", softness())
     store("_SKINTONE", skin_tone())
+    store("_MISPLACED_PAINT", misplaced_paint())
     body.data.update()
 
     tree = bpy.data.materials["Skin"].node_tree
@@ -59,6 +74,7 @@ def shade_skin_by_fitness():
         return made
 
     soft_areas = node("ShaderNodeAttribute", (-1160, 600))
+    soft_areas.name = "Physique soft areas"
     soft_areas.attribute_name = "_SOFTNESS"
     tone = node("ShaderNodeAttribute", (-1160, 220))
     tone.attribute_name = "_SKINTONE"
@@ -71,21 +87,31 @@ def shade_skin_by_fitness():
     strength.operation = "MULTIPLY"
     strength.inputs[1].default_value = 0
     faded = node("ShaderNodeMixRGB", (-350, 400))
-    faded.name = "Physique skin colour"
     tree.links.new(tone.outputs["Fac"], plain.inputs[2])
     tree.links.new(soft_areas.outputs["Fac"], strength.inputs[0])
     tree.links.new(strength.outputs[0], faded.inputs[0])
     tree.links.new(painted, faded.inputs[1])
     tree.links.new(plain.outputs[0], faded.inputs[2])
-    # A lean body is a little darker in the furrows between its muscles.
-    furrows = node("ShaderNodeAttribute", (-1160, 900))
-    furrows.attribute_name = "_FURROW"
+    # The biggest lean man shows sharp muscle edges, fibres and veins, and is darker between his muscles.
+    relief = node("ShaderNodeTexImage", (-1460, 900))
+    relief.image = bpy.data.images["skin_muscle_relief"]
+    parts = node("ShaderNodeSeparateColor", (-1160, 900))
+    tree.links.new(relief.outputs["Color"], parts.inputs[0])
+    raised = node("ShaderNodeBump", (-350, 0))
+    raised.name = "Physique relief"
+    raised.inputs["Strength"].default_value = 0
+    raised.inputs["Distance"].default_value = 0.008
+    tree.links.new(parts.outputs[0], raised.inputs["Height"])
+    tree.links.new(shader.inputs["Normal"].links[0].from_socket, raised.inputs["Normal"])
+    tree.links.new(raised.outputs[0], shader.inputs["Normal"])
     depth = node("ShaderNodeMath", (-920, 900))
     depth.name = "Physique furrows"
     depth.operation = "MULTIPLY"
     depth.inputs[1].default_value = 0
-    tree.links.new(furrows.outputs["Fac"], depth.inputs[0])
+    tree.links.new(parts.outputs[1], depth.inputs[0])
     shaded = node("ShaderNodeMixRGB", (-120, 400))
+    # The panel paints tattoos and scars over whichever node has this name, so it must be the last one.
+    shaded.name = "Physique skin colour"
     shaded.blend_type = "MULTIPLY"
     shaded.inputs[2].default_value = (0.5, 0.4, 0.36, 1)
     tree.links.new(depth.outputs[0], shaded.inputs[0])

@@ -46,10 +46,23 @@ CORNER_RECIPES = {
                          "measure-neck-circ-incr": 0.6}},
     (1, 5): {"muscle": -0.2, "weight": -0.45, "sculpted": 0.3, "elbow": 0.01, "gut": 0.25,
              "targets": {"stomach-tone-incr": 0.6}},
-    (5, 5): {"muscle": 1.0, "weight": -0.2, "sculpted": 1.2, "elbow": 0.005, "gut": 0.25,
-             "targets": {"stomach-tone-incr": 1.0, "torso-muscle-pectoral-incr": 0.35, "nipple-point-decr": 1.0,
-                         "torso-muscle-dorsi-incr": 0.5, "measure-neck-circ-incr": 0.6}},
+    (5, 5): {"muscle": 1.0, "weight": 0.35, "sculpted": 1.0, "elbow": 0.0, "gut": 0.25, "full_frame": True, "hand_growth": 0.27,
+             "targets": {"stomach-tone-incr": 1.0, "nipple-point-decr": 1.0, "torso-muscle-pectoral-incr": 0.1,
+                         "torso-muscle-dorsi-incr": 1.1, "torso-scale-depth-incr": 0.5, "torso-scale-horiz-incr": 0.45,
+                         "measure-neck-circ-incr": 1.9, "neck-back-scale-depth-incr": 0.8,
+                         "upperarm-muscle-incr": 1.2, "upperarm-shoulder-muscle-incr": 1.4,
+                         "upperarm-scale-depth-incr": 0.35, "upperarm-scale-horiz-incr": 0.05,
+                         "lowerarm-muscle-incr": 0.5, "buttocks-volume-incr": 0.3,
+                         "upperleg-muscle-incr": 0.75, "upperleg-scale-depth-incr": 0.3,
+                         "upperleg-scale-horiz-incr": 0.1, "lowerleg-muscle-incr": -0.35}},
 }
+
+# What makes the master slim: narrow shoulders, waist and hips, thin legs, small hands, and the shape sculpted
+# to match his picture. A recipe with "full_frame" leaves all of it out, or the biggest man inherits it.
+SLIM_FRAME = ("measure-shoulder-dist-decr", "torso-scale-horiz-decr", "torso-vshape-decr", "measure-waist-circ-decr",
+              "hip-scale-horiz-decr", "measure-calf-circ-decr", "measure-knee-circ-decr", "measure-ankle-circ-decr",
+              "l-hand-scale-decr", "r-hand-scale-decr", "measure-upperarm-circ-decr",
+              "Reference body", "Reference muscle", "Reference chest")
 
 FACES = {
     "focus": {"eyebrows-left-down": 0.7, "eyebrows-right-down": 0.7, "eye-left-slit": 0.45,
@@ -119,10 +132,16 @@ def read_all_targets():
     paths["neck-back-scale-depth-incr"] = os.path.join(TARGETS, "neck", "neck-back-scale-depth-incr.target.gz")
     paths["torso-vshape-incr"] = os.path.join(TARGETS, "torso", "torso-vshape-incr.target.gz")
     paths["nipple-point-decr"] = os.path.join(TARGETS, "breast", "nipple-point-decr.target.gz")
-    # Arm targets come one for each side; a recipe names the pair.
-    sided = {f"{side}-{name}": os.path.join(TARGETS, "arms", f"{side}-{name}.target.gz") for side in "lr" for name in
-             ("upperarm-shoulder-muscle-incr", "upperarm-fat-incr", "upperarm-scale-depth-incr",
-              "upperarm-scale-horiz-incr", "lowerarm-fat-incr")}
+    paths["buttocks-volume-incr"] = os.path.join(TARGETS, "buttocks", "buttocks-volume-incr.target.gz")
+    # Limb targets come one for each side; a recipe names the pair.
+    limbs = {"arms": ("upperarm-shoulder-muscle-incr", "upperarm-muscle-incr", "upperarm-fat-incr",
+                      "upperarm-scale-depth-incr", "upperarm-scale-horiz-incr", "lowerarm-fat-incr",
+                      "lowerarm-muscle-incr"),
+             "legs": ("upperleg-muscle-incr", "upperleg-scale-depth-incr", "upperleg-scale-horiz-incr",
+                      "lowerleg-muscle-incr"),
+             }
+    sided = {f"{side}-{name}": os.path.join(TARGETS, folder, f"{side}-{name}.target.gz")
+             for folder, names in limbs.items() for name in names for side in "lr"}
     paths.update(sided)
     for face in FACES.values():
         for unit in face:
@@ -179,14 +198,62 @@ def general_recipe(strength, fitness):
             "sculpted": SCULPTED_MUSCLE_BY_STRENGTH[strength], "targets": extra}
 
 
+def slim_frame():
+    keys = master.data.shape_keys.key_blocks
+    return sum(keys[name].value * (coordinates(keys[name]) - coordinates(keys[name].relative_key)) for name in SLIM_FRAME)
+
+
 def physique_delta(targets, strength, fitness):
     recipe = CORNER_RECIPES.get((strength, fitness)) or general_recipe(strength, fitness)
     delta = blend_universal(targets, recipe["muscle"], recipe["weight"])
     delta = delta - master_universal(targets)
     delta = delta + (recipe["sculpted"] - 1) * sculpted_muscle()
+    if recipe.get("full_frame"):
+        delta = delta - slim_frame()
     for name, amount in recipe["targets"].items():
         delta = delta + amount * targets[name]
+    if recipe.get("full_frame"):
+        delta = keep_on_skeleton(delta, recipe["hand_growth"])
     return delta
+
+
+# Large muscle targets also carry a limb away from its bones, which all physiques share, and the joint then
+# bends in the wrong place. This brings the elbows, wrists, knees and ankles back to the bones, and grows the
+# hands evenly about the wrist so that the fingers stay whole.
+def keep_on_skeleton(delta, hand_growth):
+    points = mixed_coordinates(master)
+    rows = group_weights(master)
+    names = sorted({name for row in rows for name in row})
+    shares = {name: np.array([row.get(name, 0) for row in rows]) for name in names}
+    bones = master_rig.data.bones
+    result = delta.copy()
+    for side in ("Left", "Right"):
+        for upper, lower, end in (("Arm", "ForeArm", "Hand"), ("UpLeg", "Leg", "Foot")):
+            upper, lower, end = (f"mixamorig:{side}{part}" for part in (upper, lower, end))
+
+            def drift_at(bone, limb):
+                near = np.exp(-(np.linalg.norm(points - np.array(bones[bone].head_local), axis=1) / 0.035) ** 2)
+                near = near * limb
+                return (near[:, None] * delta).sum(axis=0) / near.sum()
+
+            limb = shares[upper] + shares[lower]
+            middle, last = drift_at(lower, limb), drift_at(end, shares[lower] + shares[end])
+
+            def along(bone, following):
+                start = np.array(bones[bone].head_local)
+                step = np.array(bones[following].head_local) - start
+                return np.clip((points - start) @ step / (step @ step), 0, 1)[:, None]
+
+            beyond = sum(share for name, share in shares.items() if name.startswith(end) or name.endswith(side + "ToeBase"))
+            result -= shares[upper][:, None] * along(upper, lower) * middle
+            result -= shares[lower][:, None] * (middle + along(lower, end) * (last - middle))
+            result -= beyond[:, None] * last
+        wrist = np.array(bones[f"mixamorig:{side}Hand"].head_local)
+        forward = np.array(bones[f"mixamorig:{side}HandMiddle1"].head_local) - wrist
+        forward /= np.linalg.norm(forward)
+        hand = ramp((points - wrist) @ forward, -0.05, 0.02) * ramp(np.linalg.norm(points - wrist, axis=1), 0.27, 0.23)
+        result += hand[:, None] * (hand_growth * (points - wrist) - result)
+    return result
 
 
 def group_weights(obj, prefix="mixamorig:"):
