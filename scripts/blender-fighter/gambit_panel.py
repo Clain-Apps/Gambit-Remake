@@ -186,7 +186,7 @@ def set_physique(strength, fitness):
     set_relief(fitness < 3)
     furrows = bpy.data.materials["Skin"].node_tree.nodes.get("Physique furrows")
     if furrows:
-        furrows.inputs[1].default_value = {(5, 5): 0.7, (1, 5): 0.3, (3, 5): 0.6, (5, 3): 0.35}.get(
+        furrows.inputs[1].default_value = {(5, 5): 0.35, (1, 5): 0.3, (3, 5): 0.6, (5, 3): 0.35}.get(
             (strength, fitness), 0)
     nodes = bpy.data.materials["Skin"].node_tree.nodes
     definition = nodes.get("Physique softness")

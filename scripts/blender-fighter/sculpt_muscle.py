@@ -40,7 +40,7 @@ TRUNK_MUSCLES = (
 # Furrows of the trunk, mirrored: (side of the body, depth, the (x, height) points the line runs through).
 TRUNK_FURROWS = (
     ("front", 0.009, ((0.0, 1.31), (0.0, 1.45))),
-    ("front", 0.013, ((0.0, 1.322), (0.085, 1.305), (0.155, 1.350))),
+    ("front", 0.013, ((0.0, 1.285), (0.085, 1.262), (0.160, 1.325))),
     ("front", 0.007, ((0.0, 1.04), (0.0, 1.31))),
     ("front", 0.007, ((0.0, 1.135), (0.066, 1.140))),
     ("front", 0.007, ((0.0, 1.195), (0.068, 1.200))),
@@ -53,6 +53,22 @@ TRUNK_FURROWS = (
     ("back", 0.008, ((0.030, 1.270), (0.135, 1.335))),
     ("back", 0.008, ((0.030, 1.110), (0.140, 1.255))),
     ("back", 0.007, ((0.0, 1.245), (0.070, 1.405), (0.150, 1.455))),
+)
+
+
+# The biggest, leanest man is the showpiece, so he is shaped further than the others.
+# Extra arm muscle: (bone, how far along it, angle round it, length, angular width, height in metres).
+HERO_ARM = (("Arm", 0.12, 90, 0.26, 100, 0.016), ("Arm", 0.55, 0, 0.26, 95, 0.021), ("Arm", 0.55, 0, 0.45, 400, 0.011), ("Arm", 0.46, 180, 0.24, 90, 0.022),
+            ("ForeArm", 0.66, 0, 0.34, 400, 0.011),
+            ("ForeArm", 0.12, 200, 0.20, 140, -0.012))
+# Plates of muscle, mirrored: (x, height, half width, half height, height in metres, side of the body).
+HERO_PLATES = (
+    (0.082, 1.410, 0.090, 0.050, 0.006, "front"),
+    (0.105, 1.245, 0.055, 0.045, 0.020, "front"),
+    (0.033, 1.232, 0.032, 0.029, 0.012, "front"),
+    (0.033, 1.172, 0.032, 0.029, 0.012, "front"),
+    (0.032, 1.112, 0.031, 0.029, 0.011, "front"),
+    (0.112, 1.135, 0.046, 0.100, 0.022, "side"),
 )
 
 
@@ -109,6 +125,126 @@ def sculpt_muscle(build):
                 np.add.at(total, ends[:, 0], points[ends[:, 1]])
                 points = points + step * share[:, None] * (total / count - points)
         return points
+
+    # A deeper trunk, a thick neck, hands to match the arms, and clean plates on the chest and belly.
+    def shape_hero(obj, points, shares):
+        nothing = np.zeros(len(points))
+
+        def share_of(*words):
+            found = [value for name, value in shares.items() if any(word in name for word in words)]
+            return np.clip(sum(found, nothing.copy()), 0, 1)
+
+        def smoothed(values, rounds):
+            return build["smooth_field"](obj.data, values, rounds)
+
+        result = points.copy()
+        x, y, z = points.T
+        trunk = smoothed(share_of("Hips", "Spine", "Shoulder", "Neck")[:, None], 12)[:, 0]
+
+        # Deeper from front to back, and a little wider at the waist.
+        deeper = np.interp(z, (0.82, 0.95, 1.08, 1.20, 1.33, 1.46, 1.54), (0.0, 0.16, 0.38, 0.30, 0.04, 0.06, 0.0))
+        wider = np.interp(z, (0.90, 1.00, 1.10, 1.22, 1.30), (0.0, 0.07, 0.13, 0.04, 0.0))
+        result[:, 1] += (y + 0.022) * deeper * trunk
+        result[:, 0] += x * wider * trunk
+
+        # A thick round neck, no thinner anywhere than the jaw needs.
+        bone = rig.data.bones["mixamorig:Neck"]
+        base = np.array(bone.head_local)
+        axis = np.array(rig.data.bones["mixamorig:Head"].head_local) + (0, -0.004, 0.05) - base
+        axis /= np.linalg.norm(axis)
+        along = (result - base) @ axis
+        out = result - base - np.outer(along, axis)
+        radius = np.maximum(np.linalg.norm(out, axis=1), 1e-6)
+        wanted = np.interp(along, (-0.02, 0.02, 0.06, 0.09), (0.085, 0.077, 0.071, 0.066))
+        thicken = share_of("Neck") * ramp(wanted - radius, -0.004, 0.01) * np.maximum(wanted - radius, 0) / radius
+        result += smoothed(out * thicken[:, None], 4)
+
+        if obj is body:
+            # Takes out the old lumps before the plates go on.
+            soft = smoothed((share_of("Spine", "Neck") * ramp(z, 1.0, 1.07) * ramp(z, 1.60, 1.55))[:, None], 6)[:, 0]
+            edges = np.array([edge.vertices for edge in obj.data.edges])
+            ends = np.concatenate((edges, edges[:, ::-1]))
+            count = np.maximum(np.bincount(ends[:, 0], minlength=len(points)), 1)[:, None]
+            front = ramp(y, -0.01, -0.06) + (z > 1.44)
+            share = np.clip(soft * np.clip(front, 0, 1), 0, 1)[:, None]
+            collar = (share_of("Spine", "Neck", "Shoulder") * ramp(z, 1.43, 1.48) * ramp(z, 1.60, 1.56))[:, None]
+            for where, rounds in ((share, 45), (smoothed(collar, 4), 90)):
+                for _ in range(rounds):
+                    for step in (0.6, -0.62):
+                        total = np.zeros_like(result)
+                        np.add.at(total, ends[:, 0], result[ends[:, 1]])
+                        result += step * where * (total / count - result)
+
+        # The slope from neck to shoulder belongs at the back. In front it stood up like a collar.
+        slope = np.exp(-((np.abs(x) - 0.09) / 0.085) ** 2 - ((z - 1.49) / 0.065) ** 2)
+        result -= normals_of(obj.data, result) * (0.046 * trunk * slope * ramp(y, -0.02, -0.08))[:, None]
+
+        across = np.abs(x)
+        facing = {"front": ramp(y, -0.02, -0.07), "side": ramp(y, -0.08, -0.02)}
+        normals = normals_of(obj.data, result)
+        for centre, height_at, wide, tall, height, which in HERO_PLATES:
+            # Flat on top and steep at the edge, as a muscle is, where a plain bump would look swollen.
+            reach = ((across - centre) / wide) ** 4 + ((z - height_at) / tall) ** 4
+            result += normals * (trunk * facing[which] * height * np.exp(-reach))[:, None]
+
+        for side, sign in (("Left", 1), ("Right", -1)):
+            elbow = np.array(rig.data.bones[f"mixamorig:{side}ForeArm"].head_local)
+            clear = 1 - 0.45 * np.exp(-(np.linalg.norm(points - elbow, axis=1) / 0.055) ** 2)
+            heights = nothing.copy()
+            for part, place, towards, long, wide, height in HERO_ARM:
+                bone = rig.data.bones[f"mixamorig:{side}{part}"]
+                start, end = np.array(bone.head_local), np.array(bone.tail_local)
+                length = np.linalg.norm(end - start)
+                axis = (end - start) / length
+                along = (points - start) @ axis / length
+                out = points - start - np.outer(along * length, axis)
+                distance = np.linalg.norm(out, axis=1)
+                front = np.array((0.0, -1.0, 0.0)) - axis * -axis[1]
+                front /= np.linalg.norm(front)
+                outer = np.array((float(sign), 0.0, 0.0)) - axis * axis[0] * sign
+                outer -= front * (outer @ front)
+                outer /= np.linalg.norm(outer)
+                angle = np.degrees(np.arctan2(out @ outer, out @ front)) % 360
+                extra = shares.get(f"{side}Shoulder", nothing) if part == "Arm" else nothing
+                mine = np.clip((shares.get(f"{side}{part}", nothing) + extra) * 1.5, 0, 1) * ramp(distance, 0.22, 0.17)
+                turned = (angle - towards + 180) % 360 - 180
+                heights += mine * height * np.exp(-((along - place) / long) ** 2 - (turned / wide) ** 2)
+            result += normals * (heights * clear)[:, None]
+
+            # Bigger hands, grown from the wrist, and the wraps with them.
+            wrist = np.array(rig.data.bones[f"mixamorig:{side}Hand"].head_local)
+            # Goes by where a point is, not by its bones, so that skin and wraps grow exactly together.
+            along = np.array(rig.data.bones[f"mixamorig:{side}HandMiddle1"].head_local) - wrist
+            along /= np.linalg.norm(along)
+            hand = ramp((points - wrist) @ along, -0.06, 0.03) * ramp(np.linalg.norm(points - wrist, axis=1), 0.24, 0.20)
+            if obj is not shorts:
+                result += (result - wrist) * (0.34 * hand)[:, None]
+                if obj is wraps:
+                    result += normals_of(obj.data, result) * (0.009 * hand)[:, None]
+
+        # So much muscle folds the skin over itself round the upper arm and armpit; this irons it out.
+        # The chest is a broad slab, so whatever stands out past its front face is pressed back toward it.
+        x, y, z = result.T
+        face = np.interp(z, (1.22, 1.27, 1.31, 1.36, 1.41, 1.45), (-0.165, -0.170, -0.182, -0.195, -0.194, -0.165))
+        face = face + 2.2 * np.clip(np.abs(x) - 0.10, 0, None) ** 2 / 0.1
+        chest = trunk * ramp(z, 1.22, 1.26) * ramp(z, 1.47, 1.43) * ramp(np.abs(x), 0.22, 0.16)
+        result[:, 1] += np.clip(face - y, 0, None) * 0.78 * chest
+
+        # The upper slope of the back rises high toward the ears.
+        rise = np.exp(-((np.abs(x) - 0.062) / 0.04) ** 2 - ((z - 1.525) / 0.035) ** 2)
+        result[:, 2] += 0.022 * trunk * rise * ramp(y, -0.05, 0.0)
+
+        if obj is body:
+            edges = np.array([edge.vertices for edge in obj.data.edges])
+            ends = np.concatenate((edges, edges[:, ::-1]))
+            count = np.maximum(np.bincount(ends[:, 0], minlength=len(points)), 1)[:, None]
+            folds = np.clip(smoothed(share_of("LeftArm", "RightArm")[:, None], 5) * 1.5, 0, 1)
+            for _ in range(50):
+                for step in (0.6, -0.62):
+                    total = np.zeros_like(result)
+                    np.add.at(total, ends[:, 0], result[ends[:, 1]])
+                    result += step * folds * (total / count - result)
+        return result
 
     # How far each point moves out from the skin, for muscles of the given size and separation.
     def muscle_heights(points, shares, size, arm_size, definition):
@@ -202,6 +338,8 @@ def sculpt_muscle(build):
                 # Smoothed, or the cloth creases wherever one muscle ends and the next begins.
                 heights = build["smooth_field"](obj.data, heights[:, None], 30)[:, 0]
             moved = points + normals_of(obj.data, points) * heights[:, None]
+            if corner == (5, 5):
+                moved = shape_hero(obj, moved, shares)
             # The soft man's arms and shoulders are rounded off, so that no muscle keeps a hard outline.
             if obj is body and not definition:
                 moved = rounded(obj.data, moved, np.clip(sum(shares.get(name, 0 * heights) for name in (

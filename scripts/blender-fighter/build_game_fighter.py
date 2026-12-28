@@ -47,7 +47,7 @@ CORNER_RECIPES = {
     (1, 5): {"muscle": -0.2, "weight": -0.45, "sculpted": 0.3, "elbow": 0.01, "gut": 0.25,
              "targets": {"stomach-tone-incr": 0.6}},
     (5, 5): {"muscle": 1.0, "weight": -0.2, "sculpted": 1.2, "elbow": 0.005, "gut": 0.25,
-             "targets": {"stomach-tone-incr": 1.0, "torso-muscle-pectoral-incr": 0.35,
+             "targets": {"stomach-tone-incr": 1.0, "torso-muscle-pectoral-incr": 0.35, "nipple-point-decr": 1.0,
                          "torso-muscle-dorsi-incr": 0.5, "measure-neck-circ-incr": 0.6}},
 }
 
