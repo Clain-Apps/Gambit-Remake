@@ -35,7 +35,7 @@ The user's priorities, in order. Use them to settle anything this document does 
 
 | What                  | Where                                                                      |
 | --------------------- | -------------------------------------------------------------------------- |
-| The fighter           | `Desktop\Gambit Blender Fighter Model\Gambit fighters.blend` (Blender 5.3) |
+| The fighter           | `Gambit fighters.blend` (Blender 5.3) in the private repo `Gambit-Blender` |
 | Likeness references   | `reference\` beside it. The user judges against the angled picture         |
 | Earlier build scripts | `fighter build scripts\` beside it                                         |
 | Safety copies         | `old versions\` beside it                                                  |
@@ -53,7 +53,8 @@ What the model is now:
 
 Rules for the Blender file:
 
-- Work in that one file. Put a safety copy in `old versions\` before anything hard to undo, and say so.
+- Work in that one file. Press **Back up now** in the Gambit tab before anything hard to undo, and say so.
+- The file and its reference pictures stay out of this public repository.
 - Do not re-run the old fit scripts over the likeness keys. They have hard-coded paths and pixel sizes.
 - Keep the skin bump strength near 0.22. Higher reads as gravel.
 - Check the body from the side and all round, not only from the front.

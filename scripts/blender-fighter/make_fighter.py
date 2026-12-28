@@ -1,5 +1,5 @@
 # Rebuilds the whole game fighter from the master and exports it. Open "Gambit fighters.blend" (in the
-# "Gambit Blender Fighter Model" folder) in Blender, with the MPFB add-on enabled, and run:
+# private "Gambit-Blender" repository) in Blender, with the MPFB add-on enabled, and run:
 #   exec(open(r"F:\Repos\Active Repos\Gambit-Remake\scripts\blender-fighter\make_fighter.py").read())
 # It never changes the master fighter, and does not save the file.
 import bpy
