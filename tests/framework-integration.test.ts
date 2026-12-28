@@ -77,7 +77,9 @@ describe("Framework integration files", () => {
   });
 
   it("runs as a Next.js server with realtime connections on the same port", () => {
-    expect(packageManifest.scripts?.dev).toBe("realtime-server dev");
+    expect(packageManifest.scripts?.dev).toBe(
+      "node scripts/framework-sync.mjs --quiet && realtime-server dev",
+    );
     expect(packageManifest.scripts?.start).toBe("realtime-server start");
     expect(readFileSync(path.join(repoRoot, "next.config.ts"), "utf8")).not.toContain(
       'output: "export"',
