@@ -32,13 +32,13 @@ LIMB_FURROWS = {
 # the knee. Leg: two heads of the calf that end sharply halfway
 # down, a lean shin and ankle, and the tendon standing out above the heel.
 BIG_LIMB_MUSCLES = {
-    "Arm": ((0.12, 90, 0.18, 80, 0.010), (0.56, 0, 0.20, 52, 0.017), (0.36, 140, 0.20, 34, 0.010),
-            (0.38, 215, 0.24, 40, 0.012), (0.70, 82, 0.14, 24, 0.008), (0.80, 180, 0.14, 50, -0.004)),
+    "Arm": ((0.14, 90, 0.17, 75, 0.017), (0.56, 0, 0.20, 60, 0.017), (0.46, 145, 0.20, 40, 0.013),
+            (0.46, 215, 0.24, 42, 0.013), (0.70, 82, 0.14, 24, 0.008), (0.84, 180, 0.10, 50, -0.003)),
     "UpLeg": ((0.87, 315, 0.09, 42, 0.012), (0.80, 50, 0.11, 38, 0.009)),
     "ForeArm": ((0.26, 55, 0.24, 32, 0.011), (0.32, 125, 0.24, 30, 0.009), (0.30, 270, 0.26, 60, 0.008)),
-    "Leg": ((0.27, 145, 0.17, 45, 0.012), (0.31, 215, 0.17, 42, 0.008), (0.28, 180, 0.16, 45, 0.010),
-            (0.57, 185, 0.09, 85, -0.010),
-            (0.30, 45, 0.24, 35, 0.009), (0.80, 0, 0.14, 400, -0.002), (0.82, 180, 0.14, 22, 0.006)),
+    "Leg": ((0.27, 140, 0.18, 45, 0.011), (0.33, 212, 0.17, 38, 0.004), (0.30, 180, 0.18, 45, 0.009),
+            (0.58, 175, 0.16, 70, 0.005), (0.30, 270, 0.20, 45, -0.006),
+            (0.30, 45, 0.24, 35, 0.009), (0.78, 0, 0.16, 400, 0.002), (0.82, 180, 0.14, 22, 0.006)),
 }
 BIG_LIMB_FURROWS = {
     "Arm": ((108, 0.36, 0.84, 0.011), (62, 0.42, 0.80, 0.008), (265, 0.38, 0.82, 0.009), (40, 0.22, 0.42, 0.008),
@@ -233,6 +233,9 @@ def sculpt_muscle(build):
                 # high up, and running into the ribs with a small step.
                 chest = trunk * np.exp(-((np.abs(x) - 0.09) / 0.075) ** 4)
                 points = rounded(obj.data, points, 0.8 * chest * np.exp(-((z - 1.30) / 0.05) ** 4))
+                # The two columns of muscle beside the lower spine.
+                columns = np.exp(-((np.abs(x) - 0.038) / 0.022) ** 2) * ramp(z, 0.96, 1.04) * ramp(z, 1.26, 1.14) * ramp(y, 0.0, 0.04)
+                points = points + np.outer(columns * (1 - np.clip(limbs, 0, 1)), (0.0, 0.010, 0.0))
                 forward = np.interp(z, (1.06, 1.16, 1.20, 1.24, 1.275, 1.30, 1.34, 1.38, 1.41, 1.44, 1.48, 1.52),
                                     (0.0, 0.007, 0.010, 0.010, 0.0, -0.013, -0.014, -0.006, 0.004, 0.009, 0.006, 0.0))
                 # The nipples stood out as points once the chest behind them was smooth.
@@ -251,11 +254,11 @@ def sculpt_muscle(build):
                     steps = np.linspace(0.35, 1.0, 14)
                     weights = share * np.exp(-((along[None] - steps[:, None]) / 0.04) ** 2)
                     now = (weights * radius).sum(axis=1) / weights.sum(axis=1)
-                    wanted = np.interp(steps, (0.35, 0.50, 0.65, 0.80, 0.92, 1.0), (now[0], 0.083, 0.079, 0.068, 0.060, 0.057))
+                    wanted = np.interp(steps, (0.35, 0.50, 0.65, 0.80, 0.92, 1.0), (now[0], 0.084, 0.080, 0.072, 0.066, 0.062))
                     change = np.interp(along, steps, wanted / now - 1) * ramp(along, 0.32, 0.48) * ramp(along, 1.12, 1.0)
                     points = points + out * (change * share)[:, None]
                 # The shoulders slope down from the neck instead of standing square.
-                points = points - np.outer(ramp(np.abs(x), 0.13, 0.24) * ramp(z, 1.36, 1.45), (0.0, 0.0, 0.014))
+                points = points - np.outer(ramp(np.abs(x), 0.13, 0.24) * ramp(z, 1.36, 1.45), (0.0, 0.0, 0.006))
             # Cloth and wraps swell with what is under them, but show none of its furrows.
             heights = muscle_heights(points, shares, size, arm_size, definition if obj is body else 0.0,
                                      big_limbs=corner == (5, 5))[0]
@@ -341,7 +344,7 @@ def sculpt_muscle(build):
             for towards, first, last, depth in BIG_LIMB_FURROWS[part]:
                 reach = ramp(along, first - 0.06, first + 0.06) * ramp(along, last + 0.06, last - 0.06)
                 crease += mine * reach * depth * np.exp(-(across(towards) / 0.0065) ** 2)
-            height += mine * 0.00025 * np.sin(np.radians(angle) * 22 + 3 * np.sin(along * 5)) * ramp(along, 0.1, 0.25) * ramp(along, 0.9, 0.7)
+            height += mine * 0.00025 * np.sin(np.radians(angle) * 22 + 3 * np.sin(along * 5)) * ramp(along, 0.1, 0.25) * ramp(along, 0.9, 0.7) * (0.6 + 0.4 * np.sin(along * 17 + angle / 25))
             for vein in VEINS.get(part, ()):
                 places, angles = zip(*vein)
                 wander = 5 * np.sin(along * 23) + 3 * np.sin(along * 51 + 1)
@@ -359,7 +362,10 @@ def sculpt_muscle(build):
                 nearest = np.minimum(nearest, np.linalg.norm(places - first - share[:, None] * step, axis=1))
             facing = ramp(y, -0.02, -0.07) if which == "front" else ramp(y, 0.0, 0.05)
             # The sheets of muscle on the back end softly; a sharp line there looks like a scratch.
-            wide, share = (0.006, 1.0) if which == "front" or line[0][0] == line[-1][0] else (0.016, 0.6)
+            wide, share = (0.006, 1.0) if which == "front" or line[0][0] == line[-1][0] else (0.010, 0.8)
+            # The groove of the spine fades out between the shoulders.
+            if which == "back" and line[0][0] == line[-1][0]:
+                share = 0.7 * ramp(z, 1.42, 1.30)
             crease += trunk * facing * share * depth * np.exp(-(nearest / wide) ** 2)
         # The fibres of the chest fan out from the shoulder.
         fan = np.arctan2(z - 1.37, 0.21 - np.abs(x))

@@ -54,7 +54,7 @@ CORNER_RECIPES = {
                          "upperarm-scale-depth-incr": 0.35, "upperarm-scale-horiz-incr": 0.05,
                          "lowerarm-muscle-incr": 0.5, "buttocks-volume-incr": 0.3,
                          "upperleg-muscle-incr": 0.75, "upperleg-scale-depth-incr": 0.3,
-                         "upperleg-scale-horiz-incr": 0.1, "lowerleg-muscle-incr": -0.35}},
+                         "upperleg-scale-horiz-incr": 0.1, "lowerleg-muscle-incr": -0.5}},
 }
 
 # What makes the master slim: narrow shoulders, waist and hips, thin legs, small hands, and the shape sculpted
