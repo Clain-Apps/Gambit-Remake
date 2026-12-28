@@ -1,10 +1,13 @@
 # Keeps a few backups of the .blend file in a "backups" folder beside it. A save makes one once enough
 # has changed since the last backup, however many saves that took, and the oldest are thrown away.
+# Each backup is also put online by upload_backup.py.
 import datetime
 import hashlib
 import json
 import os
 import shutil
+import subprocess
+import sys
 
 import bpy
 import numpy as np
@@ -85,6 +88,23 @@ def fighters_file():
     return os.path.join(bpy.path.abspath("//"), "fighters.json")
 
 
+def put_online(path):
+    """Starts the upload and returns at once."""
+    # Blender's own Python, as this program's is Blender itself.
+    python = os.path.join(sys.prefix, "bin", "python.exe")
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "upload_backup.py")
+    subprocess.Popen([python, "-I", script, path], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def last_upload():
+    path = os.path.join(folder(), "online.log")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    return lines[-1] if lines else None
+
+
 def back_up(reason="saved", only_if_worth_it=False):
     """Copies the file as it now is. Returns the backup's path, or None when there was no need."""
     if not bpy.data.filepath:
@@ -117,6 +137,7 @@ def back_up(reason="saved", only_if_worth_it=False):
         fighters = os.path.join(folder(), name.removesuffix(".blend") + " fighters.json")
         if os.path.exists(fighters):
             os.remove(fighters)
+    put_online(path)
     return path
 
 
@@ -151,6 +172,13 @@ class GAMBIT_PT_backups(bpy.types.Panel):
         last = read_last()
         if last:
             self.layout.label(text="Last: " + last["at"][:16].replace("T", " "))
+        online = last_upload()
+        if online:
+            failed = "FAILED" in online
+            self.layout.label(
+                text="Online upload failed: see backups/online.log" if failed else "Online: " + online[:16],
+                icon="ERROR" if failed else "NONE",
+            )
 
 
 CLASSES = (GAMBIT_OT_back_up, GAMBIT_PT_backups)
