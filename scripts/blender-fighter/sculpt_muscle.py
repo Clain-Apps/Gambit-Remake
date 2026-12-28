@@ -32,21 +32,29 @@ LIMB_FURROWS = {
 # the knee. Leg: two heads of the calf that end sharply halfway
 # down, a lean shin and ankle, and the tendon standing out above the heel.
 BIG_LIMB_MUSCLES = {
-    "Arm": ((0.14, 90, 0.17, 75, 0.017), (0.56, 0, 0.20, 60, 0.017), (0.46, 145, 0.20, 40, 0.013),
-            (0.46, 215, 0.24, 42, 0.013), (0.70, 82, 0.14, 24, 0.008), (0.84, 180, 0.10, 50, -0.003)),
+    "Arm": ((0.14, 90, 0.17, 75, 0.017), (0.55, 350, 0.19, 42, 0.022), (0.42, 145, 0.20, 40, 0.012),
+            (0.46, 215, 0.24, 42, 0.013), (0.70, 82, 0.16, 26, 0.005), (0.84, 180, 0.10, 50, -0.003)),
     "UpLeg": ((0.87, 315, 0.09, 42, 0.012), (0.80, 50, 0.11, 38, 0.009)),
-    "ForeArm": ((0.26, 55, 0.24, 32, 0.011), (0.32, 125, 0.24, 30, 0.009), (0.30, 270, 0.26, 60, 0.008)),
-    "Leg": ((0.27, 140, 0.18, 45, 0.011), (0.33, 212, 0.17, 38, 0.004), (0.30, 180, 0.18, 45, 0.009),
+    "ForeArm": ((0.28, 55, 0.28, 32, 0.008), (0.36, 125, 0.28, 30, 0.006), (0.34, 270, 0.28, 60, 0.005)),
+    "Leg": ((0.27, 140, 0.18, 45, 0.013), (0.33, 212, 0.17, 38, 0.007), (0.30, 180, 0.18, 45, 0.010),
             (0.58, 175, 0.16, 70, 0.005), (0.30, 270, 0.20, 45, -0.006),
             (0.30, 45, 0.24, 35, 0.009), (0.78, 0, 0.16, 400, 0.002), (0.82, 180, 0.14, 22, 0.006)),
 }
 BIG_LIMB_FURROWS = {
-    "Arm": ((108, 0.36, 0.84, 0.011), (62, 0.42, 0.80, 0.008), (265, 0.38, 0.82, 0.009), (40, 0.22, 0.42, 0.008),
-            (138, 0.18, 0.32, 0.006), (178, 0.36, 0.72, 0.007)),
+    "Arm": ((98, 0.52, 0.78, 0.007), (268, 0.46, 0.80, 0.008)),
     "UpLeg": LIMB_FURROWS["UpLeg"],
     "ForeArm": ((90, 0.10, 0.70, 0.008), (18, 0.08, 0.60, 0.007), (165, 0.08, 0.80, 0.007), (225, 0.14, 0.60, 0.005)),
-    "Leg": ((185, 0.10, 0.42, 0.009), (95, 0.16, 0.66, 0.008), (285, 0.18, 0.62, 0.007), (150, 0.66, 0.92, 0.004),
-            (212, 0.66, 0.92, 0.004)),
+    "Leg": ((95, 0.20, 0.66, 0.006), (285, 0.22, 0.62, 0.005), (150, 0.70, 0.92, 0.003), (212, 0.70, 0.92, 0.003)),
+}
+# Muscle edges that curve round the limb: (depth, the (how far along the bone, angle) points the edge runs through).
+# Arm: the point of the shoulder muscle, the horseshoe of the triceps, the lower end of the biceps. Leg: the split
+# between the two heads of the calf, and their rounded lower ends.
+BIG_LIMB_EDGES = {
+    "Arm": ((0.0065, ((0.08, 30), (0.30, 56), (0.54, 88), (0.32, 122), (0.10, 150))),
+            (0.008, ((0.40, 118), (0.60, 128), (0.74, 152), (0.66, 180), (0.76, 204), (0.60, 232), (0.40, 240))),
+            (0.0035, ((0.56, 62), (0.76, 48), (0.88, 8), (0.78, 318), (0.60, 300)))),
+    "Leg": ((0.008, ((0.10, 185), (0.30, 185), (0.44, 185))),
+            (0.0055, ((0.26, 112), (0.42, 130), (0.49, 156), (0.44, 185), (0.54, 212), (0.46, 242), (0.28, 262)))),
 }
 # Veins of the biggest man: the (how far along the bone, angle) points each one runs through.
 VEINS = {
@@ -87,6 +95,22 @@ TRUNK_FURROWS = (
 def ramp(value, start, end):
     share = np.clip((value - start) / (end - start), 0, 1)
     return share * share * (3 - 2 * share)
+
+
+# How far points on a limb are from an edge drawn on its skin, in metres.
+def distance_to_edge(edge, along, angle, distance, length):
+    nearest = np.full(len(along), np.inf)
+    radius = np.radians(1) * np.maximum(distance, 0.02)
+
+    def turn(degrees):
+        return (degrees + 180) % 360 - 180
+
+    for (first, first_angle), (last, last_angle) in zip(edge, edge[1:]):
+        down, across = (along - first) * length, turn(angle - first_angle) * radius
+        step_down, step_across = (last - first) * length, turn(last_angle - first_angle) * radius
+        share = np.clip((down * step_down + across * step_across) / (step_down ** 2 + step_across ** 2), 0, 1)
+        nearest = np.minimum(nearest, np.hypot(down - share * step_down, across - share * step_across))
+    return nearest
 
 
 def sculpt_muscle(build):
@@ -160,7 +184,7 @@ def sculpt_muscle(build):
                 # The shoulder muscle sits partly on the shoulder bone, so it counts as arm.
                 extra = (f"{side}Shoulder",) if part == "Arm" else ()
                 mine = np.clip(sum(shares.get(name, 0 * x) for name in (f"{side}{part}", *extra)) * 1.5, 0, 1) * ramp(distance, 0.2, 0.15)
-                yield side, part, along, angle, distance, mine
+                yield side, part, along, angle, distance, mine, length
 
     # How far each point moves out from the skin, for muscles of the given size and separation.
     def muscle_heights(points, shares, size, arm_size, definition, big_limbs=False):
@@ -171,7 +195,7 @@ def sculpt_muscle(build):
         def share_of(*names):
             return sum((shares.get(name, nothing) for name in names), nothing.copy())
 
-        for side, part, along, angle, distance, mine in along_limbs(points, shares):
+        for side, part, along, angle, distance, mine, length in along_limbs(points, shares):
             muscles = LIMB_MUSCLES[part]
             # A folded arm presses its two halves together, so the bulk thins out into the elbow.
             if part in ("Arm", "ForeArm"):
@@ -192,6 +216,9 @@ def sculpt_muscle(build):
                 across = np.radians(turned(towards)) * np.maximum(distance, 0.02)
                 reach = ramp(along, first - 0.08, first + 0.04) * ramp(along, last + 0.08, last - 0.04)
                 furrow += mine * depth * reach * np.exp(-(across / (0.010 * max(definition, 1))) ** 2)
+            if big_limbs:
+                for depth, edge in BIG_LIMB_EDGES.get(part, ()):
+                    furrow += mine * depth * np.exp(-(distance_to_edge(edge, along, angle, distance, length) / 0.012) ** 2)
 
         trunk = np.clip(share_of("Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder")
                         + 0.6 * share_of("LeftUpLeg", "RightUpLeg") * ramp(z, 0.82, 0.9), 0, 1)
@@ -254,7 +281,7 @@ def sculpt_muscle(build):
                     steps = np.linspace(0.35, 1.0, 14)
                     weights = share * np.exp(-((along[None] - steps[:, None]) / 0.04) ** 2)
                     now = (weights * radius).sum(axis=1) / weights.sum(axis=1)
-                    wanted = np.interp(steps, (0.35, 0.50, 0.65, 0.80, 0.92, 1.0), (now[0], 0.084, 0.080, 0.072, 0.066, 0.062))
+                    wanted = np.interp(steps, (0.35, 0.50, 0.65, 0.80, 0.92, 1.0), (now[0], 0.085, 0.082, 0.073, 0.067, 0.065))
                     change = np.interp(along, steps, wanted / now - 1) * ramp(along, 0.32, 0.48) * ramp(along, 1.12, 1.0)
                     points = points + out * (change * share)[:, None]
                 # The shoulders slope down from the neck instead of standing square.
@@ -337,13 +364,15 @@ def sculpt_muscle(build):
         dense.data.attributes["hollow"].data.foreach_get("value", dark)
         shares = bone_shares(dense)
         height, crease = np.zeros(count), np.zeros(count)
-        for side, part, along, angle, distance, mine in along_limbs(points, shares):
+        for side, part, along, angle, distance, mine, length in along_limbs(points, shares):
             def across(target):
                 return np.radians((angle - target + 180) % 360 - 180) * np.maximum(distance, 0.02)
 
             for towards, first, last, depth in BIG_LIMB_FURROWS[part]:
                 reach = ramp(along, first - 0.06, first + 0.06) * ramp(along, last + 0.06, last - 0.06)
                 crease += mine * reach * depth * np.exp(-(across(towards) / 0.0065) ** 2)
+            for depth, edge in BIG_LIMB_EDGES.get(part, ()):
+                crease += mine * depth * np.exp(-(distance_to_edge(edge, along, angle, distance, length) / 0.0065) ** 2)
             height += mine * 0.00025 * np.sin(np.radians(angle) * 22 + 3 * np.sin(along * 5)) * ramp(along, 0.1, 0.25) * ramp(along, 0.9, 0.7) * (0.6 + 0.4 * np.sin(along * 17 + angle / 25))
             for vein in VEINS.get(part, ()):
                 places, angles = zip(*vein)
@@ -362,7 +391,9 @@ def sculpt_muscle(build):
                 nearest = np.minimum(nearest, np.linalg.norm(places - first - share[:, None] * step, axis=1))
             facing = ramp(y, -0.02, -0.07) if which == "front" else ramp(y, 0.0, 0.05)
             # The sheets of muscle on the back end softly; a sharp line there looks like a scratch.
-            wide, share = (0.006, 1.0) if which == "front" or line[0][0] == line[-1][0] else (0.010, 0.8)
+            wide, share = (0.006, 1.0) if which == "front" or line[0][0] == line[-1][0] else (0.014, 0.35)
+            if which == "front" and line[-1] == (0.160, 1.325):
+                wide, share = 0.011, 0.45
             # The groove of the spine fades out between the shoulders.
             if which == "back" and line[0][0] == line[-1][0]:
                 share = 0.7 * ramp(z, 1.42, 1.30)

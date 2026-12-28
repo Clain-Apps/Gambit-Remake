@@ -53,7 +53,7 @@ def shade_skin_by_fitness():
         def head(name):
             return np.array(bones["mixamorig:" + name].head_local)
 
-        return sum(0.5 * spot(head(side + "Leg"), 0.095) + spot(0.4 * head(side + "Arm") + 0.6 * head(side + "ForeArm"), 0.115)
+        return sum(0.35 * spot(head(side + "Leg"), 0.095) + spot(0.4 * head(side + "Arm") + 0.6 * head(side + "ForeArm"), 0.115)
                    for side in ("Left", "Right"))
 
     body = bpy.data.collections["Game fighter"].objects["Body"]

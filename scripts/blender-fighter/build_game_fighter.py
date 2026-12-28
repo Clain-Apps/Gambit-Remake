@@ -52,7 +52,7 @@ CORNER_RECIPES = {
                          "measure-neck-circ-incr": 1.9, "neck-back-scale-depth-incr": 0.8,
                          "upperarm-muscle-incr": 1.2, "upperarm-shoulder-muscle-incr": 1.4,
                          "upperarm-scale-depth-incr": 0.35, "upperarm-scale-horiz-incr": 0.05,
-                         "lowerarm-muscle-incr": 0.5, "buttocks-volume-incr": 0.3,
+                         "lowerarm-muscle-incr": 1.0, "buttocks-volume-incr": 0.3,
                          "upperleg-muscle-incr": 0.75, "upperleg-scale-depth-incr": 0.3,
                          "upperleg-scale-horiz-incr": 0.1, "lowerleg-muscle-incr": -0.5}},
 }

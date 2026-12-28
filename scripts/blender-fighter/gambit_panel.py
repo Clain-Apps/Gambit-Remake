@@ -193,7 +193,7 @@ def set_physique(strength, fitness):
         nodes["Physique soft areas"].attribute_name = "_MISPLACED_PAINT" if is_showpiece else "_SOFTNESS"
         softness, relief, roughness = {
             (1, 1): (0.86, 0.14, 0.64), (5, 1): (1, 0.075, 0.5), (1, 5): (0.55, 0.45, 0.58),
-            (5, 5): (0.6, 0.6, 0.54),
+            (5, 5): (0.6, 0.45, 0.54),
         }.get((strength, fitness), (0, 1, 0.5))
         find_node(bpy.data.materials["Skin"], "BSDF_PRINCIPLED").inputs["Roughness"].default_value = roughness
         definition.inputs[1].default_value = softness
