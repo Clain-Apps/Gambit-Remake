@@ -3,6 +3,7 @@ import { maximumEnergy } from "./fighter-capabilities";
 import { canGangUp, readDecisiveness } from "./choose-intention";
 import { isEasyTarget, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
+import { limitToShare } from "./number-ranges";
 import { chooseByWeight, weighOption, type Option, type WeightedChoice } from "./weighted-choice";
 
 // The next thing a fighter does towards their intention. Only actions that are physically possible
@@ -122,8 +123,13 @@ function weighPunching(situation: Situation): Option<ActionName> {
 // Slow and heavy, so it suits an opponent who cannot answer.
 function weighKicking(situation: Situation): Option<ActionName> {
   const { opponent, capabilities, tiredness } = situation;
+  const { judgement, aggression } = capabilities;
+  // Either the sense to see it or the appetite for it will do.
+  const appetite = Math.max(judgement, limitToShare(aggression / 10));
   return weighOption("kick", [
     ["Hits hard", 14],
+    ["Finishes them off before they get away", (opponent?.weariness ?? 0) * 70 * judgement],
+    ["Sees they are stunned", opponent?.isStunned && opponent.isInSight ? 90 * appetite : 0],
     ["Aggression", capabilities.eagerness * 3],
     ["Opponent is wide open", (opponent?.opening ?? 0) * 60],
     ["No time for a kick", situation.hasTimeToKick ? 0 : -50 * capabilities.judgement],

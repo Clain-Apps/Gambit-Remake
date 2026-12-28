@@ -122,6 +122,7 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
       canStrikeFromBehind(situation) ? -150 * judgement * recoveryNeed : 0,
     ],
     ["Opponent is hurt", (1 - opponent.staminaShare) * (15 * judgement + 3 * eagerness)],
+    ["Will not let them get away", opponent.weariness * 30 * judgement],
     ["Judges their own chances", canGangUp(situation) ? 0 : (opponent.odds - 0.5) * 100],
     ["Helps bring down the main threat", canGangUp(situation) ? 90 * judgement : 0],
     [

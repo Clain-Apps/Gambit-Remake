@@ -46,6 +46,7 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
   blocking: { frames: [["block", 100]], plays: "once" },
   dodging: { frames: [["duck", 100]], plays: "once" },
   "taking-hit": { frames: [["hit", 100]], plays: "once" },
+  stunned: { frames: [["hold-head", 100]], plays: "once" },
   flinching: {
     frames: [
       ["hit", 420],

@@ -25,6 +25,8 @@ const framePoses: Partial<Record<FighterFrame, FighterPose>> = {
   "lean-back": "dodging",
   duck: "dodging",
   hit: "taking-hit",
+  "hold-head": "stunned",
+  disoriented: "stunned",
   "hands-on-knees": "recovering",
   exhausted: "recovering",
   "hold-mouth": "being-sick",

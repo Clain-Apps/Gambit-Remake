@@ -1,0 +1,71 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+// Shares a row with the manager picker, at the other end.
+.howTheGameWorks {
+  grid-area: manager;
+  justify-self: end;
+  align-self: center;
+  margin: 0 4.25% scaled(8) 0;
+}
+
+.openButton {
+  @include smoked-glass(0.62);
+
+  min-height: scaled(44);
+  max-width: scaled(140);
+  padding: scaled(4) scaled(12);
+  border: scaled(1.25) solid rgb(255 255 255 / 0.36);
+  border-radius: scaled(12);
+  font-weight: 500;
+  font-size: scaled(13);
+  line-height: 1.15;
+}
+
+// The guide scrolls inside, and the way out stays in reach below it.
+.guidePanel {
+  @include smoked-glass(0.96);
+
+  width: scaled(360);
+  max-width: calc(100vw - 1.5rem);
+  height: fit-content;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: scaled(14);
+  border: scaled(1.5) solid #2ba9ea;
+  border-radius: scaled(18);
+  color: white;
+  font-size: scaled(14);
+  line-height: 1.4;
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: scaled(10);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+.pages {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+
+  > section[data-depth] {
+    margin-block: 0;
+    border-top: 0;
+  }
+}
+
+.closeButton {
+  flex: none;
+  min-height: scaled(44);
+  border: scaled(1.25) solid rgb(255 255 255 / 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: white;
+  font-weight: 500;
+}

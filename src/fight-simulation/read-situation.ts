@@ -62,6 +62,8 @@ export type OpponentReading = RememberedOpponent & {
   vigour: number;
   // The chance of beating them in an even exchange, as the fighter judges it.
   odds: number;
+  // How close they are to having to get away and rest, from 0 to 1.
+  weariness: number;
 };
 
 export type Situation = {
@@ -242,6 +244,7 @@ function readOpponent(
     isOccupied,
     power,
     vigour,
+    weariness: limitToShare((0.6 - vigour) / 0.4),
     gap,
     isInReach: isWithinReach(body, opponent),
     isCrowding: isTooClose(body, opponent),

@@ -59,6 +59,7 @@ Players bet on fighters they have watched, so a clever fighter and a stupid one 
 | Somebody else goes for their opponent  | Slips away and leaves them to it                                                                                    | Stays                                         |
 | Opponents on both sides                | Moves until everybody is on one side                                                                                | Stays, or wanders into the middle             |
 | Getting away                           | Backs off facing the opponent, and turns to run only when nobody can punish it                                      | Turns their back and runs                     |
+| An opponent is spent or stunned        | Goes for a kick                                                                                                     | Carries on as before                          |
 | Somebody may be behind                 | Looks often                                                                                                         | Rarely looks                                  |
 
 Countering works because of the original's timings. At average speed an attack that is stopped leaves the attacker open for longer than the block or dodge took, just long enough for a punch after a punch, or a kick after a kick. Stopping an attack also lifts the spirit of whoever stopped it.
@@ -75,7 +76,7 @@ Between two ordinary fighters about half the attacks on somebody backing away mi
 
 ## What aggression does
 
-3 is ordinary. More of it is a trade: strong one on one, and no help in a crowd. Less of it is only ever a weakness.
+3 is ordinary. More of it is a trade: strong one on one, and much less help in a crowd. Less of it is only ever a weakness.
 
 - **Above 3**, a fighter hits harder (a quarter of what the same strength would add), moves faster and attacks 2% faster a point. They get no extra stamina or recovery. They attack more, go on more rampages, and seldom guard, retreat or look behind.
 - **Below 3**, a fighter hits less hard and is slower. When it is time to attack they often just stand there (`do-nothing`). Everything else they decide exactly as an ordinary fighter would. Weights are relative, so making them want to attack less would make them guard, look around and rest more, which looks clever and saves energy. That once won them 42% of four-way fights.
@@ -95,8 +96,8 @@ In a four-way fight, with everything else ordinary (measured before attackers fo
 `weighAnswers` in `land-strikes.ts` decides it. The chance of being hit is `4 / (4 + dodge + block)`.
 
 - **Fitness decides dodges and strength decides blocks**, both compared with the attacker: 2 for every point of difference. Intelligence only adds 0.3 a point. Its real job is choosing when to guard.
-- Guarding counts in full. Backing away counts for 45%, standing 18%, moving 10% and resting 8%.
-- Kicks are easier to dodge, and punches easier to block. Spirit helps, and having almost no energy hurts.
+- Guarding counts in full. Backing away counts for 45%, standing 18% and moving 10%. Resting counts for 7% plus 0.5% a point of intelligence: about half of standing there.
+- Kicks are easier to dodge, and punches easier to block, even against a guard. Spirit helps, and having almost no energy hurts.
 - After a block a fighter is more likely to counter, and after a dodge more likely to retreat.
 
 | Guarding against a punch, facing it | Hit | Blocked | Dodged |
@@ -107,13 +108,20 @@ In a four-way fight, with everything else ordinary (measured before attackers fo
 | 3 points behind in both             | 27% | 63%     | 10%    |
 | Equal, but only standing there      | 54% | 28%     | 18%    |
 
+## Punches and kicks
+
+- A punch is quick and cheap, and does half a kick's damage or so. A kick has about twice the wind-up and leaves the kicker open longer.
+- **Choosing.** Better judgement kicks an opponent who cannot answer, and punches one who can. A clever fighter also kicks somebody nearly spent (little energy, spirit and stamina) before they get away to rest.
+- **Stun.** A punch that lands stuns 4 times in 100, or 7 when the target is below 35% stamina. Between the two halves of taking the hit they stagger for half a second, and cannot block or dodge. Whoever sees it, clever or aggressive, is much likelier to kick. Kicks never stun.
+- **Barrage.** A very fast, aggressive fighter, above all on a rampage, can punch again before a slow one has got over the last punch. The target can then only block or dodge. `land-strikes.test.ts` keeps it possible, and not between equals.
+
 ## Rules for moments that decide bets
 
 - Attacks that land at the same instant are all judged by how things stood just before, and then all take effect.
 - A fighter's last attack still counts if it lands as they are knocked out.
 - If the last two knock each other out, it is a draw. So is reaching the time limit.
 - Being hit, blocking and dodging all interrupt what the target was doing.
-- Nobody can block or dodge an attack from behind, or while attacking.
+- Nobody can block or dodge an attack from behind, while attacking, or while stunned.
 - No move takes exactly the same time twice: it varies by up to 10%. Without that, whoever is a hair faster lands first every time, and 0.01 of speed used to win 69% of duels.
 - Movement and decisions are worked out for everybody before anybody acts, so the order of the list never matters.
 
@@ -137,6 +145,8 @@ The arena, attack timings, attack energy costs and rampage formula are the origi
 | Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
 | Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                                | Fitness won too often, and rests dragged fights out                       |
 | Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking                             | It should be a trade, and lacking it should never help                    |
+| A punch can stun, and finishing kicks are chosen on purpose                                                                                                   | New: it rewards timing, and watching                                      |
+| Resting defends at about half of standing (the original kept a fifth)                                                                                         | Kneeling down should be a risk, not a sentence                            |
 | Moves vary in length by up to 10%                                                                                                                             | The slightest edge in speed decided fights                                |
 | Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
 | Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
@@ -173,28 +183,28 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 
 | Fighter         | Wins one on one | Wins against three |
 | --------------- | --------------- | ------------------ |
-| Ordinary        | 49%             | 27%                |
-| Strength 5      | 80%             | 39%                |
-| Fitness 5       | 67%             | 36%                |
-| Aggression 0    | 3%              | 9%                 |
-| Aggression 1    | 17%             | 14%                |
-| Aggression 2    | 35%             | 23%                |
-| Aggression 5    | 58%             | 25%                |
-| Aggression 8    | 64%             | 25%                |
-| Aggression 10   | 66%             | 29%                |
-| Intelligence 10 | 62%             | 43%                |
-| Intelligence 7  | 54%             | 34%                |
-| Intelligence 3  | 40%             | 13%                |
-| Intelligence 1  | 11%             | 2%                 |
-| 5 / 5 / 3 / 8   | 93%             | 57%                |
-| Exhausted 25%   | 42%             | -                  |
-| Exhausted 50%   | 28%             | -                  |
-| Exhausted 75%   | 17%             | -                  |
-| Exhausted 100%  | 10%             | -                  |
-| Doped           | 81%             | -                  |
-| Hallucinating   | 28%             | -                  |
-| Sick            | 15%             | -                  |
-| Injured         | 13%             | -                  |
+| Ordinary        | 49%             | 28%                |
+| Strength 5      | 80%             | 44%                |
+| Fitness 5       | 68%             | 37%                |
+| Aggression 0    | 4%              | 10%                |
+| Aggression 1    | 19%             | 14%                |
+| Aggression 2    | 37%             | 18%                |
+| Aggression 5    | 60%             | 29%                |
+| Aggression 8    | 66%             | 34%                |
+| Aggression 10   | 72%             | 43%                |
+| Intelligence 10 | 61%             | 42%                |
+| Intelligence 7  | 57%             | 34%                |
+| Intelligence 3  | 42%             | 16%                |
+| Intelligence 1  | 12%             | 3%                 |
+| 5 / 5 / 3 / 8   | 93%             | 69%                |
+| Exhausted 25%   | 37%             | -                  |
+| Exhausted 50%   | 21%             | -                  |
+| Exhausted 75%   | 16%             | -                  |
+| Exhausted 100%  | 8%              | -                  |
+| Doped           | 80%             | -                  |
+| Hallucinating   | 31%             | -                  |
+| Sick            | 16%             | -                  |
+| Injured         | 9%              | -                  |
 | Taking a dive   | 0%              | -                  |
 
 The figures in the rest of this section were measured before attackers followed through.

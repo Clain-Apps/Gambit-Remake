@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AbilityCard } from "@/client/ui/in-game/manager-interface/ability-card/ability-card";
 import type { ParticipantRole } from "@/client/ui/in-game/manager-interface/ability-card/resolve-participant";
-import { professionDescriptions } from "@/client/ui/in-game/manager-interface/describe-profession";
+import { professionTopicIds } from "@/client/ui/game-guide/topics/staff-topics";
+import { readTopic } from "@/client/ui/game-guide/topics/all-topics";
 import { EvidencePage } from "@/client/ui/in-game/manager-interface/evidence-page";
 import { FighterPage } from "@/client/ui/in-game/manager-interface/fighter-page";
 import { JobSeekersPage } from "@/client/ui/in-game/manager-interface/job-seekers-page";
@@ -59,6 +60,11 @@ function drawPage({ gameState, alice }: TestGame, page: ReactNode): string {
     sendDecision: async () => ({ isAccepted: true }) as const,
   };
   return renderToStaticMarkup(createElement(OfficeContext, { value: office }, page));
+}
+
+// The guide has links of its own, which are no part of what a card lets a player do.
+function removeGuide(markup: string): string {
+  return markup.replaceAll(/<section class="[^"]*" data-depth.*?<\/section>/g, "");
 }
 
 function drawHome({ gameState, alice }: TestGame): string {
@@ -213,7 +219,7 @@ describe("person cards", () => {
     const candidate = findProfessionalJobSeeker(game);
     const card = createElement(ProfessionalPage, { professionalId: candidate.id });
     const before = drawPage(game, card);
-    expect(before.match(/<button/g)).toHaveLength(1);
+    expect(removeGuide(before).match(/<button/g)).toHaveLength(1);
     expect(readText(before)).toContain("Contract goal");
     expect(readText(before)).not.toContain("Offer pending");
 
@@ -226,13 +232,9 @@ describe("person cards", () => {
     expect(findTile(after, "Offer Contract")).toContain('aria-disabled="true"');
   });
 
-  it.each([
-    { profession: "Lawyer", advice: "Best late in the game" },
-    { profession: "Hitman", advice: "Best late in the game" },
-    { profession: "Trainer", advice: null },
-  ] as const)(
-    "explains what a $profession does, and when to hire one",
-    ({ profession, advice }) => {
+  it.each(["Lawyer", "Hitman", "Trainer"] as const)(
+    "explains what a %s does, before and after hiring",
+    (profession) => {
       const game = createTestGame();
       const candidate = findProfessionalJobSeeker(game);
       game.gameState.jobSeekers = game.gameState.jobSeekers.map((jobSeeker) =>
@@ -240,20 +242,19 @@ describe("person cards", () => {
           ? { ...jobSeeker, profession }
           : jobSeeker,
       );
-      const { role } = professionDescriptions[profession];
-      const candidateCard = readText(
-        drawPage(game, createElement(ProfessionalPage, { professionalId: candidate.id })),
+      const { summary } = readTopic(professionTopicIds[profession]);
+      const candidateCard = drawPage(
+        game,
+        createElement(ProfessionalPage, { professionalId: candidate.id }),
       );
-      expect(candidateCard).toContain(role);
-      if (advice === null) expect(candidateCard).not.toContain("Hire one when");
-      else expect(candidateCard).toContain(advice);
+      expect(readText(candidateCard)).toContain(summary);
 
       const employeeId = hireForTest(game.alice, "Lee", profession);
-      const employeeCard = readText(
-        drawPage(game, createElement(ProfessionalPage, { professionalId: employeeId })),
+      const employeeCard = drawPage(
+        game,
+        createElement(ProfessionalPage, { professionalId: employeeId }),
       );
-      expect(employeeCard).toContain(role);
-      expect(employeeCard).not.toContain("Hire one when");
+      expect(readText(employeeCard)).toContain(summary);
     },
   );
 
@@ -263,7 +264,7 @@ describe("person cards", () => {
     const markup = drawPage(game, createElement(ProfessionalPage, { professionalId: leeId }));
     expect(readText(markup)).toContain("Active contract $10/wk · 3 weeks left");
     expect(readText(markup)).toContain("Available");
-    expect(markup.match(/<button/g)).toHaveLength(1);
+    expect(removeGuide(markup).match(/<button/g)).toHaveLength(1);
     expect(findTile(markup, "Prosecute Manager")).toContain('aria-disabled="true"');
   });
 
@@ -439,7 +440,7 @@ describe("ability card", () => {
     const markup = drawAbility(game, "sell-drugs");
     expect(readText(markup)).not.toContain("Target");
     expect(readText(markup)).toContain("Dealer with skill 1 $700 ($300 profit)");
-    expect(readText(markup)).toContain("back with the profit at the end of week 2.");
+    expect(readText(markup)).toContain("Back at the end of Week 2");
     expect(findSubmitButton(markup)).not.toContain("disabled");
   });
 
@@ -502,7 +503,7 @@ describe("how to win", () => {
     expect(text).toContain("Sinister $4,000 + Hitman");
     expect(text).toMatch(/Domination \$4,000 .*last fighter standing\. Locked/);
     // Only the three ways: giving up is no way to win.
-    expect(markup.match(/<button/g)).toHaveLength(3);
+    expect(removeGuide(markup).match(/<button/g)).toHaveLength(3);
     expect(markup).not.toContain("disabled");
   });
 

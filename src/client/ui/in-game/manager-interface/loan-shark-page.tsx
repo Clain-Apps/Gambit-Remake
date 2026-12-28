@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { GamePicture } from "@/client/ui/game-picture";
 import {
   calculateMaximumLoan,
@@ -15,13 +16,8 @@ import { useOffice } from "./office-context";
 import { PageTitle } from "./page-title";
 import { lenderPictures } from "./pictures/office-pictures";
 
-const {
-  maximumDebt,
-  weeklyInterestPercentage,
-  minimumWeeklyPayment,
-  missedWeeksUntilViolence,
-  statLostToViolence,
-} = loanRules;
+const { maximumDebt, weeklyInterestPercentage, minimumWeeklyPayment, missedWeeksUntilViolence } =
+  loanRules;
 
 type LenderMood = keyof typeof lenderPictures;
 
@@ -45,21 +41,10 @@ export function LoanSharkPage() {
         ))}
       </ul>
 
-      <div className={styles.terms}>
-        {loan !== null && <p>{describeWeekEnd(loan)}</p>}
-        <p>
-          I add {weeklyInterestPercentage}% to what you owe at the end of each week, the first one
-          too. First week, no payment. After that, I want at least ${minimumWeeklyPayment} a week.
-        </p>
-        <p>Borrow more and it counts against what you&rsquo;ve paid me this week.</p>
-        <p className={styles.threat}>
-          Miss {missedWeeksUntilViolence === 2 ? "twice" : `${missedWeeksUntilViolence} times`} in a
-          row and one of your fighters loses {statLostToViolence} points for good. Strength, fitness
-          or intelligence. Every week you keep me waiting.
-        </p>
-      </div>
+      {loan !== null && <p className={styles.weekEnd}>{describeWeekEnd(loan)}</p>}
 
       <BorrowOrRepay isIndebted={loan !== null} />
+      <GameGuide rootTopicId="loans" />
     </>
   );
 }

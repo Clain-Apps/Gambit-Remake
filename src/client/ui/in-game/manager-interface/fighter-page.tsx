@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { PublicityRating } from "@/client/ui/in-game/publicity-rating/publicity-rating";
 import { maximumPublicity } from "@/shared-game-rules/publicity-rules";
 import { fighterFactLabels } from "@/shared-game-rules/fact-labels";
@@ -25,7 +26,7 @@ const listedFactNames = [
 
 // The one card for a fighter, whether reached from the monitor, the Herald, the album or the phone.
 export function FighterPage({ fighterId }: { fighterId: string }) {
-  const { gameView, openPage } = useOffice();
+  const { gameView } = useOffice();
   const { pastFights, office } = gameView;
   const fighter = office.fighters.find(({ id }) => id === fighterId);
   if (fighter === undefined) return <PageTitle>Unknown fighter</PageTitle>;
@@ -71,13 +72,6 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
             ))}
             {fighter.shape !== null && <ShapeLines shape={fighter.shape} />}
           </dl>
-          <button
-            type="button"
-            className={styles.factHelp}
-            onClick={() => openPage({ name: "how-the-game-works" })}
-          >
-            How stats work
-          </button>
         </>
       }
     >
@@ -104,6 +98,7 @@ export function FighterPage({ fighterId }: { fighterId: string }) {
           </ul>
         </section>
       )}
+      <GameGuide rootTopicId="fighters" />
     </PersonCard>
   );
 }

@@ -31,6 +31,14 @@ type JudgedStrike = Strike & {
 // The chance of an attack getting past somebody who is ready for it.
 const weightOfTakingTheHit = 4;
 
+// Any punch can leave its target dazed, a little more often when they are nearly beaten.
+export const stunRules = {
+  chance: 0.04,
+  extraChanceWhenWornDown: 0.03,
+  wornDownStaminaShare: 0.35,
+  milliseconds: 500,
+};
+
 export function landStrikes(state: FightState, strikes: Strike[]): void {
   const judgedStrikes = strikes.map((strike) => judgeStrike(state, strike));
   for (const strike of judgedStrikes) followThrough(state, strike);
@@ -91,7 +99,9 @@ export function weighAnswers(
   const isGuarding = activity.name === "defend";
 
   const either = 6 + mine.intelligence * 0.3 + (spirit - attacker.spirit) + (energy <= 2 ? -3 : 0);
-  const dodging = either + 2 * (mine.fitness - theirs.fitness) + (kind === "kick" ? 4 : 0);
+  // A kick's bonus is bigger than the one for guarding, so that even a guard dodges more kicks than it
+  // blocks.
+  const dodging = either + 2 * (mine.fitness - theirs.fitness) + (kind === "kick" ? 6 : 0);
   const blocking =
     either +
     2 * (mine.strength - theirs.strength) +
@@ -99,7 +109,7 @@ export function weighAnswers(
     (isGuarding ? 4 : 0);
 
   const willingness = condition.isTakingADive ? 0.2 : 1;
-  const ability = readReadiness(attacker, target) * willingness;
+  const ability = readReadiness(attacker, target, mine.intelligence) * willingness;
   return {
     dodge: Math.max(1, dodging) * ability,
     block: Math.max(1, blocking) * ability,
@@ -109,7 +119,11 @@ export function weighAnswers(
 
 // How able the target is to answer, from 0 to 1. Guarding is what makes the difference. Nobody can
 // answer an attack from behind, or while they are throwing one themselves.
-function readReadiness(attacker: FightingFighter, target: FightingFighter): number {
+function readReadiness(
+  attacker: FightingFighter,
+  target: FightingFighter,
+  intelligence: number,
+): number {
   if (!isFacing(target.position, target.facing, attacker.position)) return 0;
   const { name, movement, stages } = target.activity;
   switch (name) {
@@ -123,9 +137,10 @@ function readReadiness(attacker: FightingFighter, target: FightingFighter): numb
     case "move":
       return movement?.action === "back-away" ? 0.45 : 0.1;
     case "recover":
-      return 0.08;
+      // About half as able as somebody standing there, and a clever one keeps an eye out.
+      return 0.07 + 0.005 * intelligence;
     case "take-hit":
-      // Finding their feet again, though not at first.
+      // Finding their feet again, though not at first, and never while stunned.
       return stages.length <= 1 ? 0.07 : 0;
     default:
       return 0;
@@ -228,11 +243,26 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     knockOut(state, target, hits[0].attacker);
     return;
   }
+  const isStunned = hits.some(({ kind }) => kind === "punch") && isStunnedByPunch(state, target);
   startStages(target, "take-hit", now, [
     { pose: "taking-hit", milliseconds: takeTime(state, target, 500) },
+    ...(isStunned
+      ? [
+          {
+            pose: "stunned" as const,
+            milliseconds: stunRules.milliseconds * varyTiming(state.chance),
+          },
+        ]
+      : []),
     { pose: "taking-hit", milliseconds: takeTime(state, target, 450) },
   ]);
   startRampageIfProvoked(state, target, false);
+}
+
+function isStunnedByPunch({ chance }: FightState, target: FightingFighter): boolean {
+  const { chance: usual, extraChanceWhenWornDown, wornDownStaminaShare } = stunRules;
+  const isWornDown = readStaminaShare(target) < wornDownStaminaShare;
+  return chance.happens(usual + (isWornDown ? extraChanceWhenWornDown : 0));
 }
 
 function takeTime(

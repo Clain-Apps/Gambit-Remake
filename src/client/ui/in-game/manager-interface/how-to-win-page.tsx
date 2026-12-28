@@ -1,3 +1,4 @@
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { GamePicture } from "@/client/ui/game-picture";
 import {
   abilityDefinitions,
@@ -5,7 +6,6 @@ import {
   victoryGoals,
   type VictoryAbilityName,
 } from "@/shared-game-rules/ability-definitions";
-import { weeksUntilVictoryIsDecided } from "@/shared-game-rules/long-jobs";
 import { explainAbilityBlock } from "@/shared-game-rules/explain-order-block";
 import styles from "./how-to-win-page.module.scss";
 import { useOffice } from "./office-context";
@@ -26,10 +26,7 @@ export function HowToWinPage() {
       {victoryAbilityNames.map((abilityName) => (
         <WayToWin key={abilityName} abilityName={abilityName} />
       ))}
-      <p className={styles.more}>
-        Everybody hears about an attempt, and has {weeksUntilVictoryIsDecided} weeks to stop it.
-      </p>
-      <p className={styles.more}>Press one to see exactly how it works.</p>
+      <GameGuide rootTopicId="winning" />
     </div>
   );
 }

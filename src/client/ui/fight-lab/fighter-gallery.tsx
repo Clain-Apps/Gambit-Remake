@@ -36,6 +36,7 @@ const poseMilliseconds: Record<FighterPose, number> = {
   blocking: 720,
   dodging: 700,
   "taking-hit": 720,
+  stunned: 500,
   recovering: 4000,
   "being-sick": 2000,
   flinching: 600,

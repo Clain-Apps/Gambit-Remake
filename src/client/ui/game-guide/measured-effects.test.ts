@@ -11,7 +11,7 @@ import {
 } from "@/fight-simulation/fighter-capabilities";
 import { createEntrant, ordinaryStats } from "@/fight-simulation/fighters-for-tests";
 import { createSeededChance } from "@/fight-simulation/seeded-chance";
-import { effectsOfOnePoint } from "./stat-effects";
+import { effectsOfOnePoint } from "./measured-effects";
 
 function readBodyOf(stats: Partial<FighterStats>) {
   const [fighter, target] = placeFighters(

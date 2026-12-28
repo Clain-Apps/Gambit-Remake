@@ -48,6 +48,8 @@ export function readBodyMotion(fighterAtTime: FighterAtTime): BodyMotion {
     case "running":
     case "backing-away":
       return step(fighterAtTime);
+    case "stunned":
+      return sway(millisecondsInPose);
     case "standing":
     case "defending":
     case "recovering":
@@ -126,6 +128,11 @@ function step({ speed, isGoingBackwards, distanceInPose, millisecondsInPose }: F
 function breathe(milliseconds: number, breathMilliseconds: number): BodyMotion {
   const breath = (1 - Math.cos((milliseconds / breathMilliseconds) * 2 * Math.PI)) / 2;
   return { ...still, height: 1 - 0.012 * breath };
+}
+
+// Rocks on their feet, not sure which way is up.
+function sway(milliseconds: number): BodyMotion {
+  return { ...still, lean: 5 * Math.sin((milliseconds / 420) * 2 * Math.PI) };
 }
 
 function easeOut(share: number): number {

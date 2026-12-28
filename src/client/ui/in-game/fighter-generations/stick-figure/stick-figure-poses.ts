@@ -115,6 +115,15 @@ const joints: Record<FighterPose, Joints> = {
     backElbow: [-22, 52],
     backHand: [-28, 40],
   },
+  stunned: {
+    ...standing,
+    head: [-10, 72],
+    neck: [-5, 64],
+    frontElbow: [9, 46],
+    frontHand: [12, 30],
+    backElbow: [-13, 46],
+    backHand: [-14, 30],
+  },
   recovering: {
     ...standing,
     head: [15, 54],

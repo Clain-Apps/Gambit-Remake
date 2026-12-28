@@ -61,8 +61,9 @@ it("does not let a hair's breadth of speed decide a fight", () => {
 describe("aggression", () => {
   it("helps one on one, but gains little against three", () => {
     expect(measureAgainstOrdinary({ aggression: 9 }).winRate).toBeGreaterThan(0.5);
+    // Fair share is a quarter. Stunning punches help whoever throws the most of them a little.
     const { winRate } = measureAgainstOrdinary({ aggression: 9 }, {}, 3);
-    expect(winRate).toBeLessThan(0.35);
+    expect(winRate).toBeLessThan(0.4);
   });
 
   it.each([

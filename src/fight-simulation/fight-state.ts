@@ -113,6 +113,7 @@ export type RememberedOpponent = {
   activity: ActivityName;
   isExposed: boolean;
   isWindingUp: boolean;
+  isStunned: boolean;
   targetId: string | null;
   strength: number;
   fitness: number;

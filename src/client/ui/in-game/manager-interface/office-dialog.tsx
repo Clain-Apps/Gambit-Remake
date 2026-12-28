@@ -1,9 +1,9 @@
 import { useRef, useState, type MouseEvent } from "react";
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { AbilityCard } from "./ability-card/ability-card";
 import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
 import { FighterPage } from "./fighter-page";
-import { HowTheGameWorksPage } from "./how-the-game-works/how-the-game-works-page";
 import { HowToWinPage } from "./how-to-win-page";
 import { JobSeekersPage } from "./job-seekers-page";
 import { KnownFightersPage } from "./known-fighters-page";
@@ -14,6 +14,7 @@ import { useOffice } from "./office-context";
 import { readPageTitle, type OfficePage } from "./office-page";
 import { OfficeSheet } from "./office-sheet";
 import { OtherManagersPage } from "./other-managers-page";
+import { PageTitle } from "./page-title";
 import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
 import { RivalPage } from "./rival-page";
@@ -153,7 +154,12 @@ function PageContent({
     case "how-to-win":
       return <HowToWinPage />;
     case "how-the-game-works":
-      return <HowTheGameWorksPage />;
+      return (
+        <>
+          <PageTitle>Guide</PageTitle>
+          <GameGuide rootTopicId="how-the-game-works" />
+        </>
+      );
     case "fighter":
       return <FighterPage fighterId={page.fighterId} />;
     case "rival":

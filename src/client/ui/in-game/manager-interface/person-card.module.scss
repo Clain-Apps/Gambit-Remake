@@ -85,14 +85,6 @@
 }
 
 // Small, under the right-hand end of the table.
-.factHelp {
-  display: block;
-  min-height: 0;
-  margin: 0.5rem 0 0 auto;
-  padding: 0.25rem 0.6rem;
-  font-size: 0.8rem;
-}
-
 .factLine {
   display: flex;
   flex-wrap: wrap;
@@ -129,11 +121,6 @@
 .factWeek {
   font-size: 0.8rem;
   opacity: 0.75;
-}
-
-.role {
-  margin: 0 0 0.75rem;
-  line-height: 1.35;
 }
 
 .advice {

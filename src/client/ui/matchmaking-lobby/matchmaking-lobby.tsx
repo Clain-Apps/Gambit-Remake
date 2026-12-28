@@ -7,6 +7,7 @@ import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lo
 import type { Player } from "@/shared-types/player";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
+import { HowTheGameWorksButton } from "./how-the-game-works-button";
 import { LobbyScreen } from "./lobby-screen";
 import { ManagerPicker } from "./manager-picker";
 import { NeonButton } from "./neon-button";
@@ -60,6 +61,7 @@ export function MatchmakingLobby({
           onChooseManager={onChooseManager}
         />
       }
+      guideButton={<HowTheGameWorksButton />}
       createGameButton={
         lobbyState !== undefined &&
         !isInGame && (

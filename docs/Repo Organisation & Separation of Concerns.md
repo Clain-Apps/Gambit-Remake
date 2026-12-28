@@ -88,6 +88,8 @@ src/
 │       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
 │       ├── game-focus.ts                     # Whether the player is looking at the game. All sound stops while they are not
 │       ├── interface-sounds/                 # The quiet sounds of pressing buttons and opening pages, made on the spot
+│       ├── game-guide/                       # How the game works, wherever it is explained: the lobby's button and the office's
+│       │                                     # cards all show GameGuide, opened at their own topic. topics/ holds the words
 │       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the flickering lamp,
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
@@ -155,20 +157,17 @@ src/
 │           │   ├── album-spread.tsx          # The two pages of an open album. known-fighters-page and other-managers-page fill it in
 │           │   ├── person-card.tsx           # The card for one person. fighter-page, professional-page and rival-page
 │           │   │                             # fill it in, however the person was reached
-│           │   ├── describe-profession.ts    # What each profession does, and when the late ones are worth hiring
 │           │   ├── list-coming-events.ts     # Trials, attempts to win and long jobs, for the schedule
 │           │   ├── accept-personal-offer.tsx # Somebody who asks you for a job, or to stay
 │           │   ├── fist-marks.tsx            # The pink neon fist: on a fighter in this week's fight, and on your own
 │           │   │                             # fighters on the monitor and the schedule
-│           │   ├── how-the-game-works/       # The guide: stats, conditions, training, money and court. stat-effects.ts holds the
-│           │   │                             # numbers, which its test checks against the fight simulation
 │           │   ├── ability-list.tsx          # The picture tiles for everything that can be ordered, or why not
 │           │   ├── ability-card/             # The one place where an order is filled in and confirmed
-│           │   │   ├── ability-card.tsx      # The card: who does it and to whom, how it works, the price, and Confirm
+│           │   │   ├── ability-card.tsx      # The card: who does it and to whom, its numbers, the guide, the price, and Confirm
 │           │   │   ├── resolve-participant.ts # Who fills Source and Target: filled in when there is one option, never
 │           │   │   │                         # chosen for the player when there are more
 │           │   │   ├── participant-…         # One side of the card, and the list that takes the card's place to choose
-│           │   │   ├── describe-mechanics.ts # What the card explains, with the real numbers
+│           │   │   ├── describe-mechanics.ts # The real numbers for whoever has been chosen
 │           │   │   └── weekly-offer, evidence-choice # What only some abilities ask for
 │           │   └── …-page.tsx                # One file for each page the dialog can open
 │           ├── pre-fight-news/               # The newspaper everybody reads before the fight
@@ -295,6 +294,17 @@ To add a haircut, a face, shorts or wraps, or another batch of pictures:
 `use-fighter-art.ts` decodes only the pictures that the fighters in the current fight can need.
 
 ---
+
+## The game guide
+
+Every explanation of how something works is a topic in `client/ui/game-guide/topics/`. A screen does not write its own: it shows `<GameGuide rootTopicId="…" />`.
+
+- A topic has a title, a one or two sentence summary, a few points, and the ids of related topics. Topics all sit side by side, so one can be linked from several others.
+- Start general and link to detail. Keep each topic short: `topic.ts` sets the limits.
+- Numbers come from the game's rules, not typed in, wherever the client may import them. Those measured by running fights are in `measured-effects.ts`.
+- The compiler rejects a link to a topic that does not exist. `game-guide.test.ts` rejects one that cannot be reached from the top, a repeated title and a topic that is too long.
+- When a rule of the game changes, change its topic in the same change.
+- Live facts about this game, such as a chance for the people chosen or what is owed, stay on the screen they belong to.
 
 ## Dependency Rules (for Humans & AI Agents)
 

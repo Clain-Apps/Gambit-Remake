@@ -473,3 +473,28 @@ describe("several opponents", () => {
     expect(measureStandingBetween(thinker.position, opponents)).toBeLessThan(0.1);
   });
 });
+
+describe("finishing an opponent off", () => {
+  function readChanceOfKicking(intelligence: number, arrange: (moment: Moment) => void): number {
+    return readChanceOfDoing(createMoment(intelligence, arrange), "engage", "kick");
+  }
+
+  function wearOut({ opponent }: Moment): void {
+    opponent.energy = 1;
+    opponent.spirit = 1;
+    opponent.stamina *= 0.3;
+  }
+
+  function stun({ opponent }: Moment): void {
+    startStages(opponent, "take-hit", now, [{ pose: "stunned", milliseconds: 500 }]);
+  }
+
+  it("clever fighters kick somebody who has to get away and rest", () => {
+    const usual = readChanceOfKicking(cleverIntelligence, () => {});
+    expect(readChanceOfKicking(cleverIntelligence, wearOut)).toBeGreaterThan(usual * 1.5);
+  });
+
+  it("clever fighters kick somebody who is stunned", () => {
+    expect(readChanceOfKicking(cleverIntelligence, stun)).toBeGreaterThan(0.6);
+  });
+});

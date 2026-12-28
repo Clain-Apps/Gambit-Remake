@@ -110,6 +110,8 @@ function chooseClip(fighterAtTime: FighterAtTime): Omit<ModelClip, "weight"> {
       return stretched("dodge");
     case "taking-hit":
       return stretched("take-hit");
+    case "stunned":
+      return loop("hallucinate");
     case "flinching":
       return stretched("flinch");
     case "recovering":

@@ -3,7 +3,7 @@ import type { FighterStats } from "./fight-state";
 import { placeFighters } from "./enter-arena";
 import type { FightingFighter, FightState } from "./fight-state";
 import { createEntrant } from "./fighters-for-tests";
-import { landStrikes, weighAnswers } from "./land-strikes";
+import { landStrikes, stunRules, weighAnswers } from "./land-strikes";
 import { startAction } from "./perform-action";
 import { createSeededChance } from "./seeded-chance";
 
@@ -129,5 +129,89 @@ describe("blocking and dodging", () => {
     const gainFromIntelligence = readShares({}).hit - readShares({ intelligence: 8 }).hit;
     const gainFromBody = readShares({}).hit - readShares({ strength: 6, fitness: 6 }).hit;
     expect(gainFromBody).toBeGreaterThan(gainFromIntelligence * 2);
+  });
+});
+
+it("guards against a punch mostly by blocking it, and against a kick mostly by dodging it", () => {
+  const { left, middle } = createCloseFight();
+  middle.facing = "left";
+  startAction(middle, "guard", 0, 0);
+  const punch = weighAnswers(left, middle, "punch", 0);
+  const kick = weighAnswers(left, middle, "kick", 0);
+  expect(punch.block).toBeGreaterThan(punch.dodge);
+  expect(kick.dodge).toBeGreaterThan(kick.block);
+});
+
+it("leaves somebody resting about half as able to answer as somebody standing there", () => {
+  const [resting, standing] = (["rest", "watch"] as const).map((action) => {
+    const { left, middle } = createCloseFight();
+    middle.facing = "left";
+    startAction(middle, action, 0, 0);
+    return weighAnswers(left, middle, "punch", 0).block;
+  });
+  expect(resting).toBeGreaterThan(standing * 0.4);
+  expect(resting).toBeLessThan(standing * 0.7);
+});
+
+describe("being stunned", () => {
+  // Every chance of anything comes off.
+  function landLuckyAttack(kind: "punch" | "kick") {
+    const fight = createCloseFight();
+    fight.chance = { ...fight.chance, pickFraction: () => 0.999, happens: () => true };
+    const { left, middle } = fight;
+    landStrikes(fight, [{ attacker: left, kind, targetId: middle.id }]);
+    return { left, middle };
+  }
+
+  it("comes between taking a punch and getting over it", () => {
+    const { middle } = landLuckyAttack("punch");
+    expect(middle.activity.stages.map(({ pose }) => pose)).toEqual([
+      "taking-hit",
+      "stunned",
+      "taking-hit",
+    ]);
+    expect(middle.activity.stages[1].milliseconds).toBeLessThan(stunRules.milliseconds * 1.2);
+  });
+
+  it("never comes from a kick", () => {
+    const { middle } = landLuckyAttack("kick");
+    expect(middle.activity.stages.map(({ pose }) => pose)).not.toContain("stunned");
+  });
+
+  it("leaves no way to block or dodge", () => {
+    const { left, middle } = landLuckyAttack("punch");
+    middle.facing = "left";
+    middle.activity.stages.shift();
+    expect(weighAnswers(left, middle, "kick", 0)).toMatchObject({ block: 0, dodge: 0 });
+  });
+});
+
+describe("a barrage of punches", () => {
+  // Whether a second punch would arrive before the first had been got over.
+  function canPunchAgainInTime(
+    attackerStats: Partial<FighterStats>,
+    isRampaging: boolean,
+  ): boolean {
+    const fight = createCloseFight();
+    fight.chance = { ...fight.chance, pickFraction: () => 0.999, happens: () => false };
+    const { left: attacker, middle: target } = fight;
+    attacker.stats = { ...attacker.stats, ...attackerStats };
+    attacker.rampageEndsAt = isRampaging ? 1_000_000 : 0;
+    landStrikes(fight, [{ attacker, kind: "punch", targetId: target.id }]);
+    const cooldown = sumStages(attacker);
+    startAction(attacker, "punch", 0, fight.now);
+    return cooldown + sumStages(attacker) < sumStages(target);
+  }
+
+  function sumStages({ activity }: FightingFighter): number {
+    return activity.stages.reduce((total, { milliseconds }) => total + milliseconds, 0);
+  }
+
+  it("comes from a very fast, aggressive fighter on a rampage", () => {
+    expect(canPunchAgainInTime({ fitness: 10, aggression: 10 }, true)).toBe(true);
+  });
+
+  it("does not happen between equals", () => {
+    expect(canPunchAgainInTime({}, false)).toBe(false);
   });
 });

@@ -56,6 +56,7 @@ function describeSight(fighter: FightingFighter, now: number): RememberedOpponen
     activity: activity.name,
     isExposed: stage?.isExposed === true,
     isWindingUp: activity.name === "attack" && stage?.isExposed !== true,
+    isStunned: stage?.pose === "stunned",
     targetId: activity.targetId ?? plan.opponentId,
     strength,
     fitness,

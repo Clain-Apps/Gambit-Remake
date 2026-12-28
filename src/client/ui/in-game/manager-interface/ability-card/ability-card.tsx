@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { GamePicture } from "@/client/ui/game-picture";
 import {
   abilityDefinitions,
@@ -227,7 +228,6 @@ export function AbilityCard({
           <GamePicture image={abilityPictures[abilityName]} className={styles.abilityPicture} />
           <div>
             <PageTitle>{ability.label}</PageTitle>
-            <p>{ability.summary}</p>
           </div>
         </div>
 
@@ -288,9 +288,9 @@ export function AbilityCard({
           />
         )}
 
-        <section className={styles.mechanics}>
-          <h3>{mechanics.heading}</h3>
-          {mechanics.rows.length > 0 && (
+        {mechanics.rows.length > 0 && (
+          <section className={styles.mechanics}>
+            <h3>{mechanics.heading}</h3>
             <dl className={styles.rows}>
               {mechanics.rows.map(({ label, value }) => (
                 <div key={label}>
@@ -299,24 +299,9 @@ export function AbilityCard({
                 </div>
               ))}
             </dl>
-          )}
-        </section>
-        <section className={styles.explanation}>
-          <h3>How it works</h3>
-          <ul>
-            {mechanics.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        </section>
-        <section className={styles.explanation}>
-          <h3>Before you confirm</h3>
-          <ul>
-            {[...mechanics.risks, "It cannot be taken back once confirmed."].map((risk) => (
-              <li key={risk}>{risk}</li>
-            ))}
-          </ul>
-        </section>
+          </section>
+        )}
+        <GameGuide rootTopicId={abilityName} isRootTitleHidden />
 
         <div className={styles.confirmation}>
           <p className={styles.price}>
@@ -333,6 +318,7 @@ export function AbilityCard({
               ${cost} of this keeps {name} for {countWeeks(furtherWeeks)} longer, until it is over.
             </p>
           ))}
+          <p>It cannot be taken back once confirmed.</p>
           {refusal !== "" && refusal !== block?.reason && (
             <p role="alert">Not accepted. {refusal}</p>
           )}

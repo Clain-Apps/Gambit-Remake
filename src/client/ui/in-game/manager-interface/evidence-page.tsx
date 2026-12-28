@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { createRandomId } from "@/client/server-communications/create-random-id";
+import { GameGuide } from "@/client/ui/game-guide/game-guide";
 import { abilityDefinitions } from "@/shared-game-rules/ability-definitions";
 import { findOwnLawsuit } from "@/shared-game-rules/explain-order-block";
 import type { Evidence, PendingLawsuit, RivalRecord } from "@/shared-types/game/manager-office";
@@ -22,13 +23,11 @@ export function EvidencePage() {
   return (
     <>
       <PageTitle>Evidence</PageTitle>
-      <p>
-        Proof your agents collected, good enough for court. The accused does not know you have it.
-      </p>
       {rivalsInvolved.length === 0 && <p>You have no evidence left.</p>}
       {rivalsInvolved.map((rival) => (
         <CasesWithRival key={rival.id} rival={rival} />
       ))}
+      <GameGuide rootTopicId="evidence" isRootTitleHidden />
     </>
   );
 }
@@ -48,8 +47,7 @@ function CasesWithRival({ rival }: { rival: RivalRecord }) {
       {lawsuitAgainstYou !== undefined && (
         <p>
           <strong>{rival.name} is suing you.</strong> The trial is at the end of week{" "}
-          {lawsuitAgainstYou.trialWeek}. Lawyers you employ that week lower the chance that each
-          crime is proven.
+          {lawsuitAgainstYou.trialWeek}.
         </p>
       )}
       {ownLawsuit !== undefined && (
