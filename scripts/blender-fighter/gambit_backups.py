@@ -9,7 +9,7 @@ import shutil
 import bpy
 import numpy as np
 
-KEPT = 8
+KEPT = 5
 # How much has to change before a save is worth a backup.
 ENOUGH = 8
 # Any change at all is worth one when the last is this old.
