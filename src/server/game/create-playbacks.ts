@@ -3,7 +3,7 @@ import type {
   FinalTournamentView,
   VictoryAttemptPlayback,
 } from "@/shared-types/game/win-conditions";
-import { isGamePaused, readGameTime } from "./game-clock";
+import { isGamePaused, readGameTime, toServerTime } from "./game-clock";
 import type { FightOnShow, GameState } from "./game-state";
 
 // What everybody watches together, with how far along it is.
@@ -14,6 +14,7 @@ export function createFightPlayback(
 ): FightPlayback {
   return {
     recording,
+    startedAtServerTime: toServerTime(gameState, startsAt),
     millisecondsSinceStart: readGameTime(gameState) - startsAt,
     isPaused: isGamePaused(gameState),
   };
@@ -25,6 +26,7 @@ export function createVictoryAttemptPlayback(gameState: GameState): VictoryAttem
   const { attempt, startedAt } = victoryAttemptOnShow;
   return {
     ...attempt,
+    startedAtServerTime: toServerTime(gameState, startedAt),
     millisecondsSinceStart: readGameTime(gameState) - startedAt,
     isPaused: isGamePaused(gameState),
   };
@@ -37,6 +39,7 @@ export function createFinalTournamentView(gameState: GameState): FinalTournament
   return {
     host,
     moment,
+    momentStartedAtServerTime: toServerTime(gameState, momentStartedAt),
     millisecondsSinceMomentStarted: readGameTime(gameState) - momentStartedAt,
     isPaused: isGamePaused(gameState),
     matches,

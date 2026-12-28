@@ -145,6 +145,8 @@ export const holdingAnInjury: Motion = {
   plays: "looped",
 };
 
+const millisecondsStandingBeforeHit = 60;
+
 export const lowEnergy = 0.3;
 const lowStamina = 0.4;
 const rampageRoarMilliseconds = 420;
@@ -156,6 +158,8 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const isQuiet = pose === "standing" || pose in strides;
 
   if (strike !== null) return chooseStrikeFrame(strike);
+  // A blink of standing before the blow shows, so that one hit after another can be told apart.
+  if (pose === "taking-hit" && millisecondsInPose < millisecondsStandingBeforeHit) return "guard";
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
     return "rampage";
   }

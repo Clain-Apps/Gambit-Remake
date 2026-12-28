@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getRealtimeServer, handleRealtimeConnections } from "@app-framework/realtime/server";
 import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
+import { answerServerTime } from "./client-communications/answer-server-time";
 import type { ClientSockets } from "./client-communications/client-socket";
 import { identifyClient } from "./client-communications/identify-client";
 import { createActiveGames } from "./game/active-games";
@@ -30,6 +31,8 @@ export function startServer(): void {
   });
 
   handleRealtimeConnections<MessagesToServer, MessagesToClient>((socket, clientSockets) => {
+    answerServerTime(socket);
+
     // A display is not a client: it never gets as far as the messages that players can send.
     if (socket.handshake.auth.isGameDisplay === true) {
       socket.emit("serverIdentified", serverStartId);

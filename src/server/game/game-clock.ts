@@ -6,6 +6,11 @@ export function readGameTime({ clock }: GameState): number {
   return (clock.pausedAt ?? Date.now()) - clock.millisecondsPaused;
 }
 
+// The time of day on the server's clock at which a moment of the game's time happened.
+export function toServerTime({ clock }: GameState, gameTime: number): number {
+  return gameTime + clock.millisecondsPaused;
+}
+
 export function pauseGameClock({ clock }: GameState): void {
   clock.pausedAt ??= Date.now();
 }

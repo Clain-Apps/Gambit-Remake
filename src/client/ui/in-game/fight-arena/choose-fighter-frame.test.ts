@@ -64,7 +64,8 @@ it("keeps the arm or leg out well after the attack has arrived", () => {
 
 it("drops the arm at once when the fighter is hit back", () => {
   const punch = recordFighter([0, "punching"], [100, "standing"], [150, "taking-hit"]);
-  expect(readFrames(punch, [149, 150])).toEqual(["punch", "hit"]);
+  // The blink of standing that starts every hit comes first.
+  expect(readFrames(punch, [149, 150, 210])).toEqual(["punch", "guard", "hit"]);
 });
 
 it("doubles over after an attack that left hardly any energy, however hurt the fighter is", () => {
@@ -79,7 +80,7 @@ it.each([
   ["dodging", "duck"],
 ] as const)("holds %s for as long as it lasts", (pose, frame) => {
   const fighter = recordFighter([0, pose], [1300, "standing"]);
-  expect(readFrames(fighter, [0, 600, 1299, 1300])).toEqual([frame, frame, frame, "guard"]);
+  expect(readFrames(fighter, [60, 600, 1299, 1300])).toEqual([frame, frame, frame, "guard"]);
 });
 
 it("fits a flinch to the time it really lasted", () => {

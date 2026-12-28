@@ -50,10 +50,13 @@ export type Victory = {
   playerName: string;
 };
 
-// The fight as it is being shown. Sent as time passed instead of a time of day, because the clocks of
-// phones disagree. Below zero is the countdown.
+// The fight as it is being shown. Below zero is the countdown. Each screen works out how the server's
+// clock differs from its own, and times the fight from startedAtServerTime, so that all of them are at
+// the same moment however long the message took. millisecondsSinceStart is for the moment it was sent,
+// for a screen that has not measured the difference yet, and for a paused game.
 export type FightPlayback = {
   recording: FightRecording;
+  startedAtServerTime: number;
   millisecondsSinceStart: number;
   isPaused: boolean;
 };

@@ -44,3 +44,17 @@ it("knows how long a pose has been held, even when something else changed", () =
     stamina: 0.4,
   });
 });
+
+it("starts taking a hit again when another blow lands before they have recovered", () => {
+  const blows = [1000, 1200].map((at) => ({
+    at,
+    kind: "punch-landed" as const,
+    fighterId: "gus-id",
+    otherFighterId: fighter.id,
+  }));
+  expect(readFighterAt(fighter, 1230, blows)).toMatchObject({
+    pose: "taking-hit",
+    previousPose: "standing",
+    millisecondsInPose: 30,
+  });
+});

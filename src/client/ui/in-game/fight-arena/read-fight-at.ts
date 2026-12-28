@@ -70,7 +70,17 @@ export function readFighterAt(
   while (moodStart > 0 && moments[moodStart - 1].mood === moment.mood) moodStart -= 1;
   let nextPose = index + 1;
   while (nextPose < moments.length && moments[nextPose].pose === moment.pose) nextPose += 1;
-  const poseStartsAt = moments[poseStart].at;
+  // Another blow while still reeling from the last one starts the pose again, so that it shows.
+  const blowAt = isReeling(moment.pose)
+    ? events.findLast(
+        ({ at, kind, otherFighterId }) =>
+          at > moments[poseStart].at &&
+          at <= milliseconds &&
+          otherFighterId === fighter.id &&
+          (kind === "punch-landed" || kind === "kick-landed"),
+      )?.at
+    : undefined;
+  const poseStartsAt = blowAt ?? moments[poseStart].at;
   const poseEndsAt = moments[nextPose]?.at ?? Infinity;
   const strike = findStrike(moments, poseStart, poseEndsAt, milliseconds);
   // An attack arrives at the moment its pose ends.
@@ -87,7 +97,8 @@ export function readFighterAt(
     ...moment,
     ...readPositionAt(fighter, milliseconds),
     fighter,
-    previousPose: moments[Math.max(0, poseStart - 1)].pose,
+    previousPose:
+      blowAt === undefined ? moments[Math.max(0, poseStart - 1)].pose : ("standing" as const),
     millisecondsInPose: Math.max(0, milliseconds - poseStartsAt),
     poseMilliseconds: poseEndsAt - poseStartsAt,
     distanceInPose: measureDistanceWalked(fighter, poseStartsAt, milliseconds),
@@ -98,6 +109,10 @@ export function readFighterAt(
     contact: contact?.otherFighterId ? { at: contact.at, struckId: contact.otherFighterId } : null,
     lastHit: findLastHit(events, fighter.id, milliseconds),
   };
+}
+
+function isReeling(pose: RecordedMoment["pose"]): boolean {
+  return pose === "taking-hit" || pose === "flinching";
 }
 
 function findLastHit(

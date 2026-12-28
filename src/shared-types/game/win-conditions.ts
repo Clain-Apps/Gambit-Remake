@@ -25,6 +25,7 @@ export type VictoryAttempt = {
 };
 
 export type VictoryAttemptPlayback = VictoryAttempt & {
+  startedAtServerTime: number;
   millisecondsSinceStart: number;
   isPaused: boolean;
 };
@@ -48,6 +49,7 @@ export type FinalTournamentView = {
   // Who paid for it.
   host: ManagerIdentity;
   moment: TournamentMoment;
+  momentStartedAtServerTime: number;
   millisecondsSinceMomentStarted: number;
   isPaused: boolean;
   // The four quarter finals, the two semi finals and the final, in the order they are fought.

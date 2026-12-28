@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { decodeImage, type GameImage } from "@/client/asset-preloading/game-image";
+import { readMillisecondsSince } from "@/client/server-communications/server-clock";
 import { findShotIndex, type Caption, type Cinematic, type Stage } from "./cinematic";
 import styles from "./cinematic-screen.module.scss";
 import { playCinematicSound } from "./cinematic-sounds";
@@ -15,10 +16,13 @@ const reducedFlashStrength = 0.04;
 export function CinematicScreen({
   cinematic,
   millisecondsSinceStart,
+  startedAtServerTime,
   isPaused = false,
 }: {
   cinematic: Cinematic;
   millisecondsSinceStart: number;
+  // Left out in the cinematic lab, which plays by itself.
+  startedAtServerTime?: number;
   isPaused?: boolean;
 }) {
   const canvasReference = useRef<HTMLCanvasElement>(null);
@@ -35,7 +39,11 @@ export function CinematicScreen({
     const canvas = canvasReference.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
-    const startedAt = performance.now() - firstMilliseconds;
+    const millisecondsIn =
+      startedAtServerTime === undefined || isPaused
+        ? null
+        : readMillisecondsSince(startedAtServerTime);
+    const startedAt = performance.now() - (millisecondsIn ?? firstMilliseconds);
     const prefersStillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const decodedPictures = new Map<GameImage, HTMLImageElement>();
     for (const image of pictures) {
@@ -83,7 +91,7 @@ export function CinematicScreen({
       cancelAnimationFrame(frame);
       stopSound?.();
     };
-  }, [shots, flashes, pictures, soundAddress, firstMilliseconds, isPaused]);
+  }, [shots, flashes, pictures, soundAddress, firstMilliseconds, startedAtServerTime, isPaused]);
 
   return (
     <section className={styles.cinematic} aria-label={description}>

@@ -56,6 +56,7 @@ describe("Framework integration files", () => {
     expect(config).toEqual({
       capabilities: {
         "app-config": true,
+        database: false,
         deploy: true,
         "dev-tools": false,
         realtime: true,
