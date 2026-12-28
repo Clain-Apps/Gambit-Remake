@@ -1,6 +1,7 @@
 {
   "capabilities": {
     "app-config": true,
+    "database": false,
     "deploy": true,
     "dev-tools": false,
     "realtime": true,

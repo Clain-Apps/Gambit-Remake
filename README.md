@@ -41,6 +41,7 @@ Gambit is played on a phone, and can be installed as an app with the neon fist a
 | Module       | This app | Purpose                   |
 | ------------ | -------- | ------------------------- |
 | `app-config` | on       | Typed environment values  |
+| `database`   | off      | PostgreSQL through Prisma |
 | `deploy`     | on       | Shared deploy workflow    |
 | `dev-tools`  | off      | Framework CLI             |
 | `realtime`   | on       | Socket.IO connections     |

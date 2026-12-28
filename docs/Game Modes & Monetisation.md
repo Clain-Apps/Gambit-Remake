@@ -55,7 +55,7 @@ To decide then: a group of friends may include one who has paid and others who h
 
 A player starts as a guest, with nothing to sign up for. A sign-in to keep progress across devices can be offered later, and is needed once people pay.
 
-The Framework has no database module yet. PostgreSQL is proposed for it, to be decided when saved players are built.
+Keep them with the Framework's `database` module, which is PostgreSQL through Prisma. Turn it on when saved players are built.
 
 ## Order of building
 
