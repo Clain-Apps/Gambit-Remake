@@ -33,8 +33,13 @@ SCULPTED_MUSCLE_BY_STRENGTH = {1: 0.0, 3: 0.5, 5: 1.2}
 # muscle sculpted onto the master, "elbow" is how far its point stands out in metres, "gut" is how hard the
 # waistband presses in (1 for a paunch, 0 for a flat stomach), and "targets" are MPFB targets by amount.
 CORNER_RECIPES = {
-    (1, 1): {"muscle": -1.0, "weight": -0.05, "sculpted": 0.0, "elbow": 0.013, "gut": 1.0,
-             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.38, "measure-waist-circ-incr": 0.45}},
+    (1, 1): {"muscle": -0.68, "weight": 0.1, "sculpted": 0.0, "elbow": -0.009, "gut": 0.8, "snug_waist": True, "untrained": True,
+             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.3, "measure-waist-circ-incr": 0.3,
+                         "torso-muscle-pectoral-incr": 0.1, "torso-muscle-dorsi-incr": 0.35,
+                         "torso-vshape-incr": 0.1, "nipple-point-decr": 1.0, "measure-neck-circ-incr": 0.6,
+                         "neck-back-scale-depth-incr": 0.6, "upperarm-shoulder-muscle-incr": -0.15,
+                         "upperarm-fat-incr": 0.15, "upperarm-scale-depth-incr": -0.1,
+                         "upperarm-scale-horiz-incr": -0.15, "lowerarm-fat-incr": 0.2}},
     (5, 1): {"muscle": 0.75, "weight": 1.0, "sculpted": 0.25, "elbow": 0.006, "gut": 1.0,
              "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.36, "measure-waist-circ-incr": 1.2,
                          "torso-scale-horiz-incr": 0.35, "torso-scale-depth-incr": 0.35, "hip-scale-horiz-incr": 0.35,
@@ -112,10 +117,21 @@ def read_all_targets():
         paths[name] = os.path.join(TARGETS, "torso", name + ".target.gz")
     paths["hip-scale-horiz-incr"] = os.path.join(TARGETS, "hip", "hip-scale-horiz-incr.target.gz")
     paths["measure-neck-circ-incr"] = os.path.join(TARGETS, "neck", "measure-neck-circ-incr.target.gz")
+    paths["neck-back-scale-depth-incr"] = os.path.join(TARGETS, "neck", "neck-back-scale-depth-incr.target.gz")
+    paths["torso-vshape-incr"] = os.path.join(TARGETS, "torso", "torso-vshape-incr.target.gz")
+    paths["nipple-point-decr"] = os.path.join(TARGETS, "breast", "nipple-point-decr.target.gz")
+    # Arm targets come one for each side; a recipe names the pair.
+    sided = {f"{side}-{name}": os.path.join(TARGETS, "arms", f"{side}-{name}.target.gz") for side in "lr" for name in
+             ("upperarm-shoulder-muscle-incr", "upperarm-fat-incr", "upperarm-scale-depth-incr",
+              "upperarm-scale-horiz-incr", "lowerarm-fat-incr")}
+    paths.update(sided)
     for face in FACES.values():
         for unit in face:
             paths[unit] = os.path.join(TARGETS, "expression", "units", "caucasian", unit + ".target.gz")
-    return read_target_deltas(paths)
+    deltas = read_target_deltas(paths)
+    for name in [key[2:] for key in sided if key.startswith("l-")]:
+        deltas[name] = deltas["l-" + name] + deltas["r-" + name]
+    return deltas
 
 
 def blend_universal(targets, muscle, weight):
@@ -420,6 +436,21 @@ def press_in(mesh, points, limits, covered, inset):
     return points + smooth_field(mesh, pull, 1)
 
 
+# Lays the top of the shorts against the skin all round, so that no gap shows between them and the body.
+def snug_waistband(mesh, cloth, surface_positions, surface_triangles, limits):
+    front, back = limits
+    surface = surface_positions.copy()
+    middle = (np.abs(surface[:, 0]) < 0.15) & (surface[:, 2] > 0.8) & (surface[:, 2] < 1.1)
+    surface[middle, 1] = np.clip(surface[middle, 1], front(surface[middle, 2]), back(surface[middle, 2]))
+    tree = BVHTree.FromPolygons([Vector(p) for p in surface], surface_triangles)
+    near_top = ramp(cloth[:, 2], 0.9, 0.95)
+    pull = np.zeros_like(cloth)
+    for i, point in enumerate(cloth):
+        hit, normal, _, _ = tree.find_nearest(Vector(point))
+        pull[i] = (np.array(hit + normal * 0.004) - point) * near_top[i]
+    return cloth + smooth_field(mesh, pull, 1)
+
+
 # Which points lie below the top edge of the shorts, going round the waist.
 def below_waistband(garment, garment_points, points):
     bm = bmesh.new()
@@ -448,6 +479,40 @@ def point_elbows(mesh, points, rig, size):
         near = np.linalg.norm(points - (joint + back * 0.035), axis=1)
         result += back * (size * np.exp(-((near / 0.028) ** 2)))[:, None]
     return result
+
+
+# What MPFB's targets cannot say about a man who does not train: slack upper arms that are no thicker than
+# the trunk calls for, a short solid neck running into the shoulders, and no hard edges at chest or elbow.
+def soften_untrained(mesh, points, weights, rig):
+    result = points.copy()
+    bones = rig.data.bones
+    x, y, z = points.T
+
+    for side in ("Left", "Right"):
+        arm = f"mixamorig:{side}Arm"
+        joint = np.array(bones[arm].head_local)
+        axis = np.array(bones[f"mixamorig:{side}ForeArm"].head_local) - joint
+        length = np.linalg.norm(axis)
+        axis /= length
+        along = (points - joint) @ axis / length
+        out = points - joint - np.outer(along * length, axis)
+        share = np.array([row.get(arm, 0) for row in weights])
+        thinner = share * ramp(along, -0.05, 0.25) * ramp(along, 1.0, 0.7)
+        result -= out * (0.13 * thinner)[:, None]
+
+    # The back of the neck filled out and the slope to the shoulders raised. The face is left alone.
+    neck = np.exp(-((z - 1.535) / 0.05) ** 2) * ramp(np.abs(x), 0.11, 0.05)
+    result[:, 1] += 0.008 * neck * ramp(y, 0.0, 0.035)
+    slope = np.exp(-((z - 1.485) / 0.035) ** 2) * np.exp(-((np.abs(x) - 0.095) / 0.05) ** 2)
+    result[:, 2] += 0.01 * slope * ramp(y, -0.07, 0.0)
+
+    smoothed = smooth_field(mesh, result, 30)
+    chest = ramp(z, 1.22, 1.29) * ramp(z, 1.46, 1.39) * ramp(y, -0.03, -0.08) * ramp(np.abs(x), 0.2, 0.15)
+    blend = chest
+    for side in ("Left", "Right"):
+        elbow = np.array(bones[f"mixamorig:{side}ForeArm"].head_local)
+        blend = np.maximum(blend, np.exp(-(np.linalg.norm(points - elbow, axis=1) / 0.065) ** 2))
+    return result + (smoothed - result) * blend[:, None]
 
 
 # The shorts are far lighter than the body, so a thick thigh can cut through between their points. Skin that
@@ -684,12 +749,16 @@ def build():
     for (s, f), recipe in CORNER_RECIPES.items():
         key = f"physique_s{s}_f{f}"
         shapes[key] = point_elbows(body.data, shapes[key], rig, recipe.get("elbow", 0.0))
+        if recipe.get("untrained"):
+            shapes[key] = soften_untrained(body.data, shapes[key], weights, rig)
         shorts, shorts_shapes = garments["Shorts"]
         cloth = shorts_shapes[(s, f)] - offset
         limits = waist_limits(shapes[key], recipe["gut"])
         covered = below_waistband(shorts, cloth, shapes[key])
         shapes[key] = press_in(body.data, shapes[key], limits, covered, 0.004)
         cloth = press_in(shorts.data, cloth, limits, np.abs(cloth[:, 0]) < 0.3, 0.0)
+        if recipe.get("snug_waist"):
+            cloth = snug_waistband(shorts.data, cloth, physiques[(s, f)] - offset, surface_triangles, limits)
         shorts_shapes[(s, f)] = cloth + offset
         shapes[key] = tuck_under(body.data, shapes[key], cloth, [list(p.vertices) for p in shorts.data.polygons], covered)
     for name, delta in faces.items():

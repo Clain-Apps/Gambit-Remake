@@ -187,9 +187,10 @@ def set_physique(strength, fitness):
     nodes = bpy.data.materials["Skin"].node_tree.nodes
     definition = nodes.get("Physique softness")
     if definition:
-        softness, relief = {(1, 1): (1, 0.075), (5, 1): (1, 0.075), (1, 5): (0.32, 0.55)}.get(
-            (strength, fitness), (0, 1)
-        )
+        softness, relief, roughness = {
+            (1, 1): (0.86, 0.14, 0.64), (5, 1): (1, 0.075, 0.5), (1, 5): (0.32, 0.55, 0.5),
+        }.get((strength, fitness), (0, 1, 0.5))
+        find_node(bpy.data.materials["Skin"], "BSDF_PRINCIPLED").inputs["Roughness"].default_value = roughness
         definition.inputs[1].default_value = softness
         find_node(bpy.data.materials["Skin"], "NORMAL_MAP").inputs["Strength"].default_value = relief
 
