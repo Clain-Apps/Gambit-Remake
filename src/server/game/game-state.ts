@@ -1,4 +1,5 @@
 import type { ActivityEntry } from "@/shared-types/game/activity";
+import type { CourtCase } from "@/shared-types/game/court-case";
 import type { Contract, RequestedContract } from "@/shared-types/game/contract";
 import type {
   Employee,
@@ -119,6 +120,8 @@ export type FightOnShow = { recording: FightRecording; startsAt: number };
 
 export type VictoryAttemptOnShow = { attempt: VictoryAttempt; startedAt: number };
 
+export type CourtCaseOnShow = { courtCase: CourtCase; startedAt: number };
+
 export type FinalTournament = {
   host: ManagerIdentity;
   matches: TournamentMatch[];
@@ -157,6 +160,7 @@ export type GameState = {
   // This week's orders from every manager, in the order they were accepted.
   orders: ManagerOrder[];
   lawsuits: Lawsuit[];
+  courtCaseOnShow: CourtCaseOnShow | null;
   // Everything that made the news this week, in the order it happened.
   preFightNews: (FighterNews | ManagerNews | FightNews)[];
   // The newspaper everybody is reading.

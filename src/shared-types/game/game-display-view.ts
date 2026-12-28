@@ -1,3 +1,4 @@
+import type { CourtCasePlayback } from "./court-case";
 import type { Profession } from "./employee";
 import type { FighterIdentity, RankedFighter } from "./fighter";
 import type { GamePause } from "./game-pause";
@@ -36,6 +37,7 @@ export type GameStageView = { weekNumber: number } & (
   | { weekStage: "managers-arriving" | "new-week-setup" }
   | { weekStage: "manager-options"; board: ManagerOptionsBoard }
   | { weekStage: "victory-attempt"; victoryAttempt: VictoryAttemptPlayback | null }
+  | { weekStage: "court-case"; courtCase: CourtCasePlayback | null }
   | { weekStage: "final-tournament"; finalTournament: FinalTournamentView | null }
   | { weekStage: "pre-fight-news"; newspaper: Newspaper | null }
   | {

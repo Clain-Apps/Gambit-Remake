@@ -1,3 +1,4 @@
+import type { CourtCasePlayback } from "@/shared-types/game/court-case";
 import type { FightPlayback } from "@/shared-types/game/player-game-view";
 import type {
   FinalTournamentView,
@@ -26,6 +27,18 @@ export function createVictoryAttemptPlayback(gameState: GameState): VictoryAttem
   const { attempt, startedAt } = victoryAttemptOnShow;
   return {
     ...attempt,
+    startedAtServerTime: toServerTime(gameState, startedAt),
+    millisecondsSinceStart: readGameTime(gameState) - startedAt,
+    isPaused: isGamePaused(gameState),
+  };
+}
+
+export function createCourtCasePlayback(gameState: GameState): CourtCasePlayback | null {
+  const { courtCaseOnShow } = gameState;
+  if (courtCaseOnShow === null) return null;
+  const { courtCase, startedAt } = courtCaseOnShow;
+  return {
+    ...courtCase,
     startedAtServerTime: toServerTime(gameState, startedAt),
     millisecondsSinceStart: readGameTime(gameState) - startedAt,
     isPaused: isGamePaused(gameState),

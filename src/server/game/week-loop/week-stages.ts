@@ -1,6 +1,6 @@
 import { declareDefaultVictory } from "./declare-default-victory";
 import { finishLongJobs } from "./finish-long-jobs";
-import { holdTrials } from "./hold-trials";
+import { runCourtCasesStage } from "./run-court-cases-stage";
 import { resolveOrdersAtEndOfWeek, resolveOrdersBeforeFight } from "./resolve-orders-stages";
 import { runEndOfWeekUpdates } from "./run-end-of-week-updates";
 import { runFightDayStage } from "./run-fight-day-stage";
@@ -23,7 +23,7 @@ export const weekStages: WeekStageRunner[] = [
   declareDefaultVictory,
   runFightDayStage,
   resolveOrdersAtEndOfWeek,
-  holdTrials,
+  runCourtCasesStage,
   finishLongJobs,
   runEndOfWeekUpdates,
 ];

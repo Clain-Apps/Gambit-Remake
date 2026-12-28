@@ -12,7 +12,7 @@ import {
   type TestGame,
 } from "../game-for-tests";
 import { finishLongJobs } from "../week-loop/finish-long-jobs";
-import { holdTrials } from "../week-loop/hold-trials";
+import { decideTrial, listDueLawsuits } from "../week-loop/hold-trials";
 import {
   resolveOrdersAtEndOfWeek,
   resolveOrdersBeforeFight,
@@ -277,3 +277,10 @@ it("warns a followed fighter's manager in the same words for an agent and a hitm
   expect(warnings[0]).toMatchObject({ subject: "Seth is followed", alert: "being-followed" });
   expect(warnings[1]).toEqual(warnings[0]);
 });
+
+// Decides the trials that are due and gives their effect at once, with nobody watching.
+function holdTrials(gameState: GameState): void {
+  for (const lawsuit of listDueLawsuits(gameState)) {
+    decideTrial(gameState, lawsuit)?.deliverVerdict();
+  }
+}

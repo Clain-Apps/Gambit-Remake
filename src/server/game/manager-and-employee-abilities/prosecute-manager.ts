@@ -9,6 +9,18 @@ export function prosecuteManager(gameState: GameState, order: ManagerOrder): voi
   const prosecutor = findOrderingManager(gameState, order);
   const accused = findTargetManager(gameState, order);
   const trialWeek = gameState.weekNumber + weeksUntilTrial;
+  const isAlreadyInCourt = gameState.lawsuits.some((lawsuit) =>
+    [lawsuit.prosecutorId, lawsuit.accusedId].includes(prosecutor.id),
+  );
+  if (isAlreadyInCourt) {
+    recordActivity(gameState, prosecutor, {
+      kind: "result",
+      subject: "Lawsuit not filed",
+      message: `Your lawyers are tied up in a court case, so nothing was filed against ${accused.name}. You keep the evidence.`,
+      people: [referToManager(accused)],
+    });
+    return;
+  }
   gameState.lawsuits.push({
     id: order.id,
     prosecutorId: prosecutor.id,

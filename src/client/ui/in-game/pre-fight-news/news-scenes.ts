@@ -85,6 +85,7 @@ export const newsScenes: Record<NewsEvent, NewsScene> = {
     fighter: { frame: "punch", centre: 38, top: 7, height: 142 },
   },
   "manager-prosecuted": { background: newsBackgrounds.prosecuted },
+  "court-case-due": { background: newsBackgrounds.prosecuted },
   "manager-retired": { background: newsBackgrounds.retired },
   // Borrowed until it has a picture of its own.
   "victory-attempt-announced": { background: newsBackgrounds.boxingRing },

@@ -21,6 +21,7 @@ export type FighterNewsEvent = (typeof fighterNewsEvents)[number];
 
 export type ManagerNewsEvent =
   | "manager-prosecuted"
+  | "court-case-due"
   | "manager-retired"
   | "victory-attempt-announced"
   | "victory-attempt-failed"

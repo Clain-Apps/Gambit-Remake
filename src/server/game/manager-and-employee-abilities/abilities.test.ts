@@ -15,7 +15,7 @@ import {
   readMessages,
   signFighterForTest,
 } from "../game-for-tests";
-import { holdTrials } from "../week-loop/hold-trials";
+import { decideTrial, listDueLawsuits } from "../week-loop/hold-trials";
 import { setUpNewWeek } from "../week-loop/set-up-new-week";
 import { writeNewspapers } from "../write-newspapers";
 import { decideVictoryAttempts, finishVictoryAttempt } from "./attempt-victory";
@@ -345,6 +345,20 @@ describe("surveillance", () => {
 });
 
 describe("prosecution", () => {
+  it("leaves neither side free to start another lawsuit until it is heard", () => {
+    const { gameState, alice, bob } = createTestGame();
+    const performerId = hireForTest(alice, "Larry", "Lawyer");
+    const evidenceIds = [giveEvidenceForTest(alice, bob)];
+    giveOrder(gameState, alice, "prosecute-manager", { performerId, targetId: bobId, evidenceIds });
+
+    const answer = giveOrder(gameState, bob, "prosecute-manager", {
+      performerId: hireForTest(bob, "Bruce", "Lawyer"),
+      targetId: "alice-id",
+      evidenceIds: [giveEvidenceForTest(bob, alice)],
+    });
+    expect(answer.isAccepted).toBe(false);
+  });
+
   it("only accepts your own evidence against the manager being prosecuted", () => {
     const { gameState, alice, bob } = createTestGame();
     const order = { performerId: hireForTest(alice, "Larry", "Lawyer"), targetId: bobId };
@@ -615,3 +629,10 @@ it("only lets a manager with no money give up, and ends their decisions", () => 
     reason: "You have given up, so you can only watch.",
   });
 });
+
+// Decides the trials that are due and gives their effect at once, with nobody watching.
+function holdTrials(gameState: GameState): void {
+  for (const lawsuit of listDueLawsuits(gameState)) {
+    decideTrial(gameState, lawsuit)?.deliverVerdict();
+  }
+}

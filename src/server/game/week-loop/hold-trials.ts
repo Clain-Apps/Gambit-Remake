@@ -5,28 +5,70 @@ import {
   professionsLostToJail,
 } from "@/shared-game-rules/ability-outcomes";
 import { calculateTotalSkill } from "@/shared-game-rules/find-people";
-import type { Crime, Evidence } from "@/shared-types/game/manager-office";
+import type { CourtCase, CourtSide } from "@/shared-types/game/court-case";
+import type { Crime } from "@/shared-types/game/manager-office";
 import { happensWithPercentage } from "../chance";
 import { findManager } from "../find-in-game";
 import type { GameState, Lawsuit, Manager } from "../game-state";
+import { identifyManager } from "../identify-manager";
 import { identifyProfessional } from "../identify-people";
 import { recordActivity, referToManager } from "../record-activity";
 
-// Holds every trial that is due at the end of this week, in the order the lawsuits were filed.
-export function holdTrials(gameState: GameState): void {
-  const dueLawsuits = gameState.lawsuits.filter(
-    ({ trialWeek }) => trialWeek <= gameState.weekNumber,
-  );
-  gameState.lawsuits = gameState.lawsuits.filter((lawsuit) => !dueLawsuits.includes(lawsuit));
-  for (const lawsuit of dueLawsuits) decideLawsuit(gameState, lawsuit);
+// The trials that are due at the end of this week, in the order the lawsuits were filed. Each is decided
+// here, and takes effect only when everybody has watched it: see run-court-cases-stage.ts.
+export function listDueLawsuits({ lawsuits, weekNumber }: GameState): Lawsuit[] {
+  return lawsuits.filter(({ trialWeek }) => trialWeek <= weekNumber);
 }
 
-function decideLawsuit(gameState: GameState, { prosecutorId, accusedId, evidence }: Lawsuit): void {
-  const prosecutor = findManager(gameState, prosecutorId);
-  const accused = findManager(gameState, accusedId);
-  if (prosecutor === undefined || accused === undefined) return;
+export type Trial = { courtCase: CourtCase; deliverVerdict(): void };
 
-  const { provenCrimes, fineShare, weeksInJail } = holdTrial(prosecutor, accused, evidence);
+// Each piece of evidence is tried separately. Null when one of the two has left the game.
+export function decideTrial(gameState: GameState, lawsuit: Lawsuit): Trial | null {
+  const prosecutor = findManager(gameState, lawsuit.prosecutorId);
+  const accused = findManager(gameState, lawsuit.accusedId);
+  if (prosecutor === undefined || accused === undefined) return null;
+
+  const chanceOfGuilt = calculateChanceOfGuilt(
+    calculateTotalSkill(prosecutor.employees, "Lawyer"),
+    calculateTotalSkill(accused.employees, "Lawyer"),
+  );
+  const charges = lawsuit.evidence.map(({ crime }) => ({
+    crime,
+    isProven: happensWithPercentage(chanceOfGuilt),
+  }));
+  const courtCase: CourtCase = {
+    id: lawsuit.id,
+    prosecution: describeSide(prosecutor),
+    defence: describeSide(accused),
+    charges,
+  };
+
+  return {
+    courtCase,
+    deliverVerdict() {
+      gameState.lawsuits = gameState.lawsuits.filter((waiting) => waiting !== lawsuit);
+      const provenCrimes = charges.filter(({ isProven }) => isProven).map(({ crime }) => crime);
+      deliverVerdict(gameState, prosecutor, accused, provenCrimes);
+    },
+  };
+}
+
+function describeSide(manager: Manager): CourtSide {
+  return {
+    manager: identifyManager(manager),
+    lawyers: manager.employees
+      .filter(({ profession }) => profession === "Lawyer")
+      .map(({ id, name, portrait }) => ({ id, name, portrait })),
+  };
+}
+
+function deliverVerdict(
+  gameState: GameState,
+  prosecutor: Manager,
+  accused: Manager,
+  provenCrimes: Crime[],
+): void {
+  const { fineShare, weeksInJail } = calculateSentence(provenCrimes);
   if (provenCrimes.length === 0) {
     recordActivity(gameState, prosecutor, {
       kind: "result",
@@ -65,18 +107,6 @@ function decideLawsuit(gameState: GameState, { prosecutorId, accusedId, evidence
     message: `${prosecutor.name} took you to court and you were found guilty (${crimeList}). You were sentenced to a fine of $${fine}${sentence}.${lostStaff.length > 0 ? ` These employees left you: ${lostStaff.join(", ")}.` : ""}`,
     people: [referToManager(prosecutor)],
   });
-}
-
-// Each piece of evidence is tried separately.
-function holdTrial(prosecutor: Manager, accused: Manager, evidence: Evidence[]) {
-  const chanceOfGuilt = calculateChanceOfGuilt(
-    calculateTotalSkill(prosecutor.employees, "Lawyer"),
-    calculateTotalSkill(accused.employees, "Lawyer"),
-  );
-  const provenCrimes = evidence
-    .map(({ crime }): Crime => crime)
-    .filter(() => happensWithPercentage(chanceOfGuilt));
-  return { provenCrimes, ...calculateSentence(provenCrimes) };
 }
 
 // The sentence starts next week. Returns the employees who left.

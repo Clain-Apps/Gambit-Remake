@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { setInterfaceSoundsOn } from "@/client/ui/interface-sounds/interface-sounds";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
+import { CourtCaseScreen } from "./court-case/court-case-screen";
 import { DisconnectedPlayerModal } from "./disconnected-player-modal/disconnected-player-modal";
 import { FightArena } from "./fight-arena/fight-arena";
 import type { SoundChoice } from "./fight-arena/fight-sounds/sound-switch";
@@ -115,6 +116,8 @@ function CurrentStage({
           <VictoryAttemptCinematic victoryAttempt={gameView.victoryAttempt} />
         )
       );
+    case "court-case":
+      return gameView.courtCase && <CourtCaseScreen courtCase={gameView.courtCase} />;
     case "final-tournament":
       return (
         gameView.finalTournament && (

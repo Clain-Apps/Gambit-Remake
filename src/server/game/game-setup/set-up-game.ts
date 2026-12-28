@@ -48,6 +48,7 @@ export function setUpGame(
     announcedVictoryAttempts: [],
     victoryAttempts: [],
     victoryAttemptOnShow: null,
+    courtCaseOnShow: null,
     tournamentHost: null,
     finalTournament: null,
     victory: null,

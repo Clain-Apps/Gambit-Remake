@@ -1,0 +1,84 @@
+.court {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0.75rem;
+  background: #07090c;
+  text-align: center;
+
+  h2,
+  h3,
+  ul,
+  p {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.film {
+  flex: 0 0 22%;
+  min-height: 5rem;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+}
+
+.manager {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.lawyer {
+  width: 2rem;
+  height: 2rem;
+}
+
+.charges li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+
+  strong {
+    color: #5ee6a8;
+  }
+
+  strong[data-guilty] {
+    color: #ff5c7a;
+  }
+}
+
+.verdict {
+  font-size: 1.3rem;
+  color: #5ee6a8;
+
+  &[data-guilty] {
+    color: #ff5c7a;
+  }
+}

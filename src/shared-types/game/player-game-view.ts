@@ -1,4 +1,5 @@
 import type { Player } from "../player";
+import type { CourtCasePlayback } from "./court-case";
 import type { FightRecording } from "./fight-recording";
 import type { FighterIdentity, RankedFighter } from "./fighter";
 import type { GamePause } from "./game-pause";
@@ -18,6 +19,8 @@ export type WeekStage =
   | "managers-arriving"
   | "new-week-setup"
   | "manager-options"
+  // Only in a week when a lawsuit is due: after the fight, before the next week.
+  | "court-case"
   // Only in a week when somebody tries to win: these come before the news.
   | "victory-attempt"
   | "final-tournament"
@@ -80,6 +83,8 @@ export type PlayerGameView = {
   announcedVictoryAttempts: AnnouncedVictoryAttempt[];
   // Null except while everybody watches an attempt to win.
   victoryAttempt: VictoryAttemptPlayback | null;
+  // Null except while everybody watches a lawsuit being tried.
+  courtCase: CourtCasePlayback | null;
   // Null except during the final tournament.
   finalTournament: FinalTournamentView | null;
   // Null except during the pre-fight news: the one that everybody is reading.

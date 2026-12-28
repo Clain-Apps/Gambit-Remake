@@ -1,3 +1,4 @@
+import { CourtCaseScreen } from "@/client/ui/in-game/court-case/court-case-screen";
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
 import { PostGameResults } from "@/client/ui/in-game/post-game-results/post-game-results";
 import { PreFightNews } from "@/client/ui/in-game/pre-fight-news/pre-fight-news";
@@ -33,6 +34,14 @@ export function GameOnDisplay({
         view.victoryAttempt && (
           <div className={styles.stage}>
             <VictoryAttemptCinematic victoryAttempt={view.victoryAttempt} />
+          </div>
+        )
+      );
+    case "court-case":
+      return (
+        view.courtCase && (
+          <div className={styles.stage}>
+            <CourtCaseScreen courtCase={view.courtCase} />
           </div>
         )
       );

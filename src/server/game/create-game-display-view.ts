@@ -6,6 +6,7 @@ import type {
 } from "@/shared-types/game/game-display-view";
 import { createGameResults } from "./create-game-results";
 import {
+  createCourtCasePlayback,
   createFightPlayback,
   createFinalTournamentView,
   createVictoryAttemptPlayback,
@@ -28,6 +29,8 @@ function createStageView(gameState: GameState): GameStageView {
       return { weekNumber, weekStage, board: createManagerOptionsBoard(gameState) };
     case "victory-attempt":
       return { weekNumber, weekStage, victoryAttempt: createVictoryAttemptPlayback(gameState) };
+    case "court-case":
+      return { weekNumber, weekStage, courtCase: createCourtCasePlayback(gameState) };
     case "final-tournament":
       return { weekNumber, weekStage, finalTournament: createFinalTournamentView(gameState) };
     case "pre-fight-news":

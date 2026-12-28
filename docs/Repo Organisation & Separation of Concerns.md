@@ -191,7 +191,6 @@ src/
 │           │   ├── fight-call/               # "FIGHT!" exploding over the ring as the countdown ends, and who won
 │           │   ├── fight-sounds/             # Which sound each blow makes, playing them in time, and the switch on phones.
 │           │   │                             # Phones start silent while a game display shows the game
-│           │   ├── use-fight-clock.ts        # Keeps every phone at the same moment
 │           │   ├── fighter-figure.tsx        # One fighter: shadow, body and name
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close
 │           │   ├── choose-fighter-frame.ts   # Which painted frame shows a pose at a moment
@@ -209,6 +208,8 @@ src/
 │           │       ├── create-…-cinematic.ts # The shot list of each
 │           │       ├── draw-…                # Rooms, people, rain and the car
 │           │       └── pictures/, sounds/    # Registered by cinematic-pictures.ts and cinematic-sounds.ts
+│           ├── court-case/                       # A lawsuit being heard, after the fight: both sides and each verdict
+│           ├── use-shared-clock.ts               # How far along something everybody watches is, by the server's clock
 │           └── post-game-results/            # The end, for phones and the game display: who won, how every manager was
 │                                             # doing, and what every fighter was really made of
 │
@@ -260,7 +261,8 @@ src/
         │                                     # - pre-fight news: one newspaper after another
         │                                     # - fight day: run the week's fight(s)
         │                                     # - resolve orders at the end of the week
-        │                                     # - hold-trials: the lawsuits whose three weeks are over
+        │                                     # - court-cases: the lawsuits whose three weeks are over are heard
+        │                                     #   (hold-trials decides them), and reminders until then
         │                                     # - end of week updates: wages, contracts, loans, jail
         ├── manager-decisions/                # One manager's command: read it, check it, then change a bet, a loan
         │                                     # or a lawsuit's evidence, or accept an order

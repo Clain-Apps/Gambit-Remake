@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { readMillisecondsSince } from "@/client/server-communications/server-clock";
-import type { FightPlayback } from "@/shared-types/game/player-game-view";
 
-// Milliseconds since the fight started, for this moment on this screen. It is timed by the server's
-// clock, so every screen is at the same moment. Until that has been measured, it counts from when the
-// server's message arrived.
-export function useFightClock(playback: FightPlayback): number {
+export type SharedPlayback = {
+  startedAtServerTime: number;
+  millisecondsSinceStart: number;
+  isPaused: boolean;
+};
+
+// Milliseconds since something everybody watches started, for this moment on this screen. It is timed
+// by the server's clock, so every screen is at the same moment. Until that has been measured, it counts
+// from when the server's message arrived.
+export function useSharedClock(playback: SharedPlayback): number {
   const [milliseconds, setMilliseconds] = useState(
     () => readMillisecondsSince(playback.startedAtServerTime) ?? playback.millisecondsSinceStart,
   );

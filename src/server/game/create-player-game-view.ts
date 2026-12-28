@@ -2,6 +2,7 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { createGameResults } from "./create-game-results";
 import { createManagerOffice } from "./create-manager-office";
 import {
+  createCourtCasePlayback,
   createFightPlayback,
   createFinalTournamentView,
   createVictoryAttemptPlayback,
@@ -42,6 +43,7 @@ export function createPlayerGameView(
     announcedVictoryAttempts: gameState.announcedVictoryAttempts,
     victoryAttempt:
       weekStage === "victory-attempt" ? createVictoryAttemptPlayback(gameState) : null,
+    courtCase: weekStage === "court-case" ? createCourtCasePlayback(gameState) : null,
     finalTournament: weekStage === "final-tournament" ? createFinalTournamentView(gameState) : null,
     newspaper: weekStage === "pre-fight-news" ? gameState.newspaperOnShow : null,
     fight:

@@ -227,10 +227,9 @@ export function explainTargetBlock(
   if (abilityName === "research-fighter" || abilityName === "investigate-manager") {
     return explainNothingLeftToLearn(gameView, target);
   }
-  if (abilityName === "prosecute-manager" && findOwnLawsuit(gameView, targetId) !== undefined) {
-    return {
-      reason: `Your lawsuit against ${target.name} is waiting for its trial. Add evidence to that one.`,
-    };
+  if (abilityName === "prosecute-manager") {
+    const block = explainBusyLawyers(gameView, targetId);
+    if (block !== null) return block;
   }
   if (
     abilityName === "prosecute-manager" &&
@@ -239,6 +238,25 @@ export function explainTargetBlock(
     return { reason: `You have no evidence against ${target.name}.` };
   }
   return null;
+}
+
+// The lawyers on both sides of a lawsuit all work on it until it is heard.
+function explainBusyLawyers({ office, playerId }: PlayerGameView, targetId: string): Block | null {
+  const lawsuit = office.lawsuits.find((waiting) =>
+    [waiting.prosecutorId, waiting.accusedId].includes(playerId),
+  );
+  if (lawsuit !== undefined) {
+    return {
+      reason:
+        lawsuit.prosecutorId === playerId && lawsuit.accusedId === targetId
+          ? "Your lawsuit against them is waiting for its trial. Add evidence to that one."
+          : `Your lawyers are all on a court case until week ${lawsuit.trialWeek}.`,
+    };
+  }
+  const isFiling = office.orders.some(
+    ({ abilityName, isResolved }) => abilityName === "prosecute-manager" && !isResolved,
+  );
+  return isFiling ? { reason: "Your lawyers are already preparing a lawsuit." } : null;
 }
 
 function explainTrainingBlock(gameView: PlayerGameView, target: Target): Block | null {

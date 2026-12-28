@@ -7,7 +7,7 @@ import { WinnerCall } from "./fight-call/winner-call";
 import { FightScene } from "./fight-scene";
 import { SoundSwitch, type SoundChoice } from "./fight-sounds/sound-switch";
 import { useFightSounds } from "./fight-sounds/use-fight-sounds";
-import { useFightClock } from "./use-fight-clock";
+import { useSharedClock } from "../use-shared-clock";
 import { chooseVenueForWeek } from "./venues/fight-venues";
 import { venuePictures } from "./venues/venue-pictures";
 
@@ -31,7 +31,7 @@ export function FightShow({
   // Only on somebody's own phone. The game display always plays the sounds.
   soundChoice?: SoundChoice;
 }) {
-  const milliseconds = useFightClock(fight);
+  const milliseconds = useSharedClock(fight);
   const { recording } = fight;
   useFightSounds(recording, milliseconds, !isDecided && (soundChoice?.isSoundOn ?? true));
   const venue = chooseVenueForWeek(weekNumber);

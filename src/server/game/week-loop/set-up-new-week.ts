@@ -7,6 +7,7 @@ import { recordActivity } from "../record-activity";
 import { findJobSeekers } from "./find-job-seekers";
 import { announceBattleRoyale } from "./plan-battle-royales";
 import { receivePersonalOffers } from "./receive-personal-offers";
+import { remindOfLawsuits } from "./remind-of-lawsuits";
 import { startThisWeeksFight } from "./schedule-fights";
 
 export function setUpNewWeek(gameState: GameState): void {
@@ -24,6 +25,7 @@ export function setUpNewWeek(gameState: GameState): void {
   announceBattleRoyale(gameState);
   receivePersonalOffers(gameState);
   findJobSeekers(gameState);
+  remindOfLawsuits(gameState);
 
   for (const manager of gameState.managers) startWeekForManager(gameState, manager);
 }

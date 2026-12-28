@@ -33,7 +33,8 @@ export const courtAndWinningTopics = defineTopics({
     summary: `A rival is tried ${weeksUntilTrial} weeks after you sue.`,
     points: [
       `Each piece of evidence is judged on its own: ${guiltChances.base}%, plus or minus ${guiltChances.perLawyerSkill}% for every point your lawyers are better or worse than theirs.`,
-      "What counts is who you both employ at the trial.",
+      "What counts is who you both employ at the trial. Until then both sides' lawyers are tied up, so neither can sue anybody else.",
+      "The case is heard in front of everybody after the fight, in its last week.",
       "You get the fine, a share of all their cash. Every further crime proven adds less.",
     ],
     children: ["prosecute-manager", "jail"],
