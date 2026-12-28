@@ -69,7 +69,10 @@ function deliverVerdict(
   provenCrimes: Crime[],
 ): void {
   const { fineShare, weeksInJail } = calculateSentence(provenCrimes);
-  if (provenCrimes.length === 0) {
+  const isGuilty = provenCrimes.length > 0;
+  (isGuilty ? prosecutor : accused).record.casesWon += 1;
+  (isGuilty ? accused : prosecutor).record.casesLost += 1;
+  if (!isGuilty) {
     recordActivity(gameState, prosecutor, {
       kind: "result",
       topic: "court",

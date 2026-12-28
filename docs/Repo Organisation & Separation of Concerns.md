@@ -214,8 +214,8 @@ src/
 │           │       └── pictures/, sounds/    # Registered by cinematic-pictures.ts and cinematic-sounds.ts
 │           ├── court-case/                       # A lawsuit being heard, after the fight: both sides and each verdict
 │           ├── use-shared-clock.ts               # How far along something everybody watches is, by the server's clock
-│           └── post-game-results/            # The end, for phones and the game display: who won, how every manager was
-│                                             # doing, and what every fighter was really made of
+│           └── post-game-results/            # The end, for phones and the game display: the winner celebrated, a panel for each manager, the
+│                                             # story of the game (money week by week and its highlights), and every fighter
 │
 └── server/                                   # Everything that runs on the server
     ├── server.ts                             # Where the back end starts: creates the lobby and the active games,
@@ -251,6 +251,7 @@ src/
         ├── write-newspapers.ts               # Turns that into newspapers, one for each fighter, with the words
         ├── identify-manager.ts               # Copies only who a manager is, without their secrets
         ├── identify-people.ts                # The same for fighters and professionals, without their secrets or contract
+        ├── manager-record.ts                 # What each manager has been through, added up week by week, for the results
         ├── final-tournament/                 # Who fights in it, and the bracket
         ├── game-settings.ts                  # Configuration & tuning values
         ├── game-setup/                       # Generate random fighters and employees, initialise game state

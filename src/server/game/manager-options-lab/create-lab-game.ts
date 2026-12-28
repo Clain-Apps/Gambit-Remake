@@ -33,7 +33,7 @@ export function createLabGame(
     id: `lab-opponent-${index + 1}`,
     name: `Opponent ${index + 1}`,
   }));
-  const gameState = setUpGame([{ id: controlledManagerId, name: "You" }, ...opponents]);
+  const gameState = setUpGame([{ id: controlledManagerId, name: "Dev" }, ...opponents]);
   for (const manager of gameState.managers) manager.hasArrived = true;
   const stopController = new AbortController();
   const { signal } = stopController;

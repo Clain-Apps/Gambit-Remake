@@ -3,6 +3,7 @@ import type { FighterResult, GameResults, ManagerResult } from "@/shared-types/g
 import type { Fighter, GameState, Manager } from "./game-state";
 import { identifyManager } from "./identify-manager";
 import { identifyFighter } from "./identify-people";
+import { addThisWeek } from "./manager-record";
 
 // Tells everybody what was hidden, so call it only when the game is over.
 export function createGameResults(gameState: GameState): GameResults {
@@ -35,7 +36,8 @@ export function createGameResults(gameState: GameState): GameResults {
   };
 }
 
-function describeManager({ fighters }: GameState, manager: Manager): ManagerResult {
+function describeManager(gameState: GameState, manager: Manager): ManagerResult {
+  const { fighters } = gameState;
   const { id, hasGivenUp, money, loan, employees } = manager;
   return {
     ...identifyManager(manager),
@@ -46,6 +48,9 @@ function describeManager({ fighters }: GameState, manager: Manager): ManagerResu
     strength: calculateSinisterStrength(employees),
     numberOfFighters: fighters.filter(({ managerId, isDead }) => managerId === id && !isDead)
       .length,
+    staff: employees.map(({ id, name, profession, skill }) => ({ id, name, profession, skill })),
+    // With the week it ended in, which may not have run to its end.
+    record: { ...manager.record, history: addThisWeek(gameState, manager) },
   };
 }
 

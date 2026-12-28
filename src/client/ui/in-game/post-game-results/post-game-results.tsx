@@ -1,13 +1,16 @@
-import type { CSSProperties } from "react";
-import { Portrait } from "@/client/ui/in-game/portraits/portrait";
+import { useState, type CSSProperties } from "react";
 import type { GameResults } from "@/shared-types/game/game-results";
 import type { Victory } from "@/shared-types/game/player-game-view";
-import { FighterResults, ManagerResults } from "./results-tables";
+import { FighterResults } from "./fighter-results";
+import { GameStory } from "./game-story";
+import { ManagerCards } from "./manager-cards";
 import styles from "./post-game-results.module.scss";
-import { victoryDescriptions } from "./victory-descriptions";
+import { WinnerCelebration } from "./winner-celebration";
 
-// The end of the game, with nothing hidden any more: how every manager was doing, and what every
-// fighter was really made of. Phones and the game display show the same.
+const panels = ["Managers", "The story", "Fighters"] as const;
+
+// The end of the game, with nothing hidden any more. A phone shows one panel at a time under the
+// winner; the game display, which nobody touches, shows all three side by side.
 export function PostGameResults({
   victory,
   results,
@@ -24,39 +27,48 @@ export function PostGameResults({
   isLandscape?: boolean;
   onReturnToLobby(): void;
 }) {
-  const winner = results.managers.find(({ id }) => id === victory?.playerId);
+  const [chosenPanel, setChosenPanel] = useState<(typeof panels)[number]>("Managers");
 
   return (
-    <section
-      className={styles.results}
-      aria-label="Results"
-      style={{ "--manager-count": results.managers.length } as CSSProperties}
-    >
-      <header className={styles.outcome}>
-        {winner && (
-          <Portrait
-            portrait={winner.portrait}
-            name={winner.name}
-            className={styles.winnerPortrait}
-          />
-        )}
-        <div className={styles.outcomeWords}>
-          <h2>{victory === null ? "Nobody won" : `${victory.playerName} wins`}</h2>
-          <p>
-            {victory === null ? "The game ended" : `By ${victoryDescriptions[victory.kind]}`} in
-            week {weekNumber}
-          </p>
-        </div>
-        <button type="button" data-emphasis="primary" onClick={onReturnToLobby}>
-          Back to the lobby
-        </button>
-      </header>
-      <ManagerResults
-        managers={results.managers}
-        winnerId={victory?.playerId}
-        playerId={playerId}
+    <section className={styles.results} aria-label="Results">
+      <WinnerCelebration
+        victory={victory}
+        winner={results.managers.find(({ id }) => id === victory?.playerId)}
+        weekNumber={weekNumber}
+        onReturnToLobby={onReturnToLobby}
       />
-      <FighterResults results={results} hasTwoColumns={isLandscape} />
+      {!isLandscape && (
+        <nav className={styles.panelChoice}>
+          {panels.map((panel) => (
+            <button
+              key={panel}
+              type="button"
+              aria-pressed={panel === chosenPanel}
+              onClick={() => setChosenPanel(panel)}
+            >
+              {panel}
+            </button>
+          ))}
+        </nav>
+      )}
+      {(isLandscape || chosenPanel === "Managers") && (
+        <div className={styles.panel}>
+          <ManagerCards results={results} winnerId={victory?.playerId} playerId={playerId} />
+        </div>
+      )}
+      {(isLandscape || chosenPanel === "The story") && (
+        <div className={styles.panel}>
+          <GameStory results={results} />
+        </div>
+      )}
+      {(isLandscape || chosenPanel === "Fighters") && (
+        <div
+          className={styles.panel}
+          style={{ "--manager-count": results.managers.length } as CSSProperties}
+        >
+          <FighterResults results={results} />
+        </div>
+      )}
     </section>
   );
 }

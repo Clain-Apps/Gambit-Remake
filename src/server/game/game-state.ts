@@ -9,6 +9,7 @@ import type {
 } from "@/shared-types/game/employee";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterFacts } from "@/shared-types/game/fighter";
+import type { ManagerRecord } from "@/shared-types/game/game-results";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { Bet } from "@/shared-types/game/manager-command";
 import type { Evidence, Loan, RivalFacts } from "@/shared-types/game/manager-office";
@@ -94,6 +95,7 @@ export type Manager = Player & {
   rivalFacts: Map<string, RivalFacts>;
   evidence: Evidence[];
   loan: Loan | null;
+  record: ManagerRecord;
   activity: ActivityEntry[];
   watchers: Watcher[];
   // Commands already carried out, so that sending one twice changes nothing.

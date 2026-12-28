@@ -82,6 +82,9 @@ export function acceptOrder(
     people: target && [referToTarget(target)],
   });
 
+  const { orderCounts } = manager.record;
+  orderCounts[draft.abilityName] = (orderCounts[draft.abilityName] ?? 0) + 1;
+
   if (timing === "immediately") resolveOrder(gameState, order);
   return null;
 }

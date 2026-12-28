@@ -3,6 +3,7 @@ import { listFightersOfManager } from "../find-in-game";
 import { rememberFormerFighter } from "../fighter-knowledge";
 import type { GameState, Manager } from "../game-state";
 import { identifyProfessional } from "../identify-people";
+import { addThisWeek } from "../manager-record";
 import { recordActivity, referToFighter, referToProfessional } from "../record-activity";
 import { decideFighterTerms } from "./find-job-seekers";
 import { fadePublicity } from "./update-publicity";
@@ -16,6 +17,7 @@ export function runEndOfWeekUpdates(gameState: GameState): void {
     countDownContracts(gameState, manager);
     payWages(gameState, manager);
     updateLoan(gameState, manager);
+    manager.record.history = addThisWeek(gameState, manager);
   }
   fadePublicity(gameState);
 }
@@ -89,6 +91,7 @@ function payWages(gameState: GameState, manager: Manager): void {
   const wages = people.reduce((total, { contract }) => total + (contract?.weeklyPay ?? 0), 0);
   if (wages === 0) return;
   manager.money -= wages;
+  manager.record.wagesPaid += wages;
   recordActivity(gameState, manager, {
     kind: "money",
     topic: "wages",

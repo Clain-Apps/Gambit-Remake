@@ -2,6 +2,7 @@ import type { PortraitName } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 import type { Manager } from "../game-state";
 import { gameSettings } from "../game-settings";
+import { createManagerRecord } from "../manager-record";
 
 export function createManager(
   player: Player,
@@ -28,6 +29,7 @@ export function createManager(
     rivalFacts: new Map(rivals.map(({ id }) => [id, {}])),
     evidence: [],
     loan: null,
+    record: createManagerRecord(gameSettings.startingMoney),
     activity: [],
     watchers: [],
     carriedOutRequestIds: new Set(),

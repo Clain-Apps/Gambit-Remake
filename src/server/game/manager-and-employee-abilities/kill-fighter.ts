@@ -8,6 +8,7 @@ export function killFighter(gameState: GameState, fighter: Fighter, howHeDied: s
   const owner = findManager(gameState, fighter.managerId);
   if (owner !== undefined) {
     rememberFormerFighter(gameState, owner, fighter);
+    owner.record.fightersLost += 1;
     recordActivity(gameState, owner, {
       kind: "warning",
       topic: "murder-fighter",

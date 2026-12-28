@@ -38,6 +38,7 @@ function startWeekForManager(gameState: GameState, manager: Manager): void {
   manager.isInJail = manager.furtherWeeksInJail > 0;
   if (manager.isInJail) {
     manager.furtherWeeksInJail -= 1;
+    manager.record.weeksInJail += 1;
     recordActivity(gameState, manager, {
       kind: "warning",
       topic: "jail",

@@ -31,6 +31,7 @@ export function settleBets(gameState: GameState, winner: Fighter | null): void {
 
   const winnersManager = gameState.managers.find(({ id }) => id === winner?.managerId);
   if (winner === null || winnersManager === undefined) return;
+  winnersManager.record.fightsWon += 1;
   payPrize(gameState, winnersManager, winner, fightBonus);
   if (totalCut > 0) payCut(gameState, winnersManager, winner, totalCut);
 }
@@ -68,10 +69,15 @@ function settleBet(
     return 0;
   }
   manager.money -= stake;
+  const { record } = manager;
+  record.betsPlaced += 1;
+  record.amountStaked += stake;
+  record.bettingProfit -= stake;
 
   if (winner === null) {
     const returned = Math.round(stake * shareReturnedAfterDraw);
     manager.money += returned;
+    record.bettingProfit += returned;
     report(
       "Bet drawn",
       returned - stake,
@@ -94,6 +100,8 @@ function settleBet(
     winner.managerId === null || isOwnFighter ? 0 : calculateManagersCut(winnings);
   const paid = winnings - managersCut;
   manager.money += paid;
+  record.betsWon += 1;
+  record.bettingProfit += paid;
   report(
     "Bet won",
     paid - stake,
@@ -112,6 +120,7 @@ function payPrize(
 ): void {
   const amount = calculateManagersPrize(fightBonus);
   manager.money += amount;
+  manager.record.prizeMoney += amount;
   recordActivity(gameState, manager, {
     kind: "money",
     topic: "fight",
@@ -124,6 +133,7 @@ function payPrize(
 
 function payCut(gameState: GameState, manager: Manager, winner: Fighter, amount: number): void {
   manager.money += amount;
+  manager.record.prizeMoney += amount;
   recordActivity(gameState, manager, {
     kind: "money",
     topic: "bet",

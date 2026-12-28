@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { writeMoney } from "@/client/ui/in-game/write-money";
-import type { FighterResult, GameResults, ManagerResult } from "@/shared-types/game/game-results";
+import type { FighterResult, GameResults } from "@/shared-types/game/game-results";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
 import styles from "./post-game-results.module.scss";
 
@@ -14,28 +14,6 @@ type Measure<Person> = {
   // More of it is worse, so nobody is praised for it.
   isBad?: boolean;
 };
-
-const managerMeasures: Measure<ManagerResult>[] = [
-  { heading: "Cash", explanation: "Cash", read: ({ money }) => money, write: writeMoney },
-  {
-    heading: "Debt",
-    explanation: "Debt",
-    read: ({ debt }) => debt,
-    write: writeMoney,
-    isBad: true,
-  },
-  { heading: "Law", explanation: "Total lawyer skill", read: ({ lawyerSkill }) => lawyerSkill },
-  {
-    heading: "Muscle",
-    explanation: "Strength of thugs and hitmen",
-    read: ({ strength }) => strength,
-  },
-  {
-    heading: "Men",
-    explanation: "Fighters under contract",
-    read: ({ numberOfFighters }) => numberOfFighters,
-  },
-];
 
 const fighterMeasures: Measure<FighterResult>[] = [
   { heading: "Str", explanation: "Strength", read: ({ strength }) => strength },
@@ -51,50 +29,8 @@ const fighterMeasures: Measure<FighterResult>[] = [
   },
 ];
 
-export function ManagerResults({
-  managers,
-  winnerId,
-  playerId,
-}: {
-  managers: ManagerResult[];
-  winnerId: string | undefined;
-  playerId: string | undefined;
-}) {
-  return (
-    <ResultsTable
-      className={styles.managers}
-      title="Managers"
-      people={managers}
-      everybody={managers}
-      measures={managerMeasures}
-      describePerson={({ id, name, portrait, hasGivenUp }) => ({
-        name,
-        portrait,
-        detail: [id === winnerId && "Winner", id === playerId && "You", hasGivenUp && "Gave up"]
-          .filter(Boolean)
-          .join(" · "),
-        isOut: hasGivenUp,
-      })}
-    />
-  );
-}
-
-const mostFightersInOneColumn = 10;
-
 // Every fighter, with whoever they fought for.
-export function FighterResults({
-  results: { fighters, managers },
-  hasTwoColumns,
-}: {
-  results: GameResults;
-  hasTwoColumns: boolean;
-}) {
-  const half = Math.ceil(fighters.length / 2);
-  const columns =
-    hasTwoColumns && fighters.length > mostFightersInOneColumn
-      ? [fighters.slice(0, half), fighters.slice(half)]
-      : [fighters];
-
+export function FighterResults({ results: { fighters, managers } }: { results: GameResults }) {
   function describeDetail({ managerId, isDead }: FighterResult): string {
     const manager = managers.find(({ id }) => id === managerId);
     return [isDead && "Dead", manager?.name ?? (!isDead && "No manager")]
@@ -103,26 +39,21 @@ export function FighterResults({
   }
 
   return (
-    <div className={styles.fighters}>
-      {columns.map((fightersInColumn, index) => (
-        <ResultsTable
-          key={index}
-          title={index === 0 ? "Fighters" : "More"}
-          people={fightersInColumn}
-          everybody={fighters}
-          measures={fighterMeasures}
-          describePerson={(fighter) => ({
-            name: fighter.name,
-            portrait: fighter.portrait,
-            detail: describeDetail(fighter),
-            isOut: fighter.isDead,
-          })}
-          isFirstOfGroup={(fighter, previous) =>
-            previous !== undefined && previous.managerId !== fighter.managerId
-          }
-        />
-      ))}
-    </div>
+    <ResultsTable
+      title="Fighters"
+      people={fighters}
+      everybody={fighters}
+      measures={fighterMeasures}
+      describePerson={(fighter) => ({
+        name: fighter.name,
+        portrait: fighter.portrait,
+        detail: describeDetail(fighter),
+        isOut: fighter.isDead,
+      })}
+      isFirstOfGroup={(fighter, previous) =>
+        previous !== undefined && previous.managerId !== fighter.managerId
+      }
+    />
   );
 }
 
@@ -133,7 +64,6 @@ function ResultsTable<Person extends { id: string }>({
   measures,
   describePerson,
   isFirstOfGroup,
-  className = "",
 }: {
   title: string;
   people: Person[];
@@ -147,15 +77,11 @@ function ResultsTable<Person extends { id: string }>({
     isOut: boolean;
   };
   isFirstOfGroup?(person: Person, previous: Person | undefined): boolean;
-  className?: string;
 }) {
   const highestValues = measures.map(({ read }) => Math.max(0, ...everybody.map(read)));
 
   return (
-    <table
-      className={`${styles.table} ${className}`}
-      style={{ "--rows": people.length } as CSSProperties}
-    >
+    <table className={styles.table} style={{ "--rows": people.length } as CSSProperties}>
       <thead>
         <tr>
           <th scope="col">{title}</th>
