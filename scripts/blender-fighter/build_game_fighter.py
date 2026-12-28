@@ -33,13 +33,12 @@ SCULPTED_MUSCLE_BY_STRENGTH = {1: 0.0, 3: 0.5, 5: 1.2}
 # muscle sculpted onto the master, "elbow" is how far its point stands out in metres, "gut" is how hard the
 # waistband presses in (1 for a paunch, 0 for a flat stomach), and "targets" are MPFB targets by amount.
 CORNER_RECIPES = {
-    (1, 1): {"muscle": -0.68, "weight": 0.1, "sculpted": 0.0, "elbow": -0.009, "gut": 0.8, "snug_waist": True, "untrained": True,
-             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.3, "measure-waist-circ-incr": 0.3,
-                         "torso-muscle-pectoral-incr": 0.1, "torso-muscle-dorsi-incr": 0.35,
-                         "torso-vshape-incr": 0.1, "nipple-point-decr": 1.0, "measure-neck-circ-incr": 0.6,
-                         "neck-back-scale-depth-incr": 0.6, "upperarm-shoulder-muscle-incr": -0.15,
-                         "upperarm-fat-incr": 0.15, "upperarm-scale-depth-incr": -0.1,
-                         "upperarm-scale-horiz-incr": -0.15, "lowerarm-fat-incr": 0.2}},
+    (1, 1): {"muscle": -0.6, "weight": 0.22, "sculpted": 0.0, "elbow": -0.006, "gut": 0.6, "snug_waist": True,
+             "untrained": True, "head_growth": 0.055,
+             "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.34, "measure-waist-circ-incr": 0.6,
+                         "torso-scale-depth-incr": 0.12, "nipple-point-decr": 1.0, "measure-neck-circ-incr": 0.6,
+                         "upperarm-shoulder-muscle-incr": -0.3, "upperarm-fat-incr": 0.35,
+                         "lowerarm-fat-incr": 0.35}},
     (5, 1): {"muscle": 0.75, "weight": 1.0, "sculpted": 0.25, "elbow": 0.006, "gut": 1.0,
              "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.36, "measure-waist-circ-incr": 1.2,
                          "torso-scale-horiz-incr": 0.35, "torso-scale-depth-incr": 0.35, "hip-scale-horiz-incr": 0.35,
@@ -344,7 +343,7 @@ def ramp(value, start, end):
 def sharpen_hinges(points, weights, rig):
     bones = rig.data.bones
     for side in ("Left", "Right"):
-        for upper_name, lower_name, half_width in (("Arm", "ForeArm", 0.038), ("UpLeg", "Leg", 0.05)):
+        for upper_name, lower_name, half_width in (("Arm", "ForeArm", 0.06), ("UpLeg", "Leg", 0.05)):
             upper, lower = "mixamorig:" + side + upper_name, "mixamorig:" + side + lower_name
             joint = np.array(bones[lower].head_local)
             axis = np.array(bones[lower].tail_local) - np.array(bones[upper].head_local)
@@ -448,6 +447,8 @@ def snug_waistband(mesh, cloth, surface_positions, surface_triangles, limits):
     for i, point in enumerate(cloth):
         hit, normal, _, _ = tree.find_nearest(Vector(point))
         pull[i] = (np.array(hit + normal * 0.004) - point) * near_top[i]
+    # The open front sags, so it is drawn up to meet the belly higher.
+    pull[:, 2] += 0.022 * near_top * ramp(cloth[:, 1], -0.03, -0.09) * ramp(np.abs(cloth[:, 0]), 0.13, 0.05)
     return cloth + smooth_field(mesh, pull, 1)
 
 
@@ -481,38 +482,56 @@ def point_elbows(mesh, points, rig, size):
     return result
 
 
-# What MPFB's targets cannot say about a man who does not train: slack upper arms that are no thicker than
-# the trunk calls for, a short solid neck running into the shoulders, and no hard edges at chest or elbow.
+# What MPFB's targets cannot say about a man who does not train: a short solid neck running into the
+# shoulders, and smooth round arms and chest with no knots or hard points.
 def soften_untrained(mesh, points, weights, rig):
     result = points.copy()
     bones = rig.data.bones
     x, y, z = points.T
 
-    for side in ("Left", "Right"):
-        arm = f"mixamorig:{side}Arm"
-        joint = np.array(bones[arm].head_local)
-        axis = np.array(bones[f"mixamorig:{side}ForeArm"].head_local) - joint
-        length = np.linalg.norm(axis)
-        axis /= length
-        along = (points - joint) @ axis / length
-        out = points - joint - np.outer(along * length, axis)
-        share = np.array([row.get(arm, 0) for row in weights])
-        thinner = share * ramp(along, -0.05, 0.25) * ramp(along, 1.0, 0.7)
-        result -= out * (0.13 * thinner)[:, None]
+    # Thicker all round, going by what the neck bone moves, which leaves the jaw and face alone.
+    neck = bones["mixamorig:Neck"]
+    base, top = np.array(neck.head_local), np.array(bones["mixamorig:Head"].tail_local)
+    axis = (top - base) / np.linalg.norm(top - base)
+    out = points - base - np.outer((points - base) @ axis, axis)
+    share = np.array([row.get("mixamorig:Neck", 0) for row in weights])
+    result += out * (0.16 * share * ramp(z, 1.60, 1.56))[:, None]
+    slope = np.exp(-((z - 1.49) / 0.045) ** 2) * np.exp(-((np.abs(x) - 0.09) / 0.055) ** 2)
+    result[:, 2] += 0.02 * slope * ramp(y, -0.07, 0.0)
 
-    # The back of the neck filled out and the slope to the shoulders raised. The face is left alone.
-    neck = np.exp(-((z - 1.535) / 0.05) ** 2) * ramp(np.abs(x), 0.11, 0.05)
-    result[:, 1] += 0.008 * neck * ramp(y, 0.0, 0.035)
-    slope = np.exp(-((z - 1.485) / 0.035) ** 2) * np.exp(-((np.abs(x) - 0.095) / 0.05) ** 2)
-    result[:, 2] += 0.01 * slope * ramp(y, -0.07, 0.0)
+    # A little form to the back: the furrow of the spine and the two shoulder blades.
+    behind = ramp(y, 0.03, 0.08)
+    groove = np.exp(-(x / 0.022) ** 2) * ramp(z, 1.04, 1.14) * ramp(z, 1.46, 1.38)
+    blades = np.exp(-((np.abs(x) - 0.085) / 0.04) ** 2 - ((z - 1.34) / 0.065) ** 2)
+    result[:, 1] += behind * (0.009 * blades - 0.008 * groove)
 
-    smoothed = smooth_field(mesh, result, 30)
-    chest = ramp(z, 1.22, 1.29) * ramp(z, 1.46, 1.39) * ramp(y, -0.03, -0.08) * ramp(np.abs(x), 0.2, 0.15)
-    blend = chest
+    blend = ramp(z, 1.20, 1.28) * ramp(z, 1.47, 1.40) * ramp(y, -0.02, -0.08) * ramp(np.abs(x), 0.2, 0.14)
     for side in ("Left", "Right"):
-        elbow = np.array(bones[f"mixamorig:{side}ForeArm"].head_local)
-        blend = np.maximum(blend, np.exp(-(np.linalg.norm(points - elbow, axis=1) / 0.065) ** 2))
-    return result + (smoothed - result) * blend[:, None]
+        for name, radius in ((f"mixamorig:{side}Arm", 0.13), (f"mixamorig:{side}ForeArm", 0.055)):
+            joint = np.array(bones[name].head_local)
+            blend = np.maximum(blend, np.clip(1.5 * np.exp(-(np.linalg.norm(points - joint, axis=1) / radius) ** 2), 0, 1))
+        upper = np.array([row.get(f"mixamorig:{side}Arm", 0) for row in weights])
+        blend = np.maximum(blend, upper)
+    blend = smooth_field(mesh, blend[:, None], 10)[:, 0]
+    # Smoothing that goes back and forth takes the knots out without wasting the limb away.
+    edges = np.array([e.vertices for e in mesh.edges])
+    smoothed = result.copy()
+    for _ in range(14):
+        for step in (0.6, -0.62):
+            total, count = np.zeros_like(smoothed), np.zeros((len(smoothed), 1))
+            for first, second in ((0, 1), (1, 0)):
+                np.add.at(total, edges[:, first], smoothed[edges[:, second]])
+                np.add.at(count, edges[:, first], 1)
+            smoothed = smoothed + step * blend[:, None] * (total / np.maximum(count, 1) - smoothed) * (count > 0)
+    # A soft chest has no points, so it is also flattened outright.
+    chest = ramp(z, 1.22, 1.29) * ramp(z, 1.45, 1.39) * ramp(y, -0.04, -0.09) * ramp(np.abs(x), 0.19, 0.14)
+    return smoothed + (smooth_field(mesh, smoothed, 40) - smoothed) * chest[:, None]
+
+
+# A heavier body makes the same head look small, so the whole head is a little larger, its shape unchanged.
+def enlarge_head(points, shares, rig, growth):
+    pivot = np.array(rig.data.bones["mixamorig:Head"].head_local)
+    return points + (points - pivot) * (growth * shares)[:, None]
 
 
 # The shorts are far lighter than the body, so a thick thigh can cut through between their points. Skin that
@@ -765,6 +784,10 @@ def build():
         shapes[f"face_{name}"] = basis + carry(surface_map, delta)
     for attribute in [a.name for a in body.data.attributes if a.name == "Shaved"]:
         body.data.attributes.remove(body.data.attributes[attribute])
+    head_shares = np.array([row.get("mixamorig:Head", 0) for row in weights])
+    for (s, f), recipe in CORNER_RECIPES.items():
+        key = f"physique_s{s}_f{f}"
+        shapes[key] = enlarge_head(shapes[key], head_shares, rig, recipe.get("head_growth", 0.0))
     add_shapes(body, basis, shapes)
     attach_to_rig(body, rig)
 
@@ -784,8 +807,12 @@ def build():
     subdivision.levels = 1
     bpy.ops.object.modifier_apply(modifier=subdivision.name)
     set_weights(eyes, [{"mixamorig:Head": 1.0}] * len(eyes.data.vertices))
-    attach_to_rig(eyes, rig)
-    attach_to_rig(make_hair(collection, offset), rig)
+    for part in (eyes, make_hair(collection, offset)):
+        points = vertex_positions(part)
+        grown = {f"physique_s{s}_f{f}": enlarge_head(points, np.ones(len(points)), rig, recipe["head_growth"])
+                 for (s, f), recipe in CORNER_RECIPES.items() if recipe.get("head_growth")}
+        add_shapes(part, points, grown)
+        attach_to_rig(part, rig)
 
     bpy.context.scene["fighter_offset"] = float(offset[2])
     return {

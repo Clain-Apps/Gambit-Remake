@@ -183,7 +183,7 @@ def solve(p):
         pose[name] = rotate_about_head(matrix, rotation)
 
     place("Neck", pose, turning(*[(a + b) / 2 for a, b in zip(
-        (p["turn"] + twist, p["lean"] + bend, p["tilt"] + side), p["head"])]))
+        (p["turn"] + twist, p["lean"] + bend - 2 * p["neck_back"], p["tilt"] + side), p["head"])]))
     place("Head", pose, turning(*p["head"]))
 
     for side_name, sign, key in (("Left", 1, "left"), ("Right", -1, "right")):
@@ -229,12 +229,12 @@ def solve(p):
 # Elbows carried clear of the ribs and hands wide of the face, so that even the heaviest build has room for
 # its arms and the face can be seen.
 GUARD = {
-    "hips": (0.0, -0.01, 0.875), "turn": 28.0, "lean": 7.0, "tilt": 0.0,
-    "spine": (10.0, -4.0, 0.0), "head": (6.0, 8.0, 0.0), "shrug": 6.0,
+    "hips": (0.0, -0.01, 0.895), "turn": 28.0, "lean": 3.0, "tilt": 0.0,
+    "spine": (10.0, -5.0, 0.0), "head": (6.0, 3.0, 0.0), "neck_back": 11.0, "shrug": 2.0,
     "foot_left": (0.162, 0.24, 0.075), "foot_turn_left": 4.0, "foot_pitch_left": 0.0,
     "foot_right": (-0.183, -0.24, 0.085), "foot_turn_right": 45.0, "foot_pitch_right": 4.0,
-    "hand_left": (0.17, 0.43, 1.385), "elbow_left": (0.875, 0.12, -1.0), "fist_left": 1.0,
-    "hand_right": (-0.19, 0.33, 1.37), "elbow_right": (0.84, 0.08, -1.0), "fist_right": 1.0,
+    "hand_left": (0.19, 0.38, 1.32), "elbow_left": (0.85, 0.0, -1.0), "fist_left": 1.0,
+    "hand_right": (-0.20, 0.27, 1.31), "elbow_right": (0.85, -0.05, -1.0), "fist_right": 1.0,
     "palm_left": (-1.0, -0.2, 0.0), "palm_right": (-1.0, 0.0, 0.0),
     "point_left": (-0.14, 0.44, 1.0), "point_right": (0.05, 0.42, 1.0),
     "reach_left": 6.0, "reach_right": 0.0,
@@ -542,14 +542,16 @@ def backing_away(seconds):
     return loop(seconds, shape)
 
 
+# An ordinary walk: upright, with the arms hanging loose and swinging.
 WALK_POSE = make(
-    STAND, hips=(0.0, 0.0, 0.905), turn=6.0, lean=5.0, spine=(6.0, 0.0, 0.0), head=(4.0, 3.0, 0.0),
-    hand_left=(0.24, 0.13, 0.98), hand_right=(-0.24, 0.13, 0.98), fist_left=0.8, fist_right=0.8,
-    elbow_left=(0.5, -1.0, 0.0), elbow_right=(0.5, -1.0, 0.0),
+    STAND, hips=(0.0, 0.0, 0.932), turn=4.0, lean=1.0, spine=(2.0, 0.0, 0.0), head=(2.0, 2.0, 0.0), neck_back=9.0,
+    hand_left=(0.25, 0.04, 0.855), hand_right=(-0.25, 0.04, 0.855), fist_left=0.4, fist_right=0.4,
+    elbow_left=(0.35, -1.0, 0.0), elbow_right=(0.35, -1.0, 0.0),
 )
 RUN_POSE = make(
     WALK_POSE, hips=(0.0, 0.03, 0.87), lean=14.0, spine=(14.0, 0.0, 0.0), head=(4.0, 3.0, 0.0),
     hand_left=(0.21, 0.19, 1.13), hand_right=(-0.21, 0.19, 1.13), fist_left=1.0, fist_right=1.0,
+    elbow_left=(0.5, -1.0, 0.0), elbow_right=(0.5, -1.0, 0.0),
 )
 
 guard_loop = breathing(GUARD, 0.011, 1.4)
@@ -576,7 +578,7 @@ knock_out = keyframed([
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
     "stand": (breathing(STAND, 0.008, 2.4), True, None),
-    "walk": (walking(1.1, 0.6, 0.56, 0.09, WALK_POSE, 0.016, 0.10), True, None),
+    "walk": (walking(1.1, 0.6, 0.56, 0.07, WALK_POSE, 0.014, 0.22), True, None),
     "run": (walking(0.68, 0.36, 0.72, 0.24, RUN_POSE, 0.035, 0.24), True, None),
     "back-away": (backing_away(0.8), True, None),
     "punch": (strike(PUNCH_WIND_UP, PUNCH_CONTACT, 0.14, 0.28, 0.38, 0.6), False, 0.28),
