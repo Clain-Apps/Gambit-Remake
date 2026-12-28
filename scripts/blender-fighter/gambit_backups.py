@@ -99,7 +99,13 @@ def back_up(reason="saved", only_if_worth_it=False):
             return None
     os.makedirs(folder(), exist_ok=True)
     path = os.path.join(folder(), f"{now:%Y-%m-%d %H%M%S} {reason}.blend")
-    bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, compress=True)
+    # Writing the copy is a save too, which must not start another backup.
+    global is_backing_up
+    is_backing_up = True
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, compress=True)
+    finally:
+        is_backing_up = False
     if os.path.exists(fighters_file()):
         shutil.copy(fighters_file(), path.removesuffix(".blend") + " fighters.json")
     with open(os.path.join(folder(), "last.json"), "w", encoding="utf-8") as file:
@@ -119,15 +125,8 @@ is_backing_up = False
 
 @bpy.app.handlers.persistent
 def after_save(*_arguments):
-    # Writing the backup is a save too, which must not start another.
-    global is_backing_up
-    if is_backing_up or not bpy.data.filepath.endswith("Gambit fighters.blend"):
-        return
-    is_backing_up = True
-    try:
+    if not is_backing_up and bpy.data.filepath.endswith("Gambit fighters.blend"):
         back_up(only_if_worth_it=True)
-    finally:
-        is_backing_up = False
 
 
 class GAMBIT_OT_back_up(bpy.types.Operator):
