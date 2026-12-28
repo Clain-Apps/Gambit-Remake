@@ -17,6 +17,7 @@ def run(script, **given):
 
 def make_fighter():
     # Whoever is on screen in the Gambit panel is taken off first, so that the export is plain.
+    run("gambit_backups.py")["back_up"]("before rebuild")
     panel = run("gambit_panel.py")
     panel["undress"]()
     fighters_scene = bpy.data.scenes.get("Fighters")
