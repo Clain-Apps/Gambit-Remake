@@ -77,7 +77,20 @@ def shade_skin_by_fitness():
     tree.links.new(strength.outputs[0], faded.inputs[0])
     tree.links.new(painted, faded.inputs[1])
     tree.links.new(plain.outputs[0], faded.inputs[2])
-    tree.links.new(faded.outputs[0], shader.inputs["Base Color"])
+    # A lean body is a little darker in the furrows between its muscles.
+    furrows = node("ShaderNodeAttribute", (-1160, 900))
+    furrows.attribute_name = "_FURROW"
+    depth = node("ShaderNodeMath", (-920, 900))
+    depth.name = "Physique furrows"
+    depth.operation = "MULTIPLY"
+    depth.inputs[1].default_value = 0
+    tree.links.new(furrows.outputs["Fac"], depth.inputs[0])
+    shaded = node("ShaderNodeMixRGB", (-120, 400))
+    shaded.blend_type = "MULTIPLY"
+    shaded.inputs[2].default_value = (0.5, 0.4, 0.36, 1)
+    tree.links.new(depth.outputs[0], shaded.inputs[0])
+    tree.links.new(faded.outputs[0], shaded.inputs[1])
+    tree.links.new(shaded.outputs[0], shader.inputs["Base Color"])
 
 
 shade_skin_by_fitness()

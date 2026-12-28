@@ -39,7 +39,7 @@ CORNER_RECIPES = {
                          "torso-scale-depth-incr": 0.12, "nipple-point-decr": 1.0, "measure-neck-circ-incr": 0.6,
                          "upperarm-shoulder-muscle-incr": -0.3, "upperarm-fat-incr": 0.35,
                          "lowerarm-fat-incr": 0.35}},
-    (5, 1): {"muscle": 0.75, "weight": 1.0, "sculpted": 0.25, "elbow": 0.006, "gut": 1.0,
+    (5, 1): {"muscle": 0.75, "weight": 1.0, "sculpted": 0.1, "elbow": 0.0, "gut": 1.0, "head_growth": 0.035,
              "targets": {"stomach-tone-decr": 1.0, "stomach-pregnant-incr": 0.36, "measure-waist-circ-incr": 1.2,
                          "torso-scale-horiz-incr": 0.35, "torso-scale-depth-incr": 0.35, "hip-scale-horiz-incr": 0.35,
                          "torso-muscle-pectoral-incr": 0.35, "torso-muscle-dorsi-incr": 0.5,

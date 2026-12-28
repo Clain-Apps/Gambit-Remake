@@ -30,6 +30,7 @@ def make_fighter():
             if obj.type in ("MESH", "ARMATURE"):
                 bpy.data.objects.remove(obj, do_unlink=True)
     build = run("build_game_fighter.py")
+    run("sculpt_muscle.py", build=build)
     run("bake_textures.py", build=build)
     animate = run("animate_fighter.py")
     animate["animate"]()
