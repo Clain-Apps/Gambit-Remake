@@ -31,10 +31,12 @@ export function NameForm({
         <input
           ref={nameBoxReference}
           id="player-name"
-          name="playerName"
+          name="firstName"
           type="text"
           maxLength={textLengthLimits.playerName}
-          autoComplete="nickname"
+          // A value Chrome does not recognise, such as "nickname", leaves it guessing, and it guessed
+          // that this was the name on a payment card.
+          autoComplete="given-name"
           enterKeyHint="go"
           required
           readOnly={isEntering}
