@@ -119,7 +119,7 @@ export const orderTopics = defineTopics({
     ...summarise("assault-fighter"),
     points: [
       describeAttackChance(unguardedAttackChances["assault-fighter"]),
-      "Happens before the fight. The injury is gone next week.",
+      "Happens before the fight. The injury outlasts the week.",
       "Illegal: a watching agent may get evidence, even if it fails. It makes the news without your name.",
     ],
     children: ["injured", "guard-fighter", "crimes"],

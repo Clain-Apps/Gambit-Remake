@@ -32,7 +32,7 @@ import type { Player } from "@/shared-types/player";
 // What has happened to a fighter this week.
 export type FighterCondition = {
   isInjured: boolean;
-  // Injured by an assault, which shows in the fight. An injury from training does not.
+  // Injured by an assault this week, which shows in the fight as more than bruises.
   wasAssaulted: boolean;
   isDoped: boolean;
   isSick: boolean;
@@ -61,7 +61,7 @@ export type Fighter = {
   trainingProgress: number;
   // From 0 to 100, and it lasts for weeks: see training-rules.ts.
   exhaustion: number;
-  // The last week of an injury from training. An assault only injures for the week it happens in.
+  // The last week of an injury, from an assault, training or a fight.
   injuredUntilWeek: number;
   isDead: boolean;
   managerId: string | null;

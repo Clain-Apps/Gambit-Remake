@@ -1,3 +1,4 @@
+import { injuryRules } from "@/shared-game-rules/injury-rules";
 import { calculateTrainingInjuryChance, trainingRules } from "@/shared-game-rules/training-rules";
 import { trainingProgressPerGain } from "@/shared-game-rules/ability-outcomes";
 import { conditionWinRates, effectsOfOnePoint, winRates } from "../measured-effects";
@@ -104,7 +105,7 @@ export const fighterTopics = defineTopics({
       `Every ${trainingProgressPerGain} points of training add 1 to strength or fitness, at random. Unused points carry over.`,
       `Each session adds ${trainingRules.exhaustionPerSession}% exhaustion, up to ${trainingRules.maximumExhaustion}%. ${trainingRules.recoveredEachWeek}% goes away each week.`,
       `Injury risk is ${trainingRules.injuryChance.whenFresh}% when fresh and up to ${highestInjuryRisk}% when nearly worn out.`,
-      "Train hard while their fight is weeks away, and stop in time.",
+      "Training an injured fighter is much riskier. Stop in time.",
     ],
     children: ["train-fighter", "exhausted", "injured", "schedule"],
   },
@@ -128,7 +129,7 @@ export const fighterTopics = defineTopics({
     summary: "The worst shape to fight in.",
     points: [
       "25% less strength and fitness, 35% less stamina, and every hit hurts 20% more.",
-      `From an assault it lasts for this week. From training, ${trainingRules.furtherWeeksInjured} more weeks as well.`,
+      `An assault, training or a fight can injure, for this week and ${injuryRules.furtherWeeksInjured} more. Training or fighting injured risks starting it over.`,
       `Against an equal they win ${conditionWinRates.injured}% of the time.`,
     ],
     children: ["assault-fighter", "training"],

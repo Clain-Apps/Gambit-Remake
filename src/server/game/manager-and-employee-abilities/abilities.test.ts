@@ -141,7 +141,7 @@ describe("training", () => {
     expect(exhaustionPerWeek).toEqual([55, 35, 15, 0]);
   });
 
-  it("can injure a fighter for this week and the next two, and then they cannot train", () => {
+  it("can injure a fighter for this week and the next two, and lets them train at a higher risk", () => {
     const { gameState, alice } = createTestGame();
     const seth = gameState.weekFighters[1];
     signFighterForTest(alice, seth);
@@ -150,7 +150,7 @@ describe("training", () => {
     resolveWaitingOrders(gameState, "before-fight");
     expect(seth.trainingProgress).toBe(0);
     expect(giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" }).isAccepted).toBe(
-      false,
+      true,
     );
     const wasInjured = [1, 2, 3, 4].map(() => {
       const { isInjured } = seth.condition;

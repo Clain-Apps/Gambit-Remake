@@ -243,10 +243,6 @@ export function explainTargetBlock(
 
 function explainTrainingBlock(gameView: PlayerGameView, target: Target): Block | null {
   if (target.kind !== "fighter" || target.fighter.shape === null) return null;
-  const { injuredUntilWeek } = target.fighter.shape;
-  if (injuredUntilWeek !== null) {
-    return { reason: `${target.name} is injured until the end of week ${injuredUntilWeek}.` };
-  }
   if (isTooExhaustedToTrain(predictExhaustion(gameView, target.fighter))) {
     return { reason: `${target.name} is too exhausted to train any more this week.` };
   }

@@ -166,7 +166,10 @@ function listTrainingEffects(gameView: PlayerGameView, fighter: FighterRecord): 
   const fightWeek = findNextFightWeek(gameView, fighter.id);
   return [
     { label: "Exhaustion", value: `${before}% → ${after}%` },
-    { label: "Chance of an injury", value: `${calculateTrainingInjuryChance(before)}%` },
+    {
+      label: "Chance of an injury",
+      value: `${calculateTrainingInjuryChance(before, (fighter.shape?.injuredUntilWeek ?? null) !== null)}%`,
+    },
     {
       label: "Next fight",
       value: fightWeek === null ? "Not on the schedule" : describeFightWeek(fightWeek, gameView),

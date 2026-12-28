@@ -6,28 +6,21 @@ import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import {
   addTrainingExhaustion,
   calculateTrainingInjuryChance,
-  trainingRules,
 } from "@/shared-game-rules/training-rules";
 import { happensWithPercentage, pickWholeNumber } from "../chance";
 import { isInThisWeeksFight } from "../find-in-game";
 import type { Fighter, GameState, ManagerOrder } from "../game-state";
+import { injureFighter } from "../injure-fighter";
 import { publishFighterNews } from "../publish-news";
 import { findPerformingEmployee, findTargetFighter } from "./order-participants";
 import { reportOnFighter } from "./report-on-fighter";
 
 export function trainFighter(gameState: GameState, order: ManagerOrder): void {
   const fighter = findTargetFighter(gameState, order);
-  if (fighter.condition.isInjured) {
-    reportOnFighter(
-      gameState,
-      order,
-      "Training called off",
-      `${fighter.name} is injured, so there was no training.`,
-    );
-    return;
-  }
-
-  const injuryChance = calculateTrainingInjuryChance(fighter.exhaustion);
+  const injuryChance = calculateTrainingInjuryChance(
+    fighter.exhaustion,
+    fighter.condition.isInjured,
+  );
   fighter.exhaustion = addTrainingExhaustion(fighter.exhaustion);
   if (happensWithPercentage(injuryChance)) {
     hurtInTraining(gameState, order, fighter);
@@ -68,8 +61,7 @@ function turnProgressIntoStats(fighter: Fighter): string[] {
 }
 
 function hurtInTraining(gameState: GameState, order: ManagerOrder, fighter: Fighter): void {
-  fighter.condition.isInjured = true;
-  fighter.injuredUntilWeek = gameState.weekNumber + trainingRules.furtherWeeksInjured;
+  injureFighter(gameState, fighter);
   reportOnFighter(
     gameState,
     order,

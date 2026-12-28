@@ -1,3 +1,5 @@
+import { injuryRules } from "./injury-rules";
+
 // Training builds a fighter for good, and wears them out for now. Exhaustion goes from 0 to 100.
 export const trainingRules = {
   exhaustionPerSession: 25,
@@ -5,13 +7,12 @@ export const trainingRules = {
   recoveredEachWeek: 20,
   // Of an injury in one session, from how exhausted the fighter already is.
   injuryChance: { whenFresh: 2, perExhaustion: 0.3 },
-  // After the week it happened in.
-  furtherWeeksInjured: 2,
 };
 
-export function calculateTrainingInjuryChance(exhaustion: number): number {
+export function calculateTrainingInjuryChance(exhaustion: number, isInjured = false): number {
   const { whenFresh, perExhaustion } = trainingRules.injuryChance;
-  return Math.round(whenFresh + perExhaustion * exhaustion);
+  const multiplier = isInjured ? injuryRules.injuredTrainingMultiplier : 1;
+  return Math.min(100, Math.round((whenFresh + perExhaustion * exhaustion) * multiplier));
 }
 
 export function addTrainingExhaustion(exhaustion: number, numberOfSessions = 1): number {

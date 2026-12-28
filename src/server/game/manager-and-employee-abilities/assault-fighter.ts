@@ -1,4 +1,5 @@
 import type { GameState, ManagerOrder } from "../game-state";
+import { injureFighter } from "../injure-fighter";
 import { publishFighterNews } from "../publish-news";
 import { attemptAttack } from "./attempt-attack";
 import { exposeCrimeToWatchers } from "./do-surveillance";
@@ -24,13 +25,13 @@ export function assaultFighter(gameState: GameState, order: ManagerOrder): void 
 
   switch (attemptAttack("assault-fighter", fighter, skill)) {
     case "success":
-      fighter.condition.isInjured = true;
+      injureFighter(gameState, fighter);
       fighter.condition.wasAssaulted = true;
       reportOnFighter(
         gameState,
         order,
         `${fighter.name} injured`,
-        `${performerName} assaulted ${fighter.name}, who goes into the fight injured.`,
+        `${performerName} assaulted ${fighter.name}, who goes into the fight injured, and stays injured until the end of week ${fighter.injuredUntilWeek}.`,
       );
       publishFighterNews(gameState, "fighter-assaulted", fighter);
       break;

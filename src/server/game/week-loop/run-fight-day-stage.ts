@@ -1,8 +1,12 @@
 import { simulateFight } from "@/fight-simulation/simulate-fight";
+import { calculateFightInjuryChance } from "@/shared-game-rules/injury-rules";
+import { happensWithPercentage } from "../chance";
 import { readGameTime } from "../game-clock";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
 import { identifyFighter } from "../identify-people";
+import { injureFighter } from "../injure-fighter";
+import { recordActivity, referToFighter } from "../record-activity";
 import { settleBets } from "./settle-bets";
 import { setUpFight } from "./set-up-fight";
 import { updatePublicityAfterFight } from "./update-publicity";
@@ -45,4 +49,19 @@ function recordResult(
   });
   settleBets(gameState, winner);
   updatePublicityAfterFight(gameState, livingFighters, winner);
+  for (const fighter of livingFighters) riskAnInjury(gameState, fighter);
+}
+
+function riskAnInjury(gameState: GameState, fighter: Fighter): void {
+  const { isInjured } = fighter.condition;
+  if (!happensWithPercentage(calculateFightInjuryChance(isInjured))) return;
+  injureFighter(gameState, fighter);
+  const manager = gameState.managers.find(({ id }) => id === fighter.managerId);
+  if (manager === undefined) return;
+  recordActivity(gameState, manager, {
+    kind: "warning",
+    subject: `${fighter.name} ${isInjured ? "hurt again" : "injured"}`,
+    message: `${fighter.name} was ${isInjured ? "hurt again" : "injured"} in the fight, and is injured until the end of week ${fighter.injuredUntilWeek}.`,
+    people: [referToFighter(fighter)],
+  });
 }
