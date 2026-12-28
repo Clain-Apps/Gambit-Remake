@@ -1,5 +1,5 @@
-# Rebuilds the whole game fighter from the master and exports it. Open "first figher.blend" in Blender
-# (with the MPFB add-on enabled) and run:
+# Rebuilds the whole game fighter from the master and exports it. Open "Gambit fighters.blend" (in the
+# "Gambit Blender Fighter Model" folder) in Blender, with the MPFB add-on enabled, and run:
 #   exec(open(r"F:\Repos\Active Repos\Gambit-Remake\scripts\blender-fighter\make_fighter.py").read())
 # It never changes the master fighter, and does not save the file.
 import bpy
@@ -16,10 +16,16 @@ def run(script, **given):
 
 
 def make_fighter():
+    # Whoever is on screen in the Gambit panel is taken off first, so that the export is plain.
+    panel = run("gambit_panel.py")
+    panel["undress"]()
+    fighters_scene = bpy.data.scenes.get("Fighters")
+    workshop = bpy.data.scenes["Workshop (not needed day to day)"]
+    # The build works beside the master.
+    bpy.context.window.scene = workshop
     # Copies left behind by an earlier check sheet would otherwise follow the old rig.
-    game_view = bpy.data.scenes.get("Game view")
-    if game_view:
-        for obj in list(game_view.collection.objects):
+    if fighters_scene:
+        for obj in list(fighters_scene.collection.objects):
             if obj.type in ("MESH", "ARMATURE"):
                 bpy.data.objects.remove(obj, do_unlink=True)
     build = run("build_game_fighter.py")
@@ -31,10 +37,11 @@ def make_fighter():
     for image in bpy.data.images:
         if image.name.startswith(("skin_", "gear_", "shorts_colour")):
             image.pack()
-    # The game copy stands where the master does, so it is hidden in the working scene.
-    layer = bpy.context.scene.view_layers[0].layer_collection.children.get("Game fighter")
-    if layer:
-        layer.hide_viewport = True
+    # The game copy is only shown in its own scene.
+    linked = workshop.collection.children.get("Game fighter")
+    if linked:
+        workshop.collection.children.unlink(linked)
+    bpy.context.window.scene = bpy.data.scenes["Fighters"]
     return {"triangles": build["result"], "exported_bytes": export["exported_bytes"]}
 
 

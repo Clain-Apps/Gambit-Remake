@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Euler, Vector
 
-SCENE = "Game view"
+SCENE = "Fighters"
 
 
 def make_game_view():

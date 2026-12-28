@@ -33,14 +33,14 @@ The user's priorities, in order. Use them to settle anything this document does 
 
 ## Where to start
 
-| What                  | Where                                                              |
-| --------------------- | ------------------------------------------------------------------ |
-| The fighter           | `Desktop\Gambit assets and notes\first figher.blend` (Blender 5.3) |
-| Likeness references   | `reference\` beside it. The user judges against the angled picture |
-| Earlier build scripts | `fighter build scripts\` beside it                                 |
-| Safety copies         | `old versions\` beside it                                          |
-| Pictures in use today | `src/client/ui/in-game/fighter-art`                                |
-| The fight scene       | `src/client/ui/in-game/fight-arena`, starting at `fight-scene.tsx` |
+| What                  | Where                                                                      |
+| --------------------- | -------------------------------------------------------------------------- |
+| The fighter           | `Desktop\Gambit Blender Fighter Model\Gambit fighters.blend` (Blender 5.3) |
+| Likeness references   | `reference\` beside it. The user judges against the angled picture         |
+| Earlier build scripts | `fighter build scripts\` beside it                                         |
+| Safety copies         | `old versions\` beside it                                                  |
+| Pictures in use today | `src/client/ui/in-game/fighter-art`                                        |
+| The fight scene       | `src/client/ui/in-game/fight-arena`, starting at `fight-scene.tsx`         |
 
 What the model is now:
 
@@ -277,8 +277,8 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 ### Changing the model
 
 The game fighter is made from the master by script, so change the scripts in
-`scripts/blender-fighter`, not the meshes by hand. Open `first figher.blend` in Blender and run
-`make_fighter.py`; it takes under a minute. The `Game view` scene in that file shows the model with a
+`scripts/blender-fighter`, not the meshes by hand. Open `Gambit fighters.blend` in Blender and run
+`make_fighter.py`; it takes under a minute. The `Fighters` scene in that file shows the model with a
 side-on orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view
 transform. The safety copy from before this work is
 `old versions\before game version and animations.blend`.

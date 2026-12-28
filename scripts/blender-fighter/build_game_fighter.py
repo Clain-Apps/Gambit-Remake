@@ -1,4 +1,4 @@
-# Makes the game version of the fighter from the master in "first figher.blend", without changing the
+# Makes the game version of the fighter from the master in "Gambit fighters.blend", without changing the
 # master. Run inside Blender with that file open:
 #   exec(open(r"<repo>\scripts\blender-fighter\build_game_fighter.py").read())
 # Then bake_textures.py, animate_fighter.py and export_fighter.py, in that order.

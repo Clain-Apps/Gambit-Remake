@@ -1,0 +1,397 @@
+# The "Gambit" panel in Blender: pick a saved fighter, change their look, and see them in any
+# physique and animation. Saved fighters are listed in fighters.json, beside the .blend file.
+#
+# Everything here is a layer over the game fighter that can be taken off again (undress), so that
+# the export is the same whoever was on screen.
+import json
+import os
+
+import bpy
+
+bl_info = {"name": "Gambit fighters", "blender": (5, 0, 0), "category": "3D View"}
+
+COLLECTION = "Game fighter"
+FPS = 50
+STEPS = (1, 3, 5)
+
+# Label and animation, in the order of the fighter model lab. Idle is where everybody starts.
+ACTIONS = (
+    ("Idle", "guard"), ("Walking", "walk"), ("Running", "run"), ("Defensive retreat", "back-away"),
+    ("Punch", "punch"), ("Kick", "kick"), ("Defending", "cover-up"), ("Block", "block"),
+    ("Dodge", "dodge"), ("Recovering", "rest"), ("Taking a hit", "take-hit"), ("Dazed", "hallucinate"),
+    ("Knocked out", "knocked-out"), ("Celebrating", "victory"), ("Uppercut", "uppercut"),
+    ("Flinching", "flinch"), ("Being sick", "be-sick"), ("Exhausted", "exhausted"), ("Hurt", "hurt"),
+    ("Rampage roar", "rampage-roar"), ("Portrait stance", "stand"),
+)
+
+# Colours are None for the colour as painted. Hair and clothes are turned grey first and then
+# coloured; skin is only made darker.
+SKIN_TONES = {
+    "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
+}
+HAIR_COLOURS = {
+    "Wine red": None, "Black": (0.12, 0.11, 0.11), "Brown": (1.4, 0.75, 0.35),
+    "Blond": (9.0, 6.5, 2.6), "Grey": (4.0, 4.0, 4.2), "Ginger": (5.0, 1.5, 0.3),
+}
+CLOTH_COLOURS = {
+    "As painted": None, "Black": (0.25, 0.25, 0.27), "Red": (3.0, 0.3, 0.25),
+    "Blue": (0.35, 0.8, 2.8), "Green": (0.45, 1.8, 0.6), "Sand": (2.8, 2.1, 1.1),
+}
+
+# What a fighter is made of. Tattoos and scars are the pictures found in their folders.
+PARTS = {
+    "hair": ("Hair", ("Mohawk", "Shaved")),
+    "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
+    "skinTone": ("Skin tone", tuple(SKIN_TONES)),
+    "shortsColour": ("Shorts", tuple(CLOTH_COLOURS)),
+    "wraps": ("Hand wraps", ("Wrapped", "Bare hands")),
+    "wrapColour": ("Wrap colour", tuple(CLOTH_COLOURS)),
+    "tattoo": ("Tattoo", None),
+    "scar": ("Scar", None),
+}
+
+# Blender keeps only a borrowed reference to the words of a list that changes.
+pictures_listed = {}
+
+
+def beside_file(*parts):
+    return os.path.join(bpy.path.abspath("//"), *parts)
+
+
+def read_fighters():
+    path = beside_file("fighters.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def write_fighters(fighters):
+    with open(beside_file("fighters.json"), "w", encoding="utf-8", newline="\n") as file:
+        json.dump(fighters, file, indent=2)
+        file.write("\n")
+
+
+def list_pictures(folder):
+    path = beside_file(folder)
+    names = sorted(os.listdir(path)) if os.path.isdir(path) else []
+    return ["None"] + [name[:-4] for name in names if name.lower().endswith(".png")]
+
+
+def part_items(part):
+    def items(_scene, _context):
+        choices = PARTS[part][1] or list_pictures(part + "s")
+        pictures_listed[part] = [(name, name, "") for name in choices]
+        return pictures_listed[part]
+
+    return items
+
+
+def fighter_objects():
+    collection = bpy.data.collections.get(COLLECTION)
+    return collection.objects if collection else None
+
+
+def image_named(name):
+    return bpy.data.images.get(name) or bpy.data.images.load(beside_file("textures", "game", name + ".png"))
+
+
+# ---------- the removable layer of colours, tattoos and scars
+
+
+def find_node(material, kind):
+    return next(node for node in material.node_tree.nodes if node.type == kind)
+
+
+def plain_texture(material):
+    """Takes our nodes out again and returns the texture that gives the material its colour."""
+    tree = material.node_tree
+    shader = find_node(material, "BSDF_PRINCIPLED")
+    for node in [n for n in tree.nodes if n.name.startswith("Gambit")]:
+        tree.nodes.remove(node)
+    normals = {
+        link.from_node for node in tree.nodes if node.type == "NORMAL_MAP" for link in node.inputs["Color"].links
+    }
+    texture = next(n for n in tree.nodes if n.type == "TEX_IMAGE" and n not in normals)
+    tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    return texture
+
+
+def paint(material, colour, grey=False, pictures=()):
+    tree = material.node_tree
+    result = plain_texture(material).outputs["Color"]
+
+    def node(kind, name):
+        made = tree.nodes.new(kind)
+        made.name = "Gambit " + name
+        return made
+
+    def mix(under, over, amount, blend, name):
+        made = node("ShaderNodeMix", name)
+        made.data_type, made.blend_type, made.clamp_result = "RGBA", blend, False
+        tree.links.new(under, made.inputs[6])
+        if isinstance(over, tuple):
+            made.inputs[7].default_value = (*over, 1)
+        else:
+            tree.links.new(over, made.inputs[7])
+        if amount is None:
+            made.inputs[0].default_value = 1
+        else:
+            tree.links.new(amount, made.inputs[0])
+        return made.outputs[2]
+
+    for label, path in pictures:
+        picture = node("ShaderNodeTexImage", label)
+        picture.image = bpy.data.images.load(path, check_existing=True)
+        result = mix(result, picture.outputs["Color"], picture.outputs["Alpha"], "MIX", label + " mix")
+    if colour:
+        if grey:
+            to_grey = node("ShaderNodeRGBToBW", "grey")
+            tree.links.new(result, to_grey.inputs["Color"])
+            result = to_grey.outputs["Val"]
+        result = mix(result, colour, None, "MULTIPLY", "colour")
+    tree.links.new(result, find_node(material, "BSDF_PRINCIPLED").inputs["Base Color"])
+
+
+def own_material(obj):
+    """Hair and wraps share one material in the game file, so each gets a copy to be coloured."""
+    name = "Gambit " + obj.name
+    material = bpy.data.materials.get(name)
+    if material is None:
+        material = bpy.data.materials["Gear"].copy()
+        material.name = name
+    obj.data.materials[0] = material
+    return material
+
+
+def set_relief(is_soft):
+    material = bpy.data.materials["Skin"]
+    texture = find_node(material, "NORMAL_MAP").inputs["Color"].links[0].from_node
+    texture.image = image_named("skin_normal_soft" if is_soft else "skin_normal_toned")
+
+
+def set_physique(strength, fitness):
+    wanted = f"physique_s{strength}_f{fitness}"
+    for obj in fighter_objects():
+        if obj.type == "MESH" and obj.data.shape_keys:
+            for key in obj.data.shape_keys.key_blocks[1:]:
+                if key.name.startswith("physique_"):
+                    key.value = 1 if key.name == wanted else 0
+    set_relief(fitness < 3)
+
+
+def dress(scene):
+    objects = fighter_objects()
+    if objects is None:
+        return
+    pictures = []
+    for part in ("tattoo", "scar"):
+        chosen = getattr(scene, "gambit_" + part)
+        if chosen not in ("", "None"):
+            pictures.append((part, beside_file(part + "s", chosen + ".png")))
+    paint(bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures)
+    paint(bpy.data.materials["Shorts"], CLOTH_COLOURS[scene.gambit_shortsColour], grey=True)
+    paint(own_material(objects["Hair"]), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
+    paint(own_material(objects["Wraps"]), CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+    for name, is_shown in (("Hair", scene.gambit_hair == "Mohawk"), ("Wraps", scene.gambit_wraps == "Wrapped")):
+        objects[name].hide_set(not is_shown)
+        objects[name].hide_render = not is_shown
+    set_physique(scene.gambit_strength, scene.gambit_fitness)
+
+
+def undress():
+    """Puts the game fighter back exactly as the build made them. Run before building or exporting."""
+    objects = fighter_objects()
+    if objects is None or bpy.data.materials.get("Skin") is None:
+        return
+    for name in ("Skin", "Shorts"):
+        plain_texture(bpy.data.materials[name])
+    for name in ("Hair", "Wraps"):
+        objects[name].data.materials[0] = bpy.data.materials["Gear"]
+        objects[name].hide_set(False)
+        objects[name].hide_render = False
+        copy = bpy.data.materials.get("Gambit " + name)
+        if copy:
+            bpy.data.materials.remove(copy)
+    set_physique(3, 3)
+    rig = objects["FighterRig"]
+    if rig.animation_data:
+        rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.matrix_basis.identity()
+
+
+# ---------- animations
+
+
+def show_action(scene, clip):
+    rig = fighter_objects()["FighterRig"]
+    action = bpy.data.actions["fighter." + clip]
+    for bone in rig.pose.bones:
+        bone.matrix_basis.identity()
+    data = rig.animation_data_create()
+    data.action = action
+    data.action_slot = action.slots[0]
+    scene.render.fps = FPS
+    scene.frame_start = 0
+    scene.frame_end = max(1, round(action.frame_range[1]))
+    scene.frame_set(0)
+    scene.gambit_action = clip
+
+
+class GAMBIT_OT_fighter(bpy.types.Operator):
+    bl_idname = "gambit.fighter"
+    bl_label = "Show fighter"
+    bl_description = "Show this saved fighter"
+    name: bpy.props.StringProperty()
+
+    def execute(self, context):
+        fighter = next(f for f in read_fighters() if f["name"] == self.name)
+        scene = context.scene
+        for part in PARTS:
+            try:
+                setattr(scene, "gambit_" + part, fighter.get(part, ""))
+            except TypeError:
+                self.report({"WARNING"}, f"{self.name}: no {PARTS[part][0].lower()} called {fighter.get(part)}")
+        scene.gambit_name = self.name
+        dress(scene)
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_save(bpy.types.Operator):
+    bl_idname = "gambit.save"
+    bl_label = "Save fighter"
+    bl_description = "Save the look on screen under this name, replacing a fighter of the same name"
+
+    def execute(self, context):
+        scene = context.scene
+        name = scene.gambit_name.strip()
+        if not name:
+            self.report({"ERROR"}, "Type a name first")
+            return {"CANCELLED"}
+        fighter = {"name": name, **{part: getattr(scene, "gambit_" + part) for part in PARTS}}
+        fighters = read_fighters()
+        names = [f["name"] for f in fighters]
+        if name in names:
+            fighters[names.index(name)] = fighter
+        else:
+            fighters.append(fighter)
+        write_fighters(fighters)
+        self.report({"INFO"}, f"Saved {name}")
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_physique(bpy.types.Operator):
+    bl_idname = "gambit.physique"
+    bl_label = "Show physique"
+    bl_description = "Show this strength and fitness"
+    strength: bpy.props.IntProperty()
+    fitness: bpy.props.IntProperty()
+
+    def execute(self, context):
+        context.scene.gambit_strength = self.strength
+        context.scene.gambit_fitness = self.fitness
+        set_physique(self.strength, self.fitness)
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_action(bpy.types.Operator):
+    bl_idname = "gambit.action"
+    bl_label = "Show animation"
+    bl_description = "Play this animation"
+    clip: bpy.props.StringProperty()
+
+    def execute(self, context):
+        show_action(context.scene, self.clip)
+        if not context.screen.is_animation_playing:
+            bpy.ops.screen.animation_play()
+        return {"FINISHED"}
+
+
+class GambitPanel:
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Gambit"
+
+    @classmethod
+    def poll(cls, _context):
+        return fighter_objects() is not None
+
+
+class GAMBIT_PT_fighters(GambitPanel, bpy.types.Panel):
+    bl_label = "1. Fighter"
+
+    def draw(self, context):
+        column = self.layout.column(align=True)
+        for fighter in read_fighters():
+            name = fighter["name"]
+            column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_name).name = name
+
+
+class GAMBIT_PT_look(GambitPanel, bpy.types.Panel):
+    bl_label = "2. Look"
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.use_property_decorate = False
+        for part in PARTS:
+            layout.prop(context.scene, "gambit_" + part, text=PARTS[part][0])
+        layout.prop(context.scene, "gambit_name", text="Name")
+        layout.operator("gambit.save", icon="FILE_TICK")
+
+
+class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
+    bl_label = "3. Physique"
+
+    def draw(self, context):
+        scene = context.scene
+        grid = self.layout.grid_flow(row_major=True, columns=3, even_columns=True, align=True)
+        for strength in STEPS:
+            for fitness in STEPS:
+                chosen = (strength, fitness) == (scene.gambit_strength, scene.gambit_fitness)
+                button = grid.operator("gambit.physique", text=f"S{strength} F{fitness}", depress=chosen)
+                button.strength, button.fitness = strength, fitness
+        self.layout.label(text="S is strength, F is fitness")
+
+
+class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
+    bl_label = "4. Animation"
+
+    def draw(self, context):
+        is_playing = context.screen.is_animation_playing
+        self.layout.operator(
+            "screen.animation_play", text="Pause" if is_playing else "Play", icon="PAUSE" if is_playing else "PLAY"
+        )
+        grid = self.layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+        for label, clip in ACTIONS:
+            chosen = clip == context.scene.gambit_action
+            grid.operator("gambit.action", text=label, depress=chosen).clip = clip
+
+
+CLASSES = (
+    GAMBIT_OT_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
+    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_animation,
+)
+
+
+def redress(scene, _context):
+    dress(scene)
+
+
+def register():
+    for part in PARTS:
+        setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=redress))
+    bpy.types.Scene.gambit_name = bpy.props.StringProperty()
+    bpy.types.Scene.gambit_strength = bpy.props.IntProperty(default=3)
+    bpy.types.Scene.gambit_fitness = bpy.props.IntProperty(default=3)
+    bpy.types.Scene.gambit_action = bpy.props.StringProperty(default="guard")
+    for cls in CLASSES:
+        bpy.utils.register_class(cls)
+
+
+def unregister():
+    for cls in reversed(CLASSES):
+        bpy.utils.unregister_class(cls)
+    for name in [*PARTS, "name", "strength", "fitness", "action"]:
+        delattr(bpy.types.Scene, "gambit_" + name)
