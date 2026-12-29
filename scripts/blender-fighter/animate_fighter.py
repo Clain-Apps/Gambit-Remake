@@ -1235,10 +1235,59 @@ def flinching():
     return at, seconds
 
 
+# ------------------------------------------------------------------ portrait stance
+# The fighter squared up to whoever is looking, as fitted to the artwork the user chose: a turn of each bone
+# from its rest, about the fighter's own axes. Right and left stand apart on purpose.
+PORTRAIT_TURNS = {
+    "Hips": (-0.242, -0.001, 0.203), "Spine": (-0.044, 0.001, -0.025), "Spine1": (0.22, -0.034, -0.033),
+    "Spine2": (0.394, -0.049, -0.055), "Neck": (-0.041, -0.037, -0.077), "Head": (-0.062, -0.144, -0.143),
+    "LeftShoulder": (-0.004, 0.018, -0.008), "RightShoulder": (-0.001, -0.012, 0.003),
+    "LeftArm": (-0.08, 0.401, -0.123), "RightArm": (-0.17, -0.127, 0.52),
+    "LeftForeArm": (-0.037, 0.157, -0.483), "RightForeArm": (-0.182, 0.183, 0.024),
+    "LeftHand": (0.16, 0.159, -0.113), "RightHand": (-0.081, -0.114, 0.267),
+    "LeftUpLeg": (0.219, -0.007, 0.106), "RightUpLeg": (0.27, 0.071, -0.265),
+    "LeftLeg": (0.151, -0.078, 0.053), "RightLeg": (0.113, 0.003, -0.095),
+    "LeftFoot": (-0.006, -0.019, 0.064), "RightFoot": (0.024, 0.045, -0.147),
+}
+# How far the hips come up so that the soles rest on the floor.
+PORTRAIT_LIFT = 0.024
+
+
+def portrait(seconds):
+    def at(moment):
+        breath = math.sin(math.tau * moment / seconds)
+        pose = Skeleton()
+        for name in order:
+            if "Hand" in name and name[-1].isdigit():
+                continue
+            turn = Vector(PORTRAIT_TURNS.get(name, (0, 0, 0)))
+            if name == "Spine1":
+                turn.x -= 0.012 * breath
+            matrix = follow(pose, name)
+            if turn.length:
+                # The turn is given about the rest axes, so it is carried round with the parent.
+                carried = Matrix.Identity(3)
+                if parents[name]:
+                    carried = pose[parents[name]].to_3x3() @ rest[parents[name]].to_3x3().inverted()
+                rotation = carried @ Matrix.Rotation(turn.length, 3, turn.normalized()) @ carried.inverted()
+                matrix = rotate_about_head(matrix, rotation)
+            if name == "Hips":
+                matrix.translation.z += PORTRAIT_LIFT + 0.004 * breath
+            pose[name] = matrix
+        for side in ("Left", "Right"):
+            curl_hand(pose, side, 1.0)
+        for name in order:
+            if name not in pose:
+                pose[name] = follow(pose, name)
+        return pose
+
+    return at, seconds
+
+
 # name: (motion, loops, moment of contact in seconds or None)
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
-    "stand": (breathing(STAND, 0.008, 2.4), True, None),
+    "stand": (portrait(2.4), True, None),
     "walk": (strolling(), True, None),
     "run": (running(), True, None),
     "back-away": (backing_away(0.8), True, None),
@@ -1309,7 +1358,9 @@ def make_action(name, at, seconds):
     data.action = action
     previous = {}
     for frame in range(round(seconds * FRAMES_PER_SECOND) + 1):
-        apply(solve(at(frame / FRAMES_PER_SECOND)), previous)
+        posed = at(frame / FRAMES_PER_SECOND)
+        # Most poses say where the limbs should be; one that already has a matrix for each bone is used as it is.
+        apply(posed if isinstance(posed, Skeleton) else solve(posed), previous)
         for bone in rig.pose.bones:
             bone.keyframe_insert("rotation_quaternion", frame=frame)
             if bone.parent is None:

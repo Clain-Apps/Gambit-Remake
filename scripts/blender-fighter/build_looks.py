@@ -66,17 +66,24 @@ def normals_at(mesh, points):
 # ---------- making objects
 
 
+# Parts made by hand from a chosen fighter artwork. No script can make them again, so a rebuild keeps them.
+MADE_FROM_ARTWORK = (
+    "Hair.Spiked mohawk", "Legs.Stitched denim", "Hands.Tied wraps", "Hands.Tied wraps tails",
+    "Feet.Ankle wraps", "Eyes.Hyena",
+)
+
+
 def looks_collection():
-    old = bpy.data.collections.get(LOOKS)
-    if old:
-        for obj in list(old.objects):
+    collection = bpy.data.collections.get(LOOKS)
+    if collection is None:
+        collection = bpy.data.collections.new(LOOKS)
+        bpy.data.scenes["Fighters"].collection.children.link(collection)
+    for obj in list(collection.objects):
+        if obj.name not in MADE_FROM_ARTWORK:
             mesh = obj.data
             bpy.data.objects.remove(obj, do_unlink=True)
             if not mesh.users:
                 bpy.data.meshes.remove(mesh)
-        bpy.data.collections.remove(old)
-    collection = bpy.data.collections.new(LOOKS)
-    bpy.data.scenes["Fighters"].collection.children.link(collection)
     return collection
 
 
@@ -886,6 +893,14 @@ def build_looks():
     make_eyes("Red", red_picture(), 0.0062)
     make_eyes("Spiral", spiral_picture(), 0.0068)
     mark_face()
+    # Removing the skin masks above took the artwork parts' masks with them.
+    for name in ("Stitched denim", "Tied wraps", "Ankle wraps"):
+        group = body.vertex_groups.get("under " + name)
+        if group:
+            mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")
+            mask.vertex_group = group.name
+            mask.invert_vertex_group = True
+            mask.show_viewport = mask.show_render = False
     return {obj.name: len(obj.data.polygons) for obj in collection.objects}
 
 

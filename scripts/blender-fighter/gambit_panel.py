@@ -42,6 +42,14 @@ FACE_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 # coloured; skin is only made darker.
 SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
+    "Bronze": None,
+}
+# A skin painted as a whole, in place of the ordinary one with a colour over it.
+PAINTED_SKINS = {"Bronze": ("textures", "hyena", "skin.png")}
+# The spiked mohawk keeps its near black base: only its tips take a colour.
+TIP_COLOURS = {
+    "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05), "Purple": (0.18, 0.015, 0.33),
+    "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
     "Wine red": None, "Black": (0.12, 0.11, 0.11), "Brown": (1.4, 0.75, 0.35),
@@ -55,21 +63,26 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-HAIRSTYLES = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks", "Shaved")
+SPIKED = "Spiked mohawk"
+HAIRSTYLES = ("Mohawk", SPIKED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
 OWN_SHORTS = "Torn denim"
-LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans")
+LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim")
 
 # What a fighter is made of. Tattoos and scars are the pictures found in their folders.
 PARTS = {
     "hair": ("Hair", HAIRSTYLES),
     "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
+    "tipColour": ("Spike tip colour", tuple(TIP_COLOURS)),
     "skinTone": ("Skin tone", tuple(SKIN_TONES)),
     "legs": ("Shorts or pants", LEGWEAR),
     "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hands", ("Wrapped", "Gloves", "Bare hands")),
+    "wraps": ("Hands", ("Wrapped", "Tied wraps", "Gloves", "Bare hands")),
     "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
+    "feet": ("Feet", ("Bare", "Ankle wraps")),
+    "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
+    "paint": ("Face paint", None),
 }
 
 # Blender keeps only a borrowed reference to the words of a list that changes.
@@ -143,7 +156,7 @@ def plain_texture(material):
     return texture
 
 
-def paint(material, colour, grey=False, pictures=(), flush=None):
+def paint(material, colour, grey=False, pictures=(), flush=None, skin=None, definition=0.0):
     tree = material.node_tree
     result = plain_texture(material).outputs["Color"]
 
@@ -166,6 +179,22 @@ def paint(material, colour, grey=False, pictures=(), flush=None):
             tree.links.new(amount, made.inputs[0])
         return made.outputs[2]
 
+    if skin:
+        whole = node("ShaderNodeTexImage", "skin")
+        whole.image = bpy.data.images.load(skin, check_existing=True)
+        result = whole.outputs["Color"]
+    elif definition:
+        # The muscle drawing: half grey changes nothing, so doubled it lightens and darkens.
+        drawn = node("ShaderNodeTexImage", "definition")
+        drawn.image = bpy.data.images.load(beside_file("textures", "game", "skin_definition.png"), check_existing=True)
+        drawn.image.colorspace_settings.name = "Non-Color"
+        twice = node("ShaderNodeVectorMath", "twice")
+        twice.operation = "SCALE"
+        twice.inputs["Scale"].default_value = 2
+        tree.links.new(drawn.outputs["Color"], twice.inputs[0])
+        strength = node("ShaderNodeValue", "definition strength")
+        strength.outputs[0].default_value = definition
+        result = mix(result, twice.outputs[0], strength.outputs[0], "MULTIPLY", "definition mix")
     for label, path in pictures:
         picture = node("ShaderNodeTexImage", label)
         picture.image = bpy.data.images.load(path, check_existing=True)
@@ -215,6 +244,9 @@ def set_physique(strength, fitness):
                 if key.name.startswith("physique_"):
                     key.value = 1 if key.name == wanted else 0
     set_relief(fitness)
+    drawn = bpy.data.materials["Skin"].node_tree.nodes.get("Gambit definition strength")
+    if drawn:
+        drawn.outputs[0].default_value = (0.0, 0.3, 0.6, 0.8, 1.0)[fitness - 1]
     nodes = bpy.data.materials["Skin"].node_tree.nodes
     definition = nodes.get("Physique softness")
     if definition:
@@ -269,22 +301,34 @@ def show_face(face):
             show(eyes, FACE_EYES.get(face) == name)
 
 
+def paint_skin(scene):
+    pictures = []
+    for part in ("tattoo", "scar", "paint"):
+        chosen = getattr(scene, "gambit_" + part)
+        if chosen not in ("", "None"):
+            pictures.append((part, beside_file(part + "s", chosen + ".png")))
+    painted = PAINTED_SKINS.get(scene.gambit_skinTone)
+    paint(
+        bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures,
+        flush=FACE_TINTS.get(scene.gambit_face), skin=painted and beside_file(*painted),
+        definition=(0.0, 0.3, 0.6, 0.8, 1.0)[scene.gambit_fitness - 1],
+    )
+
+
 def dress(scene):
     objects = fighter_objects()
     if objects is None:
         return
-    pictures = []
-    for part in ("tattoo", "scar"):
-        chosen = getattr(scene, "gambit_" + part)
-        if chosen not in ("", "None"):
-            pictures.append((part, beside_file(part + "s", chosen + ".png")))
-    paint(bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures,
-          flush=FACE_TINTS.get(scene.gambit_face))
+    paint_skin(scene)
 
     for name in HAIRSTYLES:
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
         if obj:
-            paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
+            if name == SPIKED:
+                tip = obj.data.materials[0].node_tree.nodes["Hair tip"]
+                tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
+            else:
+                paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
             show(obj, scene.gambit_hair == name)
 
     for name in LEGWEAR:
@@ -305,6 +349,18 @@ def dress(scene):
         paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
         show(gloves, hands == "Gloves")
         hide_skin_under("Gloves", hands == "Gloves")
+    for part, is_worn in (("Tied wraps", hands == "Tied wraps"), ("Ankle wraps", scene.gambit_feet == "Ankle wraps")):
+        kind = "Hands." if part == "Tied wraps" else "Feet."
+        for name in (kind + part, kind + part + " tails"):
+            obj = look(name)
+            if obj:
+                if obj.data.uv_layers:
+                    paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+                show(obj, is_worn)
+        hide_skin_under(part, is_worn)
+    amber = look("Eyes.Hyena")
+    if amber:
+        show(amber, scene.gambit_eyes == "Amber" and scene.gambit_face not in FACE_EYES)
     show_face(scene.gambit_face)
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 

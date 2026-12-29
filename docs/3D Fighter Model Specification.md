@@ -286,7 +286,7 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
 | `victorious`                         | `victory`, held on its last frame                                  |
 
-`stand` is a relaxed pose for outside a fight. `model-3d/choose-clips.ts` holds the rules in use today.
+`stand` is the pose for outside a fight, the Portrait Stance: feet wide, head lowered, fists held low. `model-3d/choose-clips.ts` holds the rules in use today.
 
 - A strike is one clip with its wind-up inside it. The recording splits them into two poses, so start the
   clip at the wind-up and line its contact moment up with the recorded one.
@@ -316,6 +316,15 @@ export drops what the game's own shorts and wraps cover. Tattoos and scars are n
 skin picture; each is a see-through layer in the `tattoos` or `scars` folder of `Gambit-Blender`.
 
 Every physique has the same hands (decided 29 December 2026).
+
+The fighter "Hyena" was made from artwork the user chose (29 December 2026): spiked mohawk with a tip
+colour, stitched denim shorts, tied hand wraps, ankle wraps, amber eyes, and a tattoo, claw scars and
+face paint from the `tattoos`, `scars` and `paints` folders, over its own painted skin in
+`textures/hyena`. The same work reshaped the middle physique (strength 3, fitness 3) and the confident
+face to match it, for every fighter. These were shaped by hand-run code and live only in
+`Gambit fighters.blend`: `build_looks.py` keeps the new parts but cannot remake them, and a rebuild with
+`make_fighter.py` loses the new body shape and face. The game has none of this until it is approved and
+published, and the published generation is retired first.
 
 ### Known weak spots
 
