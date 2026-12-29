@@ -317,14 +317,11 @@ skin picture; each is a see-through layer in the `tattoos` or `scars` folder of 
 
 Every physique has the same hands (decided 29 December 2026).
 
-The fighter "Hyena" was made from artwork the user chose (29 December 2026): spiked mohawk with a tip
-colour, stitched denim shorts, tied hand wraps, ankle wraps, amber eyes, and a tattoo, claw scars and
-face paint from the `tattoos`, `scars` and `paints` folders, over its own painted skin in
-`textures/hyena`. The same work reshaped the middle physique (strength 3, fitness 3) and the confident
-face to match it, for every fighter. These were shaped by hand-run code and live only in
-`Gambit fighters.blend`: `build_looks.py` keeps the new parts but cannot remake them, and a rebuild with
-`make_fighter.py` loses the new body shape and face. The game has none of this until it is approved and
-published, and the published generation is retired first.
+The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
+scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
+artwork. The body and faces were put back as they were; do not reshape the physiques by script to chase a
+picture. These parts live only in `Gambit fighters.blend`: `build_looks.py` keeps them but cannot remake
+them.
 
 ### Known weak spots
 

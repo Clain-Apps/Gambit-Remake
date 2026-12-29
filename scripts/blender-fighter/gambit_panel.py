@@ -42,10 +42,8 @@ FACE_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 # coloured; skin is only made darker.
 SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
-    "Bronze": None,
+    "Bronze": (0.79, 0.64, 0.54),
 }
-# A skin painted as a whole, in place of the ordinary one with a colour over it.
-PAINTED_SKINS = {"Bronze": ("textures", "hyena", "skin.png")}
 # The spiked mohawk keeps its near black base: only its tips take a colour.
 TIP_COLOURS = {
     "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05), "Purple": (0.18, 0.015, 0.33),
@@ -156,7 +154,7 @@ def plain_texture(material):
     return texture
 
 
-def paint(material, colour, grey=False, pictures=(), flush=None, skin=None, definition=0.0):
+def paint(material, colour, grey=False, pictures=(), flush=None):
     tree = material.node_tree
     result = plain_texture(material).outputs["Color"]
 
@@ -179,22 +177,6 @@ def paint(material, colour, grey=False, pictures=(), flush=None, skin=None, defi
             tree.links.new(amount, made.inputs[0])
         return made.outputs[2]
 
-    if skin:
-        whole = node("ShaderNodeTexImage", "skin")
-        whole.image = bpy.data.images.load(skin, check_existing=True)
-        result = whole.outputs["Color"]
-    elif definition:
-        # The muscle drawing: half grey changes nothing, so doubled it lightens and darkens.
-        drawn = node("ShaderNodeTexImage", "definition")
-        drawn.image = bpy.data.images.load(beside_file("textures", "game", "skin_definition.png"), check_existing=True)
-        drawn.image.colorspace_settings.name = "Non-Color"
-        twice = node("ShaderNodeVectorMath", "twice")
-        twice.operation = "SCALE"
-        twice.inputs["Scale"].default_value = 2
-        tree.links.new(drawn.outputs["Color"], twice.inputs[0])
-        strength = node("ShaderNodeValue", "definition strength")
-        strength.outputs[0].default_value = definition
-        result = mix(result, twice.outputs[0], strength.outputs[0], "MULTIPLY", "definition mix")
     for label, path in pictures:
         picture = node("ShaderNodeTexImage", label)
         picture.image = bpy.data.images.load(path, check_existing=True)
@@ -244,9 +226,6 @@ def set_physique(strength, fitness):
                 if key.name.startswith("physique_"):
                     key.value = 1 if key.name == wanted else 0
     set_relief(fitness)
-    drawn = bpy.data.materials["Skin"].node_tree.nodes.get("Gambit definition strength")
-    if drawn:
-        drawn.outputs[0].default_value = (0.0, 0.3, 0.6, 0.8, 1.0)[fitness - 1]
     nodes = bpy.data.materials["Skin"].node_tree.nodes
     definition = nodes.get("Physique softness")
     if definition:
@@ -307,11 +286,9 @@ def paint_skin(scene):
         chosen = getattr(scene, "gambit_" + part)
         if chosen not in ("", "None"):
             pictures.append((part, beside_file(part + "s", chosen + ".png")))
-    painted = PAINTED_SKINS.get(scene.gambit_skinTone)
     paint(
         bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures,
-        flush=FACE_TINTS.get(scene.gambit_face), skin=painted and beside_file(*painted),
-        definition=(0.0, 0.3, 0.6, 0.8, 1.0)[scene.gambit_fitness - 1],
+        flush=FACE_TINTS.get(scene.gambit_face),
     )
 
 
