@@ -121,7 +121,6 @@ Times are for an ordinary fighter.
 | Walk, run                       | Loop                                           |
 | Back away with guard up         | Loop                                           |
 | Punch                           | 0.14 s wind-up, contact at 0.28 s, 0.6 s out   |
-| Uppercut                        | As the punch                                   |
 | Kick                            | 0.28 s wind-up, contact at 0.62 s, 0.9 s out   |
 | Cover up (defending)            | Into the pose and hold                         |
 | Block                           | About 1 s                                      |
@@ -135,10 +134,12 @@ Times are for an ordinary fighter.
 | Hands on knees (resting)        | Loop, about 2 s        |
 | Exhausted, barely standing      | Loop                   |
 | Hurt, holding ribs              | Loop                   |
-| Being sick                      | Loop, hand to mouth    |
+| Hurt walk, limping              | Loop, 1.3 s            |
+| Feeling sick, hand to mouth     | 0.6 s                  |
+| Being sick                      | 2.5 s                  |
 | Hallucinating                   | Loop, holding the head |
 | Rampage roar                    | 0.4 s                  |
-| Flinch from an old injury       | 0.7 s                  |
+| Flinch: driven back, side held  | 0.9 s                  |
 
 **Faces**, as shape keys: neutral, focus, exertion, pain, exhausted, stunned, victory.
 
@@ -256,6 +257,10 @@ Blend the skin relief from the soft map to the toned one by `(fitness step - 1) 
 `face_victory`, matching `fighter-expressions.ts`; neutral is no face morph. `read-visible-condition.ts`
 already says which to show, and when sweat and marks show.
 
+The Gambit panel in Blender also has `face_scared`, `face_worried`, `face_confident`, `face_amped`,
+`face_sick`, `face_hallucinating` and `face_rampage`, with a face that turns green or red and coloured
+eyes for the last two. They are a first pass in Blender only: **the game does not have them yet**.
+
 ### Animations
 
 Clips are named `fighter.<name>`, keyed at 50 frames a second, and all stay in place. Play an action so
@@ -272,7 +277,9 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `flinching`                          | `flinch`                                                           |
 | `recovering`                         | `rest`, or `exhausted` with low energy, or `hurt` with low stamina |
 | `standing`, tired or hurt            | `exhausted`, `hurt`                                                |
-| `being-sick`                         | `be-sick`                                                          |
+| `walking`, hurt                      | `hurt-walk`, sped to the ground covered                            |
+| `feeling-sick`                       | `feel-sick`, held on its last frame                                |
+| `being-sick`                         | `be-sick`, once                                                    |
 | hallucinating                        | `hallucinate`                                                      |
 | a rampage starting                   | `rampage-roar`                                                     |
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |

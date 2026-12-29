@@ -79,6 +79,26 @@ FACES = {
                 "eyebrows-right-inner-up": 0.6, "mouth-open": 0.45},
     "victory": {"mouth-open": 0.7, "mouth-corner-puller": 1.0, "eyebrows-left-up": 0.4,
                 "eyebrows-right-up": 0.4, "mouth-upward-retraction": 0.5},
+    # What spirit does to a face, from none of it to all of it.
+    "scared": {"eye-left-opened-up": 1.6, "eye-right-opened-up": 1.6, "eyebrows-left-inner-up": 1.5,
+               "eyebrows-right-inner-up": 1.5, "eyebrows-left-up": 0.9, "eyebrows-right-up": 0.9,
+               "mouth-open": 0.3, "mouth-retraction": 1.2, "mouth-depression": 0.8},
+    "worried": {"eyebrows-left-inner-up": 1.6, "eyebrows-right-inner-up": 1.6, "eyebrows-left-up": 0.3,
+                "eyebrows-right-up": 0.3, "mouth-compression": 0.3, "mouth-depression": 1.1},
+    "confident": {"eyebrows-left-up": 0.55, "eyebrows-right-down": 0.2, "eye-left-slit": 0.2,
+                  "eye-right-slit": 0.2, "mouth-corner-puller": 0.45},
+    "amped": {"eyebrows-left-down": 0.55, "eyebrows-right-down": 0.55, "eye-left-opened-up": 0.8,
+              "eye-right-opened-up": 0.8, "mouth-open": 0.4, "mouth-corner-puller": 0.55,
+              "nose-left-dilatation": 0.8, "nose-right-dilatation": 0.8},
+    # And the states that take a face over.
+    "sick": {"eye-left-closure": 0.45, "eye-right-closure": 0.45, "eyebrows-left-inner-up": 0.6,
+             "eyebrows-right-inner-up": 0.6, "mouth-compression": 0.6, "mouth-depression": 0.8,
+             "nose-compression": 0.4},
+    "hallucinating": {"eye-left-opened-up": 1.0, "eye-right-opened-up": 1.0, "eyebrows-left-up": 0.9,
+                      "eyebrows-right-up": 0.35, "mouth-open": 0.3, "mouth-corner-puller": 0.6},
+    "rampage": {"eyebrows-left-down": 1.0, "eyebrows-right-down": 1.0, "eye-left-opened-up": 0.6,
+                "eye-right-opened-up": 0.6, "nose-left-elevation": 1.0, "nose-right-elevation": 1.0,
+                "mouth-open": 0.7, "mouth-retraction": 1.0, "mouth-upward-retraction": 0.6, "neck-platysma": 0.8},
 }
 
 master = bpy.data.objects["Human"]

@@ -11,11 +11,13 @@ import type { ModelClip } from "./fighter-model";
 // Which of the model's animations show a fighter at one moment, and how far into each. It only follows
 // from the recording and the time.
 
-// The animations asked for. Every version of the model has them, each at its own length.
+// The animations asked for. Each version of the model has them at its own length, except those a retired
+// one was made without.
 export const clipNames = [
   "guard",
   "stand",
   "walk",
+  "hurt-walk",
   "run",
   "back-away",
   "punch",
@@ -29,13 +31,18 @@ export const clipNames = [
   "rest",
   "exhausted",
   "hurt",
+  "feel-sick",
   "be-sick",
   "hallucinate",
   "rampage-roar",
   "flinch",
 ] as const;
 type ClipName = (typeof clipNames)[number];
-export type ClipLengths = Record<ClipName, { seconds: number }>;
+// What a model made without an animation shows in its place.
+export const standInClips = { "hurt-walk": "walk", "feel-sick": "guard" } as const;
+type LaterClipName = keyof typeof standInClips;
+export type ClipLengths = Record<Exclude<ClipName, LaterClipName>, { seconds: number }> &
+  Partial<Record<LaterClipName, { seconds: number }>>;
 
 const windUpSeconds = { punch: 0.14, kick: 0.28 };
 const contactSeconds = { punch: 0.28, kick: 0.62 };
@@ -48,6 +55,7 @@ const slumpedSeconds = 0.6;
 
 // Arena units covered by one walk or run cycle. Walking and running match what the feet cover, so that they do not slide.
 const strideLengths = { walking: 79, running: 79, "backing-away": 40 };
+const limpingStrideLength = 53;
 
 const fadeMilliseconds = 90;
 // Bending over to get their breath back, and straightening up again.
@@ -107,8 +115,13 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
   const isSpent = fighter.isOvertrained || energy < lowEnergy;
   const isQuiet = pose === "standing" || pose in strideLengths;
 
+  function has(name: ClipName): ClipName {
+    if (name in lengths || !(name in standInClips)) return name;
+    return standInClips[name as LaterClipName]; // `in` has just checked it is one of them.
+  }
   function secondsOf(name: ClipName): number {
-    return lengths[name].seconds;
+    // Only ever asked of a name the model has: see `has`.
+    return lengths[name]!.seconds;
   }
   function loop(name: ClipName) {
     return { name, seconds: (millisecondsInPose / 1000) % secondsOf(name) };
@@ -135,8 +148,14 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
     return { name: "rampage-roar", seconds: millisecondsInMood / 1000 };
   }
   switch (pose) {
-    case "walking":
+    case "walking": {
+      // As when standing, pain shows unless something else has taken them over.
+      const isLimping = mood === "normal" && (isInjured || (isHurt && !isSpent));
+      if (isLimping && has("hurt-walk") === "hurt-walk") {
+        return stride("hurt-walk", limpingStrideLength);
+      }
       return stride("walk", strideLengths.walking);
+    }
     case "running":
       return stride("run", strideLengths.running);
     case "backing-away":
@@ -173,11 +192,10 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
       if (isInjured) return loop("hurt");
       if (isSpent) return loop("exhausted");
       return loop(isHurt ? "hurt" : "rest");
-    // Nothing shows it coming yet: there is no animation for it.
     case "feeling-sick":
-      return loop("guard");
+      return once(has("feel-sick"));
     case "being-sick":
-      return loop("be-sick");
+      return once("be-sick");
     case "knocked-out":
       return once("knocked-out");
     case "victorious":

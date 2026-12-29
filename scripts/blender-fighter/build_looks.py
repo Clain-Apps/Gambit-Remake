@@ -753,6 +753,88 @@ def make_hair(name, style, surface, roots):
     obj.data.materials.append(bpy.data.materials["Gear"])
 
 
+# ---------- the face: coloured eyes and the part of the skin that flushes
+
+
+def spiral_picture(size=256):
+    """A rainbow wound round the middle of the eye."""
+    v, u = np.mgrid[0:size, 0:size] / size * 2 - 1
+    radius, angle = np.hypot(u, v), np.arctan2(v, u)
+    hue = (angle / (2 * math.pi) + radius * 2.2) % 1.0
+    pixels = np.clip(np.abs((hue[..., None] + np.array((0.0, 2 / 3, 1 / 3))) % 1.0 * 6 - 3) - 1, 0, 1)
+    arm = np.sin(angle * 2 + radius * 17) > 0.45
+    pixels[arm] *= 0.15
+    pixels[radius < 0.12] = 0
+    return pixels
+
+
+def red_picture(size=256):
+    v, u = np.mgrid[0:size, 0:size] / size * 2 - 1
+    radius = np.hypot(u, v)
+    pixels = np.zeros((size, size, 3))
+    pixels[...] = np.array((0.95, 0.06, 0.02))
+    pixels[radius > 0.8] *= 0.45
+    pixels[radius < 0.36] = (0.06, 0.0, 0.0)
+    return pixels
+
+
+def make_eyes(name, picture, radius):
+    """A disc lying on each eyeball, under the lids, to colour the eye without touching the eyes."""
+    eyes = bpy.data.collections[GAME].objects["Eyes"]
+    blocks = eyes.data.shape_keys.key_blocks if eyes.data.shape_keys else None
+    shapes = {key.name: coordinates(key) for key in blocks if key.name in body_keys} if blocks else {}
+    still = shapes.get("Basis", np.array([v.co for v in eyes.data.vertices]))
+    surface = BVHTree.FromPolygons([Vector(p) for p in still], [list(p.vertices) for p in eyes.data.polygons])
+    vertices, faces, uvs, nearest = [], [], [], []
+    rings, around = 5, 24
+    for sign in (1, -1):
+        mine = still[still[:, 0] * sign > 0]
+        front = mine[mine[:, 1] < mine[:, 1].min() + 0.0015].mean(0)
+        first = len(vertices)
+        for ring in range(rings + 1):
+            for turn in range(around if ring else 1):
+                angle = turn / around * 2 * math.pi
+                offset = np.array((math.cos(angle), 0.0, math.sin(angle))) * radius * ring / rings
+                hit = surface.ray_cast(Vector(front + offset + (0.0, -0.03, 0.0)), Vector((0.0, 1.0, 0.0)))[0]
+                spot = np.array(hit) if hit else front + offset
+                vertices.append(spot + (0.0, -0.0004, 0.0))
+                uvs.append((0.5 + 0.5 * math.cos(angle) * ring / rings, 0.5 + 0.5 * math.sin(angle) * ring / rings))
+                nearest.append(int(np.argmin(np.linalg.norm(still - spot, axis=1))))
+        for turn in range(around):
+            faces.append([first, first + 1 + turn, first + 1 + (turn + 1) % around])
+        for ring in range(rings - 1):
+            for turn in range(around):
+                a, b = first + 1 + ring * around + turn, first + 1 + ring * around + (turn + 1) % around
+                faces.append([a, a + around, b + around, b])
+
+    obj = rigid_part("Eyes." + name, vertices, faces, uvs, [{"Head": 1.0}] * len(vertices),
+                     np.flatnonzero(head_points))
+    # Where the eyes have shapes of their own, the discs go with them rather than with the head.
+    for key_name, points in shapes.items():
+        if key_name != "Basis":
+            moved = np.array(vertices) + points[nearest] - still[nearest]
+            obj.data.shape_keys.key_blocks[key_name].data.foreach_set("co", np.asarray(moved, np.float32).ravel())
+    material = material_from("Eyes " + name, picture, 0.25)
+    # Lit from within, so that the colour reads from across the arena.
+    tree = material.node_tree
+    texture = next(n for n in tree.nodes if n.type == "TEX_IMAGE")
+    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    tree.links.new(texture.outputs["Color"], shader.inputs["Emission Color"])
+    shader.inputs["Emission Strength"].default_value = 0.6
+    obj.data.materials.append(material)
+
+
+def mark_face():
+    """How much of each body point is face, for colouring a face that flushes or turns green."""
+    old = body.data.attributes.get("Face flush")
+    if old:
+        body.data.attributes.remove(old)
+    chin = MIDDLE[2] - 0.085
+    amount = weight_of("Head", "Neck") * smooth_step(basis[:, 2], chin - 0.06, chin + 0.02)
+    attribute = body.data.attributes.new("Face flush", "FLOAT", "POINT")
+    attribute.data.foreach_set("value", amount.astype(np.float32))
+
+
 def build_looks():
     for modifier in list(body.modifiers):
         if modifier.type == "MASK":
@@ -770,6 +852,9 @@ def build_looks():
     surface, roots = scalp()
     for name, style in (("Slicked back", slicked_back), ("Top knot", top_knot), ("Dreadlocks", dreadlocks)):
         make_hair(name, style, surface, roots)
+    make_eyes("Red", red_picture(), 0.0062)
+    make_eyes("Spiral", spiral_picture(), 0.0068)
+    mark_face()
     return {obj.name: len(obj.data.polygons) for obj in collection.objects}
 
 

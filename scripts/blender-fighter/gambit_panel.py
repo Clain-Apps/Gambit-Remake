@@ -4,9 +4,11 @@
 # Everything here is a layer over the game fighter that can be taken off again (undress), so that
 # the export is the same whoever was on screen.
 import json
+import math
 import os
 
 import bpy
+from mathutils import Euler, Vector
 
 bl_info = {"name": "Gambit fighters", "blender": (5, 0, 0), "category": "3D View"}
 
@@ -17,12 +19,24 @@ STEPS = (1, 3, 5)
 # Label and animation, in the order of the fighter model lab. Idle is where everybody starts.
 ACTIONS = (
     ("Idle", "guard"), ("Walking", "walk"), ("Running", "run"), ("Defensive retreat", "back-away"),
-    ("Punch", "punch"), ("Kick", "kick"), ("Defending", "cover-up"), ("Block", "block"),
+    ("Hurt walking", "hurt-walk"), ("Punch", "punch"), ("Kick", "kick"), ("Defending", "cover-up"), ("Block", "block"),
     ("Dodge", "dodge"), ("Recovering", "rest"), ("Taking a hit", "take-hit"), ("Dazed", "hallucinate"),
-    ("Knocked out", "knocked-out"), ("Celebrating", "victory"), ("Uppercut", "uppercut"),
-    ("Flinching", "flinch"), ("Being sick", "be-sick"), ("Exhausted", "exhausted"), ("Hurt", "hurt"),
+    ("Knocked out", "knocked-out"), ("Celebrating", "victory"),
+    ("Flinching retreat", "flinch"), ("Pre-sick", "feel-sick"), ("Being sick", "be-sick"), ("Exhausted", "exhausted"), ("Hurt", "hurt"),
     ("Rampage roar", "rampage-roar"), ("Portrait stance", "stand"),
 )
+
+# Faces, under the heading they are listed by. Each is a face shape of the body's, except the ordinary one.
+FACES = (
+    ("By spirit, lowest first", (("0 Scared", "scared"), ("1 Worried", "worried"), ("2-3 Neutral", "neutral"),
+                                 ("4 Confident", "confident"), ("5 Amped", "amped"))),
+    ("In the fight", (("Focus", "focus"), ("Exertion", "exertion"), ("Pain", "pain"), ("Exhausted", "exhausted"),
+                      ("Stunned", "stunned"), ("Victory", "victory"))),
+    ("Taken over", (("Sick", "sick"), ("Hallucinating", "hallucinating"), ("Rampage", "rampage"))),
+)
+# What a face does besides moving: the colour its skin takes, and what is laid over the eyes.
+FACE_TINTS = {"sick": (0.8, 1.02, 0.62), "rampage": (1.3, 0.56, 0.5)}
+FACE_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 
 # Colours are None for the colour as painted. Hair and clothes are turned grey first and then
 # coloured; skin is only made darker.
@@ -129,7 +143,7 @@ def plain_texture(material):
     return texture
 
 
-def paint(material, colour, grey=False, pictures=()):
+def paint(material, colour, grey=False, pictures=(), flush=None):
     tree = material.node_tree
     result = plain_texture(material).outputs["Color"]
 
@@ -156,6 +170,10 @@ def paint(material, colour, grey=False, pictures=()):
         picture = node("ShaderNodeTexImage", label)
         picture.image = bpy.data.images.load(path, check_existing=True)
         result = mix(result, picture.outputs["Color"], picture.outputs["Alpha"], "MIX", label + " mix")
+    if flush:
+        where = node("ShaderNodeAttribute", "face")
+        where.attribute_name = "Face flush"
+        result = mix(result, flush, where.outputs["Fac"], "MULTIPLY", "flush")
     if colour:
         if grey:
             to_grey = node("ShaderNodeRGBToBW", "grey")
@@ -240,6 +258,17 @@ def hide_skin_under(name, is_worn):
         modifier.show_viewport = modifier.show_render = is_worn
 
 
+def show_face(face):
+    """Moves the face into one expression and lays on the eyes that go with it."""
+    for key in fighter_objects()["Body"].data.shape_keys.key_blocks:
+        if key.name.startswith("face_"):
+            key.value = 1 if key.name == "face_" + face else 0
+    for name in FACE_EYES.values():
+        eyes = look(name)
+        if eyes:
+            show(eyes, FACE_EYES.get(face) == name)
+
+
 def dress(scene):
     objects = fighter_objects()
     if objects is None:
@@ -249,7 +278,8 @@ def dress(scene):
         chosen = getattr(scene, "gambit_" + part)
         if chosen not in ("", "None"):
             pictures.append((part, beside_file(part + "s", chosen + ".png")))
-    paint(bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures)
+    paint(bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures,
+          flush=FACE_TINTS.get(scene.gambit_face))
 
     for name in HAIRSTYLES:
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
@@ -275,6 +305,7 @@ def dress(scene):
         paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
         show(gloves, hands == "Gloves")
         hide_skin_under("Gloves", hands == "Gloves")
+    show_face(scene.gambit_face)
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 
 
@@ -289,6 +320,7 @@ def undress():
         objects[name].data.materials[0] = bpy.data.materials["Gear"]
     for name in ("Hair", "Wraps", "Shorts"):
         show(objects[name], True)
+    show_face("neutral")
     body = objects["Body"]
     for modifier in body.modifiers:
         if modifier.name.startswith("Gambit hides "):
@@ -394,6 +426,33 @@ class GAMBIT_OT_action(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class GAMBIT_OT_face(bpy.types.Operator):
+    bl_idname = "gambit.face"
+    bl_label = "Show expression"
+    bl_description = "Put this expression on the face"
+    face: bpy.props.StringProperty()
+
+    def execute(self, context):
+        context.scene.gambit_face = self.face
+        dress(context.scene)
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_close_up(bpy.types.Operator):
+    bl_idname = "gambit.close_up"
+    bl_label = "Look at the face"
+    bl_description = "Bring this view up close to the face, from the front"
+
+    def execute(self, context):
+        rig = fighter_objects()["FighterRig"]
+        view = context.space_data.region_3d
+        view.view_perspective = "PERSP"
+        view.view_location = rig.matrix_world @ rig.pose.bones["mixamorig:Head"].head + Vector((0, 0, 0.08))
+        view.view_rotation = Euler((math.radians(90), 0, 0)).to_quaternion()
+        view.view_distance = 0.7
+        return {"FINISHED"}
+
+
 class GambitPanel:
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
@@ -441,8 +500,21 @@ class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
         self.layout.label(text="S is strength, F is fitness")
 
 
+class GAMBIT_PT_face(GambitPanel, bpy.types.Panel):
+    bl_label = "4. Face"
+
+    def draw(self, context):
+        self.layout.operator("gambit.close_up", icon="ZOOM_IN")
+        for heading, faces in FACES:
+            self.layout.label(text=heading)
+            grid = self.layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+            for label, face in faces:
+                chosen = face == context.scene.gambit_face
+                grid.operator("gambit.face", text=label, depress=chosen).face = face
+
+
 class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
-    bl_label = "4. Animation"
+    bl_label = "5. Animation"
 
     def draw(self, context):
         is_playing = context.screen.is_animation_playing
@@ -457,7 +529,8 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 CLASSES = (
     GAMBIT_OT_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
-    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_animation,
+    GAMBIT_OT_face, GAMBIT_OT_close_up,
+    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_face, GAMBIT_PT_animation,
 )
 
 
@@ -469,6 +542,7 @@ def register():
     for part in PARTS:
         setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=redress))
     bpy.types.Scene.gambit_name = bpy.props.StringProperty()
+    bpy.types.Scene.gambit_face = bpy.props.StringProperty(default="neutral")
     bpy.types.Scene.gambit_strength = bpy.props.IntProperty(default=3)
     bpy.types.Scene.gambit_fitness = bpy.props.IntProperty(default=3)
     bpy.types.Scene.gambit_action = bpy.props.StringProperty(default="guard")
@@ -479,5 +553,5 @@ def register():
 def unregister():
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
-    for name in [*PARTS, "name", "strength", "fitness", "action"]:
+    for name in [*PARTS, "name", "face", "strength", "fitness", "action"]:
         delattr(bpy.types.Scene, "gambit_" + name)

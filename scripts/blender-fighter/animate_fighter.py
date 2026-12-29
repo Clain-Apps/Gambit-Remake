@@ -314,19 +314,6 @@ STAND = make(
     reach_left=0.0,
 )
 
-UPPERCUT_WIND_UP = make(
-    hips=(-0.03, 0.02, 0.775), turn=40.0, lean=18.0, spine=(20.0, 6.0, -10.0), head=(8.0, 6.0, 0.0),
-    hand_right=(-0.23, 0.16, 1.00), elbow_right=(0.6, -1.0, -0.3), point_right=(0.0, 1.0, 0.1),
-    palm_right=(0.0, 0.0, 1.0), hand_left=(0.09, 0.34, 1.30),
-)
-UPPERCUT_CONTACT = make(
-    hips=(0.0, 0.18, 0.905), turn=-22.0, lean=2.0, spine=(-2.0, -18.0, 6.0), head=(2.0, 0.0, 0.0),
-    hand_right=(-0.02, 0.57, 1.47), elbow_right=(0.25, 0.1, -1.0), point_right=(0.05, 0.15, 1.0),
-    palm_right=(0.0, -1.0, 0.0), reach_right=20.0, shrug=16.0,
-    hand_left=(0.10, 0.28, 1.41), elbow_left=(0.1, 0.5, -1.0), foot_turn_right=10.0, foot_pitch_right=30.0, foot_right=(-0.16, -0.17, 0.13),
-    foot_left=(0.14, 0.28, 0.075),
-)
-
 # The rear knee chambers, then the hip turns over and the shin comes round to jaw height.
 KICK_GUARD = make(instep=0.0, knee_right=(-0.79, 0.62, 0.0))
 KICK_WIND_UP = make(
@@ -736,6 +723,45 @@ def running():
     return loop(RUN_SECONDS, shape)
 
 
+# ------------------------------------------------------------------ the hurt walk
+# A limp: the good left leg carries him for long, the hurt right one is hurried off the floor. Both planted
+# feet move back at the same speed, so neither slides.
+HURT_WALK_SECONDS = 1.3
+HURT_WALK_STRIDE = 0.8
+HURT_WALK_SPEED = HURT_WALK_STRIDE / HURT_WALK_SECONDS
+# Which share of a stride each foot is down, and when in the stride it lands.
+HURT_WALK_STANCE = {"left": (0.72, 0.0), "right": (0.52, 0.56)}
+
+
+def limping():
+    def shape(phase):
+        changed = dict(HURT)
+        for side, sign in (("left", 1), ("right", -1)):
+            stance, lands = HURT_WALK_STANCE[side]
+            at = (phase - lands) % 1.0
+            forwards, up = step(at, stance, HURT_WALK_STRIDE * stance, 0.055 if side == "left" else 0.03)
+            changed["foot_" + side] = (sign * 0.11, 0.02 + forwards, 0.075 + up)
+            changed["foot_turn_" + side] = 6.0 if side == "left" else -14.0
+            changed["foot_pitch_" + side] = 0.0 if at < stance else 14 * math.sin(math.pi * (at - stance) / (1 - stance))
+        # He drops and lurches over the hurt leg as it takes his weight, and winces.
+        loaded = max(0.0, wave(phase, 0.82)) ** 2
+        over = wave(phase, 0.36)
+        changed["hips"] = (0.02 + 0.028 * over, -0.02, 0.882 - 0.038 * loaded)
+        changed["turn"] = 8 + 5 * wave(phase, 0.0)
+        changed["lean"] = 9 + 4 * loaded
+        changed["tilt"] = 2 + 5 * loaded
+        changed["spine"] = (17 + 8 * loaded, -4 * wave(phase, 0.05), 11 + 5 * loaded)
+        changed["head"] = (10.0, 9 + 9 * loaded, -5 - 3 * loaded)
+        changed["shrug"] = 2 + 10 * loaded
+        # The free arm hangs and swings a little for balance; the other stays clamped to his side.
+        changed["hand_left"] = ("arm_left", (-3 + 9 * wave(phase, 0.55), 26 + 4 * wave(phase, 0.6), 16.0))
+        changed["palm_left"] = (-0.5, -0.8, -0.2)
+        changed["point_left"] = None
+        return changed
+
+    return loop(HURT_WALK_SECONDS, shape)
+
+
 def backing_away(seconds):
     def shape(phase):
         changed = dict(GUARD)
@@ -1143,35 +1169,70 @@ SICK_CAUGHT = make(
 # The hand leaves the thigh before the other leaves the mouth.
 SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, point_left=(-0.2, 0.8, 0.5), palm_left=(-1.0, -0.2, 0.0))
 
+# Something is coming up: a hand to the mouth, the other on the stomach, the shoulders hunching.
+SICK_QUEASY = make(
+    hips=(0.0, -0.03, 0.875), turn=22.0, lean=6.0, spine=(14.0, -3.0, 0.0), head=(8.0, 10.0, 0.0), shrug=13.0,
+    hand_right=("head", (-0.035, 0.125, -0.085)), elbow_right=(0.45, 0.3, -1.0), fist_right=0.2,
+    point_right=(1.0, -0.1, 0.45), palm_right=(0.0, -1.0, 0.1),
+    hand_left=(0.11, 0.23, 1.04), elbow_left=(1.0, -0.2, -0.5), fist_left=0.15,
+    point_left=(-1.0, 0.1, -0.1), palm_left=(0.0, -1.0, 0.0),
+)
+# The stomach turns over once, and they hold the mouth tighter.
+SICK_GAGGING = shifted(SICK_QUEASY, hips=(0.0, -0.01, -0.012), lean=4.0, spine=(9.0, 0.0, 0.0), head=(0.0, 6.0, 0.0), shrug=7.0)
 
+
+def feeling_sick():
+    return keyframed([
+        (0.0, GUARD, "smooth"), (0.22, SICK_QUEASY, "smooth"), (0.34, SICK_QUEASY, "linear"),
+        (0.44, SICK_GAGGING, "snap"), (0.6, SICK_QUEASY, "smooth"),
+    ])
+
+
+# Three heaves, each a little less than the one before, then a long swallow and a slow straightening.
 def being_sick():
+    again = shifted(SICK_HEAVING, hips=(0.0, 0.0, 0.02), lean=-3.0, spine=(-6.0, 0.0, 0.0), head=(0.0, -8.0, 0.0))
     body, seconds = keyframed([
-        (0.0, GUARD, "smooth"), (0.12, SICK_TURNING, "smooth"), (0.31, SICK_HEAVING, "smooth"),
-        (0.47, SICK_HOLDING, "smooth"), (0.56, SICK_SHUDDERING, "snap"), (0.82, SICK_SWALLOWING, "smooth"),
-        (1.0, GUARD, "smooth"),
+        (0.0, SICK_QUEASY, "smooth"), (0.22, SICK_TURNING, "smooth"), (0.55, SICK_HEAVING, "smooth"),
+        (0.82, SICK_HOLDING, "smooth"), (0.98, SICK_SHUDDERING, "snap"), (1.22, SICK_HOLDING, "smooth"),
+        (1.38, again, "snap"), (1.62, SICK_HOLDING, "smooth"), (2.05, SICK_SWALLOWING, "smooth"),
+        (2.5, GUARD, "smooth"),
     ])
     arms, _ = keyframed([
-        (0.0, GUARD, "smooth"), (0.25, SICK_REACHING, "smooth"), (0.37, SICK_CAUGHT, "snap"),
-        (0.62, SICK_CAUGHT, "linear"), (0.80, SICK_RISING, "smooth"), (1.0, GUARD, "smooth"),
+        (0.0, SICK_QUEASY, "smooth"), (0.42, SICK_REACHING, "smooth"), (0.62, SICK_CAUGHT, "snap"),
+        (1.68, SICK_CAUGHT, "linear"), (2.08, SICK_RISING, "smooth"), (2.5, GUARD, "smooth"),
     ])
 
     def at(seconds):
         pose = with_arms(body(seconds), arms(seconds))
-        pose["foot_left"] = stepping("foot_left", seconds, SICK_HEAVING, (0.17, 0.33), (0.76, 0.96), 0.035)
+        pose["foot_left"] = stepping("foot_left", seconds, SICK_HEAVING, (0.25, 0.5), (1.95, 2.3), 0.035)
         return pose
 
     return at, seconds
 
 
-def strike(wind_up, contact, wind_up_at, contact_at, hold_until, ends_at):
-    before = blend(GUARD, wind_up, 1.0)
-    return keyframed([
-        (0.0, before if False else GUARD, "smooth"),
-        (wind_up_at, wind_up, "smooth"),
-        (contact_at, contact, "drive"),
-        (hold_until, shifted(contact, hips=(0, 0.008, 0)), "linear"),
-        (ends_at, GUARD, "smooth"),
+# ------------------------------------------------------------------ driven back by a body kick
+# Folded over the side that was kicked, they give ground in small quick steps without looking away.
+FLINCH_SECONDS = 0.9
+
+
+def flinching():
+    body, seconds = keyframed([
+        (0.0, GUARD, "smooth"), (0.09, FLINCH, "snap"), (0.45, shifted(FLINCH, hips=(0, 0, 0.015), head=(-4, -6, 2)), "smooth"),
+        (0.66, FLINCH, "smooth"), (FLINCH_SECONDS, GUARD, "smooth"),
     ])
+
+    def at(seconds):
+        pose = dict(body(seconds))
+        stepping_back = ease("smooth", min(max((seconds - 0.08) / 0.14, 0), 1)) * ease(
+            "smooth", min(max((FLINCH_SECONDS - seconds) / 0.2, 0), 1)
+        )
+        for side, lands in (("right", 0.0), ("left", 0.5)):
+            forwards, up = step(((seconds - 0.1) / 0.4 - lands) % 1.0, 0.6, -0.24, 0.05)
+            left, ahead, height = GUARD["foot_" + side]
+            pose["foot_" + side] = (left, ahead + forwards * stepping_back, height + up * stepping_back)
+        return pose
+
+    return at, seconds
 
 
 # name: (motion, loops, moment of contact in seconds or None)
@@ -1182,7 +1243,6 @@ ANIMATIONS = {
     "run": (running(), True, None),
     "back-away": (backing_away(0.8), True, None),
     "punch": (jabbing(), False, 0.28),
-    "uppercut": (strike(UPPERCUT_WIND_UP, UPPERCUT_CONTACT, 0.14, 0.28, 0.38, 0.6), False, 0.28),
     "kick": (keyframed([
         (0.0, KICK_GUARD, "smooth"), (0.28, KICK_WIND_UP, "smooth"), (0.50, KICK_CHAMBER, "smooth"),
         (0.58, KICK_EXTENSION, "linear"), (0.62, KICK_CONTACT, "linear"),
@@ -1208,16 +1268,15 @@ ANIMATIONS = {
     "rest": (catching_breath(), True, None),
     "exhausted": (breathing(EXHAUSTED, 0.020, 2.6, breaths=2, sway=0.035), True, None),
     "hurt": (breathing(HURT, 0.013, 2.2, breaths=2, sway=0.012), True, None),
-    "be-sick": (being_sick(), True, None),
+    "hurt-walk": (limping(), True, None),
+    "feel-sick": (feeling_sick(), False, None),
+    "be-sick": (being_sick(), False, None),
     "hallucinate": (breathing(HOLDING_HEAD, 0.014, 2.4, breaths=2, sway=0.075), True, None),
     "rampage-roar": (keyframed([
         (0.0, GUARD, "smooth"), (0.14, ROAR, "snap"), (0.30, shifted(ROAR, head=(-4, 0, 3), hips=(0, 0, -0.015)), "linear"),
         (0.4, ROAR, "smooth"),
     ]), False, None),
-    "flinch": (keyframed([
-        (0.0, GUARD, "smooth"), (0.09, FLINCH, "snap"), (0.42, shifted(FLINCH, hips=(0, 0, 0.015)), "smooth"),
-        (0.7, GUARD, "smooth"),
-    ]), False, None),
+    "flinch": (flinching(), False, None),
 }
 
 

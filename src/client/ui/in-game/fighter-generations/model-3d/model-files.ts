@@ -1,5 +1,6 @@
 import { gambitAssets } from "@/client/asset-preloading/gambit-assets";
 import type { FighterGeneration } from "@/shared-types/game/fighter-look";
+import type { ClipLengths } from "./choose-clips";
 import version1Manifest from "../../../../../../public/fighter-model/version-1/fighter-manifest.json";
 import latestManifest from "../../../../../../public/fighter-model/fighter-manifest.json";
 
@@ -22,7 +23,7 @@ export function readModelVersion(generation: ModelGeneration) {
   return versions[generation];
 }
 
-function describeVersion(folder: string, manifest: typeof latestManifest) {
+function describeVersion(folder: string, manifest: { animations: ClipLengths }) {
   return {
     files: {
       model: `${folder}/fighter.glb`,
