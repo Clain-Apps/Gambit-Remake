@@ -10,7 +10,7 @@ FOLDER = r"F:\Repos\Active Repos\Gambit-Remake\scripts\blender-fighter"
 def run(script, **given):
     path = FOLDER + "\\" + script
     with open(path) as file:
-        namespace = dict(given)
+        namespace = dict(given, __file__=path)
         exec(compile(file.read(), path, "exec"), namespace)
     return namespace
 

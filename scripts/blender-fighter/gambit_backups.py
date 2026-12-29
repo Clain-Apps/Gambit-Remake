@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -130,18 +131,25 @@ def back_up(reason="saved", only_if_worth_it=False):
         shutil.copy(fighters_file(), path.removesuffix(".blend") + " fighters.json")
     with open(os.path.join(folder(), "last.json"), "w", encoding="utf-8") as file:
         json.dump({"at": now.isoformat(), "found": found}, file)
-    # Names start with the date, so the oldest come first.
-    backups = sorted(name for name in os.listdir(folder()) if name.endswith(".blend"))
-    for name in backups[:-KEPT]:
-        os.remove(os.path.join(folder(), name))
-        fighters = os.path.join(folder(), name.removesuffix(".blend") + " fighters.json")
-        if os.path.exists(fighters):
-            os.remove(fighters)
+    remove_old_backups(folder())
     put_online(path)
     return path
 
 
 is_backing_up = False
+
+
+# Only the backups made here count. A copy somebody named by hand would sort after every date, stay
+# for good and push out each new backup before it had gone online.
+def remove_old_backups(directory):
+    made_here = re.compile(r"\d{4}-\d{2}-\d{2} \d{6} .*\.blend")
+    # Names start with the date, so the oldest come first.
+    backups = sorted(name for name in os.listdir(directory) if made_here.fullmatch(name))
+    for name in backups[:-KEPT]:
+        os.remove(os.path.join(directory, name))
+        fighters = os.path.join(directory, name.removesuffix(".blend") + " fighters.json")
+        if os.path.exists(fighters):
+            os.remove(fighters)
 
 
 @bpy.app.handlers.persistent

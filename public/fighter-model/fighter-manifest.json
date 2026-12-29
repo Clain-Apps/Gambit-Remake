@@ -126,7 +126,7 @@
       "point": [0.04, 1.493, 1.267]
     }
   },
-  "jawInGuard": [-0.055, 1.473, 0.187],
+  "jawInGuard": [-0.034, 1.504, 0.144],
   "physiqueMorphs": "physique_s{1,3,5}_f{1,3,5}; physique_s3_f3 is the base shape",
   "faceMorphs": [
     "face_focus",
