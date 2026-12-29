@@ -882,24 +882,32 @@ JAB_CONTACT = make(
     hips=(0.012, 0.115, 0.866), turn=48.0, lean=11.0, spine=(4.0, 18.0, -4.0), head=(8.0, 10.0, -3.0), shrug=19.0,
     hand_left=(0.02, 0.862, 1.455), elbow_left=(0.5, 0.0, -1.0), point_left=(-0.10, 1.0, 0.03),
     palm_left=(-0.15, 0.0, -1.0), reach_left=26.0,
-    hand_right=("head", (-0.125, 0.10, -0.075)), elbow_right=(0.35, 0.1, -1.0), point_right=(0.10, 0.16, 1.0),
+    hand_right=("head", (-0.13, 0.11, -0.11)), elbow_right=(0.7, -0.1, -1.0), point_right=(0.10, 0.16, 1.0),
     foot_left=(0.15, 0.345, 0.075), foot_right=(-0.166, -0.205, 0.085), foot_turn_right=36.0, foot_pitch_right=32.0,
 )
 JAB_THROUGH = shifted(JAB_CONTACT, hand_left=(-0.004, 0.012, 0.0), turn=2.0, spine=(0.0, 3.0, 0.0), hips=(0.0, 0.008, -0.004))
 
 
 def jabbing():
-    body, seconds = keyframed([
-        (0.0, GUARD, "smooth"), (0.13, JAB_LOAD, "smooth"), (0.27, JAB_CONTACT, "smooth"), (0.31, JAB_THROUGH, "smooth"),
-        (0.56, GUARD, "smooth"), (0.6, GUARD, "linear"),
-    ])
-    arms, _ = keyframed([
-        (0.0, GUARD, "smooth"), (0.16, JAB_LOAD, "smooth"), (0.28, JAB_CONTACT, "throw"), (0.30, JAB_THROUGH, "snap"),
-        (0.44, GUARD, "smooth"), (0.6, GUARD, "linear"),
-    ])
+    seconds = 0.6
+
+    def driven(at_seconds, leaves, lands, returns, home, kind):
+        """From 0 in the guard to 1 at full reach, and back."""
+        def share(start, end):
+            return min(max((at_seconds - start) / (end - start), 0.0), 1.0)
+
+        return ease(kind, share(leaves, lands)) - ease("smooth", share(returns, home))
+
+    def stages(at_seconds):
+        # One unbroken movement: the small dip that loads it swells and fades while the drive is already under way.
+        loading = blend(GUARD, JAB_LOAD, math.sin(math.pi * min(at_seconds / 0.24, 1.0)) ** 2)
+        reach = blend(JAB_CONTACT, JAB_THROUGH, ease("smooth", min(max((at_seconds - 0.28) / 0.04, 0.0), 1.0)))
+        body = blend(loading, reach, driven(at_seconds, 0.03, 0.29, 0.31, 0.58, "smooth"))
+        arms = blend(loading, reach, driven(at_seconds, 0.07, 0.28, 0.31, 0.52, "throw"))
+        return body, arms
 
     def at(seconds):
-        pose = with_arms(body(seconds), arms(seconds))
+        pose = with_arms(*stages(seconds))
         # The wrist is in line with the forearm for as long as the arm is out.
         pose["straight_left"] = ease("smooth", min(max((seconds - 0.15) / 0.08, 0), 1, max((0.44 - seconds) / 0.12, 0)))
         # The lead foot skims the floor as it steps in, and again as it comes back.

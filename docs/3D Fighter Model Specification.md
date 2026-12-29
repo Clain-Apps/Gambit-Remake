@@ -341,6 +341,10 @@ teeth, gums and tongue, about 6,000 triangles, with the same `face_*` shapes as 
 follows every expression. The `Face structure` key lives only in the art file, so a full rebuild with
 `make_fighter.py` would lose it.
 
+The punch was made one unbroken movement, and `scripts/blender-fighter/soften_shoulders.py` handed
+most of the skin below each armpit back to the torso, so that a reaching arm no longer drags a point
+out of the side of the chest. The weights are a compromise with the arms-overhead poses.
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
