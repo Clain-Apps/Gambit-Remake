@@ -319,9 +319,12 @@ Every physique has the same hands (decided 29 December 2026).
 
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
-artwork. The body and faces were put back as they were; do not reshape the physiques by script to chase a
-picture. These parts live only in `Gambit fighters.blend`: `build_looks.py` keeps them but cannot remake
-them.
+artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:
+`build_looks.py` keeps them but cannot remake them.
+
+The strength 5, fitness 5 shape alone was remade on 29 December 2026, from the middle body, against the
+user’s artwork in `reference/brawler` of `Gambit-Blender`, and awaits their verdict. It too lives only in
+the file, so a rebuild with `make_fighter.py` loses it.
 
 ### Known weak spots
 
