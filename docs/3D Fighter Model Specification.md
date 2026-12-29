@@ -330,6 +330,10 @@ The strength 5, fitness 1 shape was put back on 30 December 2026 to how it stood
 fighters were reshaped on 29 December, which the user rejected. The waist and hips, hidden under clothes in
 that older copy, are smoothed rather than copied.
 
+Hyena’s hair was rebuilt and he was given a face shape of his own on 30 December 2026, awaiting the
+user’s verdict. The shape is the `Hyena features` key, worn only by a fighter whose "Face shape" is
+Hyena and left on under every expression.
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
