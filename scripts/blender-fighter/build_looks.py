@@ -1,4 +1,4 @@
-# Builds the extra looks the Gambit panel can put on the fighter: hairstyles, shorts, pants and boxing
+# Builds the extra looks the Gambit panel can put on the fighter: hairstyles, shorts, pants and cycling
 # gloves, each fitted to the game fighter's body. They are kept in a collection of their own, which the
 # export never picks up. make_fighter.py runs this last; it can also be run alone on a built file.
 import math
@@ -429,168 +429,199 @@ def make_legwear(name, spec):
     hides(name, trunk & (basis[:, 2] > hem) & (basis[:, 2] < spec["waist"] - 0.045))
 
 
-# ---------- boxing gloves
+# ---------- cycling gloves: the hand's own surface, cut off short of the finger tips
 
 
-def hand_weights(side):
-    return weight_of(*[name for name in bone_groups() if name.startswith(side + "Hand")])
+# Where each finger of the glove ends: on which of its bones, and how far along it.
+GLOVE_FINGERS = {"Thumb": (2, 0.45), "Index": (1, 0.6), "Middle": (1, 0.6), "Ring": (1, 0.6), "Pinky": (1, 0.6)}
+# How far up the arm from the wrist the glove reaches, and how wide its strap is, in metres.
+GLOVE_CUFF = 0.035
+GLOVE_STRAP = 0.026
 
 
-def clenched_points():
-    """Where the body's points are with the fists closed, as they are in the guard stance."""
-    data = rig.animation_data_create()
-    before = (data.action, bpy.context.scene.frame_current)
-    action = bpy.data.actions["fighter.guard"]
-    data.action = action
-    data.action_slot = action.slots[0]
-    scene = bpy.data.scenes["Fighters"]
-    scene.frame_set(0)
-    keys = body.data.shape_keys.key_blocks
-    values = [key.value for key in keys]
-    for key in keys:
-        key.value = 0
-    shown = [(m, m.show_viewport) for m in body.modifiers if m.type == "MASK"]
-    for modifier, _ in shown:
-        modifier.show_viewport = False
-    graph = bpy.context.evaluated_depsgraph_get()
-    graph.update()
-    mesh = body.evaluated_get(graph).to_mesh()
-    points = np.array([v.co for v in mesh.vertices])
-    matrices = {side: np.array(rig.pose.bones[BONE + side + "Hand"].matrix) for side in ("Left", "Right")}
-    body.evaluated_get(graph).to_mesh_clear()
-    for key, value in zip(keys, values):
-        key.value = value
-    for modifier, was_shown in shown:
-        modifier.show_viewport = was_shown
-    data.action = before[0]
-    for bone in rig.pose.bones:
-        bone.matrix_basis.identity()
-    return points, matrices
+class Hand:
+    """One hand's bones, and where each finger of the glove is cut."""
+
+    def __init__(self, side):
+        self.side = side
+        self.wrist = bone_head(side + "Hand")
+        elbow = bone_head(side + "ForeArm")
+        self.up_arm = (elbow - self.wrist) / np.linalg.norm(elbow - self.wrist)
+        self.cuts = {}
+        for finger, (bone, share) in GLOVE_FINGERS.items():
+            joints = [bone_head(f"{side}Hand{finger}{n}") for n in (1, 2, 3)]
+            start, end = joints[bone - 1], joints[bone]
+            self.cuts[finger] = (start + (end - start) * share, (end - start) / np.linalg.norm(end - start))
+        index, pinky = bone_head(side + "HandIndex1"), bone_head(side + "HandPinky1")
+        palm = np.cross(index - pinky, bone_head(side + "HandMiddle1") - self.wrist)
+        self.palm = palm / np.linalg.norm(palm)
+        if (bone_head(side + "HandThumb2") - self.wrist) @ self.palm < 0:
+            self.palm = -self.palm
+
+    def finger_weights(self, finger):
+        return weight_of(*[f"{self.side}Hand{finger}{n}" for n in (1, 2, 3)])
+
+    def mine(self):
+        hand = weight_of(*[name for name in bone_groups() if name.startswith(self.side + "Hand")])
+        return (hand + weight_of(self.side + "ForeArm") > 0.5) & ((basis - self.wrist) @ self.up_arm < GLOVE_CUFF + 0.03)
 
 
-def ball(centre, half, squareness=0.8):
+def cut_to_shape(mesh, obj, hands):
+    """Keeps the hands and wrists, with a clean edge round each finger and round each wrist."""
+    names = {group.index: group.name.removeprefix(BONE) for group in obj.vertex_groups}
+    trunk = hands[0].mine() | hands[1].mine()
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
-    for vertex in bm.verts:
-        d = np.array(vertex.co)
-        vertex.co = Vector(centre + np.sign(d) * np.abs(d) ** squareness * half)
-    return bm
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[int(i)] for i in np.flatnonzero(~trunk)], context="VERTS")
+    weights = bm.verts.layers.deform.active
+
+    def cut(chosen, spot, direction):
+        faces = [f for f in bm.faces if any(chosen(v) for v in f.verts)]
+        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+        bmesh.ops.bisect_plane(
+            bm, geom=geom, plane_co=Vector(spot), plane_no=Vector(direction), clear_outer=True, dist=1e-5,
+        )
+
+    for hand in hands:
+        sign = 1 if hand.side == "Left" else -1
+        for finger, (spot, direction) in hand.cuts.items():
+            prefix = f"{hand.side}Hand{finger}"
+            cut(lambda v: sum(w for g, w in v[weights].items() if names.get(g, "").startswith(prefix)) > 0.5,
+                spot, direction)
+        cut(lambda v: v.co.x * sign > 0, hand.wrist + hand.up_arm * GLOVE_CUFF, hand.up_arm)
+    # A cut can leave the far end of a finger behind, joined to nothing.
+    loose = set(bm.verts)
+    islands = []
+    while loose:
+        island, edge = [], [loose.pop()]
+        while edge:
+            vert = edge.pop()
+            island.append(vert)
+            for other in (e.other_vert(vert) for e in vert.link_edges):
+                if other in loose:
+                    loose.remove(other)
+                    edge.append(other)
+        islands.append(island)
+    islands.sort(key=len, reverse=True)
+    bmesh.ops.delete(bm, geom=[v for island in islands[2:] for v in island], context="VERTS")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
 
 
-def union(parts, voxel):
-    """One smooth surface round several overlapping balls."""
-    whole = bmesh.new()
-    for part in parts:
-        mesh = bpy.data.meshes.new("part")
-        part.to_mesh(mesh)
-        part.free()
-        whole.from_mesh(mesh)
-        bpy.data.meshes.remove(mesh)
-    mesh = bpy.data.meshes.new("union")
-    whole.to_mesh(mesh)
-    whole.free()
-    obj = bpy.data.objects.new("union", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    remesh = obj.modifiers.new("Remesh", "REMESH")
-    remesh.mode, remesh.voxel_size = "VOXEL", voxel
-    smooth = obj.modifiers.new("Smooth", "SMOOTH")
-    smooth.factor, smooth.iterations = 0.6, 8
-    slim = obj.modifiers.new("Slim", "DECIMATE")
-    slim.ratio = 0.25
-    graph = bpy.context.evaluated_depsgraph_get()
-    result = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
-    bpy.data.objects.remove(obj, do_unlink=True)
-    bpy.data.meshes.remove(mesh)
-    points = [np.array(v.co) for v in result.vertices]
-    faces = [list(p.vertices) for p in result.polygons]
-    bpy.data.meshes.remove(result)
-    return points, faces
+def paint_gloves(mesh, hands, size=1024):
+    """Paints the design straight onto the body's own picture places, so that its edges are smooth lines."""
+    points = coordinates(mesh.shape_keys.key_blocks[0])
+    normals = normals_at(mesh, points)
+    names = [group for group in bone_groups()]
+    # For each point: how much it faces the palm's way, how far it is below the strap's top edge, how far short
+    # of the end of its finger, and how far across the hand.
+    facing, down_arm, short, across = (np.zeros(len(points)) for _ in range(4))
+    for index, vertex in enumerate(mesh.vertices):
+        hand = hands[0] if points[index, 0] > 0 else hands[1]
+        facing[index] = normals[index] @ hand.palm
+        down_arm[index] = GLOVE_CUFF - (points[index] - hand.wrist) @ hand.up_arm
+        side = np.cross(hand.up_arm, hand.palm)
+        across[index] = (points[index] - hand.wrist) @ side / np.linalg.norm(side)
+        short[index] = 1.0
+        for finger, (spot, direction) in hand.cuts.items():
+            share = sum(g.weight for g in vertex.groups
+                        if g.group < len(names) and names[g.group].startswith(f"{hand.side}Hand{finger}"))
+            if share > 0.5:
+                short[index] = -(points[index] - spot) @ direction
 
+    black = cloth((30, 31, 36), 0.3, 0.15, 61, size)
+    u, v = place(size)
+    mesh_holes = (np.sin(u * 2 * math.pi * 260) * np.sin(v * 2 * math.pi * 260) > 0.35)
+    stretch = cloth((58, 60, 68), 0.2, 0.1, 62, size)
+    stretch[mesh_holes] *= 0.45
+    leather = cloth((74, 70, 68), 0.2, 0.25, 63, size)
+    red = cloth((170, 26, 32), 0.2, 0.15, 64, size)
+    pixels = black.copy()
 
-def leather():
-    u, v = place(256)
-    pixels = cloth((150, 26, 28), 0.08, 0.2, 61, 256)
-    cuff = cloth((222, 216, 204), 0.1, 0.12, 62, 256)
-    cuff[np.abs(v - 0.75) < 0.05] *= 0.25
-    pixels[v > 0.5] = cuff[v > 0.5]
+    uv = np.array([corner.uv[:] for corner in mesh.uv_layers[0].data]) * size
+    mesh.calc_loop_triangles()
+    values = np.stack((facing, down_arm, short, across), 1)
+    for triangle in mesh.loop_triangles:
+        corners = uv[list(triangle.loops)]
+        # A little wider than the face, so that no seam shows where two pieces of the picture meet.
+        low = np.clip(np.floor(corners.min(0)).astype(int) - 2, 0, size - 1)
+        high = np.clip(np.ceil(corners.max(0)).astype(int) + 2, 0, size - 1)
+        columns, rows = np.meshgrid(np.arange(low[0], high[0] + 1), np.arange(low[1], high[1] + 1))
+        edges = np.array((corners[1] - corners[0], corners[2] - corners[0])).T
+        if abs(np.linalg.det(edges)) < 1e-9:
+            continue
+        offset = np.stack((columns + 0.5 - corners[0, 0], rows + 0.5 - corners[0, 1]), -1)
+        shares = offset @ np.linalg.inv(edges).T
+        shares = np.dstack((1 - shares.sum(-1), shares[..., 0], shares[..., 1]))
+        lengths = np.linalg.norm(corners - np.roll(corners, 1, 0), axis=1).max()
+        inside = shares.min(-1) > -2.0 / max(lengths, 1)
+        at = shares[inside] @ values[list(triangle.vertices)]
+        here = (rows[inside], columns[inside])
+        palm, strap_depth, finger_short, side = at.T
+        colour = black[here].copy()
+        is_palm = palm > 0.3
+        colour[is_palm] = leather[here][is_palm]
+        # Gel pads on the heel of the hand, and a mesh window on its back.
+        colour[is_palm & (strap_depth > GLOVE_STRAP) & (strap_depth < 0.062) & (np.abs(np.abs(side) - 0.018) < 0.012)] *= 0.62
+        window = (palm < -0.5) & (strap_depth > 0.042) & (finger_short > 0.022) & (np.abs(side) < 0.028)
+        colour[window] = stretch[here][window]
+        piping = (palm < -0.5) & (strap_depth > 0.042) & (finger_short > 0.022) & (np.abs(np.abs(side) - 0.031) < 0.003)
+        colour[piping] = red[here][piping]
+        colour[np.abs(palm - 0.3) < 0.05] *= 0.55
+        strap = strap_depth < GLOVE_STRAP
+        colour[strap] = black[here][strap] * 0.7
+        colour[strap & (np.abs(strap_depth - 0.013) < 0.0035)] = red[here][strap & (np.abs(strap_depth - 0.013) < 0.0035)]
+        colour[np.abs(strap_depth - GLOVE_STRAP) < 0.0015] *= 0.4
+        hem = finger_short < 0.006
+        colour[hem] = red[here][hem]
+        pixels[here] = colour
     return pixels
 
 
 def make_gloves():
-    posed, matrices = clenched_points()
-    vertices, faces, uvs, weights = [], [], [], []
-    covered = np.zeros(len(basis), bool)
-    follows = np.zeros(len(basis), bool)
-    for side in ("Left", "Right"):
-        hand = hand_weights(side) > 0.5
-        follows |= hand
-        thumb = weight_of(*[side + "HandThumb" + n for n in "123"]) > 0.4
-        bone = np.array(rig.data.bones[BONE + side + "Hand"].matrix_local)
-        inverse = np.linalg.inv(matrices[side])
+    hands = (Hand("Left"), Hand("Right"))
+    mesh = body.data.copy()
+    mesh.name = "Gloves"
+    obj = body.copy()
+    obj.data = mesh
+    obj.name = "Gloves"
+    obj.modifiers.clear()
+    obj.animation_data_clear()
+    collection.objects.link(obj)
+    for key in list(mesh.shape_keys.key_blocks)[::-1]:
+        if key.name not in body_keys:
+            obj.shape_key_remove(key)
+    for key in mesh.shape_keys.key_blocks:
+        key.value = 0
 
-        def local(points):
-            return points @ inverse[:3, :3].T + inverse[:3, 3]
+    cut_to_shape(mesh, obj, hands)
+    for key in mesh.shape_keys.key_blocks:
+        points = coordinates(key)
+        normals = normals_at(mesh, points)
+        palm = np.array([hands[0].palm if x > 0 else hands[1].palm for x in points[:, 0]])
+        # A little thicker where the palm is padded.
+        stands_off = 0.0022 + 0.0014 * smooth_step((normals * palm).sum(1), 0.1, 0.6)
+        shaped = points + normals * stands_off[:, None]
+        key.data.foreach_set("co", np.asarray(shaped, np.float32).ravel())
+        if key.name == "Basis":
+            mesh.vertices.foreach_set("co", np.asarray(shaped, np.float32).ravel())
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+        polygon.material_index = 0
+    mesh.materials.clear()
+    mesh.materials.append(material_from("Gloves", paint_gloves(mesh, hands), 0.65))
+    wear(obj)
 
-        fist = local(posed[hand & ~thumb])
-        thumb_points = local(posed[thumb])
-        low, high = fist.min(0), fist.max(0)
-        centre, half = (low + high) / 2, (high - low) / 2 + 0.014
-        knuckles = centre + (0.0, half[1] * 0.25, 0.0)
-        thumb_middle = thumb_points.mean(0)
-        parts = [
-            ball(centre, half, 0.82),
-            ball(knuckles, half * (1.08, 0.85, 1.12), 0.9),
-            ball(thumb_middle * 0.75 + centre * 0.25, np.ptp(thumb_points, axis=0) / 2 + 0.02, 0.9),
-        ]
-        points, glove_faces = union(parts, 0.008)
-        first = len(vertices)
-        for point in points:
-            vertices.append(bone[:3, :3] @ point + bone[:3, 3])
-            uvs.append((float(point[0] * 3 % 1), float(0.02 + (point[1] * 3 % 1) * 0.45)))
-            weights.append({side + "Hand": 1.0})
-        faces += [[first + i for i in face] for face in glove_faces]
-
-        # The cuff: rings round the wrist, turning with the hand at one end and the forearm at the other.
-        wrist, elbow = bone_head(side + "Hand"), bone_head(side + "ForeArm")
-        back = (elbow - wrist) / np.linalg.norm(elbow - wrist)
-        along = (basis - wrist) @ back
-        forearm = weight_of(side + "ForeArm", side + "Hand") > 0.5
-        side_a = np.cross(back, (0.0, 0.0, 1.0))
-        side_a /= np.linalg.norm(side_a)
-        side_b = np.cross(back, side_a)
-        first = len(vertices)
-        stations, around = (-0.035, 0.005, 0.04, 0.08, 0.11), 24
-        for index, station in enumerate(stations):
-            slice_ = forearm & (np.abs(along - max(station, 0.0)) < 0.04)
-            out = (basis[slice_] - wrist) - np.outer(along[slice_], back)
-            radius = max(np.percentile(np.linalg.norm(out, axis=1), 92), 0.03) + (0.012 if station < 0.1 else 0.007)
-            share = float(np.clip(1 - station / 0.07, 0, 1))
-            for turn in range(around):
-                angle = turn / around * 2 * math.pi
-                vertices.append(wrist + back * station + (side_a * math.cos(angle) + side_b * math.sin(angle)) * radius)
-                uvs.append((turn / around, 0.52 + 0.46 * index / (len(stations) - 1)))
-                weights.append({side + "Hand": share, side + "ForeArm": 1 - share})
-        for ring in range(len(stations) - 1):
-            for turn in range(around):
-                a, b = first + ring * around + turn, first + ring * around + (turn + 1) % around
-                faces.append([a, b, b + around, a + around])
-        covered |= hand | (forearm & (along < 0.085))
-
-    obj = rigid_part("Gloves", vertices, faces, uvs, weights, np.flatnonzero(follows))
-    # Each hand grows about its own middle, not about the point between the two.
-    for key_name, body_points in body_keys.items():
-        if key_name == "Basis":
-            continue
-        moved = np.array(vertices)
-        for side, sign in (("Left", 1), ("Right", -1)):
-            hand = hand_weights(side) > 0.5
-            here, there = basis[hand], body_points[hand]
-            growth = np.linalg.norm(there - there.mean(0)) / np.linalg.norm(here - here.mean(0))
-            mine = np.array(vertices)[:, 0] * sign > 0
-            moved[mine] = there.mean(0) + (moved[mine] - here.mean(0)) * growth
-        obj.data.shape_keys.key_blocks[key_name].data.foreach_set("co", np.asarray(moved, np.float32).ravel())
-    obj.data.materials.append(material_from("Gloves", leather(), 0.45))
-    hides("Gloves", covered)
+    hidden = np.zeros(len(basis), bool)
+    for hand in hands:
+        mine = hand.mine() & ((basis - hand.wrist) @ hand.up_arm < GLOVE_CUFF - 0.012)
+        for finger, (spot, direction) in hand.cuts.items():
+            past = (basis - spot) @ direction
+            mine &= (hand.finger_weights(finger) <= 0.45) | (past < -0.01)
+        hidden |= mine
+    hides("Gloves", hidden)
 
 
 # ---------- hair
