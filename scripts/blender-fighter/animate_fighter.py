@@ -387,13 +387,15 @@ EXHAUSTED = make(
     foot_left=(0.19, 0.10, 0.072), foot_right=(-0.19, -0.11, 0.072),
     hand_left=(0.23, 0.29, 0.78), fist_left=0.2, hand_right=(-0.24, 0.24, 0.76), fist_right=0.2,
 )
+# Hunched over sore ribs: the right forearm crosses in front of the stomach to hold the left side, elbow forward of
+# the body so that the arm never passes through it, and the other arm hangs.
 HURT = make(
-    hips=(0.02, -0.04, 0.845), turn=24.0, lean=10.0, tilt=5.0, spine=(22.0, 0.0, 15.0), head=(14.0, 8.0, -6.0),
-    shrug=2.0,
-    hand_right=("chest", (0.10, 0.20, -0.17)), elbow_right=(0.6, -0.2, -0.5), fist_right=0.2,
-    point_right=(1.0, 0.0, -0.2), palm_right=(0.0, -1.0, 0.0),
-    hand_left=("chest", (0.19, 0.13, -0.11)), elbow_left=(0.9, -0.4, -0.3), fist_left=0.2,
-    point_left=(-0.4, 0.6, -0.6), palm_left=(-1.0, -0.3, 0.0),
+    STAND, hips=(0.01, -0.03, 0.885), turn=12.0, lean=8.0, tilt=3.0, spine=(18.0, 0.0, 9.0), head=(14.0, 8.0, -5.0),
+    shrug=4.0, foot_left=(0.15, 0.09, 0.072), foot_right=(-0.15, -0.07, 0.072), foot_turn_right=18.0,
+    hand_right=("chest", (0.07, 0.235, -0.09)), elbow_right=(0.8, 0.35, -0.7), fist_right=0.15,
+    point_right=(1.0, -0.15, -0.1), palm_right=(0.0, -1.0, 0.0),
+    hand_left=("arm_left", (0.0, 24.0, 15.0)), elbow_left=(0.4, -1.0, 0.1), fist_left=0.35,
+    point_left=None, palm_left=(-0.8, -0.4, 0.0),
 )
 HOLDING_HEAD = make(
     STAND, hips=(0.0, -0.02, 0.875), lean=8.0, spine=(12.0, 0.0, 0.0), head=(14.0, 6.0, 0.0), shrug=18.0,
