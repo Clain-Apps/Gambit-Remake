@@ -44,9 +44,11 @@ SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
     "Bronze": (0.79, 0.64, 0.54),
 }
-# The spiked mohawk keeps its near black base: only its tips take a colour.
+# Hair of two colours keeps its black: only the spiked mohawk's tips, or the yellow of the leopard crop,
+# take the dye.
 TIP_COLOURS = {
-    "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05), "Purple": (0.18, 0.015, 0.33),
+    "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
+    "Purple": (0.18, 0.015, 0.33),
     "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
@@ -61,26 +63,33 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-SPIKED = "Spiked mohawk"
-HAIRSTYLES = ("Mohawk", SPIKED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
+DYED = ("Spiked mohawk", "Leopard crop")
+HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
 OWN_SHORTS = "Torn denim"
-LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim")
+LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
+           "Nylon cargos")
+# Piercings by what is worn of them.
+PIERCINGS = {
+    "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),
+    "Hoops and septum": ("Ear hoops", "Septum ring"),
+}
 
 # What a fighter is made of. Tattoos and scars are the pictures found in their folders.
 PARTS = {
     "hair": ("Hair", HAIRSTYLES),
     "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
-    "tipColour": ("Spike tip colour", tuple(TIP_COLOURS)),
+    "tipColour": ("Dye colour", tuple(TIP_COLOURS)),
     "skinTone": ("Skin tone", tuple(SKIN_TONES)),
     "legs": ("Shorts or pants", LEGWEAR),
     "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hands", ("Wrapped", "Tied wraps", "Gloves", "Bare hands")),
+    "wraps": ("Hands", ("Wrapped", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
     "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
-    "feet": ("Feet", ("Bare", "Ankle wraps")),
+    "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers")),
     "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
     "paint": ("Face paint", None),
+    "piercing": ("Piercings", tuple(PIERCINGS)),
 }
 
 # Blender keeps only a borrowed reference to the words of a list that changes.
@@ -304,7 +313,7 @@ def dress(scene):
     for name in HAIRSTYLES:
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
         if obj:
-            if name == SPIKED:
+            if name in DYED:
                 tip = obj.data.materials[0].node_tree.nodes["Hair tip"]
                 tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
             else:
@@ -338,6 +347,18 @@ def dress(scene):
                     paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
                 show(obj, is_worn)
         hide_skin_under(part, is_worn)
+    sneakers = look("Feet.Sneakers")
+    if sneakers:
+        show(sneakers, scene.gambit_feet == "Sneakers")
+        hide_skin_under("Sneakers", scene.gambit_feet == "Sneakers")
+    for name in ("Hands.Bandage", "Hands.Rings"):
+        obj = look(name)
+        if obj:
+            show(obj, hands == "Bandage and rings")
+    for name in PIERCINGS["Hoops and septum"]:
+        obj = look("Piercings." + name)
+        if obj:
+            show(obj, name in PIERCINGS[scene.gambit_piercing])
     amber = look("Eyes.Hyena")
     if amber:
         show(amber, scene.gambit_eyes == "Amber" and scene.gambit_face not in FACE_EYES)

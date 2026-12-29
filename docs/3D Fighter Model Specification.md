@@ -317,6 +317,12 @@ skin picture; each is a see-through layer in the `tattoos` or `scars` folder of 
 
 Every physique has the same hands (decided 29 December 2026).
 
+The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
+`Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
+view and paints the dark eyes and black nails; `build_moth_parts.py` makes the leopard crop, nylon
+cargos, sneakers, forearm bandage, rings and the **Piercings** choices. Hair of two colours takes the
+panel's dye colour and keeps its black.
+
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
 artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:

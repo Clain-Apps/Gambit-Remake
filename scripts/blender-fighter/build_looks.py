@@ -2,12 +2,17 @@
 # gloves, each fitted to the game fighter's body. They are kept in a collection of their own, which the
 # export never picks up. make_fighter.py runs this last; it can also be run alone on a built file.
 import math
+import os
+import sys
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from fighter_parts import coordinates, hides, wear  # noqa: E402
 
 LOOKS = "Fighter looks"
 GAME = "Game fighter"
@@ -15,12 +20,6 @@ BONE = "mixamorig:"
 
 body = bpy.data.collections[GAME].objects["Body"]
 rig = bpy.data.collections[GAME].objects["FighterRig"]
-
-
-def coordinates(key_block):
-    points = np.empty(len(key_block.data) * 3, np.float32)
-    key_block.data.foreach_get("co", points)
-    return points.reshape(-1, 3).astype(np.float64)
 
 
 body_keys = {
@@ -70,6 +69,8 @@ def normals_at(mesh, points):
 MADE_FROM_ARTWORK = (
     "Hair.Spiked mohawk", "Legs.Stitched denim", "Hands.Tied wraps", "Hands.Tied wraps tails",
     "Feet.Ankle wraps", "Eyes.Hyena",
+    "Hair.Leopard crop", "Legs.Nylon cargos", "Feet.Sneakers", "Hands.Bandage", "Hands.Rings",
+    "Piercings.Ear hoops", "Piercings.Septum ring",
 )
 
 
@@ -85,16 +86,6 @@ def looks_collection():
             if not mesh.users:
                 bpy.data.meshes.remove(mesh)
     return collection
-
-
-def wear(obj):
-    """Hangs a finished part on the skeleton."""
-    obj.parent = rig
-    obj.matrix_parent_inverse = Matrix()
-    modifier = obj.modifiers.new("Armature", "ARMATURE")
-    modifier.object = rig
-    obj.hide_set(True)
-    obj.hide_render = True
 
 
 def rigid_part(name, vertices, faces, uvs, weights, follows):
@@ -126,22 +117,8 @@ def rigid_part(name, vertices, faces, uvs, weights, follows):
         moved = there.mean(0) + (points - here.mean(0)) * growth
         key = obj.shape_key_add(name=key_name)
         key.data.foreach_set("co", np.asarray(moved, np.float32).ravel())
-    wear(obj)
+    wear(obj, rig)
     return obj
-
-
-def hides(name, unseen):
-    """Takes the skin a part covers out of sight while it is worn, so that none can show through it."""
-    group_name = "under " + name
-    old = body.vertex_groups.get(group_name)
-    if old:
-        body.vertex_groups.remove(old)
-    body.vertex_groups.new(name=group_name).add([int(i) for i in np.flatnonzero(unseen)], 1.0, "REPLACE")
-    modifier_name = "Gambit hides " + name
-    modifier = body.modifiers.get(modifier_name) or body.modifiers.new(modifier_name, "MASK")
-    modifier.vertex_group = group_name
-    modifier.invert_vertex_group = True
-    modifier.show_viewport = modifier.show_render = False
 
 
 def material_from(name, pixels, roughness):
@@ -427,13 +404,13 @@ def make_legwear(name, spec):
         polygon.material_index = 0
     mesh.materials.clear()
     mesh.materials.append(material_from("Legs " + name, spec["paint"](), spec["roughness"]))
-    wear(obj)
+    wear(obj, rig)
 
     # Loose cloth shows a little way up the leg, so the skin stays further up inside its hem.
     # A whole face of skin goes when one of its corners does, so the margins are wider than a face.
     margin = 0.04 + 0.04 * spec["hang"]
     hem = spec["hem"] + (margin if spec["hem"] > 0.3 else 0.05)
-    hides(name, trunk & (basis[:, 2] > hem) & (basis[:, 2] < spec["waist"] - 0.045))
+    hides(body, name, trunk & (basis[:, 2] > hem) & (basis[:, 2] < spec["waist"] - 0.045))
 
 
 # ---------- cycling gloves: the hand's own surface, cut off short of the finger tips
@@ -619,7 +596,7 @@ def make_gloves():
         polygon.material_index = 0
     mesh.materials.clear()
     mesh.materials.append(material_from("Gloves", paint_gloves(mesh, hands), 0.65))
-    wear(obj)
+    wear(obj, rig)
 
     hidden = np.zeros(len(basis), bool)
     for hand in hands:
@@ -628,7 +605,7 @@ def make_gloves():
             past = (basis - spot) @ direction
             mine &= (hand.finger_weights(finger) <= 0.45) | (past < -0.01)
         hidden |= mine
-    hides("Gloves", hidden)
+    hides(body, "Gloves", hidden)
 
 
 # ---------- hair
@@ -894,7 +871,7 @@ def build_looks():
     make_eyes("Spiral", spiral_picture(), 0.0068)
     mark_face()
     # Removing the skin masks above took the artwork parts' masks with them.
-    for name in ("Stitched denim", "Tied wraps", "Ankle wraps"):
+    for name in ("Stitched denim", "Tied wraps", "Ankle wraps", "Nylon cargos", "Sneakers"):
         group = body.vertex_groups.get("under " + name)
         if group:
             mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")
