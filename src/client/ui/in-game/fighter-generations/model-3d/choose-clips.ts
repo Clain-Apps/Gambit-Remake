@@ -12,7 +12,7 @@ import type { ModelClip } from "./fighter-model";
 // from the recording and the time.
 
 // Seconds, as fighter-manifest.json lists them.
-const clipSeconds = {
+export const clipSeconds = {
   guard: 1.4,
   stand: 2.4,
   walk: 1.1,
@@ -29,12 +29,10 @@ const clipSeconds = {
   rest: 2.6,
   exhausted: 2.6,
   hurt: 2.2,
-  "feel-sick": 0.6,
-  "be-sick": 2.5,
+  "be-sick": 1,
   hallucinate: 2.4,
   "rampage-roar": 0.4,
-  flinch: 0.9,
-  "hurt-walk": 1.3,
+  flinch: 0.7,
 };
 type ClipName = keyof typeof clipSeconds;
 
@@ -49,8 +47,6 @@ const slumpedSeconds = 0.6;
 
 // Arena units covered by one walk or run cycle. Walking and running match what the feet cover, so that they do not slide.
 const strideLengths = { walking: 79, running: 79, "backing-away": 40 };
-// A limping step is shorter.
-const hurtStrideLength = 60;
 
 const fadeMilliseconds = 90;
 // Bending over to get their breath back, and straightening up again.
@@ -133,7 +129,6 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   }
   switch (pose) {
     case "walking":
-      if (isHurt) return stride("hurt-walk", hurtStrideLength);
       return stride("walk", strideLengths.walking);
     case "running":
       return stride("run", strideLengths.running);
@@ -171,10 +166,11 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
       if (isInjured) return loop("hurt");
       if (isSpent) return loop("exhausted");
       return loop(isHurt ? "hurt" : "rest");
+    // Nothing shows it coming yet: there is no animation for it.
     case "feeling-sick":
-      return stretched("feel-sick");
+      return loop("guard");
     case "being-sick":
-      return once("be-sick");
+      return loop("be-sick");
     case "knocked-out":
       return once("knocked-out");
     case "victorious":
