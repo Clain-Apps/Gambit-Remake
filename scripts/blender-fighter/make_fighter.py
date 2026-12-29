@@ -31,6 +31,7 @@ def make_fighter():
                 bpy.data.objects.remove(obj, do_unlink=True)
     build = run("build_game_fighter.py")
     run("sculpt_muscle.py", build=build)
+    run("shape_torso.py")["shape_torso"](bpy.data.collections[build["COLLECTION"]])
     run("bake_textures.py", build=build)
     animate = run("animate_fighter.py")
     animate["animate"]()
