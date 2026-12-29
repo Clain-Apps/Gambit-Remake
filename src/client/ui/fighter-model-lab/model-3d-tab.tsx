@@ -11,6 +11,7 @@ import { createLabLook, shownBodies } from "./list-stance-art";
 // The latest first, then each version it has replaced.
 const characters = [
   { generation: "blender-model", name: "Blender fighter" },
+  { generation: "blender-model-2", name: "Blender fighter 2" },
   { generation: "blender-model-1", name: "Blender fighter 1" },
 ] as const;
 

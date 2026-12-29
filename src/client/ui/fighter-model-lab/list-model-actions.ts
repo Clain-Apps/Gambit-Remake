@@ -24,6 +24,11 @@ const speeds = { walking: 63, running: 87, "backing-away": 44 };
 export const modelActions: ModelAction[] = [
   continuous("Idle", () => ({ pose: "standing" })),
   travelling("Walking", "walking"),
+  continuous("Hurt walking", (milliseconds) => ({
+    pose: "walking",
+    stamina: 0.2,
+    distanceInPose: (speeds["backing-away"] * milliseconds) / 1000,
+  })),
   travelling("Running", "running"),
   travelling("Defensive retreat", "backing-away"),
   strike("Punch", "punch", punch),

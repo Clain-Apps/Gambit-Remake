@@ -121,7 +121,7 @@
   "contacts": {
     "punch": {
       "atSeconds": 0.28,
-      "point": [0.03, 1.495, 0.957]
+      "point": [0.034, 1.51, 0.992]
     },
     "kick": {
       "atSeconds": 0.62,
@@ -136,7 +136,14 @@
     "face_pain",
     "face_exhausted",
     "face_stunned",
-    "face_victory"
+    "face_victory",
+    "face_scared",
+    "face_worried",
+    "face_confident",
+    "face_amped",
+    "face_sick",
+    "face_hallucinating",
+    "face_rampage"
   ],
   "extraTextures": {
     "softNormal": "skin-normal-soft.webp",

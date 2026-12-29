@@ -2,12 +2,14 @@ import { gambitAssets } from "@/client/asset-preloading/gambit-assets";
 import type { FighterGeneration } from "@/shared-types/game/fighter-look";
 import type { ClipLengths } from "./choose-clips";
 import version1Manifest from "../../../../../../public/fighter-model/version-1/fighter-manifest.json";
+import version2Manifest from "../../../../../../public/fighter-model/version-2/fighter-manifest.json";
 import latestManifest from "../../../../../../public/fighter-model/fighter-manifest.json";
 
 // Every version of the 3D fighter. The latest is in public/fighter-model, made by
 // scripts/blender-fighter; a retired one keeps its own copy of everything in a folder beside it.
 const versions = {
   "blender-model-1": describeVersion("/fighter-model/version-1", version1Manifest),
+  "blender-model-2": describeVersion("/fighter-model/version-2", version2Manifest),
   "blender-model": describeVersion("/fighter-model", latestManifest),
 } satisfies Partial<Record<FighterGeneration, unknown>>;
 

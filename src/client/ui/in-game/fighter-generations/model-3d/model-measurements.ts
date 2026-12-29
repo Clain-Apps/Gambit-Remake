@@ -4,7 +4,7 @@ import type { Strike } from "../../fight-arena/read-fight-at";
 
 // How far apart two fighters stand when the fist or foot meets the jaw, from fighter-manifest.json.
 export const modelContactDistances: Record<Strike["kind"], number> = {
-  punch: 0.63,
+  punch: 0.65,
   kick: 0.81,
 };
 

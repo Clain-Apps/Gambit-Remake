@@ -217,7 +217,8 @@ Before exporting the rework:
 3. Add it to `versions` in `model-3d/model-files.ts`, and to the characters in the model lab.
 
 A retired version's files are never exported over. `version-1` is the 3D fighter as it first was,
-before the waist and chest were reshaped.
+before the waist and chest were reshaped. `version-2` is the one with the tattoos and scars painted into
+its skin, before the jaw, thighs and hands were reshaped.
 
 ### What exists
 
@@ -300,7 +301,8 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 
 The game fighter is made from the master by script, so change the scripts in
 `scripts/blender-fighter`, not the meshes by hand. Open `Gambit fighters.blend` in Blender and run
-`make_fighter.py`; it takes under a minute. The `Fighters` scene in that file shows the model with a
+`make_fighter.py`; it takes under a minute. A rebuild loses the shaping done by hand in that file, so to
+put the file as it stands into the game, run `publish_fighter.py` instead. The `Fighters` scene in that file shows the model with a
 side-on orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view
 transform. The safety copy from before this work is
 `old versions\before game version and animations.blend`.
@@ -323,8 +325,7 @@ Every physique has the same hands (decided 29 December 2026).
 - Roughness is one number for each material, not a map.
 - The faceted look was not tried.
 - Painted muscles are faded off soft bodies in Blender only (`shade_skin_by_fitness.py`). The game still
-  shows them until the export and the game read the same shading. Run `export_fighter.py` only as part of
-  `make_fighter.py`: the export cannot read a skin that already has the shading on it.
+  shows them until the export and the game read the same shading.
 - Clips were checked by eye on chosen frames, not on every physique at every frame.
 
 ## Done means

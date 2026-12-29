@@ -35,7 +35,7 @@ def make_fighter():
     run("bake_textures.py", build=build)
     animate = run("animate_fighter.py")
     animate["animate"]()
-    export = run("export_fighter.py", build=build, animate=animate)
+    export = run("export_fighter.py", animate=animate)
     run("shade_skin_by_fitness.py")
     run("game_view.py")["make_game_view"]()
     for image in bpy.data.images:
