@@ -164,6 +164,13 @@ Injured, sick and hallucinating fighters visibly act it. These are extra options
 
 A walking fighter decides every 20 ms, so "10% per decision" happens almost at once. Use a chance per second in the remake.
 
+**During a hallucination episode** (5 s):
+
+- Punch, kick and defend are offered even with nobody in reach, but their weight is × 0.1, also against an enemy who is in reach and also on a rampage.
+- An attack on an enemy out of range misses: it costs its energy and makes the miss sound.
+- Intelligence is 1. The setting says 50% less, but the code does not read it.
+- The fighter is tinted (hue turned 240°) and has a 😱 face. There is no pose of its own.
+
 ## Awareness
 
 - A fighter sees every enemy on the side they are facing.

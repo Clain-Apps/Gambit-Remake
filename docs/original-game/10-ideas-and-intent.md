@@ -10,6 +10,14 @@ What the author wanted from the game, beyond what was built. Sources: `main.todo
 
 The author's verdict on the attack formula: "the logic is too complex, it could be a lot simpler."
 
+**Afflictions** should show their impact, and be interesting and different from each other. The plan, from `notes/rework batch updates/brainstorming/sick, hallucinating, injured`, partly unbuilt:
+
+| Affliction    | Planned effects                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Hallucinating | Intelligence -50%, stops to punch at anything, damage +10%, energy recovery +50%, desperate retreat +50%, rampage +50%         |
+| Injured       | Starting and maximum stamina -2, damage taken +50%, does nothing while wincing in pain, rampage +50%                           |
+| Sick          | Aggression down (by half, or to 1), starting and maximum stamina -2, damage dealt -50%, stops to be sick, energy recovery -50% |
+
 ## Part 2: what the author still wanted to fix
 
 - Strong fighters are too fast.
