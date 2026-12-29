@@ -1240,8 +1240,8 @@ def flinching():
 # from its rest, about the fighter's own axes. Right and left stand apart on purpose.
 PORTRAIT_TURNS = {
     "Spine2": (-0.035, 0, 0),
-    "Neck": (0.122, -0.003, -0.122),
-    "Head": (0.21, -0.015, -0.208),
+    "Neck": (0.035, 0, 0),
+    "Head": (0.052, 0, 0),
     "LeftArm": (0.095, 0.443, 0.089),
     "RightArm": (0.173, -0.421, -0.157),
     "LeftForeArm": (-0.13, 0.136, -0.269),
