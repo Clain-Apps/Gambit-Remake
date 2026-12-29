@@ -21,23 +21,18 @@ export function placeFighters(entrants: FightEntrant[], chance: Chance): Fightin
     .map(({ index }) => index);
   return entrants.map((entrant, index) => {
     const angle = firstAngle + (places[index] / entrants.length) * Math.PI * 2;
-    return createFightingFighter(
-      entrant,
-      {
-        x: arenaCentre.x + Math.cos(angle) * startingDistanceFromCentre,
-        y: arenaCentre.y + Math.sin(angle) * startingDistanceFromCentre,
-      },
-      chance,
-    );
+    return createFightingFighter(entrant, {
+      x: arenaCentre.x + Math.cos(angle) * startingDistanceFromCentre,
+      y: arenaCentre.y + Math.sin(angle) * startingDistanceFromCentre,
+    });
   });
 }
 
 function createFightingFighter(
   entrant: FightEntrant,
   position: FightingFighter["position"],
-  chance: Chance,
 ): FightingFighter {
-  const { condition, stats } = entrant;
+  const { stats } = entrant;
   const longAgo = -10_000;
   return {
     ...entrant,

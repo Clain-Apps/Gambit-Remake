@@ -1,0 +1,145 @@
+{
+  "model": "fighter.glb",
+  "heightMetres": 1.749,
+  "clipPrefix": "fighter.",
+  "animations": {
+    "guard": {
+      "seconds": 1.4,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "stand": {
+      "seconds": 2.4,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "walk": {
+      "seconds": 1.1,
+      "loops": true,
+      "contactSeconds": null,
+      "metresPerSecond": 1.09
+    },
+    "run": {
+      "seconds": 0.68,
+      "loops": true,
+      "contactSeconds": null,
+      "metresPerSecond": 1.76
+    },
+    "back-away": {
+      "seconds": 0.8,
+      "loops": true,
+      "contactSeconds": null,
+      "metresPerSecond": 0.54
+    },
+    "punch": {
+      "seconds": 0.6,
+      "loops": false,
+      "contactSeconds": 0.28
+    },
+    "uppercut": {
+      "seconds": 0.6,
+      "loops": false,
+      "contactSeconds": 0.28
+    },
+    "kick": {
+      "seconds": 0.9,
+      "loops": false,
+      "contactSeconds": 0.62
+    },
+    "cover-up": {
+      "seconds": 2.0,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "block": {
+      "seconds": 1.0,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "dodge": {
+      "seconds": 1.0,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "take-hit": {
+      "seconds": 1.3,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "knocked-out": {
+      "seconds": 1.8,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "victory": {
+      "seconds": 1.2,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "rest": {
+      "seconds": 2.6,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "exhausted": {
+      "seconds": 2.6,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "hurt": {
+      "seconds": 2.2,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "be-sick": {
+      "seconds": 1.0,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "hallucinate": {
+      "seconds": 2.4,
+      "loops": true,
+      "contactSeconds": null
+    },
+    "rampage-roar": {
+      "seconds": 0.4,
+      "loops": false,
+      "contactSeconds": null
+    },
+    "flinch": {
+      "seconds": 0.7,
+      "loops": false,
+      "contactSeconds": null
+    }
+  },
+  "contacts": {
+    "punch": {
+      "atSeconds": 0.28,
+      "point": [0.03, 1.495, 0.957]
+    },
+    "uppercut": {
+      "atSeconds": 0.28,
+      "point": [-0.015, 1.572, 0.585]
+    },
+    "kick": {
+      "atSeconds": 0.62,
+      "point": [0.04, 1.493, 1.267]
+    }
+  },
+  "jawInGuard": [-0.055, 1.473, 0.187],
+  "physiqueMorphs": "physique_s{1,3,5}_f{1,3,5}; physique_s3_f3 is the base shape",
+  "faceMorphs": [
+    "face_focus",
+    "face_exertion",
+    "face_pain",
+    "face_exhausted",
+    "face_stunned",
+    "face_victory"
+  ],
+  "extraTextures": {
+    "softNormal": "skin-normal-soft.webp",
+    "bruises": "skin-bruises.webp",
+    "assault": "skin-assault.webp",
+    "sweat": "skin-sweat.webp"
+  }
+}

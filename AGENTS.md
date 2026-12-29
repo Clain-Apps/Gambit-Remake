@@ -106,6 +106,9 @@ Check every name and every new file against these two before finishing a change.
 - Shared packages, agent rules and deploy stay in App-Framework. Do not copy Framework source or add deploy settings.
 - Use a Framework module only when `framework.config.json` marks it on and the package or workflow is installed.
 - Next.js is the stack. Pages and server routes belong in `src/app`.
+- No fighter generation is ever replaced. Before publishing a big rework of the 3D fighter's model,
+  retire the published one as described under "Retiring a version" in
+  `docs/3D Fighter Model Specification.md`.
 
 ## What the core principles mean here
 

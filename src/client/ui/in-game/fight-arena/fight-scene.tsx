@@ -1,5 +1,9 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
-import { useFighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
+import {
+  isModelGeneration,
+  modelGenerations,
+} from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
+import { useFighterModels } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
 import { ModelInArena } from "@/client/ui/in-game/fighter-generations/model-3d/model-in-arena";
 import {
   DrawnFighter,
@@ -67,7 +71,9 @@ export function FightScene({
     findFighterLook(id, identities.find((identity) => identity.id === id)?.portrait),
   );
   const isArtReady = useFighterArt(looks);
-  const model = useFighterModel(looks.some(({ generation }) => generation === "blender-model"));
+  const models = useFighterModels(
+    modelGenerations.filter((version) => looks.some(({ generation }) => generation === version)),
+  );
   const camera = followFight(recording, milliseconds, venue);
   const { centreX, centreY, width, height } = camera;
   // Whoever stands lower on the screen is nearer, so they are drawn last. The fallen lie underneath.
@@ -75,7 +81,7 @@ export function FightScene({
     .map((fighterAtTime, index) => {
       let look = !showsPlainFigures && isArtReady(looks[index]) ? looks[index] : null;
       // A stick figure for the moment it takes the 3D model to arrive.
-      if (look?.generation === "blender-model" && model === null) look = null;
+      if (look && isModelGeneration(look.generation) && !models[look.generation]) look = null;
       return { fighterAtTime: fallInsideCage(fighterAtTime, look, venue), look };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
@@ -105,12 +111,15 @@ export function FightScene({
   for (const { fighterAtTime, look } of fighters) {
     const { id } = fighterAtTime.fighter;
     const stepAcross = findStepToContact(recording, fighterAtTime, venue, look);
-    if (look?.generation === "blender-model" && model !== null) {
+    const version = look && isModelGeneration(look.generation) ? look.generation : null;
+    const model = version === null ? undefined : models[version];
+    if (look && version !== null && model !== undefined) {
       finishDrawing();
       layers.push(
         <ModelInArena
           key={id}
           model={model}
+          generation={version}
           body={look.body}
           fighterAtTime={fighterAtTime}
           camera={camera}
@@ -200,7 +209,7 @@ function findStepToContact(
     attacker,
     target,
     standingHeight * attacker.scale,
-    (look?.generation === "blender-model" ? modelContactDistances : drawnContactDistances)[
+    (look && isModelGeneration(look.generation) ? modelContactDistances : drawnContactDistances)[
       strike.kind
     ],
   );
@@ -218,7 +227,7 @@ function findFaceInVenue({
   const { x, y, facing, scale, pose } = fighterAtTime;
   const height = standingHeight * scale;
   const face =
-    look?.generation === "blender-model"
+    look && isModelGeneration(look.generation)
       ? pose === "knocked-out"
         ? null
         : modelFace

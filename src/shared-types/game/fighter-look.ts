@@ -15,6 +15,8 @@ export const fighterGenerations = [
   "rook",
   "bald-man",
   "layered",
+  // The 3D fighter as it first was. Each rework of the 3D model keeps the one before it here.
+  "blender-model-1",
   "blender-model",
 ] as const;
 export type FighterGeneration = (typeof fighterGenerations)[number];

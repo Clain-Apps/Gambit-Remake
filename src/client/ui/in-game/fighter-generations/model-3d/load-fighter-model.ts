@@ -1,42 +1,52 @@
 import { useEffect, useState } from "react";
 import type { FighterModel } from "./fighter-model";
-import "./model-files";
+import { modelGenerations, readModelVersion, type ModelGeneration } from "./model-files";
 
-let loading: Promise<FighterModel> | null = null;
-let loaded: FighterModel | null = null;
+export type FighterModels = Partial<Record<ModelGeneration, FighterModel>>;
 
-// The 3D code and model are only fetched once somebody needs to see them.
-export function loadFighterModel(): Promise<FighterModel> {
-  loading ??= import("./fighter-model")
-    .then(({ createFighterModel }) => createFighterModel())
-    .then((model) => (loaded = model))
-    .catch((error: unknown) => {
-      // Another chance next time.
-      loading = null;
-      throw error;
-    });
-  return loading;
+const loading = new Map<ModelGeneration, Promise<FighterModel>>();
+const loaded: FighterModels = {};
+
+// The 3D code and models are only fetched once somebody needs to see them.
+export function loadFighterModel(generation: ModelGeneration): Promise<FighterModel> {
+  let model = loading.get(generation);
+  if (model === undefined) {
+    model = import("./fighter-model")
+      .then(({ createFighterModel }) => createFighterModel(readModelVersion(generation).files))
+      .then((ready) => (loaded[generation] = ready))
+      .catch((error: unknown) => {
+        // Another chance next time.
+        loading.delete(generation);
+        throw error;
+      });
+    loading.set(generation, model);
+  }
+  return model;
 }
 
-export function readFighterModel(): FighterModel | null {
-  return loaded;
+export function readFighterModel(generation: ModelGeneration): FighterModel | null {
+  return loaded[generation] ?? null;
 }
 
-// Null until it is ready, and for good on a phone that cannot draw it.
-export function useFighterModel(isNeeded: boolean): FighterModel | null {
-  const [model, setModel] = useState(loaded);
+// Each is missing until it is ready, and for good on a phone that cannot draw it.
+export function useFighterModels(needed: ModelGeneration[]): FighterModels {
+  const [models, setModels] = useState<FighterModels>({ ...loaded });
+  // The same text for the same versions, so that the effect only runs when they change.
+  const wanted = modelGenerations.filter((generation) => needed.includes(generation)).join(" ");
 
   useEffect(() => {
-    if (!isNeeded) return;
     let isWatching = true;
-    loadFighterModel().then(
-      (ready) => isWatching && setModel(ready),
-      () => undefined,
-    );
+    for (const generation of modelGenerations) {
+      if (!wanted.split(" ").includes(generation)) continue;
+      loadFighterModel(generation).then(
+        () => isWatching && setModels({ ...loaded }),
+        () => undefined,
+      );
+    }
     return () => {
       isWatching = false;
     };
-  }, [isNeeded]);
+  }, [wanted]);
 
-  return model;
+  return models;
 }

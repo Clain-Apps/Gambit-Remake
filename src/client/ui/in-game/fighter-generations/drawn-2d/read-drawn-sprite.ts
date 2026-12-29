@@ -1,3 +1,4 @@
+import type { ModelGeneration } from "../model-3d/model-files";
 import type { FighterGeneration, FighterLook } from "@/shared-types/game/fighter-look";
 import type { FighterFrame } from "../../fighter-art/fighter-frames";
 import type { VisibleCondition } from "../../fighter-art/picture-fighter";
@@ -10,7 +11,7 @@ import { readPaintedManSprite } from "./painted-men/painted-men";
 import { readRookSprite } from "./rook/rook";
 import { readStickFigureSprite } from "./stick-figure/stick-figure-sprite";
 
-export type DrawnGeneration = Exclude<FighterGeneration, "blender-model">;
+export type DrawnGeneration = Exclude<FighterGeneration, ModelGeneration>;
 
 // What every 2D generation answers: the picture of one frame. Each takes only what it needs.
 type ReadSprite = (

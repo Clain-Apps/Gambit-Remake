@@ -20,7 +20,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterExpression } from "../../fighter-art/fighter-expressions";
 import { readBodySteps } from "../read-body-steps";
-import { modelFiles } from "./model-files";
+import type { readModelVersion } from "./model-files";
 
 // Draws the 3D fighter from the Blender file. There is one copy of the model, which is dressed and
 // posed afresh for every picture, the way Blender's "Game view" scene shows it.
@@ -52,7 +52,9 @@ export const modelHeightMetres = 1.749;
 // How far round towards the camera a fighter is turned from side on.
 const turnToCamera = (15 * Math.PI) / 180;
 
-export async function createFighterModel(): Promise<FighterModel> {
+export async function createFighterModel(
+  modelFiles: ReturnType<typeof readModelVersion>["files"],
+): Promise<FighterModel> {
   // Throws on a phone without 3D drawing, before anything is downloaded.
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   const [gltf, softNormal, bruises, assault, sweat] = await Promise.all([

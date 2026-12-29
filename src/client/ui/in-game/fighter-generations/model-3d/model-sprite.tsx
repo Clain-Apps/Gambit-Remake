@@ -6,6 +6,7 @@ import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterSprite } from "../fighter-sprite";
 import { modelHeightMetres, type ModelView } from "./fighter-model";
 import { loadFighterModel, readFighterModel } from "./load-fighter-model";
+import type { ModelGeneration } from "./model-files";
 import { modelFace, modelPictureArea as wholeArea } from "./model-measurements";
 
 // A still of the 3D fighter, for everywhere outside the arena.
@@ -73,6 +74,7 @@ function describeStill(
 }
 
 export function createModelSprite(
+  generation: ModelGeneration,
   body: FighterBody,
   frame: FighterFrame,
   condition: VisibleCondition = freshCondition,
@@ -80,12 +82,12 @@ export function createModelSprite(
   const view = describeStill(body, frame, condition, wholeArea);
   const isLying = frame === "lying-down";
   return {
-    picture: <ModelStill view={view} area={wholeArea} />,
+    picture: <ModelStill generation={generation} view={view} area={wholeArea} />,
     paint(context) {
-      const model = readFighterModel();
+      const model = readFighterModel(generation);
       if (model === null) {
         // Ready for a later picture.
-        void loadFighterModel().catch(() => undefined);
+        void loadFighterModel(generation).catch(() => undefined);
         return;
       }
       const { left, top, width, height } = wholeArea;
@@ -101,10 +103,12 @@ export function createModelSprite(
 }
 
 export function ModelPortrait({
+  generation,
   body,
   expression,
   className,
 }: {
+  generation: ModelGeneration;
   body: FighterBody;
   expression: FighterExpression;
   className?: string;
@@ -113,6 +117,7 @@ export function ModelPortrait({
   return (
     <svg className={className} viewBox="0 0 1 1" aria-hidden="true">
       <ModelStill
+        generation={generation}
         view={{ ...view, width: 192, height: 192 }}
         area={{ left: 0, top: 0, width: 1, height: 1 }}
       />
@@ -123,15 +128,23 @@ export function ModelPortrait({
 // Every still is drawn once and then kept.
 const stills = new Map<string, string>();
 
-function ModelStill({ view, area }: { view: ModelView; area: Area }) {
-  const key = JSON.stringify(view);
+function ModelStill({
+  generation,
+  view,
+  area,
+}: {
+  generation: ModelGeneration;
+  view: ModelView;
+  area: Area;
+}) {
+  const key = JSON.stringify([generation, view]);
   const [drawn, setDrawn] = useState<{ key: string; address: string } | null>(null);
 
   useEffect(() => {
     let isWatching = true;
-    loadFighterModel().then(
+    loadFighterModel(generation).then(
       (model) => {
-        const address = stills.get(key) ?? model.render(JSON.parse(key)).toDataURL();
+        const address = stills.get(key) ?? model.render(JSON.parse(key)[1]).toDataURL();
         stills.set(key, address);
         if (isWatching) setDrawn({ key, address });
       },
@@ -140,7 +153,7 @@ function ModelStill({ view, area }: { view: ModelView; area: Area }) {
     return () => {
       isWatching = false;
     };
-  }, [key]);
+  }, [generation, key]);
 
   const address = drawn?.key === key ? drawn.address : stills.get(key);
   if (address === undefined) return null;

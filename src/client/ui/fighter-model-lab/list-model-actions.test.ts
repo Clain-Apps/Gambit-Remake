@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import { chooseClips } from "@/client/ui/in-game/fighter-generations/model-3d/choose-clips";
+import { readModelVersion } from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
 import { modelActions, readActionMoment } from "./list-model-actions";
 
 function readClip(name: string, milliseconds: number) {
   const action = modelActions.find((listed) => listed.name === name)!;
-  return chooseClips(readActionMoment(action, milliseconds)).at(-1)!;
+  const { animations } = readModelVersion("blender-model");
+  return chooseClips(readActionMoment(action, milliseconds), animations).at(-1)!;
 }
 
 it("plays something continuous for 3 seconds, stands still for 2, then starts again", () => {

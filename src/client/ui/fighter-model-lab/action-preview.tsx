@@ -2,6 +2,10 @@ import { useEffect, useRef } from "react";
 import { freshCondition } from "@/client/ui/in-game/fighter-art/picture-fighter";
 import { chooseClips } from "@/client/ui/in-game/fighter-generations/model-3d/choose-clips";
 import type { FighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/fighter-model";
+import {
+  readModelVersion,
+  type ModelGeneration,
+} from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
 import { modelPictureArea as area } from "@/client/ui/in-game/fighter-generations/model-3d/model-measurements";
 import { describeModelArea } from "@/client/ui/in-game/fighter-generations/model-3d/model-sprite";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
@@ -13,10 +17,12 @@ const mostPixelsAcross = 500;
 // The 3D fighter doing one thing over and over, chosen by the same rules as in the arena.
 export function ActionPreview({
   model,
+  generation,
   body,
   action,
 }: {
   model: FighterModel;
+  generation: ModelGeneration;
   body: FighterBody;
   action: ModelAction;
 }) {
@@ -39,7 +45,10 @@ export function ActionPreview({
       const sharpness = Math.min(2, window.devicePixelRatio);
       const width = Math.min(mostPixelsAcross, Math.round(canvas.clientWidth * sharpness));
       const height = Math.round((width * area.height) / area.width);
-      const clips = chooseClips(readActionMoment(action, now));
+      const clips = chooseClips(
+        readActionMoment(action, now),
+        readModelVersion(generation).animations,
+      );
       // Nothing moves during the pause, so it is not drawn again.
       const picture = JSON.stringify([clips, width]);
       if (width === 0 || picture === drawn) return;
@@ -65,7 +74,7 @@ export function ActionPreview({
       cancelAnimationFrame(frame);
       watcher.disconnect();
     };
-  }, [model, body, action]);
+  }, [model, generation, body, action]);
 
   return (
     <canvas

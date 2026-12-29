@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { WholeFighter } from "@/client/ui/in-game/fighter-art/whole-fighter";
-import { useFighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
+import { useFighterModels } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
 import { ActionPreview } from "./action-preview";
 import styles from "./fighter-model-lab.module.scss";
@@ -8,14 +8,17 @@ import { LabChoice } from "./lab-choice";
 import { modelActions } from "./list-model-actions";
 import { createLabLook, shownBodies } from "./list-stance-art";
 
-// There is one 3D character so far.
-const characters = [{ generation: "blender-model", name: "Blender fighter" }] as const;
+// The latest first, then each version it has replaced.
+const characters = [
+  { generation: "blender-model", name: "Blender fighter" },
+  { generation: "blender-model-1", name: "Blender fighter 1" },
+] as const;
 
 // Every 3D character in every physique, playing each of their animations.
 export function Model3dTab() {
   const [character, setCharacter] = useState<(typeof characters)[number]>(characters[0]);
   const [body, setBody] = useState<FighterBody>("strength-3-fitness-3");
-  const model = useFighterModel(true);
+  const model = useFighterModels([character.generation])[character.generation];
 
   return (
     <>
@@ -60,14 +63,19 @@ export function Model3dTab() {
           );
         })}
       </fieldset>
-      {model === null ? (
+      {model === undefined ? (
         <p role="status">Loading the 3D model…</p>
       ) : (
         <ul className={styles.actions}>
           {modelActions.map((action) => (
             <li key={action.name}>
               <h2>{action.name}</h2>
-              <ActionPreview model={model} body={body} action={action} />
+              <ActionPreview
+                model={model}
+                generation={character.generation}
+                body={body}
+                action={action}
+              />
             </li>
           ))}
         </ul>

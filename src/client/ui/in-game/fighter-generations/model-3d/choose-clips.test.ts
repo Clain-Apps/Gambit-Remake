@@ -1,10 +1,9 @@
 import { expect, it } from "vitest";
-import manifest from "../../../../../../public/fighter-model/fighter-manifest.json";
-import { clipSeconds } from "./choose-clips";
+import { clipNames } from "./choose-clips";
+import { modelGenerations, readModelVersion } from "./model-files";
 
-// A clip the model does not have leaves the fighter standing stiff, arms out.
-it("only asks the 3D model for animations it has, at their real length", () => {
-  for (const [name, seconds] of Object.entries(clipSeconds)) {
-    expect(manifest.animations, name).toHaveProperty([name, "seconds"], seconds);
-  }
+// A clip a model does not have leaves the fighter standing stiff, arms out.
+it.each(modelGenerations)("only asks %s for animations it has", (generation) => {
+  const { animations } = readModelVersion(generation);
+  for (const name of clipNames) expect(animations).toHaveProperty([name, "seconds"]);
 });

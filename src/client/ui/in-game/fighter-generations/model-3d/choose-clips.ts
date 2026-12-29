@@ -11,30 +11,31 @@ import type { ModelClip } from "./fighter-model";
 // Which of the model's animations show a fighter at one moment, and how far into each. It only follows
 // from the recording and the time.
 
-// Seconds, as fighter-manifest.json lists them.
-export const clipSeconds = {
-  guard: 1.4,
-  stand: 2.4,
-  walk: 1.1,
-  run: 0.68,
-  "back-away": 0.8,
-  punch: 0.6,
-  kick: 0.9,
-  "cover-up": 2,
-  block: 1,
-  dodge: 1,
-  "take-hit": 1.3,
-  "knocked-out": 1.8,
-  victory: 1.2,
-  rest: 2.6,
-  exhausted: 2.6,
-  hurt: 2.2,
-  "be-sick": 1,
-  hallucinate: 2.4,
-  "rampage-roar": 0.4,
-  flinch: 0.7,
-};
-type ClipName = keyof typeof clipSeconds;
+// The animations asked for. Every version of the model has them, each at its own length.
+export const clipNames = [
+  "guard",
+  "stand",
+  "walk",
+  "run",
+  "back-away",
+  "punch",
+  "kick",
+  "cover-up",
+  "block",
+  "dodge",
+  "take-hit",
+  "knocked-out",
+  "victory",
+  "rest",
+  "exhausted",
+  "hurt",
+  "be-sick",
+  "hallucinate",
+  "rampage-roar",
+  "flinch",
+] as const;
+type ClipName = (typeof clipNames)[number];
+export type ClipLengths = Record<ClipName, { seconds: number }>;
 
 const windUpSeconds = { punch: 0.14, kick: 0.28 };
 const contactSeconds = { punch: 0.28, kick: 0.62 };
@@ -69,18 +70,21 @@ export type ShownMoment = Pick<
   fighter: Pick<FighterAtTime["fighter"], "wasAssaulted" | "wasHurtInTraining" | "isOvertrained">;
 };
 
-export function chooseClips(fighterAtTime: ShownMoment): ModelClip[] {
-  const clip = chooseClip(fighterAtTime);
+export function chooseClips(fighterAtTime: ShownMoment, lengths: ClipLengths): ModelClip[] {
+  const clip = chooseClip(fighterAtTime, lengths);
   const { millisecondsInPose, previousPose, strike, pose } = fighterAtTime;
   const share = millisecondsInPose / chooseFadeMilliseconds(pose, previousPose);
   if (share >= 1 || strike !== null || previousPose === pose) return [{ ...clip, weight: 1 }];
-  const before = chooseClip({
-    ...fighterAtTime,
-    pose: previousPose,
-    // A blow that dazes somebody does so while they still hang their head.
-    millisecondsInPose: pose === "stunned" ? slumpedSeconds * 1000 : 1000,
-    poseMilliseconds: 1000,
-  });
+  const before = chooseClip(
+    {
+      ...fighterAtTime,
+      pose: previousPose,
+      // A blow that dazes somebody does so while they still hang their head.
+      millisecondsInPose: pose === "stunned" ? slumpedSeconds * 1000 : 1000,
+      poseMilliseconds: 1000,
+    },
+    lengths,
+  );
   if (before.name === clip.name) return [{ ...clip, weight: 1 }];
   return [
     { ...before, weight: 1 - share },
@@ -95,7 +99,7 @@ function chooseFadeMilliseconds(pose: FighterPose, previousPose: FighterPose): n
   return previousPose === "recovering" && isUnhurried ? bendMilliseconds : fadeMilliseconds;
 }
 
-function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
+function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<ModelClip, "weight"> {
   const { pose, mood, strike, stamina, energy, distanceInPose } = fighterAtTime;
   const { millisecondsInPose, millisecondsInMood, poseMilliseconds, fighter } = fighterAtTime;
   const isInjured = fighter.wasAssaulted || fighter.wasHurtInTraining;
@@ -103,27 +107,30 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   const isSpent = fighter.isOvertrained || energy < lowEnergy;
   const isQuiet = pose === "standing" || pose in strideLengths;
 
+  function secondsOf(name: ClipName): number {
+    return lengths[name].seconds;
+  }
   function loop(name: ClipName) {
-    return { name, seconds: (millisecondsInPose / 1000) % clipSeconds[name] };
+    return { name, seconds: (millisecondsInPose / 1000) % secondsOf(name) };
   }
   function once(name: ClipName, start = 0) {
-    return { name, seconds: Math.min(start + millisecondsInPose / 1000, clipSeconds[name]) };
+    return { name, seconds: Math.min(start + millisecondsInPose / 1000, secondsOf(name)) };
   }
   function onceThenRepeatFrom(name: ClipName, start: number) {
     const seconds = millisecondsInPose / 1000;
     if (seconds < start) return { name, seconds };
-    return { name, seconds: start + ((seconds - start) % (clipSeconds[name] - start)) };
+    return { name, seconds: start + ((seconds - start) % (secondsOf(name) - start)) };
   }
   // Shares the clip out over the time the pose really lasts.
-  function stretched(name: ClipName, seconds = clipSeconds[name]) {
+  function stretched(name: ClipName, seconds = secondsOf(name)) {
     if (!Number.isFinite(poseMilliseconds)) return once(name);
     return { name, seconds: Math.min(1, millisecondsInPose / poseMilliseconds) * seconds };
   }
   function stride(name: ClipName, length: number) {
-    return { name, seconds: ((distanceInPose / length) % 1) * clipSeconds[name] };
+    return { name, seconds: ((distanceInPose / length) % 1) * secondsOf(name) };
   }
 
-  if (strike !== null) return chooseStrikeClip(strike);
+  if (strike !== null) return chooseStrikeClip(strike, lengths);
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
     return { name: "rampage-roar", seconds: millisecondsInMood / 1000 };
   }
@@ -179,7 +186,7 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
 }
 
 // The wind-up has been shown, so this goes on from there, meeting at the moment the fight says it did.
-function chooseStrikeClip(strike: Strike): Omit<ModelClip, "weight"> {
+function chooseStrikeClip(strike: Strike, lengths: ClipLengths): Omit<ModelClip, "weight"> {
   const { kind: name, milliseconds, arrivesAfter, lasts } = strike;
   const contact = contactSeconds[name];
   if (milliseconds < arrivesAfter) {
@@ -187,5 +194,5 @@ function chooseStrikeClip(strike: Strike): Omit<ModelClip, "weight"> {
     return { name, seconds: windUp + (milliseconds / arrivesAfter) * (contact - windUp) };
   }
   const back = Math.min(1, (milliseconds - arrivesAfter) / (lasts - arrivesAfter));
-  return { name, seconds: contact + back * (clipSeconds[name] - contact) };
+  return { name, seconds: contact + back * (lengths[name].seconds - contact) };
 }

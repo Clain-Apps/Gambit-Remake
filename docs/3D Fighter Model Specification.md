@@ -204,6 +204,20 @@ A faceted look would need roughly 5,000 triangles and very small maps.
 The user asked for the model to be finished in one go, so stages 1 to 5 were built without stopping for
 approval. Show them the fighter in a test page on their phone first, then carry on into the fight.
 
+### Retiring a version
+
+A big rework of the model never overwrites the one players have seen. Small fixes do not count.
+Before exporting the rework:
+
+1. Copy the model, manifest and skin textures from `public/fighter-model` into
+   `public/fighter-model/version-N`, where N is the next number.
+2. Add `blender-model-N` to `fighterGenerations` in `fighter-look.ts`, just before `blender-model`,
+   which stays last and so stays the latest.
+3. Add it to `versions` in `model-3d/model-files.ts`, and to the characters in the model lab.
+
+A retired version's files are never exported over. `version-1` is the 3D fighter as it first was,
+before the waist and chest were reshaped.
+
 ### What exists
 
 `public/fighter-model`, about 4.7 MB to download. It is loaded by address (`/fighter-model/fighter.glb`);
