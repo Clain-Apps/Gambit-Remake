@@ -173,11 +173,14 @@ def hanging_wrist(pose, side, swing, bend, out):
         return point(sign * outwards, down * math.sin(angle), -down * math.cos(angle))
 
     # The forearm hangs closer to straight down than the upper arm.
-    return (
+    hung = (
         follow(pose, side_name + "Arm").translation
         + hanging(swing, out) * (elbow - shoulder).length
         + hanging(swing + bend, out * 0.35) * (wrist - elbow).length
     )
+    # A hand cannot hang through the floor, when somebody falls.
+    hung.z = max(hung.z, 0.19)
+    return hung
 
 
 def resolve(pose, spec):
@@ -220,7 +223,8 @@ def solve(p):
 
     place("Neck", pose, turning(*[(a + b) / 2 for a, b in zip(
         (p["turn"] + twist, p["lean"] + bend - 2 * p["neck_back"], p["tilt"] + side), p["head"])]))
-    place("Head", pose, turning(*p["head"]))
+    # A roll about the head's own length, for one that lies on the floor and falls to one side.
+    place("Head", pose, turning(*p["head"]) @ turning(p["head_roll"]))
 
     for side_name, sign, key in (("Left", 1, "left"), ("Right", -1, "right")):
         toe_pitch = p.get("toe_pitch_" + key)
@@ -264,6 +268,12 @@ def solve(p):
         rotation = frame_of(along, palm) @ frame_of(along_rest, PALMS[side_name]).inverted()
         matrix = (rotation @ rest[side_name + "Hand"].to_3x3()).to_4x4()
         matrix.translation = current.translation
+        # A limp wrist has no direction of its own: the hand carries on from the forearm.
+        limp = p.get("limp_" + key, 0.0)
+        if limp:
+            turned = matrix.to_quaternion().slerp(current.to_quaternion(), limp).to_matrix().to_4x4()
+            turned.translation = matrix.translation
+            matrix = turned
         pose[side_name + "Hand"] = matrix
         curl_hand(pose, side_name, p["fist_" + key])
 
@@ -278,7 +288,7 @@ def solve(p):
 # its arms and the face can be seen.
 GUARD = {
     "hips": (0.0, -0.01, 0.895), "turn": 28.0, "lean": 3.0, "tilt": 0.0,
-    "spine": (10.0, -5.0, 0.0), "head": (6.0, 3.0, 0.0), "neck_back": 11.0, "shrug": 2.0,
+    "spine": (10.0, -5.0, 0.0), "head": (6.0, 3.0, 0.0), "head_roll": 0.0, "neck_back": 11.0, "shrug": 2.0,
     "foot_left": (0.162, 0.24, 0.075), "foot_turn_left": 4.0, "foot_pitch_left": 0.0,
     "foot_right": (-0.183, -0.24, 0.085), "foot_turn_right": 45.0, "foot_pitch_right": 4.0,
     "hand_left": (0.19, 0.38, 1.32), "elbow_left": (0.85, 0.0, -1.0), "fist_left": 1.0,
@@ -362,32 +372,6 @@ DODGE = make(
     hips=(0.05, -0.10, 0.70), turn=40.0, lean=18.0, tilt=14.0, spine=(30.0, 6.0, 16.0), head=(18.0, 6.0, 14.0),
     hand_left=("head", (0.07, 0.17, -0.09)), hand_right=("head", (-0.10, 0.11, -0.07)),
     foot_right=(-0.20, -0.29, 0.09), foot_left=(0.16, 0.20, 0.075),
-)
-
-HIT_SNAP = make(
-    hips=(-0.02, -0.11, 0.865), turn=40.0, lean=-9.0, spine=(-20.0, 16.0, -8.0), head=(-34.0, 38.0, -14.0), shrug=4.0,
-    hand_left=(0.33, 0.22, 1.20), elbow_left=(1.0, -0.3, -0.5), fist_left=0.5,
-    hand_right=(-0.40, -0.10, 1.12), elbow_right=(1.0, -0.6, -0.2), fist_right=0.5, point_left=None, point_right=None,
-)
-KNEELING = make(
-    hips=(0.0, -0.02, 0.50), turn=14.0, lean=4.0, spine=(14.0, 0.0, 6.0), head=(30.0, 14.0, 14.0), shrug=0.0,
-    foot_left=(0.17, -0.40, 0.10), foot_pitch_left=145.0, knee_left=(0.15, 1.0, -0.4),
-    foot_right=(-0.19, -0.42, 0.10), foot_pitch_right=145.0, knee_right=(-0.15, 1.0, -0.4),
-    hand_left=(0.27, 0.10, 0.50), elbow_left=(1.0, -0.5, 0.0), fist_left=0.3, point_left=None,
-    hand_right=(-0.29, 0.06, 0.48), elbow_right=(1.0, -0.5, 0.0), fist_right=0.3, point_right=None,
-)
-FALLING = make(
-    KNEELING, hips=(0.0, -0.22, 0.36), lean=-48.0, spine=(-12.0, 6.0, 0.0), head=(-52.0, 14.0, 6.0),
-    foot_left=(0.19, 0.02, 0.08), foot_pitch_left=10.0, knee_left=(0.15, 0.6, 1.0),
-    foot_right=(-0.22, -0.20, 0.085), foot_pitch_right=40.0, knee_right=(-0.3, 1.0, 0.4),
-    hand_left=(0.50, -0.30, 0.55), hand_right=(-0.52, -0.34, 0.50),
-)
-LYING = make(
-    FALLING, hips=(0.0, -0.22, 0.11), turn=6.0, lean=-88.0, spine=(-2.0, 4.0, 3.0), head=(-84.0, 24.0, 8.0),
-    foot_left=(0.22, 0.52, 0.085), foot_turn_left=-25.0, foot_pitch_left=-30.0, knee_left=(0.2, 0.2, 1.0),
-    foot_right=(-0.28, 0.30, 0.085), foot_turn_right=45.0, foot_pitch_right=-12.0, knee_right=(-0.6, 0.3, 1.0),
-    hand_left=(0.62, -0.62, 0.065), elbow_left=(0.6, -0.3, -1.0), palm_left=(0.0, 0.0, 1.0),
-    hand_right=(-0.50, -0.38, 0.065), elbow_right=(0.8, 0.2, -1.0), palm_right=(0.0, 0.0, 1.0),
 )
 
 VICTORY_CROUCH = make(
@@ -972,6 +956,163 @@ def stepping(foot, seconds, away, leaves, returns, height):
     return (left, forwards, up + height * (math.sin(math.pi * out) + math.sin(math.pi * back)))
 
 
+# ------------------------------------------------------------------ knocked out
+# The blow snaps his head back and he is gone before his body knows it. Nothing holds him up any more: the
+# knees fold, he drops onto his backside behind his own heels, the back slaps down, the head after it, and
+# the arms and legs last of all. The head rolls to one side and he does not move again. The game holds the
+# last frame for the rest of the fight.
+
+
+# Which way each knee points, so that it never swaps sides as the leg folds and opens.
+def knee_ahead(side_name):
+    sign, turn = (1, GUARD["foot_turn_left"]) if side_name == "left" else (-1, GUARD["foot_turn_right"])
+    pole = turning(turn) @ point(sign * 0.12, 1, 0)
+    return (pole.x, -pole.y, pole.z)
+
+
+KO_GUARD = make(
+    knee_left=knee_ahead("left"), knee_right=knee_ahead("right"), limp_left=0.0, limp_right=0.0,
+)
+# Hips and trunk, falling faster all the way down, and folding to one side as nothing holds them straight.
+KO_STRUCK = make(KO_GUARD, hips=(0.0, -0.045, 0.89), turn=30.0, lean=-5.0, spine=(-4.0, 2.0, -3.0), shrug=2.0)
+KO_BUCKLING = make(
+    KO_GUARD, hips=(0.03, -0.09, 0.71), turn=20.0, lean=1.0, tilt=-8.0, spine=(14.0, 8.0, -12.0), shrug=-8.0,
+    neck_back=4.0,
+)
+KO_DROPPING = make(
+    KO_BUCKLING, hips=(0.055, -0.27, 0.46), turn=10.0, lean=-15.0, tilt=-11.0, spine=(24.0, 8.0, -12.0),
+)
+KO_SEATED = make(
+    KO_BUCKLING, hips=(0.055, -0.44, 0.165), turn=6.0, lean=-35.0, tilt=-9.0, spine=(24.0, 6.0, -7.0),
+)
+KO_ROLLING = make(
+    KO_SEATED, hips=(0.05, -0.47, 0.15), turn=6.0, lean=-66.0, tilt=-4.0, spine=(12.0, 3.0, -3.0),
+)
+KO_SLAMMED = make(
+    KO_SEATED, hips=(0.045, -0.48, 0.14), turn=5.0, lean=-91.0, tilt=0.0, spine=(-1.0, 3.0, 2.0), neck_back=0.0,
+)
+KO_REBOUND = shifted(KO_SLAMMED, hips=(0.0, 0.0, 0.022), lean=4.0, spine=(3.0, 0.0, 0.0))
+KO_STILL = shifted(KO_SLAMMED, lean=2.0, spine=(1.0, 0.0, 0.0))
+
+# Arms with nothing in them: they drop, are left behind above the falling trunk, then slap down where they
+# fall, the wrists limp.
+KO_LOOSE = {
+    "fist_left": 0.3, "fist_right": 0.3, "limp_left": 1.0, "limp_right": 1.0,
+    "palm_left": (-1.0, 0.0, 0.1), "palm_right": (-1.0, 0.0, 0.1),
+    "reach_left": 0.0, "reach_right": 0.0,
+    "elbow_left": (0.8, -0.8, -0.3), "elbow_right": (0.8, -0.8, -0.3),
+}
+KO_HANGING = make(KO_GUARD | KO_LOOSE, hand_left=("arm_left", (-4.0, 22.0, 30.0)), hand_right=("arm_right", (-12.0, 16.0, 28.0)))
+KO_TRAILING = make(KO_HANGING, hand_left=("arm_left", (6.0, 26.0, 56.0)), hand_right=("arm_right", (-6.0, 30.0, 52.0)))
+# The right arm is flung wide as the trunk drops away from under it, and its hand flops over palm down. Which
+# way that hand will lie is set while the wrist is still limp, when nothing shows it.
+KO_RIGHT_HAND = {"palm_right": (0.0, 0.0, -1.0), "point_right": (-0.9, 0.44, 0.22)}
+KO_RIGHT_FLUNG = make(
+    KO_HANGING, hand_right=("arm_right", (45.0, 40.0, 78.0)), elbow_right=(1.0, 0.1, -0.2), **KO_RIGHT_HAND,
+)
+KO_RIGHT_LANDED = make(
+    KO_HANGING | KO_RIGHT_HAND, hand_right=(-0.57, -0.70, 0.11), elbow_right=(1.0, 0.3, -0.2), limp_right=0.0,
+    fist_right=0.25,
+)
+# The left arm only drops by his side and rolls a little away from him. Its hand comes to rest palm down.
+KO_LEFT_HAND = {"palm_left": (0.0, 0.0, -1.0), "point_left": (0.15, 0.95, 0.22)}
+KO_LEFT_FALLING = make(
+    KO_HANGING, hand_left=("arm_left", (6.0, 20.0, 42.0)), elbow_left=(1.0, -0.15, 0.0), **KO_LEFT_HAND,
+)
+KO_LEFT_LANDED = make(
+    KO_HANGING | KO_LEFT_HAND, hand_left=(0.54, -0.50, 0.09), elbow_left=(1.0, -0.1, 0.0), limp_left=0.0,
+    fist_left=0.05,
+)
+
+
+def being_knocked_out():
+    body, seconds = keyframed([
+        (0.0, KO_GUARD, "smooth"), (0.04, KO_GUARD, "linear"), (0.13, KO_STRUCK, "snap"), (0.33, KO_BUCKLING, "throw"),
+        (0.46, KO_DROPPING, "linear"), (0.58, KO_SEATED, "linear"), (0.67, KO_ROLLING, "linear"),
+        (0.76, KO_SLAMMED, "linear"), (0.84, KO_REBOUND, "snap"), (0.95, KO_STILL, "drive"), (1.8, KO_STILL, "linear"),
+    ])
+    # The head leads the way back, flops onto one shoulder as the knees go, lags behind the trunk and then
+    # whips down.
+    head, _ = keyframed([
+        (0.0, KO_GUARD, "smooth"), (0.02, KO_GUARD, "linear"), (0.09, make(KO_GUARD, head=(36.0, -40.0, -22.0)), "snap"),
+        (0.17, make(KO_GUARD, head=(40.0, -32.0, -28.0)), "smooth"), (0.36, make(KO_GUARD, head=(20.0, 34.0, -34.0)), "smooth"),
+        (0.52, make(KO_GUARD, head=(10.0, 32.0, -32.0)), "smooth"), (0.66, make(KO_GUARD, head=(4.0, 6.0, -20.0)), "smooth"),
+        (0.85, make(KO_GUARD, head=(0.0, -124.0, 0.0)), "drive"), (0.96, make(KO_GUARD, head=(0.0, -97.0, 0.0)), "snap"),
+        (1.08, make(KO_GUARD, head=(0.0, -117.0, 0.0)), "drive"),
+        (1.55, make(KO_GUARD, head=(0.0, -114.0, 0.0), head_roll=42.0), "smooth"),
+        (1.8, make(KO_GUARD, head=(0.0, -114.0, 0.0), head_roll=42.0), "linear"),
+    ])
+    # Each arm in its own time and by its own way.
+    arms = {}
+    arms["right"], _ = keyframed([
+        (0.0, KO_GUARD, "smooth"), (0.05, KO_GUARD, "linear"), (0.29, KO_HANGING, "smooth"),
+        (0.56, KO_TRAILING, "smooth"), (0.73, KO_RIGHT_FLUNG, "smooth"), (0.90, KO_RIGHT_LANDED, "drive"),
+        (0.99, shifted(KO_RIGHT_LANDED, hand_right=(0.0, 0.01, 0.07)), "snap"),
+        (1.13, KO_RIGHT_LANDED, "drive"), (1.8, KO_RIGHT_LANDED, "linear"),
+    ])
+    arms["left"], _ = keyframed([
+        (0.0, KO_GUARD, "smooth"), (0.10, KO_GUARD, "linear"), (0.38, KO_HANGING, "smooth"),
+        (0.66, KO_LEFT_FALLING, "smooth"), (0.98, KO_LEFT_LANDED, "smooth"),
+        (1.07, shifted(KO_LEFT_LANDED, hand_left=(0.01, 0.0, 0.035)), "snap"),
+        (1.22, KO_LEFT_LANDED, "drive"), (1.8, KO_LEFT_LANDED, "linear"),
+    ])
+
+    def at(seconds):
+        pose = dict(body(seconds))
+        for key in ("head", "head_roll"):
+            pose[key] = head(seconds)[key]
+        for side, arm in arms.items():
+            moved = arm(seconds)
+            for part in ("hand_", "elbow_", "point_", "palm_", "reach_", "fist_", "limp_"):
+                pose[part + side] = moved[part + side]
+        for side in ("left", "right"):
+            pose.update(falling_foot(side, seconds))
+        return pose
+
+    return at, seconds
+
+
+# A foot stays where it stood until the backside has landed and taken the weight off it. Then the jolt
+# throws it up, and it drops where the leg comes to rest and rolls outwards.
+def falling_foot(side, seconds):
+    sign = 1 if side == "left" else -1
+    rest_at, leaves, lands, kick, pitch, turn, knee, caved, rises = {
+        "left": ((0.27, 0.36, 0.045), 0.60, 0.94, 0.12, -52.0, -34.0, (0.45, 0.2, 1.0), (-0.25, 1.0, 0.1), 0.0),
+        "right": ((-0.40, 0.16, 0.045), 0.64, 1.04, 0.15, -38.0, 62.0, (-1.0, 0.25, 0.7), (0.15, 1.0, -0.3), 30.0),
+    }[side]
+
+    def progress(start, end):
+        return ease("smooth", min(max((seconds - start) / (end - start), 0), 1))
+
+    moved, rolled = progress(leaves, lands), progress(lands - 0.1, lands + 0.35)
+    lifted = math.sin(math.pi * min(max((seconds - leaves) / (lands - leaves), 0), 1))
+    # A small second bounce of the heel.
+    bounced = 0.25 * math.sin(math.pi * min(max((seconds - lands) / 0.14, 0), 1))
+    home = Vector(GUARD["foot_" + side])
+    left, forwards, up = home.lerp(Vector(rest_at), moved)
+    # The back heel comes up as that knee gives way under him, and drops again when the weight goes past it.
+    heel_up = rises * (progress(0.14, 0.34) - progress(0.42, 0.60))
+    # The ankle swings round the ball of the foot, which stays where it is on the floor.
+    ankle_to_ball = heads[("Left" if sign > 0 else "Right") + "ToeBase"] - heads[("Left" if sign > 0 else "Right") + "Foot"]
+    pitched = GUARD["foot_pitch_" + side] + heel_up
+    swing = turning(GUARD["foot_turn_" + side]) @ ankle_to_ball - turning(GUARD["foot_turn_" + side], heel_up) @ ankle_to_ball
+    # stand_on_floor raises a pitched ankle too.
+    swing.z -= 0.12 * (math.sin(math.radians(pitched)) - math.sin(math.radians(GUARD["foot_pitch_" + side])))
+    swing *= 1 - moved
+    left, forwards, up = left + swing.x, forwards - swing.y, up + swing.z
+    pitch_now = pitched * (1 - moved) + pitch * moved
+    turn_now = GUARD["foot_turn_" + side] * (1 - rolled) + turn * rolled
+    # The knees knock inwards as they buckle, then fall apart.
+    pole = Vector(knee_ahead(side)).lerp(Vector(caved), progress(0.08, 0.30))
+    pole = pole.lerp(Vector((sign * 0.55, 0.5, 1.0)), progress(0.36, 0.68))
+    return {
+        "foot_" + side: (left, forwards, up + kick * (lifted + bounced)),
+        "foot_pitch_" + side: pitch_now,
+        "foot_turn_" + side: turn_now,
+        "knee_" + side: tuple(pole.lerp(Vector(knee), rolled)),
+    }
+
+
 # ------------------------------------------------------------------ being sick
 # His stomach turns and he heaves, pitching forwards over a hurried step. He catches himself with one hand on
 # his thigh and claps the other to his mouth to hold it in, shudders once more, swallows, and gets his guard
@@ -1033,12 +1174,6 @@ def strike(wind_up, contact, wind_up_at, contact_at, hold_until, ends_at):
     ])
 
 
-knock_out = keyframed([
-    (0.0, GUARD, "smooth"), (0.08, HIT_SNAP, "snap"), (0.24, KNEELING, "drive"), (0.40, FALLING, "linear"),
-    (0.62, LYING, "drive"), (0.72, shifted(LYING, hips=(0, 0, 0.035)), "snap"), (0.86, LYING, "smooth"),
-    (1.4, LYING, "linear"),
-])
-
 # name: (motion, loops, moment of contact in seconds or None)
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
@@ -1065,7 +1200,7 @@ ANIMATIONS = {
         (1.0, GUARD, "smooth"),
     ]), False, None),
     "take-hit": (taking_hit(), False, None),
-    "knocked-out": (knock_out, False, None),
+    "knocked-out": (being_knocked_out(), False, None),
     "victory": (keyframed([
         (0.0, GUARD, "smooth"), (0.3, STAND, "smooth"), (0.55, VICTORY_CROUCH, "smooth"), (0.9, VICTORY, "snap"),
         (1.05, shifted(VICTORY, shrug=-10, hips=(0, 0, -0.012)), "smooth"), (1.2, VICTORY, "smooth"),

@@ -34,7 +34,7 @@ export const modelActions: ModelAction[] = [
   continuous("Recovering", () => ({ pose: "recovering" })),
   once("Taking a hit", "taking-hit", 1360),
   continuous("Dazed", () => ({ pose: "stunned" })),
-  once("Knocked out", "knocked-out", 1400),
+  once("Knocked out", "knocked-out", 1800),
   once("Celebrating", "victorious", 1200),
   strike("Uppercut", "uppercut", punch),
   once("Flinching", "flinching", 700),

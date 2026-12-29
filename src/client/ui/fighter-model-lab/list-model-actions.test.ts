@@ -16,7 +16,7 @@ it("plays something continuous for 3 seconds, stands still for 2, then starts ag
 
 it("plays something that happens once, then holds how it ended", () => {
   expect(readClip("Knocked out", 700).name).toBe("knocked-out");
-  expect(readClip("Knocked out", 1500)).toEqual(readClip("Knocked out", 3300));
+  expect(readClip("Knocked out", 1900)).toEqual(readClip("Knocked out", 3700));
   expect(readClip("Knocked out", 1500).name).toBe("knocked-out");
 });
 

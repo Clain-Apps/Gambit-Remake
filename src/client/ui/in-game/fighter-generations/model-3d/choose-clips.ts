@@ -25,7 +25,7 @@ const clipSeconds = {
   block: 1,
   dodge: 1,
   "take-hit": 1.3,
-  "knocked-out": 1.4,
+  "knocked-out": 1.8,
   victory: 1.2,
   rest: 2.6,
   exhausted: 2.6,

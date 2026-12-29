@@ -36,7 +36,7 @@ const frameClips: Partial<Record<FighterFrame, [name: string, seconds: number]>>
   rampage: ["rampage-roar", 0.2],
   "fall-to-knees": ["knocked-out", 0.35],
   "fall-back": ["knocked-out", 0.6],
-  "lying-down": ["knocked-out", 1.4],
+  "lying-down": ["knocked-out", 1.8],
   "cheer-one-arm": ["victory", 1.2],
   "cheer-both-arms": ["victory", 1.2],
 };
