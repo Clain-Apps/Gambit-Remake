@@ -327,6 +327,15 @@ The same day the user found the hands too big and the waist too small on him. Ev
 with the finger bones, were made 12% smaller, and the waist above the pants of the strength 1, fitness 5
 body alone was made fuller, up to 17% wider. Both live only in `Gambit fighters.blend`.
 
+The fighter "Spider" was made on 30 December 2026 from the user's three views in `reference/spider` of
+`Gambit-Blender`, and awaits their verdict. `build_spider_parts.py` makes the side-swept hair and the slit
+shorts over tights, and `paint_spider_skin.py` draws the broken record tattoo and the scars. What Moth's
+and Spider's scripts share is in `part_building.py` and `skin_painting.py`.
+
+The user chose Spider's body as the picture of strength 1, fitness 1. That shape alone was given his belly,
+love handles and slack chest the same day by `shape_unfit_belly.py`; it awaits their verdict and is **not
+yet in the game**. `make_fighter.py` does not run it, so run it again after a rebuild.
+
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
 artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:

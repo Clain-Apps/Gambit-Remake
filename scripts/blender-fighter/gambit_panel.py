@@ -44,7 +44,7 @@ SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
     "Bronze": (0.79, 0.64, 0.54),
 }
-# Hair of two colours keeps its black: only the spiked mohawk's tips, or the yellow of the leopard crop,
+# Hair of two colours keeps its black: only the tips, or the yellow of the leopard crop,
 # take the dye.
 TIP_COLOURS = {
     "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
@@ -63,11 +63,11 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-DYED = ("Spiked mohawk", "Leopard crop")
+DYED = ("Spiked mohawk", "Leopard crop", "Side sweep")
 HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
 OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
-           "Nylon cargos")
+           "Nylon cargos", "Slit shorts and tights")
 # Piercings by what is worn of them.
 PIERCINGS = {
     "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),

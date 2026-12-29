@@ -13,186 +13,13 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from fighter_parts import coordinates, hides, shaped_points, wear  # noqa: E402
+from fighter_parts import hides  # noqa: E402
 
-BONE = "mixamorig:"
-body = bpy.data.collections["Game fighter"].objects["Body"]
-rig = bpy.data.collections["Game fighter"].objects["FighterRig"]
-looks = bpy.data.collections["Fighter looks"]
-
-points = shaped_points(body)
-basis = coordinates(body.data.shape_keys.key_blocks["Basis"])
-physiques = {
-    key.name: coordinates(key) - basis
-    for key in body.data.shape_keys.key_blocks if key.name.startswith("physique_")
-}
-normals = np.array([vertex.normal for vertex in body.data.vertices])
-bone_names = [group.name.removeprefix(BONE) for group in body.vertex_groups]
-skin_weights = [
-    {bone_names[g.group]: g.weight for g in vertex.groups if BONE + bone_names[g.group] in rig.data.bones}
-    for vertex in body.data.vertices
-]
-body.data.calc_loop_triangles()
-surface = BVHTree.FromPolygons(
-    [Vector(p) for p in points], [list(t.vertices) for t in body.data.loop_triangles]
+sys.modules.pop("part_building", None)
+from part_building import (  # noqa: E402
+    BONE, Shape, basis, body, cloth_weights, gathered_band, grain, head_of, leg_middle, looks, make, material_from, nearest_points,
+    physiques, plain, points, random, remeshed, rig, skin_weights, surface, waist_room, weight_of,
 )
-random = np.random.default_rng(17)
-
-
-def weight_of(*bones):
-    return np.array([sum(row.get(bone, 0) for bone in bones) for row in skin_weights])
-
-
-def head_of(name):
-    return np.array(rig.data.bones[BONE + name].head_local)
-
-
-def nearest_points(places, chosen):
-    """For each place, the closest of the chosen body points."""
-    tree = KDTree(len(chosen))
-    for index in chosen:
-        tree.insert(points[index], int(index))
-    tree.balance()
-    return np.array([tree.find(place)[1] for place in places])
-
-
-# ---------- making objects
-
-
-def make(name, vertices, faces, uvs, weights, material, follows=None, growth=None):
-    """A finished part. follows names the body point each of its points moves with for every physique."""
-    old = looks.objects.get(name)
-    if old:
-        mesh = old.data
-        bpy.data.objects.remove(old, do_unlink=True)
-        bpy.data.meshes.remove(mesh)
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata([tuple(v) for v in vertices], [], faces)
-    layer = mesh.uv_layers.new(name="UVMap")
-    for polygon in mesh.polygons:
-        polygon.use_smooth = True
-        at = [uvs[mesh.loops[i].vertex_index] for i in polygon.loop_indices]
-        # A face over the seam of a wrapped picture carries on past its edge.
-        is_split = max(u for u, _ in at) - min(u for u, _ in at) > 0.5 * growth if growth else False
-        for loop, (u, v) in zip(polygon.loop_indices, at):
-            layer.data[loop].uv = (u + growth if is_split and u < growth / 2 else u, v)
-    mesh.materials.append(material)
-    obj = bpy.data.objects.new(name, mesh)
-    looks.objects.link(obj)
-    groups = {}
-    for index, row in enumerate(weights):
-        total = sum(row.values()) or 1
-        for bone, weight in row.items():
-            if weight / total > 0.005:
-                if bone not in groups:
-                    groups[bone] = obj.vertex_groups.new(name=BONE + bone)
-                groups[bone].add([index], float(weight / total), "REPLACE")
-    if follows is not None:
-        obj.shape_key_add(name="Basis")
-        rest = np.array(vertices)
-        for key_name, moved in physiques.items():
-            key = obj.shape_key_add(name=key_name)
-            key.data.foreach_set("co", np.asarray(rest + moved[follows], np.float32).ravel())
-    wear(obj, rig)
-    return obj
-
-
-def material_from(name, pixels, roughness, metallic=0.0, tint=False):
-    height, width = pixels.shape[:2]
-    old = bpy.data.images.get(name)
-    if old:
-        bpy.data.images.remove(old)
-    image = bpy.data.images.new(name, width, height, alpha=True)
-    rgba = np.ones((height, width, 4), np.float32)
-    rgba[..., :3] = np.clip(pixels, 0, 1)
-    image.pixels.foreach_set(rgba.ravel())
-    image.pack()
-    material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    material.use_nodes = True
-    material.use_backface_culling = False
-    tree = material.node_tree
-    tree.nodes.clear()
-    output = tree.nodes.new("ShaderNodeOutputMaterial")
-    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
-    texture = tree.nodes.new("ShaderNodeTexImage")
-    texture.image = image
-    shader.inputs["Roughness"].default_value = roughness
-    shader.inputs["Metallic"].default_value = metallic
-    colour = texture.outputs["Color"]
-    if tint:
-        # The panel's dye goes here. Black times any colour stays black.
-        dye = tree.nodes.new("ShaderNodeRGB")
-        dye.name = "Hair tip"
-        dye.outputs[0].default_value = (0.56, 0.5, 0.025, 1)
-        mix = tree.nodes.new("ShaderNodeMix")
-        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
-        mix.inputs[0].default_value = 1
-        tree.links.new(colour, mix.inputs[6])
-        tree.links.new(dye.outputs[0], mix.inputs[7])
-        colour = mix.outputs[2]
-    tree.links.new(colour, shader.inputs["Base Color"])
-    tree.links.new(shader.outputs[0], output.inputs["Surface"])
-    return material
-
-
-def grain(size, cells, seed):
-    """Smooth random values from 0 to 1 that tile."""
-    values = np.random.default_rng(seed).random((cells, cells))
-    at = np.linspace(0, cells, size, endpoint=False)
-    low, share = at.astype(int), at % 1
-    share = share * share * (3 - 2 * share)
-    high = (low + 1) % cells
-    rows = values[low] * (1 - share)[:, None] + values[high] * share[:, None]
-    return rows[:, low] * (1 - share) + rows[:, high] * share
-
-
-def plain(colour, variation, seed, size=256):
-    shade = 1 + (grain(size, 90, seed) - 0.5) * variation + (grain(size, 9, seed + 1) - 0.5) * variation
-    return np.array(colour) / 255 * shade[..., None]
-
-
-class Shape:
-    """Points and faces gathered before they become one object."""
-
-    def __init__(self):
-        self.vertices, self.faces, self.uvs = [], [], []
-
-    def grid(self, rows, closed=True, uv=None):
-        """Joins rings (or lines) of points of equal length into a surface."""
-        first, around = len(self.vertices), len(rows[0])
-        for i, row in enumerate(rows):
-            for j, point in enumerate(row):
-                self.vertices.append(np.asarray(point, float))
-                self.uvs.append(uv(i, j) if uv else (j / around, i / max(len(rows) - 1, 1)))
-        for i in range(len(rows) - 1):
-            for j in range(around if closed else around - 1):
-                a, b = first + i * around + j, first + i * around + (j + 1) % around
-                self.faces.append([a, b, b + around, a + around])
-
-    def tube(self, line, radius, around=8, closed=False, uv=None):
-        line = [np.asarray(p, float) for p in line]
-        if closed:
-            line = line + line[:1]
-        rows = []
-        side = None
-        for i, centre in enumerate(line):
-            along = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
-            if closed and i in (0, len(line) - 1):
-                along = line[1] - line[-2]
-            along /= np.linalg.norm(along) or 1
-            if side is None:
-                side = np.cross(along, (0.31, 0.45, 0.83))
-            side = side - along * (side @ along)
-            side /= np.linalg.norm(side) or 1
-            other = np.cross(along, side)
-            rows.append([
-                centre + (side * math.cos(t) + other * math.sin(t)) * radius
-                for t in np.arange(around) / around * 2 * math.pi
-            ])
-        self.grid(rows, uv=uv)
-
-
-# ---------- the leopard crop
 
 
 HEAD = weight_of("Head") > 0.6
@@ -329,23 +156,8 @@ SEAT = (
     (0.88, 0.180, 0.114, -0.008), (0.95, 0.160, 0.112, -0.008), (1.01, 0.143, 0.098, -0.008),
     (1.06, 0.138, 0.094, -0.008),
 )
-
-
-def leg_middle(side, height):
-    joints = [head_of(side + name) for name in ("Foot", "Leg", "UpLeg")]
-    levels = [joint[2] for joint in joints]
-    return np.array([np.interp(height, levels, [joint[axis] for joint in joints]) for axis in (0, 1)])
-
-
-def waist_room(height):
-    """How wide and deep the body is at this height, so that no cloth is ever inside it."""
-    trunk = (weight_of("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg") > 0.7) & (abs(points[:, 2] - height) < 0.02)
-    return np.abs(points[trunk, 0]).max(), points[trunk, 1].min(), points[trunk, 1].max()
-
-
 def loft_of_pants():
     bm = bmesh.new()
-
     def loft(rows):
         made = [[bm.verts.new(tuple(p)) for p in row] for row in rows]
         around = len(made[0])
@@ -354,7 +166,6 @@ def loft_of_pants():
                 bm.faces.new((low[j], low[(j + 1) % around], high[(j + 1) % around], high[j]))
         bm.faces.new(list(reversed(made[0])))
         bm.faces.new(made[-1])
-
     turns = np.arange(48) / 48 * 2 * math.pi
     heights = [h for h, _, _ in LEG]
     for side, sign in (("Left", 1), ("Right", -1)):
@@ -387,30 +198,6 @@ def loft_of_pants():
     bm.to_mesh(mesh)
     bm.free()
     return mesh
-
-
-def remeshed(mesh, voxel, faces):
-    """Fuses the lofts into one surface of about the number of faces asked for."""
-    obj = bpy.data.objects.new("remesh", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    fuse = obj.modifiers.new("fuse", "REMESH")
-    fuse.mode, fuse.voxel_size = "VOXEL", voxel
-    even = obj.modifiers.new("even", "SMOOTH")
-    even.iterations, even.factor = 14, 0.6
-    graph = bpy.context.evaluated_depsgraph_get()
-    fused = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
-    obj.modifiers.clear()
-    obj.data = fused
-    thin = obj.modifiers.new("thin", "DECIMATE")
-    thin.ratio = min(1, faces / (len(fused.polygons) * 2))
-    graph = bpy.context.evaluated_depsgraph_get()
-    thinned = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
-    bpy.data.objects.remove(obj)
-    for used in (mesh, fused):
-        bpy.data.meshes.remove(used)
-    return thinned
-
-
 def folds(point):
     """How far the cloth creases in or out here, in metres."""
     x, y, z = point
@@ -418,10 +205,8 @@ def folds(point):
     middle = leg_middle(side, z) if z < CROTCH else np.array((0.0, -0.01))
     turn = math.atan2(x - middle[0], -(y - middle[1]))
     wobble = noise.noise(Vector((x * 14, y * 14, z * 9)))
-
     def band(height, spread):
         return math.exp(-((z - height) / spread) ** 2)
-
     # gathered above the ankle: soft rolls lying on one another, tilting round the leg
     rolls = math.sin((z + 0.022 * math.sin(turn * 2 + x * 9) + wobble * 0.035) * 2 * math.pi / 0.085)
     deep = 0.016 * band(0.23, 0.09) + 0.011 * band(0.38, 0.08) + 0.007 * band(0.55, 0.1)
@@ -435,8 +220,6 @@ def folds(point):
     if z < 0.17 or z > WAIST - 0.035:
         shift *= 0.15
     return shift
-
-
 def nylon_picture(size=1024):
     """Black ripstop nylon: an uneven grid of paler threads."""
     v, u = np.mgrid[0:size, 0:size] / size
@@ -448,33 +231,6 @@ def nylon_picture(size=1024):
             line = np.abs(((along + wander) * count) % 1 - 0.5) > 0.5 - 0.0035 * count
             pixels[line] += (strength * np.clip(fine[line] * 1.8 - 0.3, 0, 1))[:, None]
     return pixels
-
-
-def cloth_weights(mesh, places):
-    """Cloth moves as the leg or hips under it do, evened out so that the loose folds hold together."""
-    allowed = ("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot")
-    trunk = weight_of(*allowed) > 0.8
-    chosen = {
-        1: np.flatnonzero(trunk & (points[:, 0] >= 0)), -1: np.flatnonzero(trunk & (points[:, 0] < 0)),
-    }
-    follows = np.zeros(len(places), int)
-    for sign, mine in ((1, places[:, 0] >= 0), (-1, places[:, 0] < 0)):
-        follows[mine] = nearest_points(places[mine], chosen[sign])
-    weights = np.array([[skin_weights[i].get(bone, 0) for bone in allowed] for i in follows])
-    moved = np.array([[moved[i] for moved in physiques.values()] for i in follows])
-    edges = np.array([edge.vertices for edge in mesh.edges])
-    count = np.zeros(len(places))
-    np.add.at(count, edges.ravel(), 1)
-    for _ in range(12):
-        for values in (weights, moved):
-            total = np.zeros_like(values)
-            np.add.at(total, edges[:, 0], values[edges[:, 1]])
-            np.add.at(total, edges[:, 1], values[edges[:, 0]])
-            values[:] = (values + total / np.maximum(count, 1).reshape((-1,) + (1,) * (values.ndim - 1))) / 2
-    rows = [{bone: w for bone, w in zip(allowed, row) if w > 0.01} for row in weights]
-    return rows, moved, follows
-
-
 def nylon_cargos():
     mesh = remeshed(loft_of_pants(), 0.006, 16000)
     bm = bmesh.new()
@@ -491,30 +247,24 @@ def nylon_cargos():
     bm.free()
     mesh.update()
     smooth = BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons])
-
     shape = Shape()
-
     def cloth_uv(point):
         x, y, z = point
         middle = leg_middle("Left" if x >= 0 else "Right", z) if z < CROTCH else np.array((0.0, -0.01))
         turn = math.atan2(x - middle[0], -(y - middle[1])) / (2 * math.pi) + 0.5
         return turn * 3, z / 0.24
-
     for vert in mesh.vertices:
         shape.vertices.append(np.array(vert.co))
         shape.uvs.append(cloth_uv(vert.co))
     shape.faces += [list(p.vertices) for p in mesh.polygons]
-
     def on_cloth(start, towards, lift):
         hit, normal, _, _ = smooth.ray_cast(Vector(start), Vector(towards).normalized())
         if hit is None:
             hit, normal, _, _ = smooth.find_nearest(Vector(start))
         return np.array(hit) + np.array(normal) * lift
-
     # cargo pockets on the outside of each thigh, each with its flap
     for sign in (1, -1):
         side = "Left" if sign > 0 else "Right"
-
         def panel(low, high, half_wide, lift, bulge, taper):
             rows = []
             for i in range(11):
@@ -535,38 +285,15 @@ def nylon_cargos():
                     row.append(on_cloth((sign * 0.6, y, z), (-sign, 0, 0), out))
                 rows.append(row if sign > 0 else row[::-1])
             shape.grid(rows, closed=False, uv=lambda i, j: (j / 12 * 0.7, i / 10 * 0.8))
-
         panel(0.53, 0.735, 0.075, 0.009, 0.022, 0.06)
         panel(0.715, 0.775, 0.082, 0.02, 0.012, -0.04)
-
-    # elastic bands, puckered, at the waist and ankles
-    def band(low, high, hug, gathers, puckering, middle_at, start_far):
-        rows = []
-        for i in range(9):
-            up = i / 8
-            z = low + (high - low) * up
-            row = []
-            for j in range(120):
-                turn = j / 120 * 2 * math.pi
-                way = np.array((math.sin(turn), -math.cos(turn), 0.0))
-                middle = np.array((*middle_at(z), z))
-                pucker = math.sin(turn * gathers + noise.noise(Vector((turn * 5, z * 40, 0))) * 2.5) * puckering
-                out = hug + pucker + math.sin(up * math.pi) * 0.004
-                if i in (0, 8):
-                    out -= 0.004
-                hit, _, _, _ = smooth.ray_cast(Vector(middle + way * start_far), Vector(-way))
-                if hit is None:
-                    hit, _, _, _ = smooth.find_nearest(Vector(middle))
-                row.append(np.array(hit) + way * out)
-            rows.append(row)
-        shape.grid(rows, uv=lambda i, j: (j / 120 * 2, i / 8 * 0.2))
-
-    band(WAIST - 0.038, WAIST - 0.002, 0.004, 62, 0.0024, lambda z: (0.0, -0.008), 0.5)
+    # elastic bands at the waist and ankles
+    gathered_band(shape, smooth, WAIST - 0.038, WAIST - 0.002, 0.004, 62, 0.0024, lambda z: (0.0, -0.008), 0.5)
     for side in ("Left", "Right"):
         sign = 1 if side == "Left" else -1
-        band(ANKLE + 0.002, ANKLE + 0.04, 0.003, 26, 0.0025, lambda z: (leg_middle(side, z)[0] - sign * 0.012,
-             leg_middle(side, z)[1] + 0.008), 0.09)
-
+        gathered_band(shape, smooth, ANKLE + 0.002, ANKLE + 0.04, 0.003, 26, 0.0025,
+                      lambda z: (leg_middle(side, z)[0] - sign * 0.012,
+                                 leg_middle(side, z)[1] + 0.008), 0.09)
     places = np.array(shape.vertices)
     edges_of = bpy.data.meshes.new("edges")
     edges_of.from_pydata([tuple(v) for v in places], [], shape.faces)
@@ -578,7 +305,6 @@ def nylon_cargos():
     for number, key_name in enumerate(physiques):
         key = obj.shape_key_add(name=key_name)
         key.data.foreach_set("co", np.asarray(places + moved[:, number], np.float32).ravel())
-
     # the yellow drawstring: a knot and a hanging loop
     front = on_cloth((0.0, -0.6, WAIST - 0.022), (0, 1, 0), 0.006)
     cord = Shape()
@@ -599,12 +325,9 @@ def nylon_cargos():
         cord.tube([eyelet[0], front], 0.0034)
     drawstring = material_from("Drawstring", plain((204, 214, 40), 0.2, 96), 0.6)
     joined_to(obj, cord, drawstring, {"Hips": 1.0})
-
     trunk = weight_of("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot",
                       "RightFoot") > 0.5
     hides(body, "Nylon cargos", trunk & (basis[:, 2] > 0.06) & (basis[:, 2] < WAIST - 0.06))
-
-
 def joined_to(obj, extra, material, weights):
     """Adds a second material's points to a part that already stands, so that it is put on with it."""
     mesh = obj.data
@@ -636,11 +359,7 @@ def joined_to(obj, extra, material, weights):
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(material)
-
-
 # ---------- chunky sneakers
-
-
 def sneakers():
     upper, sole, laces = Shape(), Shape(), Shape()
     owners = []
@@ -658,7 +377,6 @@ def sneakers():
         tall = np.interp(share, (0, 0.12, 0.34, 0.5, 0.68, 0.85, 1), (0.134, 0.146, 0.138, 0.122, 0.098, 0.088, 0.066))
         spring = np.interp(share, (0, 0.08, 0.7, 1), (0.006, 0, 0, 0.016))
         thick = np.interp(share, (0, 0.4, 0.6, 1), (0.062, 0.054, 0.044, 0.036))
-
         def ring(i, turns):
             y, floor = ys[i], spring[i] + thick[i]
             out = []
@@ -671,7 +389,6 @@ def sneakers():
                 puff = 1 + 0.035 * math.sin(t * 7 + share[i] * 9) * (s > 0.1)
                 out.append((axis_x(y) + (x - axis_x(y)) * puff, y, z))
             return out
-
         turns = np.arange(32) / 32 * 2 * math.pi
         rows = [ring(i, turns) for i in range(30)]
         first = len(upper.vertices)
@@ -679,7 +396,6 @@ def sneakers():
         upper.faces.append([first + j for j in range(32)][::-1])
         upper.faces.append([first + 29 * 32 + j for j in range(32)])
         owners += [side] * (len(upper.vertices) - first)
-
         rows = []
         for level, grow in ((0.0, 0.9), (0.12, 1.04), (0.45, 1.13), (0.62, 1.03), (0.82, 1.12), (1.0, 1.02)):
             row = []
@@ -701,7 +417,6 @@ def sneakers():
         sole.grid(rows)
         sole.faces.append([first + j for j in range(64)][::-1])
         sole.faces.append([first + 5 * 64 + j for j in range(64)])
-
         # laces crossing over the top of the foot, and the collar round the ankle
         for n in range(5):
             a, b = 11 + n * 2, 13 + n * 2
@@ -717,10 +432,8 @@ def sneakers():
         collar = [np.array((ankle[0] + math.cos(t) * 0.047, ankle[1] + 0.008 + math.sin(t) * 0.054,
                             0.122 + 0.012 * math.sin(t))) for t in np.arange(24) / 24 * 2 * math.pi]
         laces.tube(collar, 0.011, 8, closed=True)
-
     foot_points = np.flatnonzero((weight_of("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftLeg",
                                             "RightLeg") > 0.6) & (points[:, 2] < 0.16))
-
     def rigid_weights(vertices):
         """Behind the ball of the foot a shoe goes with the foot, and before it with the toes."""
         rows = []
@@ -729,7 +442,6 @@ def sneakers():
             toes = float(np.clip((head_of(side + "ToeBase")[1] + 0.012 - y) / 0.03, 0, 1))
             rows.append({side + "Foot": 1 - toes, side + "ToeBase": toes})
         return rows
-
     leather = plain((196, 178, 148), 0.34, 101, 512)
     v = np.mgrid[0:512, 0:512][0] / 512
     u = np.mgrid[0:512, 0:512][1] / 512
@@ -753,11 +465,7 @@ def sneakers():
     hidden = np.zeros(len(points), bool)
     hidden[foot_points] = points[foot_points, 2] < 0.105
     hides(body, "Sneakers", hidden)
-
-
 # ---------- the bandage on the left forearm, and rings
-
-
 def bandage():
     elbow, wrist = head_of("LeftForeArm"), head_of("LeftHand")
     along = (wrist - elbow) / np.linalg.norm(wrist - elbow)
@@ -766,7 +474,6 @@ def bandage():
     one /= np.linalg.norm(one)
     other = np.cross(along, one)
     shape = Shape()
-
     def strip(start, end, turns, phase, wide, lift):
         rows = []
         steps = int(max(abs(turns), 1) * 40)
@@ -783,7 +490,6 @@ def bandage():
                 row.append(centre + out * (min(reach, 0.055) + lift))
             rows.append(row)
         shape.grid(rows, closed=False, uv=lambda i, j: (i / 40, j / 3 * 0.25))
-
     strip(0.40, 0.40, 1.04, 0.0, 0.028, 0.0034)
     strip(0.94, 0.94, 1.04, 2.0, 0.026, 0.0034)
     strip(0.43, 0.92, 3.4, 0.5, 0.024, 0.0022)
@@ -796,17 +502,11 @@ def bandage():
     follows = nearest_points(np.array(shape.vertices), arm)
     make("Hands.Bandage", shape.vertices, shape.faces, shape.uvs, [skin_weights[i] for i in follows],
          material_from("Bandage", cloth, 0.9), follows)
-
-
 def silver():
     return material_from("Silver", plain((196, 196, 202), 0.18, 121, 64), 0.28, metallic=1.0)
-
-
 def hoop(shape, centre, axis_one, axis_two, radius, thick):
     shape.tube([centre + (axis_one * math.cos(t) + axis_two * math.sin(t)) * radius
                 for t in np.arange(24) / 24 * 2 * math.pi], thick, 8, closed=True)
-
-
 def rings():
     shape, rows = Shape(), []
     for side, fingers in (("Left", (("Middle", 0.45), ("Ring", 0.5))), ("Right", (("Index", 0.45), ("Ring", 0.55)))):
@@ -835,8 +535,6 @@ def rings():
                 hoop(shape, centre + along * slide, one, two, radius + 0.0006, 0.0014)
             rows += [{f"{side}Hand{finger}1": 1.0}] * (len(shape.vertices) - first)
     make("Hands.Rings", shape.vertices, shape.faces, shape.uvs, rows, silver())
-
-
 def piercings():
     head = np.flatnonzero(HEAD)
     hoops = Shape()
@@ -854,7 +552,6 @@ def piercings():
         hoop(hoops, back + (0.0, -0.001, -0.012), forward, down, 0.005, 0.001)
     make("Piercings.Ear hoops", hoops.vertices, hoops.faces, hoops.uvs, [{"Head": 1.0}] * len(hoops.vertices),
          silver(), nearest_points(np.array(hoops.vertices), head))
-
     # The tip of the nose is the face's furthest point forward; the ring hangs from just under it.
     middle = head[(np.abs(points[head, 0]) < 0.006) & (points[head, 2] < MIDDLE[2] + 0.02)
                   & (points[head, 2] > MIDDLE[2] - 0.07)]
@@ -865,8 +562,6 @@ def piercings():
     hoop(ring, under + (0.0, -0.0015, -0.004), np.array((1.0, 0.0, 0.0)), np.array((0.0, -0.25, 0.97)), 0.0064, 0.0011)
     make("Piercings.Septum ring", ring.vertices, ring.faces, ring.uvs, [{"Head": 1.0}] * len(ring.vertices),
          silver(), nearest_points(np.array(ring.vertices), head))
-
-
 for build in (leopard_crop, nylon_cargos, sneakers, bandage, rings, piercings):
     build()
 result = {obj.name: len(obj.data.polygons) for obj in looks.objects}
