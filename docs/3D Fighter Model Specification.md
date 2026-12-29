@@ -326,6 +326,10 @@ The strength 5, fitness 5 shape alone was remade on 29 December 2026, from the m
 user’s artwork in `reference/brawler` of `Gambit-Blender`, and awaits their verdict. It too lives only in
 the file, so a rebuild with `make_fighter.py` loses it.
 
+The strength 5, fitness 1 shape was put back on 30 December 2026 to how it stood before the corner
+fighters were reshaped on 29 December, which the user rejected. The waist and hips, hidden under clothes in
+that older copy, are smoothed rather than copied.
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
