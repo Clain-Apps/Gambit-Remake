@@ -33,7 +33,7 @@ def joint(name, tail=False):
 
 def manifest():
     contacts = {}
-    for name, bone in (("punch", "RightHandMiddle1"), ("uppercut", "RightHandMiddle1"), ("kick", "RightToeBase")):
+    for name, bone in (("punch", "LeftHandMiddle1"), ("uppercut", "RightHandMiddle1"), ("kick", "RightToeBase")):
         seconds = animate["ANIMATIONS"][name][2]
         pose_at(name, seconds)
         contacts[name] = {"atSeconds": seconds, "point": joint(bone)}
@@ -44,8 +44,8 @@ def manifest():
         for name, (motion, loops, contact) in animate["ANIMATIONS"].items()
     }
     # Metres of floor passing under a planted foot in each second, to match playing speed to movement.
-    animations["walk"]["metresPerSecond"] = round(0.56 / (0.6 * 1.1), 2)
-    animations["run"]["metresPerSecond"] = round(0.72 / (0.36 * 0.68), 2)
+    animations["walk"]["metresPerSecond"] = round(animate["WALK_SPEED"], 2)
+    animations["run"]["metresPerSecond"] = round(animate["RUN_SPEED"], 2)
     animations["back-away"]["metresPerSecond"] = round(0.26 / (0.6 * 0.8), 2)
     points = build["vertex_positions"](body)
     rig.animation_data.action = None

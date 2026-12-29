@@ -5,6 +5,7 @@ import {
   type FighterAtTime,
   type Strike,
 } from "../../fight-arena/read-fight-at";
+import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type { ModelClip } from "./fighter-model";
 
 // Which of the model's animations show a fighter at one moment, and how far into each. It only follows
@@ -20,16 +21,16 @@ const clipSeconds = {
   punch: 0.6,
   uppercut: 0.6,
   kick: 0.9,
-  "cover-up": 0.6,
+  "cover-up": 2,
   block: 1,
   dodge: 1,
   "take-hit": 1.3,
   "knocked-out": 1.4,
   victory: 1.2,
-  rest: 2,
+  rest: 2.6,
   exhausted: 2.6,
   hurt: 2.2,
-  "be-sick": 2,
+  "be-sick": 1,
   hallucinate: 2.4,
   "rampage-roar": 0.4,
   flinch: 0.7,
@@ -39,10 +40,18 @@ type ClipName = keyof typeof clipSeconds;
 const windUpSeconds = { punch: 0.14, uppercut: 0.14, kick: 0.28 };
 const contactSeconds = { punch: 0.28, uppercut: 0.28, kick: 0.62 };
 
-// Arena units covered by one walk or run cycle.
-const strideLengths = { walking: 48, running: 56, "backing-away": 40 };
+// From here to its end, the defending stance repeats for as long as it is held.
+const coveredUpSeconds = 0.4;
+
+// Where in taking a hit somebody hangs their head, about to pull themselves together.
+const slumpedSeconds = 0.6;
+
+// Arena units covered by one walk or run cycle. Walking and running match what the feet cover, so that they do not slide.
+const strideLengths = { walking: 79, running: 79, "backing-away": 40 };
 
 const fadeMilliseconds = 90;
+// Bending over to get their breath back, and straightening up again.
+const bendMilliseconds = 260;
 
 // What the animations follow from.
 export type ShownMoment = Pick<
@@ -62,12 +71,13 @@ export type ShownMoment = Pick<
 export function chooseClips(fighterAtTime: ShownMoment): ModelClip[] {
   const clip = chooseClip(fighterAtTime);
   const { millisecondsInPose, previousPose, strike, pose } = fighterAtTime;
-  const share = millisecondsInPose / fadeMilliseconds;
+  const share = millisecondsInPose / chooseFadeMilliseconds(pose, previousPose);
   if (share >= 1 || strike !== null || previousPose === pose) return [{ ...clip, weight: 1 }];
   const before = chooseClip({
     ...fighterAtTime,
     pose: previousPose,
-    millisecondsInPose: 1000,
+    // A blow that dazes somebody does so while they still hang their head.
+    millisecondsInPose: pose === "stunned" ? slumpedSeconds * 1000 : 1000,
     poseMilliseconds: 1000,
   });
   if (before.name === clip.name) return [{ ...clip, weight: 1 }];
@@ -75,6 +85,13 @@ export function chooseClips(fighterAtTime: ShownMoment): ModelClip[] {
     { ...before, weight: 1 - share },
     { ...clip, weight: share },
   ];
+}
+
+// Only somebody with nothing urgent to do straightens up slowly.
+function chooseFadeMilliseconds(pose: FighterPose, previousPose: FighterPose): number {
+  if (pose === "recovering") return bendMilliseconds;
+  const isUnhurried = pose === "standing" || pose === "walking";
+  return previousPose === "recovering" && isUnhurried ? bendMilliseconds : fadeMilliseconds;
 }
 
 function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
@@ -85,8 +102,13 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   function loop(name: ClipName) {
     return { name, seconds: (millisecondsInPose / 1000) % clipSeconds[name] };
   }
-  function once(name: ClipName) {
-    return { name, seconds: Math.min(millisecondsInPose / 1000, clipSeconds[name]) };
+  function once(name: ClipName, start = 0) {
+    return { name, seconds: Math.min(start + millisecondsInPose / 1000, clipSeconds[name]) };
+  }
+  function onceThenRepeatFrom(name: ClipName, start: number) {
+    const seconds = millisecondsInPose / 1000;
+    if (seconds < start) return { name, seconds };
+    return { name, seconds: start + ((seconds - start) % (clipSeconds[name] - start)) };
   }
   // Shares the clip out over the time the pose really lasts.
   function stretched(name: ClipName, seconds = clipSeconds[name]) {
@@ -121,13 +143,15 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
     case "kicking":
       return once("guard");
     case "defending":
-      return once("cover-up");
+      return onceThenRepeatFrom("cover-up", coveredUpSeconds);
     case "blocking":
       return stretched("block");
     case "dodging":
       return stretched("dodge");
     case "taking-hit":
-      return stretched("take-hit");
+      // At its own speed, because a blow should not land slower on a slower fighter. After being dazed
+      // there is no new blow, only the recovery from the last one.
+      return once("take-hit", fighterAtTime.previousPose === "stunned" ? slumpedSeconds : 0);
     case "stunned":
       return loop("hallucinate");
     case "flinching":

@@ -7,6 +7,7 @@
 import math
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 FRAMES_PER_SECOND = 50
@@ -137,11 +138,46 @@ def anchor_point(pose, anchor):
         return head.translation + turn @ offset
     if name in ("knee_left", "knee_right"):
         return pose["LeftLeg" if name.endswith("left") else "RightLeg"].translation + offset
+    if name in ("thigh_left", "thigh_right"):
+        return above_knee(pose, name.split("_")[1], *anchor[1])
     if name == "chest":
         chest = pose["Spine2"]
         turn = chest.to_3x3() @ rest["Spine2"].to_3x3().inverted()
         return chest.translation + turn @ offset
+    if name in ("arm_left", "arm_right"):
+        return hanging_wrist(pose, name.split("_")[1], *anchor[1])
     raise KeyError(name)
+
+
+# A spot by the knee, measured along the thigh: outwards, off the front of the thigh, and back up it.
+def above_knee(pose, side, outwards, off, back):
+    side_name, sign = ("Left", 1) if side == "left" else ("Right", -1)
+    knee = pose[side_name + "Leg"].translation
+    along = (knee - pose[side_name + "UpLeg"].translation).normalized()
+    out = point(sign, 0, 0)
+    out = (out - along * out.dot(along)).normalized()
+    front = along.cross(out) * sign
+    return knee + out * outwards + front * off - along * back
+
+
+# Where the wrist is when the arm hangs from its own shoulder: degrees it has swung forwards, degrees the
+# elbow is bent, and degrees it is held out from the body.
+def hanging_wrist(pose, side, swing, bend, out):
+    side_name, sign = ("Left", 1) if side == "left" else ("Right", -1)
+    shoulder, elbow, wrist = (heads[side_name + part] for part in ("Arm", "ForeArm", "Hand"))
+
+    def hanging(angle, sideways):
+        outwards = math.sin(math.radians(sideways))
+        down = math.cos(math.radians(sideways))
+        angle = math.radians(angle)
+        return point(sign * outwards, down * math.sin(angle), -down * math.cos(angle))
+
+    # The forearm hangs closer to straight down than the upper arm.
+    return (
+        follow(pose, side_name + "Arm").translation
+        + hanging(swing, out) * (elbow - shoulder).length
+        + hanging(swing + bend, out * 0.35) * (wrist - elbow).length
+    )
 
 
 def resolve(pose, spec):
@@ -187,12 +223,23 @@ def solve(p):
     place("Head", pose, turning(*p["head"]))
 
     for side_name, sign, key in (("Left", 1, "left"), ("Right", -1, "right")):
-        foot_target = stand_on_floor(resolve(pose, p["foot_" + key]), p["foot_pitch_" + key])
+        toe_pitch = p.get("toe_pitch_" + key)
+        foot_target = resolve(pose, p["foot_" + key])
+        if toe_pitch is None:
+            foot_target = stand_on_floor(foot_target, p["foot_pitch_" + key])
         knee_pole = turning(p["foot_turn_" + key]) @ point(sign * 0.12, 1, 0)
         knee_pole = p.get("knee_" + key) and point(*p["knee_" + key]) or knee_pole
         solve_limb(pose, side_name + "UpLeg", side_name + "Leg", side_name + "Foot", foot_target, knee_pole, LEG_NORMALS)
-        place(side_name + "Foot", pose, turning(p["foot_turn_" + key], p["foot_pitch_" + key]))
-        place_descendants(pose, [side_name + "ToeBase"])
+        foot = turning(p["foot_turn_" + key], p["foot_pitch_" + key])
+        if key == "right" and p.get("instep"):
+            # Once airborne, point the toes in the shin's frame so the ankle follows the hip roll.
+            shin = pose["RightLeg"].to_3x3() @ rest["RightLeg"].to_3x3().inverted()
+            foot = foot.lerp(shin @ turning(lean=60), p["instep"])
+        place(side_name + "Foot", pose, foot)
+        if toe_pitch is None:
+            place_descendants(pose, [side_name + "ToeBase"])
+        else:
+            place(side_name + "ToeBase", pose, turning(p["foot_turn_" + key], toe_pitch))
 
     for side_name, sign, key in (("Left", 1, "left"), ("Right", -1, "right")):
         shoulder = follow(pose, side_name + "Shoulder")
@@ -211,6 +258,7 @@ def solve(p):
         along = (wrist - pose[side_name + "ForeArm"].translation).normalized()
         if p["point_" + key]:
             along = point(*p["point_" + key]).normalized()
+        along = along.lerp((wrist - pose[side_name + "ForeArm"].translation).normalized(), p.get("straight_" + key, 0.0))
         palm = p["palm_" + key]
         palm = point(sign * palm[0], palm[1], palm[2])
         rotation = frame_of(along, palm) @ frame_of(along_rest, PALMS[side_name]).inverted()
@@ -256,20 +304,6 @@ STAND = make(
     reach_left=0.0,
 )
 
-# The rear hand drawn back beside the chin, weight loaded on the back leg.
-PUNCH_WIND_UP = make(
-    hips=(-0.02, -0.06, 0.855), turn=46.0, spine=(9.0, 8.0, 0.0), head=(7.0, 6.0, 0.0),
-    hand_right=(-0.21, 0.02, 1.38), elbow_right=(0.9, -0.5, -0.5), hand_left=(0.07, 0.42, 1.40),
-)
-# The rear straight: hips and shoulders drive through, the fist arrives at jaw height.
-PUNCH_CONTACT = make(
-    hips=(0.0, 0.02, 0.85), turn=-34.0, lean=12.0, spine=(11.0, -20.0, 4.0), head=(10.0, -4.0, 0.0),
-    hand_right=(-0.01, 0.71, 1.47), elbow_right=(1.0, 0.0, -0.3), point_right=(0.02, 1.0, 0.25),
-    palm_right=(0.0, 0.0, -1.0), reach_right=24.0, shrug=14.0,
-    hand_left=(0.10, 0.27, 1.40), elbow_left=(0.1, 0.5, -1.0), foot_turn_right=8.0, foot_pitch_right=28.0,
-    foot_right=(-0.16, -0.19, 0.125), foot_left=(0.14, 0.30, 0.075),
-)
-
 UPPERCUT_WIND_UP = make(
     hips=(-0.03, 0.02, 0.775), turn=40.0, lean=18.0, spine=(20.0, 6.0, -10.0), head=(8.0, 6.0, 0.0),
     hand_right=(-0.23, 0.16, 1.00), elbow_right=(0.6, -1.0, -0.3), point_right=(0.0, 1.0, 0.1),
@@ -284,19 +318,29 @@ UPPERCUT_CONTACT = make(
 )
 
 # The rear knee chambers, then the hip turns over and the shin comes round to jaw height.
+KICK_GUARD = make(instep=0.0, knee_right=(-0.79, 0.62, 0.0))
 KICK_WIND_UP = make(
-    hips=(0.04, 0.03, 0.89), turn=10.0, lean=-4.0, spine=(4.0, -6.0, 0.0), head=(8.0, 4.0, 0.0),
-    foot_left=(0.11, 0.14, 0.075), foot_turn_left=-20.0,
-    foot_right=(-0.27, -0.08, 0.48), foot_turn_right=30.0, foot_pitch_right=50.0, knee_right=(-0.5, 0.8, -0.2),
-    hand_left=(0.11, 0.33, 1.42), hand_right=(-0.24, 0.20, 1.30),
+    hips=(0.10, 0.13, 0.92), turn=-8.0, lean=-9.0, spine=(6.0, 5.0, 0.0), head=(5.0, 3.0, 0.0),
+    foot_left=(0.067, 0.26, 0.075), foot_turn_left=-28.0,
+    foot_right=(-0.24, 0.32, 0.57), knee_right=(-0.4, 1.0, 0.0), instep=1.0,
+    hand_left=(0.32, 0.48, 1.41), hand_right=(-0.17, 0.37, 1.43),
+)
+KICK_CHAMBER = make(
+    hips=(0.085, 0.25, 0.96), turn=-53.0, lean=-12.0, tilt=27.0,
+    spine=(5.0, 13.0, 5.0), head=(0.0, 1.0, 6.0),
+    foot_left=(-0.02, 0.39, 0.075), foot_turn_left=-85.0,
+    foot_right=(-0.38, 0.62, 1.02), knee_right=(0.85, 0.45, 0.65), instep=1.0,
+    hand_left=(0.36, 0.36, 1.42), hand_right=(-0.05, 0.42, 1.42),
 )
 KICK_CONTACT = make(
-    hips=(0.04, 0.10, 0.93), turn=-62.0, lean=-6.0, tilt=38.0, spine=(2.0, 18.0, 10.0), head=(8.0, -6.0, 8.0),
-    foot_left=(0.07, 0.10, 0.11), foot_turn_left=-100.0, foot_pitch_left=12.0,
-    foot_right=(-0.02, 0.76, 1.43), foot_turn_right=-55.0, foot_pitch_right=62.0, knee_right=(0.6, 0.1, 1.0),
-    hand_left=(0.19, 0.20, 1.42), elbow_left=(0.6, -0.2, -0.8),
-    hand_right=(-0.48, -0.16, 1.03), elbow_right=(0.5, -1.0, 0.0), point_right=None,
+    hips=(0.055, 0.29, 0.965), turn=-79.0, lean=-8.0, tilt=36.0,
+    spine=(8.0, 18.0, 5.0), head=(-5.0, 0.0, 8.0),
+    foot_left=(-0.008, 0.475, 0.075), foot_turn_left=-114.0,
+    foot_right=(0.0, 1.117, 1.39), knee_right=(1.0, 0.0, 0.38), instep=1.0,
+    hand_left=(0.33, 0.18, 1.41), hand_right=(0.04, 0.40, 1.39),
 )
+KICK_EXTENSION = make(KICK_CONTACT, foot_right=(-0.18, 1.016, 1.35))
+KICK_FOLLOW_THROUGH = make(KICK_CONTACT, foot_right=(0.085, 1.105, 1.38), turn=-83.0)
 
 COVER = make(
     hips=(0.0, -0.05, 0.835), lean=14.0, spine=(22.0, -6.0, 0.0), head=(24.0, 6.0, 0.0), shrug=18.0,
@@ -325,11 +369,6 @@ HIT_SNAP = make(
     hand_left=(0.33, 0.22, 1.20), elbow_left=(1.0, -0.3, -0.5), fist_left=0.5,
     hand_right=(-0.40, -0.10, 1.12), elbow_right=(1.0, -0.6, -0.2), fist_right=0.5, point_left=None, point_right=None,
 )
-HIT_STAGGER = make(
-    HIT_SNAP, hips=(-0.03, -0.14, 0.82), lean=2.0, spine=(14.0, 8.0, -4.0), head=(14.0, 20.0, -6.0),
-    foot_right=(-0.21, -0.38, 0.085), hand_left=(0.21, 0.24, 1.08), hand_right=(-0.27, 0.05, 1.02),
-)
-
 KNEELING = make(
     hips=(0.0, -0.02, 0.50), turn=14.0, lean=4.0, spine=(14.0, 0.0, 6.0), head=(30.0, 14.0, 14.0), shrug=0.0,
     foot_left=(0.17, -0.40, 0.10), foot_pitch_left=145.0, knee_left=(0.15, 1.0, -0.4),
@@ -362,6 +401,7 @@ VICTORY = make(
     hand_right=(-0.34, 0.02, 1.99), elbow_right=(1.0, 0.1, -0.2), fist_right=1.0, palm_right=(-0.3, 1.0, 0.0),
 )
 
+# Bent over with the hands on the knees.
 RESTING = make(
     hips=(0.0, -0.17, 0.79), turn=12.0, lean=34.0, spine=(34.0, 0.0, 0.0), head=(34.0, 8.0, 0.0), shrug=10.0,
     foot_left=(0.21, 0.08, 0.072), foot_turn_left=12.0, foot_right=(-0.21, -0.03, 0.072), foot_turn_right=26.0,
@@ -383,12 +423,6 @@ HURT = make(
     point_right=(1.0, 0.0, -0.2), palm_right=(0.0, -1.0, 0.0),
     hand_left=("chest", (0.19, 0.13, -0.11)), elbow_left=(0.9, -0.4, -0.3), fist_left=0.2,
     point_left=(-0.4, 0.6, -0.6), palm_left=(-1.0, -0.3, 0.0),
-)
-SICK = make(
-    RESTING, hips=(0.0, -0.20, 0.76), lean=36.0, spine=(30.0, 0.0, 4.0), head=(26.0, 6.0, 0.0),
-    hand_right=("head", (-0.01, 0.15, -0.035)), elbow_right=(0.5, 0.2, -1.0), point_right=(0.9, 0.0, 0.45),
-    palm_right=(0.0, -1.0, 0.0),
-    hand_left=("chest", (0.07, 0.20, -0.30)), point_left=(-1.0, 0.0, 0.0), palm_left=(0.0, -1.0, 0.0),
 )
 HOLDING_HEAD = make(
     STAND, hips=(0.0, -0.02, 0.875), lean=8.0, spine=(12.0, 0.0, 0.0), head=(14.0, 6.0, 0.0), shrug=18.0,
@@ -419,6 +453,8 @@ def ease(kind, t):
         return 1 - (1 - t) ** 3
     if kind == "drive":  # gathers speed all the way into the blow
         return t ** 2.2
+    if kind == "throw":  # a lighter blow, up to speed sooner
+        return t ** 1.7
     if kind == "linear":
         return t
     return t * t * (3 - 2 * t)
@@ -472,6 +508,13 @@ def shifted(pose, **offsets):
     return result
 
 
+# The arms of one pose on the body of another, for when they do not move at the same moment.
+def with_arms(body, arms):
+    return {
+        key: (arms if key.startswith(("hand_", "elbow_", "point_", "palm_", "reach_", "fist_")) else body)[key] for key in body
+    }
+
+
 def loop(seconds, shape):
     return (lambda t: shape((t / seconds) % 1.0)), seconds
 
@@ -494,36 +537,219 @@ def breathing(pose, depth, seconds, breaths=1, sway=0.0):
     return loop(seconds, shape)
 
 
-# A foot in a walk: planted and sliding back under the body, then lifted and swung forward.
+# A foot stepping flat: planted and sliding under the body, then lifted and brought back.
 def step(phase, stance, travel, lift):
     if phase < stance:
         share = phase / stance
-        return travel * (0.5 - share), 0.0, 0.0
+        return travel * (0.5 - share), 0.0
     share = (phase - stance) / (1 - stance)
     eased = share * share * (3 - 2 * share)
-    return travel * (eased - 0.5), lift * math.sin(math.pi * share), math.sin(2 * math.pi * share)
+    return travel * (eased - 0.5), lift * math.sin(math.pi * share)
 
 
-def walking(seconds, stance, travel, lift, pose, bounce, arm_swing):
+# Height of the floor under a planted sole.
+FLOOR = 0.009
+
+
+# ------------------------------------------------------------------ the walk
+# Each foot lands on its heel, rolls flat, lifts its heel over the ball with the toes left behind, pushes
+# off and swings through. While it is down, the part touching the floor moves back at exactly WALK_SPEED.
+# A phase is a share of one whole stride, counted from that foot's own heel landing.
+WALK_SECONDS = 1.1
+WALK_STRIDE = 1.2
+WALK_SPEED = WALK_STRIDE / WALK_SECONDS
+WALK_PUSH_OFF = 0.62
+WALK_CLEARANCE = 0.07
+WALK_REACH = 0.245
+# Degrees the sole is pitched: negative has the toes up, positive the heel up.
+WALK_FOOT_PITCH = (
+    (0.0, -19), (0.05, -9), (0.11, 0), (0.32, 0), (0.41, 4.5), (0.50, 13), (0.56, 27), (0.62, 48),
+    (0.67, 56), (0.76, 34), (0.84, 6), (0.92, -14), (0.97, -20),
+)
+WALK_TOE_PITCH = (
+    (0.0, -21), (0.05, -11), (0.12, 0), (0.59, 0), (0.71, 36), (0.77, 24), (0.85, 0), (0.92, -20), (0.97, -24),
+)
+
+
+# A smooth curve through (phase, value) points that repeats every stride and never overshoots them.
+def curve(points, phase):
+    phase %= 1.0
+    before = [(at - 1, value) for at, value in points[-2:]]
+    keys = before + list(points) + [(at + 1, value) for at, value in points[:3]]
+    slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:])]
+
+    def tangent(index):
+        left, right = slopes[index - 1], slopes[index]
+        return 0.0 if left * right <= 0 else 2 * left * right / (left + right)
+
+    index = next(i for i in range(1, len(keys) - 2) if keys[i][0] <= phase < keys[i + 1][0])
+    (start, a), (end, b) = keys[index], keys[index + 1]
+    return travelled(a, b, tangent(index), tangent(index + 1), end - start, (phase - start) / (end - start))
+
+
+# From a to b over a length of time, leaving and arriving at the given speeds.
+def travelled(a, b, speed_out, speed_in, length, share):
+    squared, cubed = share * share, share ** 3
+    return (
+        a * (2 * cubed - 3 * squared + 1) + speed_out * (length * (cubed - 2 * squared + share))
+        + b * (3 * squared - 2 * cubed) + speed_in * (length * (cubed - squared))
+    )
+
+
+# Where the ankle is while its foot is down: rolling over the heel or the ball, whichever touches the floor.
+# The reach is how far in front of the hips the ankle would be at landing, if the foot were flat.
+def planted_ankle(side_name, sideways, foot_turn, phase, pitches, reach, stride):
+    ankle, ball = heads[side_name + "Foot"], heads[side_name + "ToeBase"]
+    heel = Vector((ankle.x, ankle.y + 0.035, 0.0))
+    pitch = curve(pitches, phase)
+    # The pad under the ball is thick, and rolls as the heel comes up.
+    padding = 0.013 * math.sin(math.radians(max(pitch, 0)))
+    flat = point(sideways, reach - stride * phase, ankle.z + FLOOR + padding)
+    pivot = heel if pitch < 0 else ball
+    return flat + turning(foot_turn) @ (pivot - ankle) - turning(foot_turn, pitch) @ (pivot - ankle)
+
+
+def walking_ankle(side_name, sideways, foot_turn, phase):
+    def on_floor(at):
+        return planted_ankle(side_name, sideways, foot_turn, at, WALK_FOOT_PITCH, WALK_REACH, WALK_STRIDE)
+
+    if phase < WALK_PUSH_OFF:
+        return on_floor(phase)
+    # In the air: leave the floor and meet it again at the speeds the rolling foot has there.
+    tiny = 0.002
+    leaving, landing = on_floor(WALK_PUSH_OFF), on_floor(0.0)
+    share = (phase - WALK_PUSH_OFF) / (1 - WALK_PUSH_OFF)
+    swung = travelled(
+        leaving, landing,
+        (leaving - on_floor(WALK_PUSH_OFF - tiny)) / tiny, (on_floor(tiny) - landing) / tiny,
+        1 - WALK_PUSH_OFF, share,
+    )
+    # Lifted early, where the toes still hang down and would catch the floor.
+    return swung + Vector((0, 0, WALK_CLEARANCE * 5.9 * share ** 1.5 * (1 - share) ** 3))
+
+
+def wave(phase, peak, times=1):
+    return math.cos(2 * math.pi * times * (phase - peak))
+
+
+def strolling():
     def shape(phase):
-        changed = dict(pose)
-        for side, sign, at in (("left", 1, phase), ("right", -1, (phase + 0.5) % 1)):
-            forwards, up, roll = step(at, stance, travel, lift)
-            changed["foot_" + side] = (sign * 0.11, forwards, 0.072 + up)
-            changed["foot_turn_" + side] = -sign * 4.0
-            changed["foot_pitch_" + side] = 32 * roll if at >= stance else 0.0
-            swing = -sign * math.cos(2 * math.pi * phase) * arm_swing
-            hand = pose["hand_" + side]
-            changed["hand_" + side] = (hand[0], hand[1] + swing, hand[2] + abs(swing) * 0.25)
-        twist = math.cos(2 * math.pi * phase)
-        hips = pose["hips"]
-        changed["hips"] = (hips[0] + 0.02 * math.sin(2 * math.pi * phase), hips[1],
-                           hips[2] + bounce * -math.cos(4 * math.pi * phase))
-        changed["turn"] = pose["turn"] + 7 * twist
-        changed["spine"] = (pose["spine"][0], -9 * twist, 0.0)
+        changed = dict(WALK_POSE)
+        for side, side_name, sign, at in (("left", "Left", 1, phase), ("right", "Right", -1, (phase + 0.5) % 1)):
+            foot_turn = -sign * 7.0
+            ankle = walking_ankle(side_name, sign * 0.085, foot_turn, at)
+            changed["foot_" + side] = (ankle.x, -ankle.y, ankle.z)
+            changed["foot_turn_" + side] = foot_turn
+            changed["foot_pitch_" + side] = curve(WALK_FOOT_PITCH, at)
+            changed["toe_pitch_" + side] = curve(WALK_TOE_PITCH, at)
+            # Each arm swings with the opposite leg, the elbow following a little behind the shoulder.
+            changed["hand_" + side] = (
+                "arm_" + side, (-7 + 17 * wave(at, 0.52), 19 + 9 * wave(at, 0.58), 14.0),
+            )
+            changed["palm_" + side] = (-0.45, -0.9, -0.2)
+            changed["fist_" + side] = 0.8
+            changed["reach_" + side] = 4 * wave(at, 0.52)
+        # The hips sink as the weight is taken, and ride over the standing leg, towards which they shift
+        # while the other side drops. The shoulders turn against them and the head stays steady.
+        changed["hips"] = (0.022 * wave(phase, 0.29), 0.0, 0.9475 - 0.0105 * wave(phase, 0.03, 2))
+        changed["turn"] = 6 * wave(phase, 0.0)
+        changed["tilt"] = -3.5 * wave(phase, 0.2)
+        changed["lean"] = 3 + 0.8 * wave(phase, 0.08, 2)
+        changed["spine"] = (1 - 0.8 * wave(phase, 0.12, 2), -13 * wave(phase, 0.03), 4.5 * wave(phase, 0.22))
+        changed["head"] = (3 + 0.8 * wave(phase, 0.12, 2), -1.5 * wave(phase, 0.05), 0.8 * wave(phase, 0.25))
         return changed
 
-    return loop(seconds, shape)
+    return loop(WALK_SECONDS, shape)
+
+
+# ------------------------------------------------------------------ the run
+# Each foot lands nearly flat just ahead of the hips, the knee gives under the weight, and the ball pushes
+# off well behind. Then the heel is folded up behind and the knee driven through. Between one foot's push
+# and the other's landing both are off the floor. Phases count from that foot's own landing.
+RUN_SECONDS = 0.68
+RUN_STRIDE = 1.2
+RUN_SPEED = RUN_STRIDE / RUN_SECONDS
+RUN_PUSH_OFF = 0.39
+RUN_REACH = 0.065
+# Height of the hips on average, and of the joints at the top of the legs.
+RUN_HIPS = 0.945
+RUN_HIP_JOINT = RUN_HIPS + heads["LeftUpLeg"].z - heads["Hips"].z
+RUN_FOOT_PITCH = (
+    (0.0, -7), (0.045, 0), (0.15, 0), (0.24, 7), (0.32, 19), (0.39, 37), (0.48, 66), (0.58, 88), (0.68, 76),
+    (0.77, 40), (0.87, 8), (0.95, -9),
+)
+RUN_TOE_PITCH = (
+    (0.0, -9), (0.05, 0), (0.34, 0), (0.39, 10), (0.49, 55), (0.59, 84), (0.69, 72), (0.78, 34), (0.87, 0), (0.95, -13),
+)
+# Degrees the thigh is in front of the hip, and the knee is bent, while the leg swings through.
+RUN_SWING = ((0.52, -10, 70), (0.62, 14, 98), (0.72, 41, 97), (0.83, 51, 76), (0.93, 34, 43))
+
+
+# The smoothest path through (moment, place) stops, leaving and arriving at the given speeds.
+def glide(stops, speed_out, speed_in, moment):
+    times = np.array([at for at, _ in stops])
+    places = np.array([tuple(place) for _, place in stops])
+    lengths, count = np.diff(times), len(stops)
+    steps = np.diff(places, axis=0) / lengths[:, None]
+    system, wanted = np.eye(count), np.zeros((count, 3))
+    wanted[0], wanted[-1] = speed_out, speed_in
+    for i in range(1, count - 1):
+        before, after = lengths[i - 1], lengths[i]
+        system[i, i - 1:i + 2] = after, 2 * (before + after), before
+        wanted[i] = 3 * (after * steps[i - 1] + before * steps[i])
+    speeds = np.linalg.solve(system, wanted)
+    i = min(int(np.searchsorted(times, moment, "right")) - 1, count - 2)
+    share = (moment - times[i]) / lengths[i]
+    return Vector(travelled(places[i], places[i + 1], speeds[i], speeds[i + 1], lengths[i], share))
+
+
+def running_ankle(side_name, sideways, foot_turn, phase):
+    def on_floor(at):
+        return planted_ankle(side_name, sideways, foot_turn, at, RUN_FOOT_PITCH, RUN_REACH, RUN_STRIDE)
+
+    def swinging(thigh, bend):
+        hip, knee, ankle = (heads[side_name + part] for part in ("UpLeg", "Leg", "Foot"))
+        thigh, shin = math.radians(thigh), math.radians(thigh - bend)
+        upper, lower = (knee - hip).length, (ankle - knee).length
+        return point(
+            sideways, upper * math.sin(thigh) + lower * math.sin(shin),
+            RUN_HIP_JOINT - upper * math.cos(thigh) - lower * math.cos(shin),
+        )
+
+    if phase < RUN_PUSH_OFF:
+        return on_floor(phase)
+    tiny = 0.002
+    leaving, landing = on_floor(RUN_PUSH_OFF), on_floor(0.0)
+    stops = [(at, swinging(thigh, bend)) for at, thigh, bend in RUN_SWING]
+    return glide(
+        [(RUN_PUSH_OFF, leaving), *stops, (1.0, landing)],
+        (leaving - on_floor(RUN_PUSH_OFF - tiny)) / tiny, (on_floor(tiny) - landing) / tiny, phase,
+    )
+
+
+def running():
+    def shape(phase):
+        changed = dict(RUN_POSE)
+        for side, side_name, sign, at in (("left", "Left", 1, phase), ("right", "Right", -1, (phase + 0.5) % 1)):
+            foot_turn = -sign * 5.0
+            ankle = running_ankle(side_name, sign * 0.07, foot_turn, at)
+            changed["foot_" + side] = (ankle.x, -ankle.y, ankle.z)
+            changed["foot_turn_" + side] = foot_turn
+            changed["foot_pitch_" + side] = curve(RUN_FOOT_PITCH, at)
+            changed["toe_pitch_" + side] = curve(RUN_TOE_PITCH, at)
+            # The arms drive against the legs, the elbow closing in front and opening behind.
+            changed["hand_" + side] = ("arm_" + side, (-29 + 37 * wave(at, 0.40), 108 + 14 * wave(at, 0.45), 17.0))
+            changed["reach_" + side] = 7 * wave(at, 0.40)
+        # Lowest over the standing foot and highest in the air, where it falls as fast as anything does.
+        changed["hips"] = (0.012 * wave(phase, 0.20), 0.0, RUN_HIPS - 0.028 * wave(phase, 0.15, 2))
+        changed["turn"] = 7 * wave(phase, 0.90)
+        changed["tilt"] = -3.5 * wave(phase, 0.17)
+        changed["lean"] = 12 + 1.5 * wave(phase, 0.32, 2)
+        changed["spine"] = (8 + 1.5 * wave(phase, 0.20, 2), -20 * wave(phase, 0.91), 4 * wave(phase, 0.19))
+        changed["head"] = (4 + 1.2 * wave(phase, 0.24, 2), -2 * wave(phase, 0.92), 0.8 * wave(phase, 0.22))
+        return changed
+
+    return loop(RUN_SECONDS, shape)
 
 
 def backing_away(seconds):
@@ -531,7 +757,7 @@ def backing_away(seconds):
         changed = dict(GUARD)
         for side, at in (("right", phase), ("left", (phase + 0.5) % 1)):
             # Going backwards, so a planted foot slides forwards under the body.
-            forwards, up, _ = step(at, 0.6, -0.26, 0.05)
+            forwards, up = step(at, 0.6, -0.26, 0.05)
             home = GUARD["foot_" + side]
             changed["foot_" + side] = (home[0], home[1] + forwards, home[2] + up)
         changed["hips"] = (0.0, -0.03, 0.865 + 0.012 * math.cos(4 * math.pi * phase))
@@ -548,13 +774,252 @@ WALK_POSE = make(
     hand_left=(0.25, 0.04, 0.855), hand_right=(-0.25, 0.04, 0.855), fist_left=0.4, fist_right=0.4,
     elbow_left=(0.35, -1.0, 0.0), elbow_right=(0.35, -1.0, 0.0),
 )
+# Leaning into it, with loose fists and the elbows bent.
 RUN_POSE = make(
-    WALK_POSE, hips=(0.0, 0.03, 0.87), lean=14.0, spine=(14.0, 0.0, 0.0), head=(4.0, 3.0, 0.0),
-    hand_left=(0.21, 0.19, 1.13), hand_right=(-0.21, 0.19, 1.13), fist_left=1.0, fist_right=1.0,
-    elbow_left=(0.5, -1.0, 0.0), elbow_right=(0.5, -1.0, 0.0),
+    WALK_POSE, neck_back=6.0, fist_left=0.92, fist_right=0.92, palm_left=(-1.0, -0.15, -0.25), palm_right=(-1.0, -0.15, -0.25),
+    elbow_left=(0.25, -0.7, -0.9), elbow_right=(0.25, -0.7, -0.9),
 )
 
+# ------------------------------------------------------------------ getting the breath back
+# Propped on the thighs with straight-ish arms, panting: a quick breath in lifts the chest, shoulders and
+# head, and a longer one out lets them drop. The hands and feet stay where they are. Two breaths, not quite
+# alike, make one loop.
+BREATHLESS_SECONDS = 2.6
+BREATHLESS = ((0.0, 0.0), (0.19, 1.0), (0.24, 0.96), (0.49, 0.06), (0.67, 0.86), (0.72, 0.82), (0.97, 0.0))
+BREATHLESS_POSE = make(
+    turn=6.0, neck_back=4.0, foot_left=(0.20, 0.06, 0.072), foot_turn_left=14.0, foot_right=(-0.20, -0.01, 0.072),
+    foot_turn_right=20.0, foot_pitch_right=0.0,
+    hand_left=("thigh_left", (0.04, 0.107, 0.15)), elbow_left=(1.0, 0.1, -0.5), fist_left=0.27,
+    point_left=(-0.27, 0.66, -0.70), palm_left=(0.0, -0.7, -0.7),
+    hand_right=("thigh_right", (0.04, 0.107, 0.15)), elbow_right=(1.0, 0.1, -0.5), fist_right=0.27,
+    point_right=(0.27, 0.66, -0.70), palm_right=(0.0, -0.7, -0.7),
+    reach_left=4.0, reach_right=4.0,
+)
+
+
+def catching_breath():
+    def shape(phase):
+        chest, shoulders, head = (curve(BREATHLESS, phase - late) for late in (0.0, 0.015, 0.045))
+        sway = wave(phase, 0.3)
+        changed = dict(BREATHLESS_POSE)
+        changed["hips"] = (0.012 * sway, -0.20 - 0.006 * chest, 0.825 + 0.010 * chest)
+        changed["lean"] = 39 - 3 * chest
+        changed["tilt"] = -1.0 * sway
+        changed["spine"] = (38 - 11 * chest, 1.5 * sway, 1.5 * sway)
+        changed["shrug"] = 3 + 13 * shoulders
+        changed["head"] = (4 + 2 * wave(phase, 0.45), 40 - 17 * head, 2 * wave(phase, 0.4))
+        return changed
+
+    return loop(BREATHLESS_SECONDS, shape)
+
+
+# ------------------------------------------------------------------ the defending stance
+# The fists go up to the temples, the forearms shield the sides of the head and the elbows the ribs, with
+# the chin down and the eyes looking out between. Once up, the fighter keeps swaying and bobbing behind it:
+# everything after SHELL_UP_SECONDS repeats.
+SHELL_UP_SECONDS = 0.4
+SHELL_SWAY_SECONDS = 1.6
+SHELL = make(
+    hips=(0.0, -0.035, 0.835), turn=20.0, lean=10.0, spine=(19.0, -8.0, 0.0), head=(6.0, 15.0, 0.0), neck_back=5.0,
+    shrug=13.0,
+    hand_left=("head", (0.130, 0.145, -0.022)), elbow_left=(0.4, 0.15, -1.0), point_left=(-0.12, -0.08, 1.0),
+    hand_right=("head", (-0.130, 0.125, -0.027)), elbow_right=(0.4, 0.15, -1.0), point_right=(0.12, -0.08, 1.0),
+    palm_left=(-1.0, -0.6, 0.0), palm_right=(-1.0, -0.6, 0.0), reach_left=12.0, reach_right=12.0,
+)
+
+
+def shelling_up():
+    def swaying(seconds):
+        phase = seconds / SHELL_SWAY_SECONDS
+        side, late = wave(phase, 0.25), wave(phase, 0.31)
+        # Dips under each sway, and tightens the arms a little on the way down.
+        dip = 0.5 - 0.5 * wave(phase, 0.02, 2)
+        return shifted(
+            SHELL, hips=(0.032 * side, 0.0, -0.016 * dip), tilt=2.0 * side, turn=3.0 * side,
+            spine=(3.0 * dip, -4.0 * late, 5.0 * late), head=(-1.5 * late, 2.0 * dip, -2.0 * late), shrug=3.0 * dip,
+            hand_left=(-0.006 * dip, 0.0, 0.008 * late), hand_right=(0.006 * dip, 0.0, -0.008 * late),
+        )
+
+    def at(seconds):
+        held = swaying(seconds)
+        if seconds >= SHELL_UP_SECONDS:
+            return held
+        # The arms are up before the body has sunk behind them, a little too deep at first.
+        arms, body = (blend(GUARD, held, ease("smooth", min(1, seconds / takes))) for takes in (0.22, 0.28))
+        rising = with_arms(body, arms)
+        share = seconds / SHELL_UP_SECONDS
+        sunk = 16 * share ** 2 * (1 - share) ** 2
+        return shifted(rising, hips=(0.0, 0.0, -0.022 * sunk), spine=(4.0 * sunk, 0.0, 0.0), shrug=4.0 * sunk)
+
+    return at, SHELL_UP_SECONDS + SHELL_SWAY_SECONDS
+
+
 guard_loop = breathing(GUARD, 0.011, 1.4)
+
+
+# ------------------------------------------------------------------ the jab
+# The lead hand shoots straight out from the guard and straight back, with hardly any wind-up to give it
+# away. The body goes first: the back foot drives, the lead foot steps in and the shoulder follows, so that
+# the arm only has to whip out at the end. The fist turns over as it lands, the lead shoulder covers the
+# chin and the other hand stays by the jaw. It is timed like every punch: see choose-clips.ts.
+JAB_LOAD = make(
+    hips=(-0.012, -0.035, 0.872), turn=24.0, lean=5.0, spine=(12.0, -9.0, 0.0), head=(6.0, 6.0, 0.0), shrug=5.0,
+    hand_left=(0.185, 0.345, 1.325), reach_left=0.0, hand_right=("head", (-0.125, 0.15, -0.11)), foot_pitch_right=8.0,
+)
+JAB_CONTACT = make(
+    hips=(0.012, 0.115, 0.866), turn=48.0, lean=11.0, spine=(4.0, 18.0, -4.0), head=(8.0, 10.0, -3.0), shrug=19.0,
+    hand_left=(0.02, 0.862, 1.455), elbow_left=(0.5, 0.0, -1.0), point_left=(-0.10, 1.0, 0.03),
+    palm_left=(-0.15, 0.0, -1.0), reach_left=26.0,
+    hand_right=("head", (-0.125, 0.10, -0.075)), elbow_right=(0.35, 0.1, -1.0), point_right=(0.10, 0.16, 1.0),
+    foot_left=(0.15, 0.345, 0.075), foot_right=(-0.166, -0.205, 0.085), foot_turn_right=36.0, foot_pitch_right=32.0,
+)
+JAB_THROUGH = shifted(JAB_CONTACT, hand_left=(-0.004, 0.012, 0.0), turn=2.0, spine=(0.0, 3.0, 0.0), hips=(0.0, 0.008, -0.004))
+
+
+def jabbing():
+    body, seconds = keyframed([
+        (0.0, GUARD, "smooth"), (0.13, JAB_LOAD, "smooth"), (0.27, JAB_CONTACT, "smooth"), (0.31, JAB_THROUGH, "smooth"),
+        (0.56, GUARD, "smooth"), (0.6, GUARD, "linear"),
+    ])
+    arms, _ = keyframed([
+        (0.0, GUARD, "smooth"), (0.16, JAB_LOAD, "smooth"), (0.28, JAB_CONTACT, "throw"), (0.30, JAB_THROUGH, "snap"),
+        (0.44, GUARD, "smooth"), (0.6, GUARD, "linear"),
+    ])
+
+    def at(seconds):
+        pose = with_arms(body(seconds), arms(seconds))
+        # The wrist is in line with the forearm for as long as the arm is out.
+        pose["straight_left"] = ease("smooth", min(max((seconds - 0.15) / 0.08, 0), 1, max((0.44 - seconds) / 0.12, 0)))
+        # The lead foot skims the floor as it steps in, and again as it comes back.
+        ankle = resolve(None, pose["foot_left"])
+        stepping = sum(math.sin(math.pi * min(max((seconds - start) / takes, 0), 1)) for start, takes in ((0.14, 0.12), (0.34, 0.2)))
+        pose["foot_left"] = (ankle.x, -ankle.y, ankle.z + 0.018 * stepping)
+        return pose
+
+    return at, seconds
+
+
+# ------------------------------------------------------------------ taking a hit
+# A hard punch or kick in the face. The head goes first, snapping back and round to the right, the way the
+# kick sweeps it, before the rest of the body knows about it. That drags the chest round and bursts the
+# guard open, he stumbles back a step with his knees giving, his head lolls forwards, and only then does he
+# gather himself, get his hands up and step back in.
+HIT_REELING = make(
+    hips=(-0.035, -0.115, 0.868), turn=40.0, lean=-13.0, tilt=-4.0, spine=(-22.0, 16.0, -8.0), shrug=6.0,
+    foot_pitch_left=-10.0,
+)
+HIT_STUMBLING = make(
+    hips=(-0.045, -0.225, 0.795), turn=42.0, lean=3.0, tilt=-3.0, spine=(9.0, 10.0, -7.0), shrug=0.0,
+    foot_left=(0.165, 0.13, 0.075), foot_right=(-0.215, -0.47, 0.085), foot_turn_right=52.0, foot_pitch_right=14.0,
+)
+HIT_SAGGING = make(
+    HIT_STUMBLING, hips=(-0.02, -0.19, 0.785), turn=36.0, lean=9.0, tilt=2.0, spine=(20.0, 2.0, 3.0),
+    foot_pitch_right=8.0,
+)
+HIT_GATHERING = make(
+    HIT_STUMBLING, hips=(0.0, -0.15, 0.835), turn=31.0, lean=6.0, tilt=0.0, spine=(14.0, -2.0, 1.0), shrug=4.0,
+    foot_pitch_right=8.0,
+)
+LOOSE_ARMS = {"fist_left": 0.6, "fist_right": 0.6, "point_left": None, "point_right": None, "palm_left": (-1.0, 0.0, 0.0)}
+HIT_FLUNG = make(
+    GUARD | LOOSE_ARMS, hand_left=(0.43, 0.13, 1.33), elbow_left=(0.8, -0.3, -1.0),
+    hand_right=(-0.42, -0.08, 1.30), elbow_right=(0.8, -0.4, -1.0),
+)
+HIT_DROPPED = make(
+    HIT_FLUNG, hand_left=(0.30, 0.01, 0.875), elbow_left=(0.6, -1.0, -0.1), hand_right=(-0.37, -0.22, 0.875),
+    elbow_right=(0.6, -1.0, -0.1), fist_left=0.45, fist_right=0.45,
+)
+HIT_RAISING = make(
+    HIT_FLUNG, hand_left=(0.19, 0.22, 1.22), elbow_left=(0.8, -0.2, -0.9), hand_right=(-0.25, 0.08, 1.10),
+    elbow_right=(0.8, -0.3, -0.9), fist_left=0.9, fist_right=0.9,
+)
+
+
+def taking_hit():
+    body, seconds = keyframed([
+        (0.0, GUARD, "smooth"), (0.02, shifted(GUARD, hips=(0.0, -0.008, 0.0)), "linear"), (0.15, HIT_REELING, "snap"), (0.33, HIT_STUMBLING, "smooth"),
+        (0.56, HIT_SAGGING, "smooth"), (0.86, HIT_GATHERING, "smooth"), (1.2, GUARD, "smooth"), (1.3, GUARD, "linear"),
+    ])
+    arms, _ = keyframed([
+        (0.0, GUARD, "smooth"), (0.03, GUARD, "linear"), (0.18, HIT_FLUNG, "snap"), (0.44, HIT_DROPPED, "smooth"),
+        (0.58, shifted(HIT_DROPPED, hand_left=(-0.01, 0.07, 0.01), hand_right=(0.02, 0.08, 0.01)), "smooth"),
+        (0.86, HIT_RAISING, "smooth"), (1.12, GUARD, "smooth"), (1.3, GUARD, "linear"),
+    ])
+    head, _ = keyframed([
+        (0.0, GUARD, "smooth"), (0.07, make(head=(64.0, -40.0, -36.0)), "snap"),
+        (0.14, make(head=(70.0, -38.0, -38.0)), "smooth"), (0.36, make(head=(54.0, 12.0, -14.0)), "smooth"),
+        (0.56, make(head=(24.0, 30.0, 4.0)), "smooth"), (0.72, make(head=(6.0, 20.0, 5.0)), "smooth"),
+        (0.92, make(head=(9.0, 6.0, -2.0)), "smooth"), (1.2, GUARD, "smooth"),
+    ])
+
+    def at(seconds):
+        pose = with_arms(body(seconds), arms(seconds))
+        pose["head"] = head(seconds)["head"]
+        pose["foot_right"] = stepping("foot_right", seconds, HIT_STUMBLING, (0.07, 0.29), (0.88, 1.10), 0.055)
+        pose["foot_left"] = stepping("foot_left", seconds, HIT_STUMBLING, (0.26, 0.46), (0.98, 1.20), 0.022)
+        return pose
+
+    return at, seconds
+
+
+# Where a foot is that steps out of the guard into another pose, and later back again.
+def stepping(foot, seconds, away, leaves, returns, height):
+    def progress(start, end):
+        return min(max((seconds - start) / (end - start), 0), 1)
+
+    out, back = progress(*leaves), progress(*returns)
+    left, forwards, up = Vector(GUARD[foot]).lerp(Vector(away[foot]), ease("smooth", out) - ease("smooth", back))
+    return (left, forwards, up + height * (math.sin(math.pi * out) + math.sin(math.pi * back)))
+
+
+# ------------------------------------------------------------------ being sick
+# His stomach turns and he heaves, pitching forwards over a hurried step. He catches himself with one hand on
+# his thigh and claps the other to his mouth to hold it in, shudders once more, swallows, and gets his guard
+# back up. The fight gives this one second.
+SICK_TURNING = make(
+    hips=(0.0, -0.05, 0.875), turn=22.0, lean=-2.0, spine=(-3.0, -3.0, 0.0), head=(-4.0, -12.0, 0.0), shrug=15.0,
+)
+SICK_HEAVING = make(
+    hips=(0.0, -0.04, 0.745), turn=16.0, lean=32.0, spine=(50.0, 0.0, 3.0), head=(4.0, 52.0, 0.0), shrug=14.0,
+    neck_back=0.0, foot_left=(0.18, 0.40, 0.075), foot_pitch_right=20.0,
+)
+SICK_HOLDING = shifted(
+    SICK_HEAVING, hips=(0.0, -0.01, 0.04), lean=-8.0, spine=(-14.0, 0.0, 0.0), head=(0.0, -20.0, 0.0), shrug=-9.0,
+)
+SICK_SHUDDERING = shifted(SICK_HEAVING, hips=(0.0, 0.0, 0.012), lean=-2.0, spine=(-3.0, 0.0, 0.0), head=(0.0, -5.0, 0.0))
+SICK_SWALLOWING = make(
+    hips=(0.0, -0.03, 0.855), turn=25.0, lean=8.0, spine=(15.0, -2.0, 0.0), head=(5.0, 2.0, 0.0), shrug=7.0,
+)
+SICK_REACHING = make(
+    hand_left=("thigh_left", (0.03, 0.20, 0.16)), elbow_left=(1.0, -0.2, -0.3), fist_left=0.15,
+    point_left=(-0.27, 0.66, -0.70), palm_left=(0.0, -0.7, -0.7),
+    hand_right=("head", (-0.15, 0.29, -0.24)), elbow_right=(0.7, 0.2, -1.0), fist_right=0.1,
+    point_right=(0.9, 0.15, 0.25), palm_right=(0.0, -1.0, 0.2),
+)
+SICK_CAUGHT = make(
+    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.128, 0.15)), hand_right=("head", (-0.085, 0.145, -0.065)),
+)
+# The hand leaves the thigh before the other leaves the mouth.
+SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, point_left=(-0.2, 0.8, 0.5), palm_left=(-1.0, -0.2, 0.0))
+
+
+def being_sick():
+    body, seconds = keyframed([
+        (0.0, GUARD, "smooth"), (0.12, SICK_TURNING, "smooth"), (0.31, SICK_HEAVING, "smooth"),
+        (0.47, SICK_HOLDING, "smooth"), (0.56, SICK_SHUDDERING, "snap"), (0.82, SICK_SWALLOWING, "smooth"),
+        (1.0, GUARD, "smooth"),
+    ])
+    arms, _ = keyframed([
+        (0.0, GUARD, "smooth"), (0.25, SICK_REACHING, "smooth"), (0.37, SICK_CAUGHT, "snap"),
+        (0.62, SICK_CAUGHT, "linear"), (0.80, SICK_RISING, "smooth"), (1.0, GUARD, "smooth"),
+    ])
+
+    def at(seconds):
+        pose = with_arms(body(seconds), arms(seconds))
+        pose["foot_left"] = stepping("foot_left", seconds, SICK_HEAVING, (0.17, 0.33), (0.76, 0.96), 0.035)
+        return pose
+
+    return at, seconds
 
 
 def strike(wind_up, contact, wind_up_at, contact_at, hold_until, ends_at):
@@ -578,16 +1043,19 @@ knock_out = keyframed([
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
     "stand": (breathing(STAND, 0.008, 2.4), True, None),
-    "walk": (walking(1.1, 0.6, 0.56, 0.07, WALK_POSE, 0.014, 0.22), True, None),
-    "run": (walking(0.68, 0.36, 0.72, 0.24, RUN_POSE, 0.035, 0.24), True, None),
+    "walk": (strolling(), True, None),
+    "run": (running(), True, None),
     "back-away": (backing_away(0.8), True, None),
-    "punch": (strike(PUNCH_WIND_UP, PUNCH_CONTACT, 0.14, 0.28, 0.38, 0.6), False, 0.28),
+    "punch": (jabbing(), False, 0.28),
     "uppercut": (strike(UPPERCUT_WIND_UP, UPPERCUT_CONTACT, 0.14, 0.28, 0.38, 0.6), False, 0.28),
     "kick": (keyframed([
-        (0.0, GUARD, "smooth"), (0.28, KICK_WIND_UP, "smooth"), (0.62, KICK_CONTACT, "drive"),
-        (0.70, KICK_CONTACT, "linear"), (0.80, KICK_WIND_UP, "smooth"), (0.90, GUARD, "smooth"),
+        (0.0, KICK_GUARD, "smooth"), (0.28, KICK_WIND_UP, "smooth"), (0.50, KICK_CHAMBER, "smooth"),
+        (0.58, KICK_EXTENSION, "linear"), (0.62, KICK_CONTACT, "linear"),
+        (0.64, KICK_FOLLOW_THROUGH, "linear"), (0.68, KICK_EXTENSION, "smooth"),
+        (0.72, KICK_CHAMBER, "linear"),
+        (0.78, KICK_WIND_UP, "smooth"), (0.90, KICK_GUARD, "smooth"),
     ]), False, 0.62),
-    "cover-up": (keyframed([(0.0, GUARD, "smooth"), (0.22, COVER, "snap"), (0.6, COVER, "linear")]), False, None),
+    "cover-up": (shelling_up(), False, None),
     "block": (keyframed([
         (0.0, GUARD, "smooth"), (0.05, BLOCK, "snap"), (0.11, BLOCK_JOLT, "snap"), (0.34, BLOCK, "smooth"),
         (0.72, BLOCK, "linear"), (1.0, GUARD, "smooth"),
@@ -596,25 +1064,16 @@ ANIMATIONS = {
         (0.0, GUARD, "smooth"), (0.12, DODGE, "snap"), (0.55, shifted(DODGE, hips=(0.01, 0, 0.012)), "linear"),
         (1.0, GUARD, "smooth"),
     ]), False, None),
-    "take-hit": (keyframed([
-        (0.0, GUARD, "smooth"), (0.07, HIT_SNAP, "snap"), (0.42, HIT_STAGGER, "smooth"),
-        (0.75, shifted(HIT_STAGGER, hips=(0.03, 0.02, 0.01)), "smooth"), (1.3, GUARD, "smooth"),
-    ]), False, None),
+    "take-hit": (taking_hit(), False, None),
     "knocked-out": (knock_out, False, None),
     "victory": (keyframed([
         (0.0, GUARD, "smooth"), (0.3, STAND, "smooth"), (0.55, VICTORY_CROUCH, "smooth"), (0.9, VICTORY, "snap"),
         (1.05, shifted(VICTORY, shrug=-10, hips=(0, 0, -0.012)), "smooth"), (1.2, VICTORY, "smooth"),
     ]), False, None),
-    "rest": (breathing(RESTING, 0.022, 2.0), True, None),
+    "rest": (catching_breath(), True, None),
     "exhausted": (breathing(EXHAUSTED, 0.020, 2.6, breaths=2, sway=0.035), True, None),
     "hurt": (breathing(HURT, 0.013, 2.2, breaths=2, sway=0.012), True, None),
-    "be-sick": (keyframed([
-        (0.0, SICK, "smooth"),
-        (0.45, shifted(SICK, spine=(12, 0, 0), head=(10, 0, 0), hips=(0, 0, -0.035)), "snap"),
-        (0.8, SICK, "smooth"),
-        (1.15, shifted(SICK, spine=(9, 0, 0), head=(8, 0, 0), hips=(0, 0, -0.025)), "snap"),
-        (2.0, SICK, "smooth"),
-    ]), True, None),
+    "be-sick": (being_sick(), True, None),
     "hallucinate": (breathing(HOLDING_HEAD, 0.014, 2.4, breaths=2, sway=0.075), True, None),
     "rampage-roar": (keyframed([
         (0.0, GUARD, "smooth"), (0.14, ROAR, "snap"), (0.30, shifted(ROAR, head=(-4, 0, 3), hips=(0, 0, -0.015)), "linear"),
