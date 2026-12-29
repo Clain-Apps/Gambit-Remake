@@ -14,10 +14,9 @@ import { chooseStickColour } from "./stick-figure/stick-figure-sprite";
 // The 2D art in the arena: a still picture for each frame, moved about by read-body-motion.ts.
 
 // How far apart two fighters stand when the painted fist or foot meets the jaw, as a share of their
-// standing height. An uppercut is thrown from closer by.
-export const drawnContactDistances: Record<Strike["move"], number> = {
+// standing height.
+export const drawnContactDistances: Record<Strike["kind"], number> = {
   punch: 0.465,
-  uppercut: 0.366,
   kick: 0.465,
 };
 

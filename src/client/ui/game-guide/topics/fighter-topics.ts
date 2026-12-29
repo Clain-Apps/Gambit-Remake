@@ -1,3 +1,4 @@
+import { overtrainedExhaustion } from "@/fight-simulation/fighter-capabilities";
 import { injuryRules } from "@/shared-game-rules/injury-rules";
 import { calculateTrainingInjuryChance, trainingRules } from "@/shared-game-rules/training-rules";
 import { trainingProgressPerGain } from "@/shared-game-rules/ability-outcomes";
@@ -139,7 +140,7 @@ export const fighterTopics = defineTopics({
     title: "Sick",
     summary: "Poisoned. Stops to throw up in the middle of the fight.",
     points: [
-      "10% less strength and fitness, half the energy, less aggression and less spirit.",
+      "They feel it coming a moment before. A clever fighter gets clear first, then stands helpless while they throw up.",
       `Against an equal they win ${conditionWinRates.sick}% of the time.`,
     ],
     children: ["poison-fighter"],
@@ -156,9 +157,10 @@ export const fighterTopics = defineTopics({
   },
   exhausted: {
     title: "Exhausted",
-    summary: "Worn out by training. Hits weaker and tires sooner.",
+    summary: "Trained too much. Looks worn out all fight.",
     points: [
-      `Against an equal they win ${conditionWinRates.exhausted25}% of the time at 25% exhaustion, ${conditionWinRates.exhausted50}% at 50%, ${conditionWinRates.exhausted75}% at 75% and ${conditionWinRates.exhausted100}% at 100%.`,
+      `From ${overtrainedExhaustion}% exhaustion they can never have more than 70% of their energy.`,
+      `Against an equal they win ${conditionWinRates.exhausted}% of the time.`,
       `${trainingRules.recoveredEachWeek}% of it goes away each week.`,
     ],
     children: ["training"],

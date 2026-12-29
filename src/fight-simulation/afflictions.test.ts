@@ -39,9 +39,28 @@ describe("somebody taking a dive", () => {
     expect(pulled).toBeLessThan(usual / 2);
   });
 
+  it("forgets all about it while on a rampage", () => {
+    const diver = enterAs({ isTakingADive: true });
+    diver.rampageEndsAt = 1000;
+    const usual = calculateDamage(enterAs({}), enterAs({}), "punch", 0);
+    expect(calculateDamage(diver, enterAs({}), "punch", 0)).toBeGreaterThanOrEqual(usual);
+  });
+
   it("never loses heart", () => {
     const diver = enterAs({ isTakingADive: true });
-    changeSpirit(diver, -10);
+    changeSpirit(diver, -10, 0);
     expect(diver.spirit).toBe(3);
+  });
+});
+
+describe("somebody who has trained too much", () => {
+  it("never has more than 70% of their energy, and is otherwise as they were", () => {
+    const [tired] = placeFighters(
+      [createEntrant("Tired", {}, {}, 50), createEntrant("Other")],
+      createSeededChance(1),
+    );
+    expect(tired.energy).toBeCloseTo(7);
+    expect(tired.stamina).toBe(enterAs({}).stamina);
+    expect(readCapabilities(tired, 0).strength).toBe(readCapabilities(enterAs({}), 0).strength);
   });
 });

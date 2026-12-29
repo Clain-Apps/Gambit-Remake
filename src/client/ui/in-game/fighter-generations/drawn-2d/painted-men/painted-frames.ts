@@ -3,12 +3,12 @@ import { createPictureSprite, type FighterSprite } from "../../fighter-sprite";
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { FrameSize } from "./measure-painted-frame";
 
-// The frames the first painted fighters have. They have no uppercut, and their punch and kick have a
-// wind-up that the fight no longer shows.
-export type PaintedFrame = Exclude<FighterFrame, "uppercut"> | "punch-wind-up" | "kick-wind-up";
+// The frames the first painted fighters have. Their punch and kick have a wind-up that the fight no
+// longer shows.
+export type PaintedFrame = FighterFrame | "punch-wind-up" | "kick-wind-up";
 
 export function readPaintedFrame(frame: FighterFrame): PaintedFrame {
-  return frame === "uppercut" ? "punch" : frame;
+  return frame;
 }
 
 // How far across its picture the face is, from the fighter's back to their front.

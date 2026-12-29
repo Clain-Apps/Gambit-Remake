@@ -50,7 +50,7 @@ export function chooseAction(
       const paced = favourSamePace(option, fighter);
       const isAttack = paced.name === "punch" || paced.name === "kick";
       // Somebody taking a dive leaves the kick alone, as it might finish the job.
-      if (fighter.condition.isTakingADive && paced.name === "kick") {
+      if (situation.capabilities.isDiving && paced.name === "kick") {
         return { ...paced, weight: paced.weight * 0.1 };
       }
       // Somebody who is really there is easily missed among what is not.

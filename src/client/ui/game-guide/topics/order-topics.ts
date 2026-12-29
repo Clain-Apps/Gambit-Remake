@@ -109,7 +109,7 @@ export const orderTopics = defineTopics({
     ...summarise("take-a-dive"),
     points: [
       "They still go at their opponent, but pull their punches, seldom kick and guard late.",
-      "They never press an advantage, never lose heart and never go on a rampage.",
+      "They never press an advantage or lose heart. But a rampage makes them forget the plan, and fight properly until it passes.",
       "Once they have lost about 80% of their stamina, the next hit puts them down.",
       `If they lose you miss the ${cash(winningsRules.ownedWinnerAmount)} or more that their win would pay, but you can bet on somebody else.`,
       "Only this week's fight is affected, and it does not make the news.",

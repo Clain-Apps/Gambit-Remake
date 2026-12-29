@@ -69,7 +69,6 @@ const posesOfYoungFace = {
   block: "actions_stage6/action_s3f3_guard_block",
   punch: "actions_stage3/action_s3f3_punch",
   "broad-punch": "actions_stage3/action_s5f1_punch",
-  uppercut: "actions_stage6/action_s3f3_uppercut",
   kick: "actions_stage3/action_s3f3_high_kick",
   hit: "actions_stage3/action_s3f3_hit_recoil",
   "hands-on-knees": "actions_stage3/action_s3f3_bent_recovery",

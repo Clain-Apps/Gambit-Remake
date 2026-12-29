@@ -56,7 +56,6 @@ const framePoses: Record<FighterFrame, Pose> = {
   "run-3": "walking",
   "run-4": "idle",
   punch: "punching",
-  uppercut: "punching",
   kick: "kicking",
   "cover-face": "defending",
   block: "blocking",

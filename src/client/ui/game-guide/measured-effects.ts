@@ -22,11 +22,8 @@ export const winRates = {
 // The same, for an ordinary fighter in this shape. An ordinary fighter in good shape wins half.
 export const conditionWinRates = {
   doped: 80,
-  injured: 30,
-  sick: 16,
+  injured: 32,
+  sick: 27,
   hallucinating: 35,
-  exhausted25: 37,
-  exhausted50: 21,
-  exhausted75: 16,
-  exhausted100: 8,
+  exhausted: 46,
 };

@@ -15,6 +15,7 @@ export type FighterPose =
   | "taking-hit"
   | "stunned"
   | "recovering"
+  | "feeling-sick"
   | "being-sick"
   | "flinching"
   | "knocked-out"
@@ -58,6 +59,8 @@ export type RecordedFighter = {
   statuses: FighterStatus[];
   // How sweaty training left them before the fight, from 0 to 1. It stays that way throughout.
   sweatFromTraining: number;
+  // Trained so much that they look exhausted all fight.
+  isOvertrained: boolean;
   moments: RecordedMoment[];
   path: RecordedPosition[];
 };

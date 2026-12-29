@@ -136,6 +136,11 @@ const joints: Record<FighterPose, Joints> = {
     frontKnee: [10, 20],
     backKnee: [-8, 19],
   },
+  "feeling-sick": {
+    ...standing,
+    head: [6, 66],
+    neck: [3, 57],
+  },
   "being-sick": {
     ...standing,
     head: [22, 47],

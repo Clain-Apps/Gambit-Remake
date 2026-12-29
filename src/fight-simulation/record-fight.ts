@@ -1,3 +1,4 @@
+import { overtrainedExhaustion } from "./fighter-capabilities";
 import type {
   FighterMood,
   FighterStatus,
@@ -40,6 +41,7 @@ export function createFightRecorder(fighters: FightingFighter[]): FightRecorder 
         wasAssaulted: condition.wasAssaulted,
         wasHurtInTraining: condition.isInjured && !condition.wasAssaulted,
         statuses: listStatuses(condition),
+        isOvertrained: exhaustion >= overtrainedExhaustion,
         sweatFromTraining: roundShare(Math.min(1, exhaustion / drippingExhaustion)),
         moments: [],
         path: [[0, round(position.x), round(position.y)]],

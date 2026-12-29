@@ -65,7 +65,6 @@ const framePictures: Record<FighterFrame, FramePicture> = {
   "raise-guard": { pose: "guard" },
   "fighting-stance": { pose: "guard" },
   punch: { pose: "punch" },
-  uppercut: { pose: "punch" },
   kick: { pose: "kick" },
   hit: { pose: "hit" },
   "hands-on-knees": { pose: "hands-on-knees" },

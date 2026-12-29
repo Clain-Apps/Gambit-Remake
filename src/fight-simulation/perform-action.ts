@@ -2,14 +2,15 @@ import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type { ActionName } from "./choose-action";
 import {
   calculateRecovery,
-  maximumEnergy,
+  calculateEnergyCeiling,
+  isDiving,
+  maximumSpirit,
   steadySpirit,
   readAttackCost,
   readAttackHaste,
   readCapabilities,
   calculateStaminaCeiling,
   isInHallucinatingRampage,
-  readMaximumSpirit,
   scaleActionTime,
 } from "./fighter-capabilities";
 import { isFacing, turnRound } from "./fighter-reach";
@@ -208,8 +209,8 @@ function remembersSomebodyBehind({ memory, position, facing }: FightingFighter):
 function finishRecovering(fighter: FightingFighter, now: number): void {
   const { stamina, energy, spirit } = calculateRecovery(fighter, now);
   fighter.stamina = Math.min(calculateStaminaCeiling(fighter), fighter.stamina + stamina);
-  fighter.energy = Math.min(maximumEnergy, fighter.energy + energy);
-  changeSpirit(fighter, spirit);
+  fighter.energy = Math.min(calculateEnergyCeiling(fighter), fighter.energy + energy);
+  changeSpirit(fighter, spirit, now);
 }
 
 export function payForAttack(fighter: FightingFighter, kind: AttackKind, now: number): void {
@@ -217,8 +218,8 @@ export function payForAttack(fighter: FightingFighter, kind: AttackKind, now: nu
   fighter.energy = Math.max(0, fighter.energy - readAttackCost(kind));
 }
 
-export function changeSpirit(fighter: FightingFighter, change: number): void {
+export function changeSpirit(fighter: FightingFighter, change: number, now: number): void {
   // Somebody taking a dive knows how this ends, so losing does not upset them.
-  const lowest = fighter.condition.isTakingADive ? Math.min(steadySpirit, fighter.spirit) : 0;
-  fighter.spirit = limit(fighter.spirit + change, lowest, readMaximumSpirit(fighter));
+  const lowest = isDiving(fighter, now) ? Math.min(steadySpirit, fighter.spirit) : 0;
+  fighter.spirit = limit(fighter.spirit + change, lowest, maximumSpirit);
 }

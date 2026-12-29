@@ -64,6 +64,7 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
     ],
     plays: "looped",
   },
+  "feeling-sick": { frames: [["hold-mouth", 100]], plays: "once" },
   "being-sick": {
     frames: [
       ["hold-mouth", 350],
@@ -156,7 +157,7 @@ export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const { strike, isGoingBackwards } = fighterAtTime;
   const isQuiet = pose === "standing" || pose in strides;
 
-  if (strike !== null) return strike.move;
+  if (strike !== null) return strike.kind;
   // A blink of standing before the blow shows, so that one hit after another can be told apart.
   if (pose === "taking-hit" && millisecondsInPose < millisecondsStandingBeforeHit) return "guard";
   if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {

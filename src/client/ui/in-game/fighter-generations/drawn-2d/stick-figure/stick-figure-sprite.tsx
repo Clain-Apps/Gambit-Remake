@@ -18,7 +18,6 @@ const framePoses: Partial<Record<FighterFrame, FighterPose>> = {
   "run-3": "running",
   "run-4": "running",
   punch: "punching",
-  uppercut: "punching",
   kick: "kicking",
   "cover-face": "defending",
   block: "blocking",

@@ -13,7 +13,6 @@ export const fighterFrames = [
   "run-3",
   "run-4",
   "punch",
-  "uppercut",
   "kick",
   "cover-face",
   "block",

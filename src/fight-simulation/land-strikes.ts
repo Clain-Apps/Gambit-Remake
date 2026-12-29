@@ -6,6 +6,7 @@ import {
   readStaminaShare,
   readAttackHaste,
   scaleActionTime,
+  isDiving,
   varyTiming,
 } from "./fighter-capabilities";
 import { isFacing, isWithinReach, readBody } from "./fighter-reach";
@@ -96,7 +97,7 @@ export function weighAnswers(
 ): { dodge: number; block: number; hit: number } {
   const mine = readCapabilities(target, now);
   const theirs = readCapabilities(attacker, now);
-  const { activity, energy, spirit, condition } = target;
+  const { activity, energy, spirit } = target;
   const isGuarding = activity.name === "defend";
 
   const either = 6 + mine.intelligence * 0.3 + (spirit - attacker.spirit) + (energy <= 2 ? -3 : 0);
@@ -109,7 +110,7 @@ export function weighAnswers(
     (kind === "punch" ? 4 : 0) +
     (isGuarding ? 4 : 0);
 
-  const willingness = condition.isTakingADive ? 0.4 : 1;
+  const willingness = isDiving(target, now) ? 0.4 : 1;
   const ability = readReadiness(attacker, target, mine.intelligence) * willingness;
   return {
     dodge: Math.max(1, dodging) * ability,
@@ -189,7 +190,7 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   });
   if (outcome === "missed") return;
   attacker.lastCombatAt = now;
-  changeSpirit(attacker, hasLanded ? 1 : -1);
+  changeSpirit(attacker, hasLanded ? 1 : -1, now);
   if (hasLanded) {
     attacker.lastLandedAttackAt = now;
     attacker.tally.attacksLanded += 1;
@@ -219,7 +220,7 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
       { pose, milliseconds: takeTime(state, target, 500) },
       { pose, milliseconds: takeTime(state, target, 200) },
     ]);
-    changeSpirit(target, 1);
+    changeSpirit(target, 1, now);
     target.lastAvoidedAttackAt = now;
     target.lastAvoidedAttackBy = isDodge ? "dodge" : "block";
     target.tally.attacksAvoided += strikes.length;
@@ -236,11 +237,11 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     attacker.tally.damageDealt += Math.min(damage, Math.max(0, target.stamina));
     target.stamina -= damage;
   }
-  changeSpirit(target, -hits.length);
+  changeSpirit(target, -hits.length, now);
   target.lastTookHitAt = now;
 
   // Somebody taking a dive stays down as soon as it looks believable.
-  const isDivingNow = target.condition.isTakingADive && readStaminaShare(target) < 0.2;
+  const isDivingNow = isDiving(target, now) && readStaminaShare(target) < 0.2;
   if (target.stamina <= calculateMaximumStamina(target) * 0.001 || isDivingNow) {
     knockOut(state, target, hits[0].attacker);
     return;

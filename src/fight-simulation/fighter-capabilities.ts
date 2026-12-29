@@ -13,6 +13,9 @@ const injuredStaminaShare = 0.7;
 // Below this share of their stamina anybody is hurt, and moves slower.
 const hurtStaminaShare = 0.4;
 const hurtSpeedShare = 0.9;
+// This much training or more, and they are too exhausted to ever have all their energy.
+export const overtrainedExhaustion = 50;
+const exhaustedEnergyShare = 0.7;
 export const steadySpirit = 3;
 
 const lowEnergy = 2.5;
@@ -32,6 +35,7 @@ export type Capabilities = FighterStats & {
   judgement: number;
   isRampaging: boolean;
   isHallucinating: boolean;
+  isDiving: boolean;
 };
 
 export function readCapabilities(fighter: FightingFighter, now: number): Capabilities {
@@ -40,13 +44,6 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   const isHallucinating = now < fighter.hallucinationEndsAt;
 
   let { strength, fitness, intelligence, aggression } = stats;
-  if (condition.isSick) {
-    strength *= 0.9;
-    fitness *= 0.9;
-  }
-  const { power } = readFreshness(fighter.exhaustion);
-  strength *= power;
-  fitness *= power;
   if (condition.isDoped) {
     strength = strength * 1.3 + 1;
     fitness = fitness * 1.2 + 0.8;
@@ -54,7 +51,6 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   }
   if (isHallucinating && !isRampaging) aggression *= 0.5;
   if (isRampaging) aggression *= 1.6;
-  if (condition.isSick) aggression *= 0.7;
   if (isHallucinating) intelligence *= 0.4;
 
   let speed = Math.max(1, 3.3 + aggression * 0.25 - strength * 0.2 + fitness * 0.35);
@@ -73,24 +69,23 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     judgement: 0.05 + 0.95 * (1 - Math.exp(-((intelligence / 8) ** 1.3))),
     isRampaging,
     isHallucinating,
+    isDiving: isDiving(fighter, now),
   };
 }
 
-// What an exhausted fighter still has, as a share of the usual.
-export function readFreshness(exhaustion: number): {
-  power: number;
-  stamina: number;
-  energy: number;
-  energyRegained: number;
-} {
-  const share = limitToShare(exhaustion / 100);
-  return {
-    // Of their strength and fitness.
-    power: blend(1, 0.65, share),
-    stamina: blend(1, 0.5, share),
-    energy: blend(1, 0.1, share),
-    energyRegained: blend(1, 0.5, share),
-  };
+// The most energy they can have tonight.
+export function calculateEnergyCeiling({
+  exhaustion,
+}: Pick<FightingFighter, "exhaustion">): number {
+  return maximumEnergy * (exhaustion >= overtrainedExhaustion ? exhaustedEnergyShare : 1);
+}
+
+// Paid to lose, and not too angry just now to remember it.
+export function isDiving(
+  fighter: Pick<FightingFighter, "condition" | "rampageEndsAt">,
+  now: number,
+): boolean {
+  return fighter.condition.isTakingADive && now >= fighter.rampageEndsAt;
 }
 
 export function chooseBuild({ strength, fitness }: FighterStats): FighterBuild {
@@ -126,10 +121,6 @@ export function readStaminaShare(fighter: FightingFighter): number {
   return limitToShare(fighter.stamina / calculateMaximumStamina(fighter));
 }
 
-export function readMaximumSpirit({ condition }: FightingFighter): number {
-  return condition.isSick ? 4 : maximumSpirit;
-}
-
 const attackCosts: Record<AttackKind, number> = { punch: 3, kick: 4 };
 
 export function readAttackCost(kind: AttackKind): number {
@@ -148,9 +139,8 @@ export function calculateDamage(
   const force = strength + (aggression - averageAggression) / 4;
   let damage = kind === "punch" ? 0.5 + force * 0.3 : 1 + force * 0.6;
   damage *= blend(0.5, 1, limitToShare(attacker.energy / attackCosts[kind]));
-  if (attacker.condition.isSick) damage *= 0.9;
   // Pulled punches and kicks, from somebody who is paid to lose.
-  if (attacker.condition.isTakingADive) damage *= 0.3;
+  if (isDiving(attacker, now)) damage *= 0.3;
   return damage;
 }
 
@@ -210,8 +200,7 @@ export function readPace(
 export function calculateEnergyRegainedPerSecond(fighter: FightingFighter, now: number): number {
   const { fitness, isRampaging } = readCapabilities(fighter, now);
   const regained = (0.85 + fitness * 0.05 + (isRampaging ? 0.5 : 0)) / 2;
-  const rested = regained * readFreshness(fighter.exhaustion).energyRegained;
-  return fighter.condition.isSick ? rested * 0.85 : rested;
+  return regained;
 }
 
 export type Recovery = { milliseconds: number; stamina: number; energy: number; spirit: number };

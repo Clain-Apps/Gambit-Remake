@@ -79,6 +79,7 @@ export type ActivityName =
   | "take-hit"
   | "block"
   | "dodge"
+  | "feel-sick"
   | "be-sick"
   | "flinch"
   | "knocked-out"
@@ -166,6 +167,10 @@ export type FightingFighter = FightEntrant & {
   rampageEndsAt: number;
   hallucinationEndsAt: number;
   lastBeingSickAt: number;
+  // When they will throw up, once they have felt it coming.
+  vomitsAt: number | null;
+  // Whether they had the sense to get away first.
+  isGettingClear: boolean;
   // Times are before the fight started when it has not happened yet.
   lastCombatAt: number;
   lastTookHitAt: number;

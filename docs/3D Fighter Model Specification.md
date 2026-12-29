@@ -251,7 +251,7 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | ------------------------------------ | ------------------------------------------------------------------ |
 | `standing`                           | `guard`                                                            |
 | `walking`, `running`, `backing-away` | `walk`, `run`, `back-away`, sped to the ground covered             |
-| `punch-wind-up` and `punching`       | `punch` or `uppercut` as one clip, picked as today                 |
+| `punch-wind-up` and `punching`       | `punch` as one clip                                                |
 | `kick-wind-up` and `kicking`         | `kick` as one clip                                                 |
 | `defending`                          | `cover-up`, held on its last frame                                 |
 | `blocking`, `dodging`, `taking-hit`  | `block`, `dodge`, `take-hit`                                       |

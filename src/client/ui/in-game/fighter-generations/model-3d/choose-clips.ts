@@ -19,7 +19,6 @@ const clipSeconds = {
   run: 0.68,
   "back-away": 0.8,
   punch: 0.6,
-  uppercut: 0.6,
   kick: 0.9,
   "cover-up": 2,
   block: 1,
@@ -30,15 +29,17 @@ const clipSeconds = {
   rest: 2.6,
   exhausted: 2.6,
   hurt: 2.2,
-  "be-sick": 1,
+  "feel-sick": 0.6,
+  "be-sick": 2.5,
   hallucinate: 2.4,
   "rampage-roar": 0.4,
-  flinch: 0.7,
+  flinch: 0.9,
+  "hurt-walk": 1.3,
 };
 type ClipName = keyof typeof clipSeconds;
 
-const windUpSeconds = { punch: 0.14, uppercut: 0.14, kick: 0.28 };
-const contactSeconds = { punch: 0.28, uppercut: 0.28, kick: 0.62 };
+const windUpSeconds = { punch: 0.14, kick: 0.28 };
+const contactSeconds = { punch: 0.28, kick: 0.62 };
 
 // From here to its end, the defending stance repeats for as long as it is held.
 const coveredUpSeconds = 0.4;
@@ -48,6 +49,8 @@ const slumpedSeconds = 0.6;
 
 // Arena units covered by one walk or run cycle. Walking and running match what the feet cover, so that they do not slide.
 const strideLengths = { walking: 79, running: 79, "backing-away": 40 };
+// A limping step is shorter.
+const hurtStrideLength = 60;
 
 const fadeMilliseconds = 90;
 // Bending over to get their breath back, and straightening up again.
@@ -66,7 +69,9 @@ export type ShownMoment = Pick<
   | "millisecondsInPose"
   | "millisecondsInMood"
   | "poseMilliseconds"
->;
+> & {
+  fighter: Pick<FighterAtTime["fighter"], "wasAssaulted" | "wasHurtInTraining" | "isOvertrained">;
+};
 
 export function chooseClips(fighterAtTime: ShownMoment): ModelClip[] {
   const clip = chooseClip(fighterAtTime);
@@ -96,7 +101,10 @@ function chooseFadeMilliseconds(pose: FighterPose, previousPose: FighterPose): n
 
 function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   const { pose, mood, strike, stamina, energy, distanceInPose } = fighterAtTime;
-  const { millisecondsInPose, millisecondsInMood, poseMilliseconds } = fighterAtTime;
+  const { millisecondsInPose, millisecondsInMood, poseMilliseconds, fighter } = fighterAtTime;
+  const isInjured = fighter.wasAssaulted || fighter.wasHurtInTraining;
+  const isHurt = isInjured || stamina < lowStamina;
+  const isSpent = fighter.isOvertrained || energy < lowEnergy;
   const isQuiet = pose === "standing" || pose in strideLengths;
 
   function loop(name: ClipName) {
@@ -125,6 +133,7 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
   }
   switch (pose) {
     case "walking":
+      if (isHurt) return stride("hurt-walk", hurtStrideLength);
       return stride("walk", strideLengths.walking);
     case "running":
       return stride("run", strideLengths.running);
@@ -132,8 +141,10 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
       return stride("back-away", strideLengths["backing-away"]);
     case "standing":
       if (mood === "hallucinating") return loop("hallucinate");
-      if (mood === "normal" && energy < lowEnergy) return loop("exhausted");
-      if (mood === "normal" && stamina < lowStamina) return loop("hurt");
+      // An injury shows whatever else is the matter.
+      if (mood === "normal" && isInjured) return loop("hurt");
+      if (mood === "normal" && isSpent) return loop("exhausted");
+      if (mood === "normal" && isHurt) return loop("hurt");
       return loop("guard");
     case "punch-wind-up":
       return stretched("punch", windUpSeconds.punch);
@@ -157,10 +168,13 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
     case "flinching":
       return stretched("flinch");
     case "recovering":
-      if (stamina < lowStamina) return loop("hurt");
-      return loop(energy < lowEnergy ? "exhausted" : "rest");
+      if (isInjured) return loop("hurt");
+      if (isSpent) return loop("exhausted");
+      return loop(isHurt ? "hurt" : "rest");
+    case "feeling-sick":
+      return stretched("feel-sick");
     case "being-sick":
-      return loop("be-sick");
+      return once("be-sick");
     case "knocked-out":
       return once("knocked-out");
     case "victorious":
@@ -170,7 +184,7 @@ function chooseClip(fighterAtTime: ShownMoment): Omit<ModelClip, "weight"> {
 
 // The wind-up has been shown, so this goes on from there, meeting at the moment the fight says it did.
 function chooseStrikeClip(strike: Strike): Omit<ModelClip, "weight"> {
-  const { move: name, milliseconds, arrivesAfter, lasts } = strike;
+  const { kind: name, milliseconds, arrivesAfter, lasts } = strike;
   const contact = contactSeconds[name];
   if (milliseconds < arrivesAfter) {
     const windUp = windUpSeconds[name];

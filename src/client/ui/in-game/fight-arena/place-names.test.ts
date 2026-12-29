@@ -12,6 +12,7 @@ function standAt(name: string, x: number, y: number) {
       wasHurtInTraining: false,
       statuses: [],
       sweatFromTraining: 0,
+      isOvertrained: false,
       moments: [
         {
           at: 0,

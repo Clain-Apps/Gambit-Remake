@@ -9,7 +9,6 @@ export type PaintedPose =
   | "step-back"
   | "block"
   | "punch"
-  | "uppercut"
   | "kick"
   | "hit"
   | "hands-on-knees"
@@ -31,7 +30,6 @@ export const framePictures: Record<FighterFrame, FramePicture> = {
   "raise-guard": { pose: "step-back" },
   "fighting-stance": { pose: "step-back" },
   punch: { pose: "punch" },
-  uppercut: { pose: "uppercut" },
   kick: { pose: "kick" },
   "cover-face": { pose: "block" },
   block: { pose: "block" },
@@ -96,11 +94,6 @@ export const poseMeasurements: Record<PaintedPose, PoseMeasurements> = {
     box: { x: 146, y: 148, width: 760, height: 1033 },
     feetX: 424,
     face: { x: 510, y: 235 },
-  },
-  uppercut: {
-    box: { x: 147, y: 153, width: 664, height: 1028 },
-    feetX: 440,
-    face: { x: 540, y: 240 },
   },
   kick: {
     box: { x: 174, y: 167, width: 752, height: 1014 },

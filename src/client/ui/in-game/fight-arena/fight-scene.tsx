@@ -201,7 +201,7 @@ function findStepToContact(
     target,
     standingHeight * attacker.scale,
     (look?.generation === "blender-model" ? modelContactDistances : drawnContactDistances)[
-      strike.move
+      strike.kind
     ],
   );
   return step * readReach(strike);

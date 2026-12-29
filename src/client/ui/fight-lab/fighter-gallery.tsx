@@ -35,8 +35,9 @@ const poseMilliseconds: Record<FighterPose, number> = {
   "taking-hit": 720,
   stunned: 500,
   recovering: 4000,
-  "being-sick": 2000,
-  flinching: 600,
+  "feeling-sick": 600,
+  "being-sick": 2500,
+  flinching: 900,
   "knocked-out": 2000,
   victorious: 2500,
 };
@@ -219,7 +220,6 @@ function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null
   if (pose === "punching") {
     return {
       kind: "punch",
-      move: "punch",
       startsAt: 0,
       milliseconds,
       arrivesAfter: 150,
@@ -229,7 +229,6 @@ function readPosedStrike(pose: FighterPose, milliseconds: number): Strike | null
   if (pose === "kicking") {
     return {
       kind: "kick",
-      move: "kick",
       startsAt: 0,
       milliseconds,
       arrivesAfter: 340,
@@ -255,6 +254,7 @@ function poseFighter(
       wasHurtInTraining: false,
       statuses: [],
       sweatFromTraining: 0,
+      isOvertrained: false,
       moments: [],
       path: [],
     },

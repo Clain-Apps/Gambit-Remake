@@ -14,6 +14,7 @@ const fighter: RecordedFighter = {
   wasHurtInTraining: false,
   statuses: [],
   sweatFromTraining: 0,
+  isOvertrained: false,
   moments: [
     createMoment(0, "standing"),
     createMoment(1000, "taking-hit", 0.6),

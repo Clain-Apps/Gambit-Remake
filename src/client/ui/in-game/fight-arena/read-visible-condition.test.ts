@@ -15,6 +15,7 @@ function readConditions(
     wasHurtInTraining: false,
     statuses: [],
     sweatFromTraining: 0,
+    isOvertrained: false,
     moments: moments.map((details, index) => ({
       at: index * 100,
       pose: "standing",

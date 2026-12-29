@@ -3,9 +3,8 @@ import type { Strike } from "../../fight-arena/read-fight-at";
 // Where things are on the 3D fighter, in standing heights.
 
 // How far apart two fighters stand when the fist or foot meets the jaw, from fighter-manifest.json.
-export const modelContactDistances: Record<Strike["move"], number> = {
+export const modelContactDistances: Record<Strike["kind"], number> = {
   punch: 0.63,
-  uppercut: 0.44,
   kick: 0.83,
 };
 

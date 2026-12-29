@@ -142,7 +142,7 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Tired of waiting", readImpatience(situation)],
     [
       "Taking a dive, so will not press",
-      fighter.condition.isTakingADive && (opponent.opening > 0.3 || opponent.isStunned) ? -150 : 0,
+      situation.capabilities.isDiving && (opponent.opening > 0.3 || opponent.isStunned) ? -150 : 0,
     ],
   ]);
 }
@@ -244,6 +244,7 @@ function weighEscaping(
   const { justStoppedAttackBy, outmatched, escapeLead, isEngaged, recoveryNeed } = situation;
   const { eagerness, judgement, isRampaging, isHallucinating } = capabilities;
   if (opponent === null || isTrapped || isRampaging) return weighOption("escape", []);
+  if (fighter.isGettingClear) return weighOption("escape", [["About to be sick", 400]]);
   const urgency = limitToShare(danger * 1.4);
   const weakness = Math.max(tiredness, hurt * 0.8, discouraged);
   const isPressed = opponent.isTargetingMe && opponent.gap < 70;

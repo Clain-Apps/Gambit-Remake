@@ -14,8 +14,7 @@ export function startRampageIfProvoked(
   hasKnockedSomebodyOut: boolean,
 ): void {
   const { aggression, isRampaging, isHallucinating } = readCapabilities(fighter, now);
-  // Somebody taking a dive does not forget that they are.
-  if (isRampaging || fighter.isKnockedOut || fighter.condition.isTakingADive) return;
+  if (isRampaging || fighter.isKnockedOut) return;
   const missingStamina = calculateMaximumStamina(fighter) - fighter.stamina;
   let percentage = aggression * fighter.spirit * 1.5 - missingStamina;
   if (now - fighter.lastLandedAttackAt < 1000) percentage += 10;

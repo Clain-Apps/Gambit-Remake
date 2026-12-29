@@ -24,6 +24,7 @@ function recordFighter(...changes: PoseChange[]): RecordedFighter {
     wasHurtInTraining: false,
     statuses: [],
     sweatFromTraining: 0,
+    isOvertrained: false,
     moments: changes.map(([at, pose, details]) => ({
       at,
       pose,
@@ -102,19 +103,6 @@ it("does not start a pose again when only spirit changed", () => {
   ]);
 });
 
-it("throws one punch in three as an uppercut, for as long as it lasts", () => {
-  const punches = [0, 10, 20, 30].map((at) =>
-    recordFighter([at, "punching"], [at + 100, "standing"]),
-  );
-  expect(punches.map((punch) => readFrames(punch, [50])[0])).toEqual([
-    "punch",
-    "punch",
-    "uppercut",
-    "punch",
-  ]);
-  expect(readFrames(punches[2], [30, 100, 300])).toEqual(["uppercut", "uppercut", "uppercut"]);
-});
-
 it("walks by the ground covered, and backs away with the guard up", () => {
   const times = [0, 260, 510, 760];
   const forwards = readFrames(recordFighter([0, "walking"]), times);
@@ -172,19 +160,14 @@ it("has a frame for every moment of a real fight, whichever way it is wound", ()
 });
 
 it("steps to where a blow meets its target", () => {
-  function measureStep(
-    distance: number,
-    facing: "left" | "right",
-    move: "punch" | "uppercut" = "punch",
-  ) {
+  function measureStep(distance: number, facing: "left" | "right") {
     const x = 60 + (facing === "right" ? -distance : distance);
-    return measureStepToContact({ x, facing }, { x: 60 }, 100, drawnContactDistances[move]);
+    return measureStepToContact({ x, facing }, { x: 60 }, 100, drawnContactDistances.punch);
   }
   expect(measureStep(56.5, "right")).toBeCloseTo(10);
   expect(measureStep(56.5, "left")).toBeCloseTo(-10);
   expect(measureStep(40, "right")).toBeCloseTo(-6.5);
   expect(measureStep(500, "right")).toBeCloseTo(30);
-  expect(measureStep(46.6, "right", "uppercut")).toBeCloseTo(10);
 });
 
 it("knows whom a blow meets from the moment the arm goes out, unless it was dodged", () => {
@@ -210,9 +193,7 @@ it("shows every blow of a real fight just before it lands", () => {
   for (const { at, kind, fighterId, otherFighterId } of landed) {
     const fighter = recording.fighters.find(({ id }) => id === fighterId)!;
     const attacker = readFighterAt(fighter, at - 1, recording.events);
-    expect(chooseFighterFrame(attacker).replace("uppercut", "punch")).toBe(
-      kind.replace("-landed", ""),
-    );
+    expect(chooseFighterFrame(attacker)).toBe(kind.replace("-landed", ""));
     expect(attacker.contact).toEqual({ at, struckId: otherFighterId });
   }
 });

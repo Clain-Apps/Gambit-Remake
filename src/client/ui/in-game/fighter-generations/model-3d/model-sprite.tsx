@@ -18,7 +18,6 @@ const headArea = { left: -0.07, top: -1.02, width: 0.22, height: 0.22 };
 const frameClips: Partial<Record<FighterFrame, [name: string, seconds: number]>> = {
   "stand-tall": ["stand", 0],
   punch: ["punch", 0.28],
-  uppercut: ["uppercut", 0.28],
   kick: ["kick", 0.62],
   "cover-face": ["cover-up", 0.6],
   block: ["block", 0.4],

@@ -3,8 +3,7 @@ import { countNoTimeYet, type FightEntrant, type FightingFighter } from "./fight
 import {
   calculateStaminaCeiling,
   chooseBuild,
-  maximumEnergy,
-  readFreshness,
+  calculateEnergyCeiling,
   steadySpirit,
 } from "./fighter-capabilities";
 import { createIdleActivity } from "./perform-action";
@@ -39,7 +38,6 @@ function createFightingFighter(
   chance: Chance,
 ): FightingFighter {
   const { condition, stats } = entrant;
-  const freshness = readFreshness(entrant.exhaustion);
   const longAgo = -10_000;
   return {
     ...entrant,
@@ -47,9 +45,9 @@ function createFightingFighter(
     position,
     // Everybody starts with their eyes on the middle, so nobody has to look for an opponent.
     facing: position.x > arenaCentre.x ? "left" : "right",
-    stamina: calculateStaminaCeiling(entrant) * freshness.stamina,
-    energy: (condition.isSick ? 5 : maximumEnergy) * freshness.energy,
-    spirit: condition.isSick ? 2 : steadySpirit,
+    stamina: calculateStaminaCeiling(entrant),
+    energy: calculateEnergyCeiling(entrant),
+    spirit: steadySpirit,
     isKnockedOut: false,
     activity: createIdleActivity(),
     plan: { intention: "observe", opponentId: null, startedAt: -1, reconsiderAt: 0 },
@@ -57,6 +55,8 @@ function createFightingFighter(
     rampageEndsAt: longAgo,
     hallucinationEndsAt: longAgo,
     lastBeingSickAt: longAgo,
+    vomitsAt: null,
+    isGettingClear: false,
     lastCombatAt: longAgo,
     lastTookHitAt: longAgo,
     lastLandedAttackAt: longAgo,

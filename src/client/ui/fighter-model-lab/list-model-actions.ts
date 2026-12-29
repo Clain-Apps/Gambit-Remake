@@ -36,8 +36,8 @@ export const modelActions: ModelAction[] = [
   continuous("Dazed", () => ({ pose: "stunned" })),
   once("Knocked out", "knocked-out", 1800),
   once("Celebrating", "victorious", 1200),
-  strike("Uppercut", "uppercut", punch),
-  once("Flinching", "flinching", 700),
+  once("Flinching retreat", "flinching", 900),
+  continuous("Pre-sick", () => ({ pose: "feeling-sick" })),
   continuous("Being sick", () => ({ pose: "being-sick" })),
   continuous("Exhausted", () => ({ pose: "standing", energy: 0.1 })),
   continuous("Hurt", () => ({ pose: "standing", stamina: 0.2 })),
@@ -65,6 +65,7 @@ export function readActionMoment(action: ModelAction, milliseconds: number): Sho
     distanceInPose: 0,
     millisecondsInPose: actionTime,
     millisecondsInMood: actionTime,
+    fighter: { wasAssaulted: false, wasHurtInTraining: false, isOvertrained: false },
     poseMilliseconds: playsMilliseconds,
     ...momentAt(actionTime),
   };
@@ -99,8 +100,7 @@ function once(name: string, pose: ShownMoment["pose"], playsMilliseconds: number
 }
 
 // The wind-up and then the blow, as the fight plays them.
-function strike(name: string, move: Strike["move"], times: typeof punch): ModelAction {
-  const kind = move === "kick" ? "kick" : "punch";
+function strike(name: string, kind: Strike["kind"], times: typeof punch): ModelAction {
   const { windUp, arrivesAfter, lasts } = times;
   return {
     name,
@@ -111,7 +111,7 @@ function strike(name: string, move: Strike["move"], times: typeof punch): ModelA
       const sinceOut = milliseconds - windUp;
       return {
         pose: kind === "punch" ? "punching" : "kicking",
-        strike: { kind, move, startsAt: 0, milliseconds: sinceOut, arrivesAfter, lasts },
+        strike: { kind, startsAt: 0, milliseconds: sinceOut, arrivesAfter, lasts },
       };
     },
   };

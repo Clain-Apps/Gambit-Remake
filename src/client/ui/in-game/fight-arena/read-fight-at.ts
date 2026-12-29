@@ -11,8 +11,6 @@ import type {
 // A punch or a kick, from the moment the arm or leg goes out until it is back.
 export type Strike = {
   kind: "punch" | "kick";
-  // Which arm or leg movement is shown for it.
-  move: "punch" | "uppercut" | "kick";
   startsAt: number;
   // Since it went out.
   milliseconds: number;
@@ -180,12 +178,6 @@ function findStrike(
   function createStrike(strikeKind: Strike["kind"], startsAt: number, arrivesAfter: number) {
     return {
       kind: strikeKind,
-      // The fight only knows punches. So that they are not all the same, one in three is shown as an
-      // uppercut, which follows from when it started.
-      move:
-        strikeKind === "punch" && Math.floor(startsAt / 10) % 3 === 2
-          ? ("uppercut" as const)
-          : strikeKind,
       startsAt,
       milliseconds: milliseconds - startsAt,
       arrivesAfter,

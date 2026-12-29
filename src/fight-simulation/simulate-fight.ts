@@ -13,8 +13,8 @@ import {
 } from "./fight-state";
 import { forgetOpponent, lookAround } from "./fighter-awareness";
 import {
+  calculateEnergyCeiling,
   calculateEnergyRegainedPerSecond,
-  maximumEnergy,
   steadySpirit,
 } from "./fighter-capabilities";
 import { landStrikes, type Strike } from "./land-strikes";
@@ -96,14 +96,14 @@ export function simulateFight(
 function passTime(fighter: FightingFighter, { now, chance }: FightState): void {
   const seconds = stepMilliseconds / 1000;
   fighter.energy = Math.min(
-    maximumEnergy,
+    calculateEnergyCeiling(fighter),
     fighter.energy + calculateEnergyRegainedPerSecond(fighter, now) * seconds,
   );
   // Away from the fighting, spirit slowly settles, up or down.
   const isOutOfCombat = now - Math.max(0, fighter.lastCombatAt) > secondsUntilNervesSettle * 1000;
   if (isOutOfCombat && fighter.spirit !== steadySpirit) {
     const change = Math.min(seconds * 0.5, Math.abs(steadySpirit - fighter.spirit));
-    changeSpirit(fighter, Math.sign(steadySpirit - fighter.spirit) * change);
+    changeSpirit(fighter, Math.sign(steadySpirit - fighter.spirit) * change, now);
   }
   sufferAfflictions(fighter, now, stepMilliseconds, chance);
   fighter.tally.millisecondsByIntention[fighter.plan.intention] += stepMilliseconds;
