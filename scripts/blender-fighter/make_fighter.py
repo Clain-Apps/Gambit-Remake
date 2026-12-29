@@ -46,6 +46,7 @@ def make_fighter():
     if linked:
         workshop.collection.children.unlink(linked)
     bpy.context.window.scene = bpy.data.scenes["Fighters"]
+    run("build_looks.py")
     return {"triangles": build["result"], "exported_bytes": export["exported_bytes"]}
 
 

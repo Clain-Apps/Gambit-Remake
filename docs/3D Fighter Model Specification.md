@@ -298,6 +298,16 @@ side-on orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and 
 transform. The safety copy from before this work is
 `old versions\before game version and animations.blend`.
 
+### Extra looks
+
+`build_looks.py` makes the other hairstyles, shorts, pants and boxing gloves for the Gambit panel. They
+sit in the `Fighter looks` collection, which the export leaves alone, so **the game does not have them
+yet**. The body keeps the skin under every garment: a mask hides it while the garment is worn, and the
+export drops what the game's own shorts and wraps cover. Tattoos and scars are never painted into the
+skin picture; each is a see-through layer in the `tattoos` or `scars` folder of `Gambit-Blender`.
+
+Every physique has the same hands (decided 29 December 2026).
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are

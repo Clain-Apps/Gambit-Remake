@@ -38,14 +38,22 @@ CLOTH_COLOURS = {
     "Blue": (0.35, 0.8, 2.8), "Green": (0.45, 1.8, 0.6), "Sand": (2.8, 2.1, 1.1),
 }
 
+# The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
+# build_looks.py into a collection the export leaves alone.
+LOOKS = "Fighter looks"
+HAIRSTYLES = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks", "Shaved")
+OWN_SHORTS = "Torn denim"
+LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans")
+
 # What a fighter is made of. Tattoos and scars are the pictures found in their folders.
 PARTS = {
-    "hair": ("Hair", ("Mohawk", "Shaved")),
+    "hair": ("Hair", HAIRSTYLES),
     "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
     "skinTone": ("Skin tone", tuple(SKIN_TONES)),
-    "shortsColour": ("Shorts", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hand wraps", ("Wrapped", "Bare hands")),
-    "wrapColour": ("Wrap colour", tuple(CLOTH_COLOURS)),
+    "legs": ("Shorts or pants", LEGWEAR),
+    "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
+    "wraps": ("Hands", ("Wrapped", "Gloves", "Bare hands")),
+    "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
 }
@@ -182,7 +190,8 @@ def set_relief(fitness):
 
 def set_physique(strength, fitness):
     wanted = f"physique_s{strength}_f{fitness}"
-    for obj in fighter_objects():
+    looks = bpy.data.collections.get(LOOKS)
+    for obj in [*fighter_objects(), *(looks.objects if looks else ())]:
         if obj.type == "MESH" and obj.data.shape_keys:
             for key in obj.data.shape_keys.key_blocks[1:]:
                 if key.name.startswith("physique_"):
@@ -214,6 +223,23 @@ def set_physique(strength, fitness):
         find_node(bpy.data.materials["Skin"], "NORMAL_MAP").inputs["Strength"].default_value = relief
 
 
+def look(name):
+    collection = bpy.data.collections.get(LOOKS)
+    return collection.objects.get(name) if collection else None
+
+
+def show(obj, is_shown):
+    """Shows or hides a part, and with it the hiding of the skin that the part covers."""
+    obj.hide_set(not is_shown)
+    obj.hide_render = not is_shown
+
+
+def hide_skin_under(name, is_worn):
+    modifier = fighter_objects()["Body"].modifiers.get("Gambit hides " + name)
+    if modifier:
+        modifier.show_viewport = modifier.show_render = is_worn
+
+
 def dress(scene):
     objects = fighter_objects()
     if objects is None:
@@ -224,12 +250,31 @@ def dress(scene):
         if chosen not in ("", "None"):
             pictures.append((part, beside_file(part + "s", chosen + ".png")))
     paint(bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures)
-    paint(bpy.data.materials["Shorts"], CLOTH_COLOURS[scene.gambit_shortsColour], grey=True)
-    paint(own_material(objects["Hair"]), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
+
+    for name in HAIRSTYLES:
+        obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
+        if obj:
+            paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
+            show(obj, scene.gambit_hair == name)
+
+    for name in LEGWEAR:
+        is_own = name == OWN_SHORTS
+        obj = objects["Shorts"] if is_own else look("Legs." + name)
+        if obj:
+            is_worn = scene.gambit_legs == name
+            paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_shortsColour], grey=True)
+            show(obj, is_worn)
+            hide_skin_under("Shorts" if is_own else name, is_worn)
+
+    hands = scene.gambit_wraps
     paint(own_material(objects["Wraps"]), CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
-    for name, is_shown in (("Hair", scene.gambit_hair == "Mohawk"), ("Wraps", scene.gambit_wraps == "Wrapped")):
-        objects[name].hide_set(not is_shown)
-        objects[name].hide_render = not is_shown
+    show(objects["Wraps"], hands == "Wrapped")
+    hide_skin_under("Wraps", hands == "Wrapped")
+    gloves = look("Gloves")
+    if gloves:
+        paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+        show(gloves, hands == "Gloves")
+        hide_skin_under("Gloves", hands == "Gloves")
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 
 
@@ -242,11 +287,17 @@ def undress():
         plain_texture(bpy.data.materials[name])
     for name in ("Hair", "Wraps"):
         objects[name].data.materials[0] = bpy.data.materials["Gear"]
-        objects[name].hide_set(False)
-        objects[name].hide_render = False
-        copy = bpy.data.materials.get("Gambit " + name)
-        if copy:
-            bpy.data.materials.remove(copy)
+    for name in ("Hair", "Wraps", "Shorts"):
+        show(objects[name], True)
+    body = objects["Body"]
+    for modifier in body.modifiers:
+        if modifier.name.startswith("Gambit hides "):
+            modifier.show_viewport = modifier.show_render = False
+    looks = bpy.data.collections.get(LOOKS)
+    for obj in looks.objects if looks else ():
+        show(obj, False)
+    for material in [m for m in bpy.data.materials if m.name.startswith("Gambit ")]:
+        bpy.data.materials.remove(material)
     set_physique(3, 3)
     rig = objects["FighterRig"]
     if rig.animation_data:
@@ -283,8 +334,9 @@ class GAMBIT_OT_fighter(bpy.types.Operator):
         fighter = next(f for f in read_fighters() if f["name"] == self.name)
         scene = context.scene
         for part in PARTS:
+            chosen = fighter.get(part) or (PARTS[part][1] or ("None",))[0]
             try:
-                setattr(scene, "gambit_" + part, fighter.get(part, ""))
+                setattr(scene, "gambit_" + part, chosen)
             except TypeError:
                 self.report({"WARNING"}, f"{self.name}: no {PARTS[part][0].lower()} called {fighter.get(part)}")
         scene.gambit_name = self.name

@@ -46,7 +46,7 @@ CORNER_RECIPES = {
                          "measure-neck-circ-incr": 0.6}},
     (1, 5): {"muscle": -0.2, "weight": -0.45, "sculpted": 0.3, "elbow": 0.01, "gut": 0.25,
              "targets": {"stomach-tone-incr": 0.6}},
-    (5, 5): {"muscle": 1.0, "weight": 0.35, "sculpted": 1.0, "elbow": 0.0, "gut": 0.25, "full_frame": True, "hand_growth": 0.27,
+    (5, 5): {"muscle": 1.0, "weight": 0.35, "sculpted": 1.0, "elbow": 0.0, "gut": 0.25, "full_frame": True,
              "targets": {"stomach-tone-incr": 1.0, "nipple-point-decr": 1.0, "torso-muscle-pectoral-incr": 0.1,
                          "torso-muscle-dorsi-incr": 1.1, "torso-scale-depth-incr": 0.5, "torso-scale-horiz-incr": 0.45,
                          "measure-neck-circ-incr": 1.9, "neck-back-scale-depth-incr": 0.8,
@@ -213,14 +213,13 @@ def physique_delta(targets, strength, fitness):
     for name, amount in recipe["targets"].items():
         delta = delta + amount * targets[name]
     if recipe.get("full_frame"):
-        delta = keep_on_skeleton(delta, recipe["hand_growth"])
+        delta = keep_on_skeleton(delta)
     return delta
 
 
 # Large muscle targets also carry a limb away from its bones, which all physiques share, and the joint then
-# bends in the wrong place. This brings the elbows, wrists, knees and ankles back to the bones, and grows the
-# hands evenly about the wrist so that the fingers stay whole.
-def keep_on_skeleton(delta, hand_growth):
+# bends in the wrong place. This brings the elbows, wrists, knees and ankles back to the bones.
+def keep_on_skeleton(delta):
     points = mixed_coordinates(master)
     rows = group_weights(master)
     names = sorted({name for row in rows for name in row})
@@ -252,7 +251,7 @@ def keep_on_skeleton(delta, hand_growth):
         forward = np.array(bones[f"mixamorig:{side}HandMiddle1"].head_local) - wrist
         forward /= np.linalg.norm(forward)
         hand = ramp((points - wrist) @ forward, -0.05, 0.02) * ramp(np.linalg.norm(points - wrist, axis=1), 0.27, 0.23)
-        result += hand[:, None] * (hand_growth * (points - wrist) - result)
+        result -= hand[:, None] * result
     return result
 
 
@@ -644,29 +643,29 @@ def tuck_under(mesh, points, cloth, cloth_polygons, under_waistband):
     return result
 
 
-def shape_jaw(points):
+# Smooths the chin, jaw line and underside, which thinning leaves lumpy. The lips themselves stay as they are.
+def smooth_jaw(mesh, points):
     x, y, height = points.T
-    width = np.abs(x)
-    front = -y
-
-    def region(center, radius):
-        return np.maximum(0, 1 - ((height - center) / radius) ** 2) ** 2
-
-    def ramp(distance):
-        share = np.clip(distance, 0, 1)
-        return share * share * (3 - 2 * share)
-
-    chin = region(1.545, 0.033) * ramp((front - 0.095) / 0.05)
-    cheek = region(1.579, 0.033) * ramp((front - 0.06) / 0.055) * ramp((width - 0.016) / 0.022)
-    angle = region(1.55, 0.037) * ramp((width - 0.02) / 0.025) * ramp((front - 0.035) / 0.035)
-    mouth = region(1.575, 0.018) * ramp((front - 0.135) / 0.023)
-    shaped = points.copy()
-    shaped[:, 0] += np.sign(x) * (0.004 * cheek - 0.0015 * angle + 0.002 * chin * ramp(width / 0.015))
-    shaped[:, 1] -= 0.0035 * chin + 0.005 * cheek - 0.001 * mouth
-    shaped[:, 2] += 0.011 * angle - 0.004 * chin
-    shaped[:, 1] -= 0.003 * region(1.56, 0.014) * ramp((front - 0.134) / 0.02)
-    shaped[:, 1] += 0.003 * region(1.601, 0.024) * ramp((front - 0.16) / 0.014)
-    return np.where((width < 0.09)[:, None], shaped, points)
+    weight = ramp(height, 1.50, 1.525) * ramp(height, 1.605, 1.58) * ramp(-y, 0.02, 0.05) * ramp(np.abs(x), 0.09, 0.07)
+    lips = ramp(height, 1.562, 1.57) * ramp(np.abs(x), 0.036, 0.028) * ramp(-y, 0.12, 0.135)
+    weight *= 1 - lips
+    # Points split only by the layout of the skin picture move together.
+    spots, index = np.unique(np.round(points, 5), axis=0, return_inverse=True)
+    index = index.ravel()
+    spot_weight = np.zeros(len(spots))
+    spot_weight[index] = weight
+    edges = index[np.array([edge.vertices for edge in mesh.edges])]
+    edges = edges[edges[:, 0] != edges[:, 1]]
+    smoothed = spots.astype(np.float64)
+    # A step in and a slightly longer step out, so that the jaw does not shrink.
+    for factor in (0.55, -0.57) * 12:
+        total = np.zeros_like(smoothed)
+        count = np.zeros(len(smoothed))
+        for one, other in ((0, 1), (1, 0)):
+            np.add.at(total, edges[:, one], smoothed[edges[:, other]])
+            np.add.at(count, edges[:, one], 1)
+        smoothed += (total / np.maximum(count, 1)[:, None] - smoothed) * (factor * spot_weight)[:, None]
+    return smoothed[index]
 
 
 def shape_pelvis(points):
@@ -681,16 +680,114 @@ def shape_pelvis(points):
     rise = falloff((height - 0.825) / 0.19) * falloff(x / 0.17)
     thigh = falloff((height - 0.715) / 0.19)
     shaped = points.copy()
-    shaped[:, 0] += x * (0.095 * hips + 0.025 * thigh)
-    shaped[:, 1] += 0.035 * seat + (y + 0.035) * 0.13 * thigh
+    shaped[:, 0] += x * (0.035 * hips + 0.01 * thigh)
+    shaped[:, 1] += 0.018 * seat + (y + 0.035) * 0.08 * thigh
     shaped[:, 2] -= 0.045 * rise
     return np.where((np.abs(x) < 0.30)[:, None], shaped, points)
+
+
+# Shapes each thigh so that it runs from the hip into the knee: slimmer high on the outside, full at the
+# front and side, with the muscle above the inner knee, and no step where the shorts once pressed in.
+def shape_thighs(mesh, points, weights_of_legs):
+    x, y, height = points.T
+    spots, index = np.unique(np.round(points, 5), axis=0, return_inverse=True)
+    index = index.ravel()
+    edges = index[np.array([edge.vertices for edge in mesh.edges])]
+    edges = edges[edges[:, 0] != edges[:, 1]]
+    spot_weight = np.zeros(len(spots))
+    spot_weight[index] = ramp(height, 0.52, 0.58) * ramp(height, 1.10, 1.02) * weights_of_legs
+    smoothed = spots.astype(np.float64)
+    for factor in (0.55, -0.57) * 14:
+        total = np.zeros_like(smoothed)
+        count = np.zeros(len(smoothed))
+        for one, other in ((0, 1), (1, 0)):
+            np.add.at(total, edges[:, one], smoothed[edges[:, other]])
+            np.add.at(count, edges[:, one], 1)
+        smoothed += (total / np.maximum(count, 1)[:, None] - smoothed) * (factor * spot_weight)[:, None]
+    shaped = smoothed[index]
+
+    # The line from hip to knee, and which way each point faces from it: 0 is the front, a quarter turn out.
+    side = np.where(x >= 0, 1.0, -1.0)
+    down = np.clip((0.915 - height) / (0.915 - 0.514), 0, 1)
+    axis_x = side * (0.102 + 0.045 * down)
+    axis_y = 0.003 - 0.033 * down
+    out = np.stack((shaped[:, 0] - axis_x, shaped[:, 1] - axis_y), 1)
+    radius = np.linalg.norm(out, axis=1)
+    turn = np.arctan2(out[:, 0] * side, -out[:, 1])
+    swell = np.zeros(len(points))
+    # Each muscle: the way it faces, how far round it reaches, its height, how tall it is and how far out.
+    for faces, reach, middle, tall, amount in (
+        (1.57, 0.9, 0.86, 0.09, -0.009), (0.25, 0.8, 0.70, 0.11, 0.008), (1.15, 0.6, 0.68, 0.10, 0.005),
+        (-0.75, 0.55, 0.575, 0.045, 0.010), (3.14, 0.9, 0.72, 0.12, 0.004), (1.1, 0.8, 0.55, 0.035, -0.004),
+    ):
+        away = np.angle(np.exp(1j * (turn - faces)))
+        swell += amount * np.exp(-(away / reach) ** 2 - ((height - middle) / tall) ** 2)
+    swell *= weights_of_legs * ramp(radius, 0.19, 0.15)
+    shaped[:, :2] += out / np.maximum(radius, 1e-6)[:, None] * swell[:, None]
+    return shaped
+
+
+# Spreads the bend at each hip over more of the skin, so that a raised leg does not fold into a lump.
+def soften_hips(mesh, points, weights):
+    spots, index = np.unique(np.round(points, 5), axis=0, return_inverse=True)
+    index = index.ravel()
+    edges = index[np.array([edge.vertices for edge in mesh.edges])]
+    edges = edges[edges[:, 0] != edges[:, 1]]
+    names = sorted({name for row in weights for name in row})
+    table = np.zeros((len(spots), len(names)))
+    for i, row in enumerate(weights):
+        for name, weight in row.items():
+            table[index[i], names.index(name)] = weight
+    x, _, height = spots.T
+    share = ramp(height, 0.68, 0.80) * ramp(height, 1.08, 0.98) * ramp(np.abs(x), 0.30, 0.24)
+    for _ in range(40):
+        total = np.zeros_like(table)
+        count = np.zeros(len(spots))
+        for one, other in ((0, 1), (1, 0)):
+            np.add.at(total, edges[:, one], table[edges[:, other]])
+            np.add.at(count, edges[:, one], 1)
+        table += (total / np.maximum(count, 1)[:, None] - table) * (0.6 * share)[:, None]
+    # The seat stays more with the hips than the front of the thigh does, or it juts out behind a raised leg.
+    behind = ramp(spots[:, 1], -0.02, 0.07) * ramp(height, 0.76, 0.86) * ramp(height, 1.02, 0.94)
+    hips = names.index("mixamorig:Hips")
+    for side in ("Left", "Right"):
+        thigh = names.index(f"mixamorig:{side}UpLeg")
+        moved = table[:, thigh] * 0.45 * behind
+        table[:, thigh] -= moved
+        table[:, hips] += moved
+    result = []
+    for i in range(len(points)):
+        row = table[index[i]]
+        strongest = np.argsort(row)[::-1][:4]
+        whole = row[strongest].sum()
+        result.append({names[j]: float(row[j] / whole) for j in strongest if row[j] > 0.001})
+    return result
+
+
+# Every build has the same hands, carried to wherever that build's wrists are.
+def normal_hands(obj, basis, shapes):
+    for side in ("Left", "Right"):
+        mine = {group.index for group in obj.vertex_groups if group.name.startswith(f"mixamorig:{side}Hand")}
+        share = np.array([min(1.0, sum(g.weight for g in v.groups if g.group in mine)) for v in obj.data.vertices])
+        wrist = (share > 0.2) & (share < 0.8)
+        share = ramp(share, 0.0, 0.7)[:, None]
+        for name, points in shapes.items():
+            carried = basis + (points[wrist] - basis[wrist]).mean(0)
+            shapes[name] = points + (carried - points) * share
+    return shapes
 
 
 def add_shapes(obj, basis, shapes):
     if obj.name in ("Body", "Shorts"):
         basis = shape_pelvis(basis)
         shapes = {name: shape_pelvis(points) for name, points in shapes.items()}
+    if obj.name == "Body":
+        legs = {group.index for group in obj.vertex_groups if group.name.endswith(("Hips", "UpLeg", "Leg"))}
+        of_legs = np.array([min(1.0, sum(g.weight for g in v.groups if g.group in legs)) for v in obj.data.vertices])
+        basis = shape_thighs(obj.data, basis, of_legs)
+        shapes = {name: shape_thighs(obj.data, points, of_legs) for name, points in shapes.items()}
+    if obj.name in ("Body", "Wraps"):
+        shapes = normal_hands(obj, basis, shapes)
     set_positions = np.asarray(basis, np.float32)
     obj.data.vertices.foreach_set("co", set_positions.ravel())
     obj.shape_key_add(name="Basis")
@@ -872,6 +969,8 @@ def build():
                     shin = row.pop(f"mixamorig:{side}Leg", 0)
                     if shin:
                         row[f"mixamorig:{side}UpLeg"] = row.get(f"mixamorig:{side}UpLeg", 0) + shin
+        if name == "Shorts":
+            weights = soften_hips(garment.data, points - offset, weights)
         set_weights(garment, weights)
         garments[name] = (garment, shapes)
 
@@ -884,9 +983,10 @@ def build():
     ]
     decimate(body, 0.5, keep=head)
 
-    hidden = find_hidden_skin(body, garments["Shorts"][1][(3, 3)], garments["Shorts"][0], 0.03, hem_margin=0.11)
-    hidden |= find_hidden_skin(body, garments["Wraps"][1][(3, 3)], garments["Wraps"][0], 0.014)
-    delete_vertices_of_faces(body, hidden)
+    hidden = {
+        "Shorts": find_hidden_skin(body, garments["Shorts"][1][(3, 3)], garments["Shorts"][0], 0.03, hem_margin=0.11),
+        "Wraps": find_hidden_skin(body, garments["Wraps"][1][(3, 3)], garments["Wraps"][0], 0.014),
+    }
 
     points = vertex_positions(body)
     exact = {int(i): full[i] for i in np.flatnonzero(in_body)}
@@ -896,7 +996,11 @@ def build():
     weights = soften_armpits(body.data, points - offset, weights, rig)
     weights = sharpen_hinges(points - offset, weights, rig)
     bind_upper_arms(points - offset, weights, rig)
-    set_weights(body, bind_wrists(points - offset, weights, rig, has_fingers=True))
+    weights = bind_wrists(points - offset, weights, rig, has_fingers=True)
+    set_weights(body, soften_hips(body.data, points - offset, weights))
+    # The skin under a garment stays, so that it can be taken off. The export leaves it out.
+    for garment_name, faces_under in hidden.items():
+        mark_hidden_skin(body, "under " + garment_name, faces_under)
     shapes = {
         f"physique_s{s}_f{f}": carry(surface_map, physiques[(s, f)]) - offset
         for s, f in physiques if (s, f) != (3, 3)
@@ -925,7 +1029,7 @@ def build():
         key = f"physique_s{s}_f{f}"
         shapes[key] = enlarge_head(shapes[key], head_shares, rig, recipe.get("head_growth", 0.0))
     # Keep each expression's movement relative to the new resting face.
-    jaw_offset = shape_jaw(basis) - basis
+    jaw_offset = smooth_jaw(body.data, basis) - basis
     add_shapes(body, basis + jaw_offset, {name: points + jaw_offset for name, points in shapes.items()})
     attach_to_rig(body, rig)
 
@@ -993,13 +1097,11 @@ def kd_distance(tree, point):
     return math.inf if distance is None else distance
 
 
-def delete_vertices_of_faces(obj, face_indices):
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bm.faces.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in face_indices], context="FACES")
-    bm.to_mesh(obj.data)
-    bm.free()
+# Puts in a group of its own every point that has nothing but hidden skin around it.
+def mark_hidden_skin(body, group_name, hidden_faces):
+    seen = {i for polygon in body.data.polygons if polygon.index not in hidden_faces for i in polygon.vertices}
+    unseen = [i for i in range(len(body.data.vertices)) if i not in seen]
+    body.vertex_groups.new(name=group_name).add(unseen, 1.0, "REPLACE")
 
 
 result = build()

@@ -4,6 +4,7 @@
 import json
 import os
 
+import bmesh
 import bpy
 
 REPO = r"F:\Repos\Active Repos\Gambit-Remake"
@@ -69,6 +70,19 @@ def manifest():
     }
 
 
+# A copy of the body without the skin that the shorts and wraps cover, which the game never shows.
+def without_hidden_skin():
+    groups = {body.vertex_groups[name].index for name in ("under Shorts", "under Wraps")}
+    mesh = body.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    weights = bm.verts.layers.deform.active
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if groups & set(v[weights].keys())], context="VERTS")
+    bm.to_mesh(mesh)
+    bm.free()
+    return mesh
+
+
 def export():
     scene = bpy.context.scene
     scene.render.fps = FPS
@@ -93,6 +107,8 @@ def export():
         track.mute = True
 
     path = os.path.join(OUTPUT, "fighter.glb")
+    whole_body = body.data
+    body.data = without_hidden_skin()
     bpy.ops.export_scene.gltf(
         filepath=path,
         export_format="GLB",
@@ -116,6 +132,9 @@ def export():
         export_influence_nb=4,
         export_meshopt_compression_enable=True,
     )
+    stripped = body.data
+    body.data = whole_body
+    bpy.data.meshes.remove(stripped)
     for track in list(data.nla_tracks):
         data.nla_tracks.remove(track)
     for bone in rig.pose.bones:
