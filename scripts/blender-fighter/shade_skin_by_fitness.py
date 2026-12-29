@@ -100,7 +100,13 @@ def shade_skin_by_fitness():
     raised = node("ShaderNodeBump", (-350, 0))
     raised.name = "Physique relief"
     raised.inputs["Strength"].default_value = 0
-    raised.inputs["Distance"].default_value = 0.008
+    # The baked relief exaggerates the crease where the triceps taper into the elbow.
+    x, y, z = np.array([vertex.co for vertex in body.data.vertices]).T
+    triceps = ramp(abs(x), 0.18, 0.26) * ramp(y, -0.065, 0.015) * ramp(z, 1.19, 1.28) * ramp(z, 1.45, 1.37)
+    store("_RELIEF_DEPTH", 0.008 * (1 - 0.87 * triceps))
+    depth = node("ShaderNodeAttribute", (-1230, 620))
+    depth.attribute_name = "_RELIEF_DEPTH"
+    tree.links.new(depth.outputs["Fac"], raised.inputs["Distance"])
     tree.links.new(parts.outputs[0], raised.inputs["Height"])
     tree.links.new(shader.inputs["Normal"].links[0].from_socket, raised.inputs["Normal"])
     tree.links.new(raised.outputs[0], shader.inputs["Normal"])

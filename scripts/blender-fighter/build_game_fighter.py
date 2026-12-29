@@ -405,6 +405,28 @@ def ramp(value, start, end):
     return share * share * (3 - 2 * share)
 
 
+def bind_upper_arms(points, weights, rig):
+    # Shoulder smoothing can carry elbow motion up to the deltoid.
+    for side in ("Left", "Right"):
+        arm = f"mixamorig:{side}Arm"
+        forearm = f"mixamorig:{side}ForeArm"
+        shoulder = np.array(rig.data.bones[arm].head_local)
+        direction = np.array(rig.data.bones[forearm].head_local) - shoulder
+        distance = (points - shoulder) @ (direction / np.linalg.norm(direction))
+        independent = ramp(distance, 0.01, 0.165) * ramp(np.abs(points[:, 0]), 0.17, 0.235)
+        elbow = ramp(distance, 0.18, 0.22)
+        for index, row in enumerate(weights):
+            if arm not in row or distance[index] > 0.22:
+                continue
+            for name in row:
+                if name == arm:
+                    continue
+                share = 1 - elbow[index] if name == forearm else independent[index]
+                moved = row[name] * share
+                row[name] -= moved
+                row[arm] += moved
+
+
 # Elbows and knees bend over a short band, like a hinge. Weights spread far along the limb make the arm
 # curve like a hose and lose the point of the elbow.
 def sharpen_hinges(points, weights, rig):
@@ -622,7 +644,53 @@ def tuck_under(mesh, points, cloth, cloth_polygons, under_waistband):
     return result
 
 
+def shape_jaw(points):
+    x, y, height = points.T
+    width = np.abs(x)
+    front = -y
+
+    def region(center, radius):
+        return np.maximum(0, 1 - ((height - center) / radius) ** 2) ** 2
+
+    def ramp(distance):
+        share = np.clip(distance, 0, 1)
+        return share * share * (3 - 2 * share)
+
+    chin = region(1.545, 0.033) * ramp((front - 0.095) / 0.05)
+    cheek = region(1.579, 0.033) * ramp((front - 0.06) / 0.055) * ramp((width - 0.016) / 0.022)
+    angle = region(1.55, 0.037) * ramp((width - 0.02) / 0.025) * ramp((front - 0.035) / 0.035)
+    mouth = region(1.575, 0.018) * ramp((front - 0.135) / 0.023)
+    shaped = points.copy()
+    shaped[:, 0] += np.sign(x) * (0.004 * cheek - 0.0015 * angle + 0.002 * chin * ramp(width / 0.015))
+    shaped[:, 1] -= 0.0035 * chin + 0.005 * cheek - 0.001 * mouth
+    shaped[:, 2] += 0.011 * angle - 0.004 * chin
+    shaped[:, 1] -= 0.003 * region(1.56, 0.014) * ramp((front - 0.134) / 0.02)
+    shaped[:, 1] += 0.003 * region(1.601, 0.024) * ramp((front - 0.16) / 0.014)
+    return np.where((width < 0.09)[:, None], shaped, points)
+
+
+def shape_pelvis(points):
+    # Use the same falloff across the waistband and the skin underneath it.
+    x, y, height = points.T
+
+    def falloff(distance):
+        return np.maximum(0, 1 - distance ** 2) ** 2
+
+    hips = falloff((height - 0.895) / 0.245)
+    seat = falloff((height - 0.865) / 0.225) * np.clip((y + 0.04) / 0.13, 0, 1) ** 2
+    rise = falloff((height - 0.825) / 0.19) * falloff(x / 0.17)
+    thigh = falloff((height - 0.715) / 0.19)
+    shaped = points.copy()
+    shaped[:, 0] += x * (0.095 * hips + 0.025 * thigh)
+    shaped[:, 1] += 0.035 * seat + (y + 0.035) * 0.13 * thigh
+    shaped[:, 2] -= 0.045 * rise
+    return np.where((np.abs(x) < 0.30)[:, None], shaped, points)
+
+
 def add_shapes(obj, basis, shapes):
+    if obj.name in ("Body", "Shorts"):
+        basis = shape_pelvis(basis)
+        shapes = {name: shape_pelvis(points) for name, points in shapes.items()}
     set_positions = np.asarray(basis, np.float32)
     obj.data.vertices.foreach_set("co", set_positions.ravel())
     obj.shape_key_add(name="Basis")
@@ -827,6 +895,7 @@ def build():
     weights = smooth_weights(body.data, carry_weights(surface_map, surface_weights), 5, fixed=("Hand", "Head", "Foot", "Toe"))
     weights = soften_armpits(body.data, points - offset, weights, rig)
     weights = sharpen_hinges(points - offset, weights, rig)
+    bind_upper_arms(points - offset, weights, rig)
     set_weights(body, bind_wrists(points - offset, weights, rig, has_fingers=True))
     shapes = {
         f"physique_s{s}_f{f}": carry(surface_map, physiques[(s, f)]) - offset
@@ -855,7 +924,9 @@ def build():
     for (s, f), recipe in CORNER_RECIPES.items():
         key = f"physique_s{s}_f{f}"
         shapes[key] = enlarge_head(shapes[key], head_shares, rig, recipe.get("head_growth", 0.0))
-    add_shapes(body, basis, shapes)
+    # Keep each expression's movement relative to the new resting face.
+    jaw_offset = shape_jaw(basis) - basis
+    add_shapes(body, basis + jaw_offset, {name: points + jaw_offset for name, points in shapes.items()})
     attach_to_rig(body, rig)
 
     for name, (garment, garment_shapes) in garments.items():

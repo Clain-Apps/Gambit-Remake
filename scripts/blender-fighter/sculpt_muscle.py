@@ -331,6 +331,40 @@ def sculpt_muscle(build):
             key.data.foreach_set("co", np.asarray(moved, np.float32).ravel())
         obj.data.update()
 
+    def shape_triceps(basis, points, strength, fitness):
+        # Measure along the resting upper arm so the same skin moves on every build.
+        x, back, height = basis.T
+        across = np.abs(x) - 0.173
+        along = 0.66 * across - 0.75 * (height - 1.423)
+        outside = 0.75 * across + 0.66 * (height - 1.423)
+        rear = ramp(back, -0.022, 0.035) * ramp(across, 0.012, 0.065)
+        tone = (fitness - 1) / 4
+        mass = (strength - 1) / 4
+        belly = np.maximum(0, 1 - ((along - 0.155) / 0.096) ** 2) ** 2
+        taper = np.maximum(0, 1 - ((along - 0.115) / 0.067) ** 2) ** 2
+        ridge = np.exp(-((outside - 0.027) / 0.026) ** 2)
+        shaped = points.copy()
+        shaped[:, 1] += rear * (0.5 + 0.5 * mass) * (
+            belly * (0.013 - tone * 0.006 + tone * 0.006 * ridge) - taper * tone * 0.012
+        )
+        return shaped
+
+    keys = body.data.shape_keys.key_blocks
+    basis = np.array([vertex.co for vertex in keys[0].data])
+    builds = {f"physique_s{s}_f{f}": (s, f) for s in (1, 3, 5) for f in (1, 3, 5)}
+    for key in keys:
+        strength, fitness = builds.get(key.name, (3, 3))
+        points = np.array([vertex.co for vertex in key.data])
+        shaped = shape_triceps(basis, points, strength, fitness)
+        if strength == fitness == 5:
+            x, y, z = basis.T
+            rear = ramp(abs(x), 0.19, 0.25) * ramp(y, -0.03, 0.02) * ramp(z, 1.21, 1.29) * ramp(z, 1.44, 1.37)
+            shaped += (build["smooth_field"](body.data, shaped, 4) - shaped) * rear[:, None]
+        key.data.foreach_set("co", shaped.astype("f").ravel())
+        if key == keys[0]:
+            body.data.vertices.foreach_set("co", shaped.astype("f").ravel())
+    body.data.update()
+
     # The mesh is too coarse for the sharp edges of a lean man's muscles, their fibres and his veins, so these are
     # drawn into a picture that the skin shades by: red is the height, green how much a hollow is darkened.
     def draw_fine_relief():
