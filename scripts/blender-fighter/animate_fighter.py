@@ -361,17 +361,6 @@ DODGE = make(
     foot_right=(-0.20, -0.29, 0.09), foot_left=(0.16, 0.20, 0.075),
 )
 
-VICTORY_CROUCH = make(
-    STAND, hips=(0.0, -0.01, 0.83), lean=10.0, spine=(12.0, 0.0, 0.0), head=(6.0, 0.0, 0.0),
-    hand_left=(0.25, 0.25, 1.02), hand_right=(-0.25, 0.25, 1.02), fist_left=1.0, fist_right=1.0,
-    elbow_left=(0.8, -0.6, -0.4), elbow_right=(0.8, -0.6, -0.4),
-)
-VICTORY = make(
-    STAND, hips=(0.0, 0.0, 0.925), turn=18.0, lean=-4.0, spine=(-10.0, 0.0, 0.0), head=(-16.0, 14.0, 0.0), shrug=34.0,
-    hand_left=(0.34, 0.06, 1.99), elbow_left=(1.0, 0.1, -0.2), fist_left=1.0, palm_left=(-0.3, 1.0, 0.0),
-    hand_right=(-0.34, 0.02, 1.99), elbow_right=(1.0, 0.1, -0.2), fist_right=1.0, palm_right=(-0.3, 1.0, 0.0),
-)
-
 # Bent over with the hands on the knees.
 RESTING = make(
     hips=(0.0, -0.17, 0.79), turn=12.0, lean=34.0, spine=(34.0, 0.0, 0.0), head=(34.0, 8.0, 0.0), shrug=10.0,
@@ -1300,6 +1289,63 @@ def portrait(seconds):
     return at, seconds
 
 
+# ------------------------------------------------------------------ having won
+# A crouch, a leap with a fist to the sky, then everything from CELEBRATION_REPEATS_FROM goes round for as
+# long as they are shown: arms thrown wide, a flex, a roar and a pump of each fist. The elbows stay bent or
+# the arms well apart, because an arm raised straight overhead pinches the armpit to a thin strip.
+CELEBRATING = make(
+    STAND, hips=(0.0, 0.0, 0.90), turn=8.0, lean=-3.0, spine=(-8.0, 0.0, 0.0), head=(0.0, -10.0, 0.0), shrug=6.0,
+    foot_left=(0.23, 0.08, 0.072), foot_right=(-0.23, -0.08, 0.072), fist_left=1.0, fist_right=1.0,
+    palm_left=(-1.0, -0.3, 0.0), palm_right=(-1.0, -0.3, 0.0),
+)
+GATHERING = make(
+    GUARD, hips=(0.0, -0.01, 0.80), lean=14.0, spine=(16.0, 0.0, 0.0), head=(10.0, 4.0, 0.0),
+    hand_left=(0.24, 0.24, 1.00), hand_right=(-0.24, 0.20, 0.98), elbow_left=(0.8, -0.6, -0.4),
+    elbow_right=(0.8, -0.6, -0.4), point_left=None, point_right=None,
+)
+THROWN_WIDE = make(
+    CELEBRATING, head=(0.0, -16.0, 0.0), shrug=8.0, hand_left=(0.56, 0.14, 1.86), elbow_left=(0.7, 0.1, -1.0),
+    hand_right=(-0.56, 0.14, 1.86), elbow_right=(0.7, 0.1, -1.0),
+)
+BELLOWING = make(
+    CELEBRATING, hips=(0.0, 0.02, 0.84), lean=6.0, spine=(-10.0, 0.0, 0.0), head=(0.0, -20.0, 0.0), shrug=14.0,
+    hand_left=(0.50, 0.24, 1.05), elbow_left=(1.0, -0.6, 0.2), hand_right=(-0.50, 0.24, 1.05),
+    elbow_right=(1.0, -0.6, 0.2), palm_left=(-0.3, 1.0, 0.0), palm_right=(-0.3, 1.0, 0.0),
+)
+FLEXING = make(
+    CELEBRATING, shrug=4.0, hand_left=(0.38, 0.10, 1.70), elbow_left=(1.0, 0.0, -0.5),
+    hand_right=(-0.38, 0.10, 1.70), elbow_right=(1.0, 0.0, -0.5),
+)
+PUMPING_RIGHT = make(
+    CELEBRATING, turn=20.0, shrug=10.0, hand_right=(-0.33, 0.24, 1.91), elbow_right=(1.0, 0.3, -0.4),
+    hand_left=(0.25, 0.16, 1.14), elbow_left=(0.7, -1.0, -0.2),
+)
+PUMPING_LEFT = make(
+    CELEBRATING, turn=-6.0, shrug=10.0, hand_left=(0.33, 0.24, 1.91), elbow_left=(1.0, 0.3, -0.4),
+    hand_right=(-0.25, 0.16, 1.14), elbow_right=(0.7, -1.0, -0.2),
+)
+CELEBRATION_REPEATS_FROM = 1.4
+
+
+def celebrating():
+    leaping = shifted(PUMPING_RIGHT, hips=(0.0, 0.0, 0.08), foot_left=(0.0, 0.0, 0.14), foot_right=(0.0, 0.0, 0.18))
+    landing = shifted(PUMPING_RIGHT, hips=(0.0, 0.0, -0.09), lean=8.0, hand_right=(0.0, 0.0, -0.32))
+
+    def dipped(pose, depth):
+        return shifted(pose, hips=(0.0, 0.0, -depth), shrug=-6.0)
+
+    return keyframed([
+        (0.0, GUARD, "smooth"), (0.28, GATHERING, "smooth"), (0.55, leaping, "snap"), (0.8, landing, "drive"),
+        (1.15, THROWN_WIDE, "snap"), (CELEBRATION_REPEATS_FROM, THROWN_WIDE, "linear"),
+        (1.62, dipped(FLEXING, 0.07), "smooth"), (1.85, BELLOWING, "snap"),
+        (2.05, shifted(BELLOWING, head=(5.0, 0.0, 4.0)), "smooth"),
+        (2.25, shifted(BELLOWING, head=(-5.0, 0.0, -4.0)), "smooth"),
+        (2.55, FLEXING, "snap"), (2.72, dipped(FLEXING, 0.045), "smooth"), (2.9, FLEXING, "smooth"),
+        (3.15, PUMPING_RIGHT, "snap"), (3.35, dipped(FLEXING, 0.06), "smooth"), (3.55, PUMPING_LEFT, "snap"),
+        (3.8, dipped(FLEXING, 0.07), "smooth"), (4.1, THROWN_WIDE, "snap"), (4.2, THROWN_WIDE, "linear"),
+    ])
+
+
 # name: (motion, loops, moment of contact in seconds or None)
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
@@ -1326,10 +1372,7 @@ ANIMATIONS = {
     ]), False, None),
     "take-hit": (taking_hit(), False, None),
     "knocked-out": (being_knocked_out(), False, None),
-    "victory": (keyframed([
-        (0.0, GUARD, "smooth"), (0.3, STAND, "smooth"), (0.55, VICTORY_CROUCH, "smooth"), (0.9, VICTORY, "snap"),
-        (1.05, shifted(VICTORY, shrug=-10, hips=(0, 0, -0.012)), "smooth"), (1.2, VICTORY, "smooth"),
-    ]), False, None),
+    "victory": (celebrating(), False, None),
     "rest": (catching_breath(), True, None),
     "exhausted": (breathing(EXHAUSTED, 0.020, 2.6, breaths=2, sway=0.035), True, None),
     "hurt": (breathing(HURT, 0.013, 2.2, breaths=2, sway=0.012), True, None),

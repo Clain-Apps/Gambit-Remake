@@ -37,3 +37,24 @@ it("has a retired model, made without the limp, walk as usual", () => {
 
   expect(clip.name).toBe("walk");
 });
+
+const longAfterWinning: ShownMoment = {
+  ...injuredWalking,
+  pose: "victorious",
+  millisecondsInPose: 60000,
+};
+
+it("keeps a winner celebrating instead of freezing them", () => {
+  const animations = readModelVersion("blender-model").animations;
+  const [clip] = chooseClips(longAfterWinning, animations);
+
+  expect(clip.seconds).toBeGreaterThan(1.4);
+  expect(clip.seconds).toBeLessThan(animations.victory.seconds);
+});
+
+it("holds a retired model's shorter celebration on its last frame", () => {
+  const animations = readModelVersion("blender-model-1").animations;
+  const [clip] = chooseClips(longAfterWinning, animations);
+
+  expect(clip.seconds).toBe(animations.victory.seconds);
+});

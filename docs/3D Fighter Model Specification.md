@@ -127,7 +127,7 @@ Times are for an ordinary fighter.
 | Dodge                           | About 1 s                                      |
 | Taking a hit                    | About 1.3 s                                    |
 | Knocked out                     | 0.35 s from hit to knees to falling, then lies |
-| Victory                         | About 1.2 s, ending arms up                    |
+| Victory                         | A 1.4 s leap, then 2.8 s of cheering, repeated |
 
 | Second batch, showing condition | Plays                  |
 | ------------------------------- | ---------------------- |
@@ -284,7 +284,7 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | hallucinating                        | `hallucinate`                                                      |
 | a rampage starting                   | `rampage-roar`                                                     |
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
-| `victorious`                         | `victory`, held on its last frame                                  |
+| `victorious`                         | `victory`, then repeated from 1.4 s while they are shown           |
 
 `stand` is the pose for outside a fight, the Portrait Stance: feet wide, head lowered, fists held low. `model-3d/choose-clips.ts` holds the rules in use today.
 

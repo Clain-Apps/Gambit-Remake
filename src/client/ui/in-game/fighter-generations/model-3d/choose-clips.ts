@@ -50,6 +50,9 @@ const contactSeconds = { punch: 0.28, kick: 0.62 };
 // From here to its end, the defending stance repeats for as long as it is held.
 const coveredUpSeconds = 0.4;
 
+// From here to its end, the celebration repeats. Retired fighters' celebrations are shorter, and hold still.
+const celebratingSeconds = 1.4;
+
 // Where in taking a hit somebody hangs their head, about to pull themselves together.
 const slumpedSeconds = 0.6;
 
@@ -199,7 +202,8 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
     case "knocked-out":
       return once("knocked-out");
     case "victorious":
-      return once("victory");
+      if (secondsOf("victory") <= celebratingSeconds) return once("victory");
+      return onceThenRepeatFrom("victory", celebratingSeconds);
   }
 }
 
