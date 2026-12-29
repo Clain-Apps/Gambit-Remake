@@ -1,7 +1,7 @@
 import { arenaCentre } from "./arena";
 import { countNoTimeYet, type FightEntrant, type FightingFighter } from "./fight-state";
 import {
-  calculateMaximumStamina,
+  calculateStaminaCeiling,
   chooseBuild,
   maximumEnergy,
   readFreshness,
@@ -47,8 +47,7 @@ function createFightingFighter(
     position,
     // Everybody starts with their eyes on the middle, so nobody has to look for an opponent.
     facing: position.x > arenaCentre.x ? "left" : "right",
-    stamina:
-      calculateMaximumStamina(entrant) * (condition.isInjured ? 0.65 : 1) * freshness.stamina,
+    stamina: calculateStaminaCeiling(entrant) * freshness.stamina,
     energy: (condition.isSick ? 5 : maximumEnergy) * freshness.energy,
     spirit: condition.isSick ? 2 : steadySpirit,
     isKnockedOut: false,

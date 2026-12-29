@@ -8,6 +8,11 @@ import type { Chance } from "./seeded-chance";
 
 export const maximumEnergy = 10;
 export const maximumSpirit = 5;
+// How much of their stamina an injured fighter can have.
+const injuredStaminaShare = 0.7;
+// Below this share of their stamina anybody is hurt, and moves slower.
+const hurtStaminaShare = 0.4;
+const hurtSpeedShare = 0.9;
 export const steadySpirit = 3;
 
 const lowEnergy = 2.5;
@@ -39,10 +44,6 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     strength *= 0.9;
     fitness *= 0.9;
   }
-  if (condition.isInjured) {
-    strength *= 0.75;
-    fitness *= 0.75;
-  }
   const { power } = readFreshness(fighter.exhaustion);
   strength *= power;
   fitness *= power;
@@ -51,7 +52,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     fitness = fitness * 1.2 + 0.8;
     aggression += 2;
   }
-  if (condition.isTakingADive && !isRampaging) aggression = 0;
+  if (isHallucinating && !isRampaging) aggression *= 0.5;
   if (isRampaging) aggression *= 1.6;
   if (condition.isSick) aggression *= 0.7;
   if (isHallucinating) intelligence *= 0.4;
@@ -59,7 +60,6 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   let speed = Math.max(1, 3.3 + aggression * 0.25 - strength * 0.2 + fitness * 0.35);
   if (!isRampaging) {
     speed *= blend(0.5, 1, limitToShare(fighter.energy / lowEnergy));
-    if (condition.isTakingADive) speed *= 0.5;
   }
 
   return {
@@ -102,6 +102,26 @@ export function calculateMaximumStamina({ stats }: Pick<FightEntrant, "stats">):
   return 2.6 + stats.strength * 0.8 + stats.fitness * 0.5;
 }
 
+// The most stamina they can have tonight. An injury does not heal between exchanges.
+export function calculateStaminaCeiling(
+  fighter: Pick<FightingFighter, "stats" | "condition">,
+): number {
+  return calculateMaximumStamina(fighter) * (fighter.condition.isInjured ? injuredStaminaShare : 1);
+}
+
+// An injured fighter is hurt from the first bell, whatever stamina they have.
+export function isHurt(fighter: FightingFighter): boolean {
+  return fighter.condition.isInjured || readStaminaShare(fighter) < hurtStaminaShare;
+}
+
+// Hallucinating and provoked: faster still, and they do not tire.
+export function isInHallucinatingRampage(
+  fighter: Pick<FightingFighter, "rampageEndsAt" | "hallucinationEndsAt">,
+  now: number,
+): boolean {
+  return now < fighter.rampageEndsAt && now < fighter.hallucinationEndsAt;
+}
+
 export function readStaminaShare(fighter: FightingFighter): number {
   return limitToShare(fighter.stamina / calculateMaximumStamina(fighter));
 }
@@ -129,7 +149,8 @@ export function calculateDamage(
   let damage = kind === "punch" ? 0.5 + force * 0.3 : 1 + force * 0.6;
   damage *= blend(0.5, 1, limitToShare(attacker.energy / attackCosts[kind]));
   if (attacker.condition.isSick) damage *= 0.9;
-  if (target.condition.isInjured) damage *= 1.2;
+  // Pulled punches and kicks, from somebody who is paid to lose.
+  if (attacker.condition.isTakingADive) damage *= 0.3;
   return damage;
 }
 
@@ -153,6 +174,7 @@ export function scaleActionTime(
 ): number {
   const { speed, isRampaging } = readCapabilities(fighter, now);
   const scaled = milliseconds * 1.5 * Math.max(0.4, 1 - speed * 0.014);
+  if (isInHallucinatingRampage(fighter, now)) return scaled * 0.55;
   if (isRampaging) return scaled * 0.8;
   return scaled * blend(1.3, 1, limitToShare(fighter.energy / lowEnergy));
 }
@@ -179,7 +201,8 @@ export function readPace(
   const isExhausted = !isRampaging && fighter.energy <= 0.1 && paces[pace].energyPerSecond > 0;
   const { speedFactor, energyPerSecond } = paces[isExhausted ? "normal" : pace];
   return {
-    unitsPerSecond: speed * speedFactor * unitsPerSecondPerSpeed,
+    unitsPerSecond:
+      speed * speedFactor * unitsPerSecondPerSpeed * (isHurt(fighter) ? hurtSpeedShare : 1),
     energyPerSecond: isRampaging ? 0 : energyPerSecond,
   };
 }

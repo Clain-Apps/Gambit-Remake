@@ -23,7 +23,7 @@ describe("winning one on one", () => {
   });
 
   it.each([
-    ["an injury", { isInjured: true }, 0.35],
+    ["an injury", { isInjured: true }, 0.4],
     ["sickness", { isSick: true }, 0.3],
     ["hallucinations", { isHallucinating: true }, 0.47],
     ["taking a dive", { isTakingADive: true }, 0.1],

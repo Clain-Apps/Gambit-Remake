@@ -8,7 +8,7 @@ const chanceOfBeingSickPerSecond = 0.1;
 const chanceOfSeeingThingsPerSecond = 0.07;
 const chanceOfFlinching = 0.3;
 const millisecondsBetweenBeingSick = 5000;
-const hallucinationMilliseconds = 4000;
+const hallucinationMilliseconds = 5000;
 
 const activitiesSicknessCanInterrupt = ["deciding", "move", "watch", "recover", "defend"];
 
@@ -38,15 +38,15 @@ export function sufferAfflictions(
   }
 }
 
-// An injury hurts most just after an exchange.
+// An injury hurts most when a blow lands on it.
 export function flinchIfInjured(
   fighter: FightingFighter,
   finishedActivity: ActivityName,
   now: number,
   chance: Chance,
 ): void {
-  const isAfterExchange = finishedActivity === "take-hit" || finishedActivity === "attack";
-  if (!fighter.condition.isInjured || !isAfterExchange || now < fighter.rampageEndsAt) return;
+  const isAfterHit = finishedActivity === "take-hit";
+  if (!fighter.condition.isInjured || !isAfterHit || now < fighter.rampageEndsAt) return;
   if (!chance.happens(chanceOfFlinching)) return;
   startStages(fighter, "flinch", now, [{ pose: "flinching", milliseconds: 600 }]);
 }

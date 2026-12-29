@@ -126,9 +126,10 @@ export const fighterTopics = defineTopics({
   },
   injured: {
     title: "Injured",
-    summary: "The worst shape to fight in.",
+    summary: "Cannot get back to full health, and is in pain all fight.",
     points: [
-      "25% less strength and fitness, 35% less stamina, and every hit hurts 20% more.",
+      "They can never have more than 70% of their stamina, and move 10% slower.",
+      "After taking a hit they may flinch, unable to do anything for a moment.",
       `An assault, training or a fight can injure, for this week and ${injuryRules.furtherWeeksInjured} more. Training or fighting injured risks starting it over.`,
       `Against an equal they win ${conditionWinRates.injured}% of the time.`,
     ],
@@ -147,7 +148,8 @@ export const fighterTopics = defineTopics({
     title: "Hallucinating",
     summary: "Poisoned. Sees things that are not there.",
     points: [
-      "In spells of a few seconds they lose 60% of their intelligence.",
+      "In spells of a few seconds they punch, kick, guard and duck at nobody, lose their nerve, and barely notice who is really there.",
+      "A real exchange of blows can set off a rampage in which they are faster still and do not tire.",
       `Against an equal they win ${conditionWinRates.hallucinating}% of the time.`,
     ],
     children: ["poison-fighter"],

@@ -3,10 +3,12 @@ import type { ActionName } from "./choose-action";
 import {
   calculateRecovery,
   maximumEnergy,
+  steadySpirit,
   readAttackCost,
   readAttackHaste,
   readCapabilities,
-  calculateMaximumStamina,
+  calculateStaminaCeiling,
+  isInHallucinatingRampage,
   readMaximumSpirit,
   scaleActionTime,
 } from "./fighter-capabilities";
@@ -66,6 +68,15 @@ export function startAction(
       return;
     case "swing-at-nothing":
       startAttack(fighter, "punch", null, now, timing);
+      return;
+    case "kick-at-nothing":
+      startAttack(fighter, "kick", null, now, timing);
+      return;
+    case "guard-at-nothing":
+      startStages(fighter, "defend", now, [{ pose: "defending", milliseconds: 700 }]);
+      return;
+    case "duck-at-nothing":
+      startStages(fighter, "dodge", now, [{ pose: "dodging", milliseconds: 500 }]);
       return;
     case "guard":
       startStages(fighter, "defend", now, [{ pose: "defending", milliseconds: 700 }], true);
@@ -196,15 +207,18 @@ function remembersSomebodyBehind({ memory, position, facing }: FightingFighter):
 
 function finishRecovering(fighter: FightingFighter, now: number): void {
   const { stamina, energy, spirit } = calculateRecovery(fighter, now);
-  fighter.stamina = Math.min(calculateMaximumStamina(fighter), fighter.stamina + stamina);
+  fighter.stamina = Math.min(calculateStaminaCeiling(fighter), fighter.stamina + stamina);
   fighter.energy = Math.min(maximumEnergy, fighter.energy + energy);
   changeSpirit(fighter, spirit);
 }
 
-export function payForAttack(fighter: FightingFighter, kind: AttackKind): void {
+export function payForAttack(fighter: FightingFighter, kind: AttackKind, now: number): void {
+  if (isInHallucinatingRampage(fighter, now)) return;
   fighter.energy = Math.max(0, fighter.energy - readAttackCost(kind));
 }
 
 export function changeSpirit(fighter: FightingFighter, change: number): void {
-  fighter.spirit = limit(fighter.spirit + change, 0, readMaximumSpirit(fighter));
+  // Somebody taking a dive knows how this ends, so losing does not upset them.
+  const lowest = fighter.condition.isTakingADive ? Math.min(steadySpirit, fighter.spirit) : 0;
+  fighter.spirit = limit(fighter.spirit + change, lowest, readMaximumSpirit(fighter));
 }

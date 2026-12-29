@@ -12,6 +12,9 @@ export type ActionName =
   | "punch"
   | "kick"
   | "swing-at-nothing"
+  | "kick-at-nothing"
+  | "guard-at-nothing"
+  | "duck-at-nothing"
   | "guard"
   | "approach"
   | "charge"
@@ -38,14 +41,32 @@ export function chooseAction(
     const option = weighOption<ActionName>("do-nothing", [["Has no fight in them", 100]]);
     return { chosen: option.name, options: [{ ...option, probability: chanceOfDoingNothing }] };
   }
+  const { isHallucinating, isRampaging } = situation.capabilities;
+  // In a rampage they see only too clearly who is really there.
+  const isSeeingThings = isHallucinating && !isRampaging;
+  const isInReach = situation.opponent?.isInReach === true;
   const options = [
-    ...listActionsFor(fighter, situation, intention).map((option) =>
-      favourSamePace(option, fighter),
-    ),
+    ...listActionsFor(fighter, situation, intention).map((option) => {
+      const paced = favourSamePace(option, fighter);
+      const isAttack = paced.name === "punch" || paced.name === "kick";
+      // Somebody taking a dive leaves the kick alone, as it might finish the job.
+      if (fighter.condition.isTakingADive && paced.name === "kick") {
+        return { ...paced, weight: paced.weight * 0.1 };
+      }
+      // Somebody who is really there is easily missed among what is not.
+      return isSeeingThings && isAttack ? { ...paced, weight: paced.weight * 0.3 } : paced;
+    }),
     weighLookingBehind(situation),
   ];
-  if (situation.capabilities.isHallucinating && situation.opponent?.isInReach !== true) {
-    options.push(weighOption("swing-at-nothing", [["Seeing things", 30]]));
+  if (isSeeingThings && !isInReach) {
+    for (const name of [
+      "swing-at-nothing",
+      "kick-at-nothing",
+      "guard-at-nothing",
+      "duck-at-nothing",
+    ] as const) {
+      options.push(weighOption<ActionName>(name, [["Seeing things", 30]]));
+    }
   }
   return chooseByWeight(options, readDecisiveness(situation), "watch", chance);
 }

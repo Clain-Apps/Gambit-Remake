@@ -129,27 +129,28 @@ In a four-way fight, with everything else ordinary (measured before attackers fo
 
 The arena, attack timings, attack energy costs and rampage formula are the original's. These are not:
 
-| Change                                                                                                                                                        | Why                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Intentions, instead of one weighting of every action every 20 ms                                                                                              | Fighters lost track of what they were doing                               |
-| One reading of the situation, instead of a table of cases in each action                                                                                      | The recovery rules had become impossible to reason about                  |
-| Weights are new, and there are far fewer                                                                                                                      | Same influences, simpler sums. The original author called his too complex |
-| Stats and times are not rounded                                                                                                                               | Every point of training matters                                           |
-| Running costs less energy, and an exhausted fighter still flees, only slower                                                                                  | A desperate retreat used to end after a second                            |
-| An attacker steps in while swinging                                                                                                                           | Nearly every attack on somebody backing away missed                       |
-| Moving fighters can block and dodge, less well                                                                                                                | They never could, by mistake                                              |
-| Injury costs 25% of strength and fitness (was 40%) and 35% of stamina (was half), sickness 10% (was 40%), and sick fighters start with more energy and spirit | Sickness alone used to decide a duel                                      |
-| Exhaustion from training weakens hits and costs stamina, energy and recovery, up to 35%, 50%, 90% and half                                                    | New: too much training before a fight should lose it                      |
-| Being sick and hallucinating are chances per second                                                                                                           | A chance per decision was close to certain                                |
-| Somebody taking a dive stays down at about half stamina, and barely defends                                                                                   | The original made divers harder to hit                                    |
-| Attacking with too little energy works, with up to half the damage                                                                                            | Tired fighters should look tired                                          |
-| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                                | Fitness won too often, and rests dragged fights out                       |
-| Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking                             | It should be a trade, and lacking it should never help                    |
-| A punch can stun, and finishing kicks are chosen on purpose                                                                                                   | New: it rewards timing, and watching                                      |
-| Resting defends at about half of standing (the original kept a fifth)                                                                                         | Kneeling down should be a risk, not a sentence                            |
-| Moves vary in length by up to 10%                                                                                                                             | The slightest edge in speed decided fights                                |
-| Strength decides blocks and fitness decides dodges, with intelligence adding little                                                                           | Intelligence should show in choices, and the body in how well they work   |
-| Nobody can leave the arena                                                                                                                                    | The original check never worked                                           |
+| Change                                                                                                                            | Why                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Intentions, instead of one weighting of every action every 20 ms                                                                  | Fighters lost track of what they were doing                                       |
+| One reading of the situation, instead of a table of cases in each action                                                          | The recovery rules had become impossible to reason about                          |
+| Weights are new, and there are far fewer                                                                                          | Same influences, simpler sums. The original author called his too complex         |
+| Stats and times are not rounded                                                                                                   | Every point of training matters                                                   |
+| Running costs less energy, and an exhausted fighter still flees, only slower                                                      | A desperate retreat used to end after a second                                    |
+| An attacker steps in while swinging                                                                                               | Nearly every attack on somebody backing away missed                               |
+| Moving fighters can block and dodge, less well                                                                                    | They never could, by mistake                                                      |
+| An injury caps stamina at 70% and costs 10% of speed, and nothing else. Sickness costs 10% of strength and fitness (was 40%)      | What a player can see is what they are told. Sickness alone used to decide a duel |
+| Somebody seeing things punches, kicks, guards and ducks at nobody; a real exchange can start a rampage in which they do not tire  | The one affliction that can backfire on the poisoner                              |
+| Exhaustion from training weakens hits and costs stamina, energy and recovery, up to 35%, 50%, 90% and half                        | New: too much training before a fight should lose it                              |
+| Being sick and hallucinating are chances per second                                                                               | A chance per decision was close to certain                                        |
+| Somebody taking a dive pulls their punches, never presses, never rampages, and stays down at about 20% stamina                    | They should look as if they are fighting, with something off about it             |
+| Attacking with too little energy works, with up to half the damage                                                                | Tired fighters should look tired                                                  |
+| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                    | Fitness won too often, and rests dragged fights out                               |
+| Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking | It should be a trade, and lacking it should never help                            |
+| A punch can stun, and finishing kicks are chosen on purpose                                                                       | New: it rewards timing, and watching                                              |
+| Resting defends at about half of standing (the original kept a fifth)                                                             | Kneeling down should be a risk, not a sentence                                    |
+| Moves vary in length by up to 10%                                                                                                 | The slightest edge in speed decided fights                                        |
+| Strength decides blocks and fitness decides dodges, with intelligence adding little                                               | Intelligence should show in choices, and the body in how well they work           |
+| Nobody can leave the arena                                                                                                        | The original check never worked                                                   |
 
 ## How a fighter looks
 
@@ -202,9 +203,9 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 | Exhausted 75%   | 16%             | -                  |
 | Exhausted 100%  | 8%              | -                  |
 | Doped           | 80%             | -                  |
-| Hallucinating   | 31%             | -                  |
+| Hallucinating   | 35%             | -                  |
 | Sick            | 16%             | -                  |
-| Injured         | 9%              | -                  |
+| Injured         | 30%             | -                  |
 | Taking a dive   | 0%              | -                  |
 
 The figures in the rest of this section were measured before attackers followed through.

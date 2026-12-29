@@ -140,7 +140,10 @@ function weighEngaging(fighter: FightingFighter, situation: Situation): Option<I
     ["Nowhere to run", isTrapped ? 40 : 0],
     ["On a rampage", isRampaging ? 400 : 0],
     ["Tired of waiting", readImpatience(situation)],
-    ["Taking a dive", fighter.condition.isTakingADive && !isRampaging ? -25 : 0],
+    [
+      "Taking a dive, so will not press",
+      fighter.condition.isTakingADive && (opponent.opening > 0.3 || opponent.isStunned) ? -150 : 0,
+    ],
   ]);
 }
 
@@ -204,7 +207,6 @@ function weighObserving(fighter: FightingFighter, situation: Situation): Option<
     ["In danger", -danger * 35],
     ["Opponent is wide open", -(opponent?.opening ?? 0) * 50],
     ["Tired of waiting", -readImpatience(situation)],
-    ["Taking a dive", fighter.condition.isTakingADive ? 60 : 0],
   ]);
 }
 
@@ -277,7 +279,7 @@ function weighEscaping(
     ["The rampage would run them down", opponent.isRampaging && isEngaged ? -80 * judgement : 0],
     ["Can leave them to each other", situation.canLeaveThemToIt ? 85 * judgement : 0],
     ["Can rest right here", -readChanceToRest(situation) * 60],
-    ["Seeing things", isHallucinating ? 25 : 0],
+    ["Seeing things", isHallucinating ? 45 : 0],
     ["Aggression", (averageAggression - eagerness) * 5 - 5],
     ["Opponent is wide open", -opponent.opening * 30 * (1 - outmatched)],
     ["Nobody else left to do the work", situation.opponents.length === 1 ? -10 : 0],

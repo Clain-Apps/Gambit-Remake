@@ -108,8 +108,9 @@ export const orderTopics = defineTopics({
   "take-a-dive": {
     ...summarise("take-a-dive"),
     points: [
-      "They hardly attack, move at half speed and seldom block or dodge.",
-      "Once they have lost about half their stamina, the next hit puts them down.",
+      "They still go at their opponent, but pull their punches, seldom kick and guard late.",
+      "They never press an advantage, never lose heart and never go on a rampage.",
+      "Once they have lost about 80% of their stamina, the next hit puts them down.",
       `If they lose you miss the ${cash(winningsRules.ownedWinnerAmount)} or more that their win would pay, but you can bet on somebody else.`,
       "Only this week's fight is affected, and it does not make the news.",
     ],

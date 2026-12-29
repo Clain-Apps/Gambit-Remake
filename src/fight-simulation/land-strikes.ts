@@ -52,7 +52,8 @@ export function landStrikes(state: FightState, strikes: Strike[]): void {
   }
   for (const { attacker, kind, target, outcome } of judgedStrikes) {
     if (target === undefined || outcome !== "hit") continue;
-    if (kind === "kick" || target.isKnockedOut) {
+    const isSeeingThings = state.now < attacker.hallucinationEndsAt;
+    if (kind === "kick" || target.isKnockedOut || isSeeingThings) {
       startRampageIfProvoked(state, attacker, target.isKnockedOut);
     }
   }
@@ -108,7 +109,7 @@ export function weighAnswers(
     (kind === "punch" ? 4 : 0) +
     (isGuarding ? 4 : 0);
 
-  const willingness = condition.isTakingADive ? 0.2 : 1;
+  const willingness = condition.isTakingADive ? 0.4 : 1;
   const ability = readReadiness(attacker, target, mine.intelligence) * willingness;
   return {
     dodge: Math.max(1, dodging) * ability,
@@ -151,7 +152,7 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   const { now } = state;
   const hasLanded = outcome === "hit";
   const { afterHit, afterMiss } = attackTimes[kind];
-  payForAttack(attacker, kind);
+  payForAttack(attacker, kind, now);
   const haste = readAttackHaste(attacker, now);
   function varyAttackTime(milliseconds: number): number {
     return takeTime(state, attacker, milliseconds) * haste;
@@ -239,7 +240,7 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
   target.lastTookHitAt = now;
 
   // Somebody taking a dive stays down as soon as it looks believable.
-  const isDivingNow = target.condition.isTakingADive && readStaminaShare(target) < 0.55;
+  const isDivingNow = target.condition.isTakingADive && readStaminaShare(target) < 0.2;
   if (target.stamina <= calculateMaximumStamina(target) * 0.001 || isDivingNow) {
     knockOut(state, target, hits[0].attacker);
     return;
