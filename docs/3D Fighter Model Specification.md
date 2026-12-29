@@ -330,9 +330,10 @@ The strength 5, fitness 1 shape was put back on 30 December 2026 to how it stood
 fighters were reshaped on 29 December, which the user rejected. The waist and hips, hidden under clothes in
 that older copy, are smoothed rather than copied.
 
-Hyena’s hair was rebuilt and he was given a face shape of his own on 30 December 2026, awaiting the
-user’s verdict. The shape is the `Hyena features` key, worn only by a fighter whose "Face shape" is
-Hyena and left on under every expression.
+On 30 December 2026 every fighter was given one new head structure, the `Face structure` key, fitted
+to `reference/hyena/head.png` in the art repository, with ordinary adult skull proportions. It is the
+same for all fighters and physiques and is baked into the exported body. The hairstyles were moved to
+fit it. Hyena differs by his hair and face paint only. It awaits the user’s verdict.
 
 ### Known weak spots
 

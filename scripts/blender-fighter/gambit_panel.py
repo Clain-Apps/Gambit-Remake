@@ -77,7 +77,6 @@ PARTS = {
     "wraps": ("Hands", ("Wrapped", "Tied wraps", "Gloves", "Bare hands")),
     "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
     "feet": ("Feet", ("Bare", "Ankle wraps")),
-    "features": ("Face shape", ("Standard", "Hyena")),
     "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
@@ -270,13 +269,6 @@ def hide_skin_under(name, is_worn):
         modifier.show_viewport = modifier.show_render = is_worn
 
 
-def show_features(features):
-    """A fighter's own face shape, which stays on under every expression."""
-    key = fighter_objects()["Body"].data.shape_keys.key_blocks.get("Hyena features")
-    if key:
-        key.value = 1 if features == "Hyena" else 0
-
-
 def show_face(face):
     """Moves the face into one expression and lays on the eyes that go with it."""
     for key in fighter_objects()["Body"].data.shape_keys.key_blocks:
@@ -347,7 +339,6 @@ def dress(scene):
     if amber:
         show(amber, scene.gambit_eyes == "Amber" and scene.gambit_face not in FACE_EYES)
     show_face(scene.gambit_face)
-    show_features(scene.gambit_features)
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 
 
@@ -363,7 +354,6 @@ def undress():
     for name in ("Hair", "Wraps", "Shorts"):
         show(objects[name], True)
     show_face("neutral")
-    show_features("Standard")
     body = objects["Body"]
     for modifier in body.modifiers:
         if modifier.name.startswith("Gambit hides "):
