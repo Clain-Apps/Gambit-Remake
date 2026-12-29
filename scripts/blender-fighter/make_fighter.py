@@ -33,6 +33,7 @@ def make_fighter():
     run("sculpt_muscle.py", build=build)
     run("shape_torso.py")["shape_torso"](bpy.data.collections[build["COLLECTION"]])
     run("bake_textures.py", build=build)
+    run("build_mouth.py")
     animate = run("animate_fighter.py")
     animate["animate"]()
     export = run("export_fighter.py", animate=animate)

@@ -271,9 +271,12 @@ def hide_skin_under(name, is_worn):
 
 def show_face(face):
     """Moves the face into one expression and lays on the eyes that go with it."""
-    for key in fighter_objects()["Body"].data.shape_keys.key_blocks:
-        if key.name.startswith("face_"):
-            key.value = 1 if key.name == "face_" + face else 0
+    # the teeth and tongue move with the face they are in
+    for part in ("Body", "Mouth"):
+        worn = fighter_objects().get(part)
+        for key in worn.data.shape_keys.key_blocks if worn else ():
+            if key.name.startswith("face_"):
+                key.value = 1 if key.name == "face_" + face else 0
     for name in FACE_EYES.values():
         eyes = look(name)
         if eyes:

@@ -335,6 +335,12 @@ to `reference/hyena/head.png` in the art repository, with ordinary adult skull p
 same for all fighters and physiques and is baked into the exported body. The hairstyles were moved to
 fit it. Hyena differs by his hair and face paint only. It awaits the user’s verdict.
 
+The inside of the mouth was added the same day by `scripts/blender-fighter/build_mouth.py`: a deep,
+dark cavity in the body (`Mouth cavity` key and `Mouth lining` material) and an object `Mouth` of
+teeth, gums and tongue, about 6,000 triangles, with the same `face_*` shapes as the body so that it
+follows every expression. The `Face structure` key lives only in the art file, so a full rebuild with
+`make_fighter.py` would lose it.
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are
