@@ -6,10 +6,9 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils.kdtree import KDTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from fighter_parts import coordinates, shaped_points  # noqa: E402
+from fighter_parts import add, coordinates, follow, shaped_points  # noqa: E402
 
 DONE = "hips and thighs shaped"
 # Tape-measure girths in centimetres for each (strength, fitness): waist (None leaves it), hips, the middle
@@ -145,35 +144,6 @@ def shape(points, edges, trunk, joints, girths):
     fold = trunk * ramp(out[:, 2], hip - 0.19, hip - 0.13) * ramp(out[:, 2], hip - 0.01, hip - 0.06)
     out = relax(out, edges, fold, 25)
     return out
-
-
-def follow(worn, shape_names, points, moved):
-    """Takes clothes and whatever else out or in with the skin under them."""
-    tree = KDTree(len(points))
-    for index, point in enumerate(points):
-        tree.insert(point, index)
-    tree.balance()
-    for obj in worn:
-        keys = obj.data.shape_keys.key_blocks
-        places = coordinates(keys[shape_names[0]]) if shape_names[0] in keys else None
-        if places is None:
-            continue
-        shift = np.zeros_like(places)
-        for index, place in enumerate(places):
-            near = tree.find_n(place, 6)
-            closeness = np.array([1 / (distance + 0.004) ** 2 for _, _, distance in near])
-            shift[index] = closeness @ moved[[i for _, i, _ in near]] / closeness.sum()
-        add(obj, shape_names, shift)
-
-
-def add(obj, shape_names, shift):
-    keys = obj.data.shape_keys.key_blocks
-    for name in shape_names:
-        if name in keys:
-            keys[name].data.foreach_set("co", np.asarray(coordinates(keys[name]) + shift, np.float32).ravel())
-    if "Basis" in shape_names:
-        obj.data.vertices.foreach_set("co", np.asarray(coordinates(keys["Basis"]), np.float32).ravel())
-    obj.data.update()
 
 
 def bridge_seat(obj, hip):

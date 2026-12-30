@@ -246,15 +246,23 @@ def set_physique(strength, fitness):
             toned = toned_lean * (1 - mass) + toned_heavy * mass
             return soft * (1 - tone) + toned * tone
 
-        definition_weight = mass * tone
+        # Only a fitter than middling body shows its veins and the sharp edges of its muscles.
+        definition_weight = max(0.0, tone - 0.5) * 2 * (0.55 + 0.45 * mass)
         nodes["Physique relief"].inputs["Strength"].default_value = definition_weight
         nodes["Physique furrows"].inputs[1].default_value = 0.8 * definition_weight
         if nodes.get("Physique mask blend"):
             nodes["Physique mask blend"].inputs[0].default_value = definition_weight
         else:
             nodes["Physique soft areas"].attribute_name = "_MISPLACED_PAINT" if definition_weight == 1 else "_SOFTNESS"
-        softness = interpolate(0.86, 1, 0.55, 0.6)
-        relief = interpolate(0.14, 0.075, 0.45, 0.45)
+        def by_fitness(low, middle, high):
+            if fitness < 3:
+                return low + (middle - low) * (fitness - 1) / 2
+            return middle + (high - middle) * (fitness - 3) / 2
+
+        # How much of the painted muscle is faded out, and how deep the relief stands. The strongest and fittest
+        # fades only the paint that does not lie on his own muscles.
+        softness = by_fitness(0.86 + 0.14 * mass, 0.8, 0.6 if definition_weight == 1 else 0.15)
+        relief = by_fitness(0.14 - 0.065 * mass, 0.22, 0.6)
         roughness = interpolate(0.64, 0.5, 0.58, 0.54)
         find_node(bpy.data.materials["Skin"], "BSDF_PRINCIPLED").inputs["Roughness"].default_value = roughness
         definition.inputs[1].default_value = softness

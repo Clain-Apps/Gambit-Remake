@@ -3,6 +3,7 @@
 import bpy
 import numpy as np
 from mathutils import Matrix
+from mathutils.kdtree import KDTree
 
 
 def coordinates(key_block):
@@ -46,3 +47,32 @@ def hides(body, name, unseen):
     modifier.vertex_group = group_name
     modifier.invert_vertex_group = True
     modifier.show_viewport = modifier.show_render = False
+
+
+def follow(worn, shape_names, points, moved):
+    """Takes clothes and whatever else out or in with the skin under them."""
+    tree = KDTree(len(points))
+    for index, point in enumerate(points):
+        tree.insert(point, index)
+    tree.balance()
+    for obj in worn:
+        keys = obj.data.shape_keys.key_blocks
+        places = coordinates(keys[shape_names[0]]) if shape_names[0] in keys else None
+        if places is None:
+            continue
+        shift = np.zeros_like(places)
+        for index, place in enumerate(places):
+            near = tree.find_n(place, 6)
+            closeness = np.array([1 / (distance + 0.004) ** 2 for _, _, distance in near])
+            shift[index] = closeness @ moved[[i for _, i, _ in near]] / closeness.sum()
+        add(obj, shape_names, shift)
+
+
+def add(obj, shape_names, shift):
+    keys = obj.data.shape_keys.key_blocks
+    for name in shape_names:
+        if name in keys:
+            keys[name].data.foreach_set("co", np.asarray(coordinates(keys[name]) + shift, np.float32).ravel())
+    if "Basis" in shape_names:
+        obj.data.vertices.foreach_set("co", np.asarray(coordinates(keys["Basis"]), np.float32).ravel())
+    obj.data.update()

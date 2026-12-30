@@ -345,6 +345,12 @@ The same day `carry_shoulders.py` tied the top of each shoulder to its collarbon
 shoulder rises with the arm, and the jab lifts that shoulder further. The movement is in the game; the
 skin weights go with the new bodies. Run it after the hips script on a rebuilt file.
 
+The user then found fitness 5 skinny, and less impressive than fitness 3, when fitness is meant to show
+as definition. `define_fittest.py` gives the strength 1 and 3 fitness 5 bodies fuller muscle with furrows
+between it (from `muscle_shapes.py`), and the panel now paints a fitness 3 body with much less muscle
+detail than a fitness 5 one. Both are **not yet in the game**, which also still needs the same difference
+in its relief maps. Run it after the shoulder script on a rebuilt file.
+
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
 artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:
