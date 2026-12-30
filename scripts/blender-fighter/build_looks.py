@@ -15,7 +15,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from fighter_parts import coordinates, hides, wear  # noqa: E402
 for module in ("part_building", "glove_shell"):
     sys.modules.pop(module, None)
-from glove_shell import cut_to_shape, hand_layout, skin_inside  # noqa: E402
+from glove_shell import glove_shell, lift_off_skin, skin_inside, turn_edges_down  # noqa: E402
 
 LOOKS = "Fighter looks"
 GAME = "Game fighter"
@@ -506,40 +506,16 @@ def paint_gloves(mesh, hands, size=1024):
 
 
 def make_gloves():
-    hands = tuple(hand_layout(side, GLOVE_FINGERS, GLOVE_CUFF) for side in ("Left", "Right"))
-    mesh = body.data.copy()
-    mesh.name = "Gloves"
-    obj = body.copy()
-    obj.data = mesh
-    obj.name = "Gloves"
-    obj.modifiers.clear()
-    obj.animation_data_clear()
-    collection.objects.link(obj)
-    for key in list(mesh.shape_keys.key_blocks)[::-1]:
-        if key.name not in body_keys:
-            obj.shape_key_remove(key)
-    for key in mesh.shape_keys.key_blocks:
-        key.value = 0
-
-    cut_to_shape(mesh, obj, hands, basis)
-    for key in mesh.shape_keys.key_blocks:
-        points = coordinates(key)
-        normals = normals_at(mesh, points)
-        palm = np.array([hands[0].palm if x > 0 else hands[1].palm for x in points[:, 0]])
-        # A little thicker where the palm is padded.
-        stands_off = 0.0022 + 0.0014 * smooth_step((normals * palm).sum(1), 0.1, 0.6)
-        shaped = points + normals * stands_off[:, None]
-        key.data.foreach_set("co", np.asarray(shaped, np.float32).ravel())
-        if key.name == "Basis":
-            mesh.vertices.foreach_set("co", np.asarray(shaped, np.float32).ravel())
-    for polygon in mesh.polygons:
-        polygon.use_smooth = True
-        polygon.material_index = 0
+    hands, obj, mesh = glove_shell("Gloves", collection, GLOVE_FINGERS, GLOVE_CUFF)
+    points = coordinates(mesh.shape_keys.key_blocks["Basis"])
+    palm = np.array([hands[0].palm if x > 0 else hands[1].palm for x in points[:, 0]])
+    # A little thicker where the palm is padded.
+    skin = lift_off_skin(mesh, 0.003 + 0.0014 * smooth_step((normals_at(mesh, points) * palm).sum(1), 0.1, 0.6))
     mesh.materials.clear()
     mesh.materials.append(material_from("Gloves", paint_gloves(mesh, hands), 0.65))
+    turn_edges_down(mesh, skin)
     wear(obj, rig)
-
-    hides(body, "Gloves", skin_inside(hands, basis))
+    hides(body, "Gloves", skin_inside(hands))
 
 
 # ---------- hair

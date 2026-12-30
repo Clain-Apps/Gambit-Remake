@@ -590,7 +590,7 @@ class GAMBIT_OT_fighter(bpy.types.Operator):
                 setattr(scene, "gambit_" + part, chosen)
             except TypeError:
                 self.report({"WARNING"}, f"{self.name}: no {PARTS[part][0].lower()} called {fighter.get(part)}")
-        scene.gambit_name = self.name
+        scene.gambit_fighter = scene.gambit_name = self.name
         dress(scene)
         return {"FINISHED"}
 
@@ -615,34 +615,10 @@ class GAMBIT_OT_new_fighter(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class GAMBIT_OT_rename(bpy.types.Operator):
-    bl_idname = "gambit.rename"
-    bl_label = "Rename fighter"
-    bl_description = "Give the saved fighter on screen another name"
-    name: bpy.props.StringProperty()
-    new_name: bpy.props.StringProperty(name="New name")
-
-    def invoke(self, context, _event):
-        self.new_name = self.name
-        return context.window_manager.invoke_props_dialog(self)
-
-    def execute(self, context):
-        new_name = self.new_name.strip()
-        fighters = read_fighters()
-        names = [fighter["name"] for fighter in fighters]
-        if not new_name or (new_name != self.name and new_name in names):
-            self.report({"ERROR"}, "Type a name no other fighter has")
-            return {"CANCELLED"}
-        fighters[names.index(self.name)]["name"] = new_name
-        write_fighters(fighters)
-        context.scene.gambit_name = new_name
-        return {"FINISHED"}
-
-
 class GAMBIT_OT_save(bpy.types.Operator):
     bl_idname = "gambit.save"
     bl_label = "Save fighter"
-    bl_description = "Save the look on screen under this name, replacing a fighter of the same name"
+    bl_description = "Keep the look on screen for this fighter, renaming them if the name has been changed"
 
     def execute(self, context):
         scene = context.scene
@@ -653,11 +629,16 @@ class GAMBIT_OT_save(bpy.types.Operator):
         fighter = {"name": name, **{part: getattr(scene, "gambit_" + part) for part in PARTS}}
         fighters = read_fighters()
         names = [f["name"] for f in fighters]
-        if name in names:
-            fighters[names.index(name)] = fighter
+        on_screen = scene.gambit_fighter
+        if name != on_screen and name in names:
+            self.report({"ERROR"}, "Another fighter has that name")
+            return {"CANCELLED"}
+        if on_screen in names:
+            fighters[names.index(on_screen)] = fighter
         else:
             fighters.append(fighter)
         write_fighters(fighters)
+        scene.gambit_fighter = name
         self.report({"INFO"}, f"Saved {name}")
         return {"FINISHED"}
 
@@ -733,14 +714,10 @@ class GAMBIT_PT_fighters(GambitPanel, bpy.types.Panel):
         column = self.layout.column(align=True)
         for fighter in read_fighters():
             name = fighter["name"]
-            column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_name).name = name
+            column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_fighter).name = name
         self.layout.operator_menu_enum("gambit.new_fighter", "face", text="New fighter", icon="ADD")
-        chosen = context.scene.gambit_name
-        if any(fighter["name"] == chosen for fighter in read_fighters()):
-            self.layout.operator("gambit.rename", text=f"Rename {chosen}", icon="GREASEPENCIL").name = chosen
         self.layout.separator()
-        self.layout.label(text="Save the look on screen as")
-        self.layout.prop(context.scene, "gambit_name", text="")
+        self.layout.prop(context.scene, "gambit_name", text="Name")
         self.layout.operator("gambit.save", icon="FILE_TICK")
 
 
@@ -816,7 +793,7 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 
 CLASSES = (
-    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_rename, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
+    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
     GAMBIT_OT_expression, GAMBIT_OT_close_up,
     GAMBIT_PT_fighters, GAMBIT_PT_face_and_hair, GAMBIT_PT_body, GAMBIT_PT_clothing, GAMBIT_PT_expressions,
     GAMBIT_PT_animation,
@@ -839,6 +816,8 @@ def register():
         update = change_face if part == "face" else redress
         setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=update))
     bpy.types.Scene.gambit_name = bpy.props.StringProperty()
+    # the saved fighter on screen, whose name the field above may be changing
+    bpy.types.Scene.gambit_fighter = bpy.props.StringProperty()
     bpy.types.Scene.gambit_expression = bpy.props.StringProperty(default="neutral")
     bpy.types.Scene.gambit_strength = bpy.props.IntProperty(default=3)
     bpy.types.Scene.gambit_fitness = bpy.props.IntProperty(default=3)
@@ -850,5 +829,5 @@ def register():
 def unregister():
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
-    for name in [*PARTS, "name", "expression", "strength", "fitness", "action"]:
+    for name in [*PARTS, "name", "fighter", "expression", "strength", "fitness", "action"]:
         delattr(bpy.types.Scene, "gambit_" + name)

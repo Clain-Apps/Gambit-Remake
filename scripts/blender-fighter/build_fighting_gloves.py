@@ -4,7 +4,6 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
 import numpy as np
 
@@ -12,7 +11,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 for module in ("part_building", "glove_shell"):
     sys.modules.pop(module, None)
 from fighter_parts import coordinates  # noqa: E402
-from glove_shell import cut_to_shape, hand_layout, skin_inside  # noqa: E402
+from glove_shell import glove_shell, lift_off_skin, normals_of, skin_inside, turn_edges_down  # noqa: E402
 from part_building import basis, body, grain, hides, looks, material_from, plain, rig, wear  # noqa: E402
 
 FINGERS = {"Thumb": (2, 0.5), "Index": (1, 0.72), "Middle": (1, 0.72), "Ring": (1, 0.72), "Pinky": (1, 0.72)}
@@ -20,27 +19,6 @@ FINGERS = {"Thumb": (2, 0.5), "Index": (1, 0.72), "Middle": (1, 0.72), "Ring": (
 CUFF = 0.062
 STRAP = 0.042
 SIZE = 1024
-PHYSIQUES = [key.name for key in body.data.shape_keys.key_blocks
-             if key.name == "Basis" or key.name.startswith("physique_")]
-
-
-def normals_of(mesh, points):
-    copy = mesh.copy()
-    holder = bpy.data.objects.new("normals", copy)
-    holder.shape_key_clear()
-    bpy.data.objects.remove(holder)
-    copy.vertices.foreach_set("co", np.asarray(points, np.float32).ravel())
-    copy.update()
-    normals = np.array([vertex.normal for vertex in copy.vertices])
-    bpy.data.meshes.remove(copy)
-    edges = np.array([edge.vertices for edge in mesh.edges])
-    for _ in range(3):
-        total = normals.copy()
-        np.add.at(total, edges[:, 0], normals[edges[:, 1]])
-        np.add.at(total, edges[:, 1], normals[edges[:, 0]])
-        normals = total / np.linalg.norm(total, axis=1)[:, None]
-    return normals
-
 
 def places_on_hand(mesh, points, hands):
     """For each point: how much it faces the palm's way, how far it is below the glove's top edge, how far short
@@ -155,64 +133,28 @@ def painted(mesh, places, picture, is_open):
 
 
 def gloves(name, picture, roughness, is_open):
-    hands = tuple(hand_layout(side, FINGERS, CUFF) for side in ("Left", "Right"))
-    old = looks.objects.get("Hands." + name)
-    if old:
-        bpy.data.objects.remove(old, do_unlink=True)
-    mesh = body.data.copy()
-    mesh.name = "Hands." + name
-    obj = body.copy()
-    obj.data = mesh
-    obj.name = "Hands." + name
-    obj.modifiers.clear()
-    obj.animation_data_clear()
-    looks.objects.link(obj)
-    for key in list(mesh.shape_keys.key_blocks)[::-1]:
-        if key.name not in PHYSIQUES:
-            obj.shape_key_remove(key)
-    for key in mesh.shape_keys.key_blocks:
-        key.value = 0
-    cut_to_shape(mesh, obj, hands, basis)
-    # finer than the skin, so that the strap and the plate have edges of their own
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    # the cuts leave slivers, whose normals would throw points out as spikes
-    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0015)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
-    bm.to_mesh(mesh)
-    bm.free()
-
-    for key in mesh.shape_keys.key_blocks:
-        points = coordinates(key)
-        normals = normals_of(mesh, points)
-        if key.name == "Basis":
-            places = places_on_hand(mesh, points, hands)
-            part = parts_of(places)
-            stands_off = 0.0024 + 0.0012 * part["palm"]
-            stands_off = stands_off + 0.0058 * part["pad"] + 0.0038 * part["strap"] + 0.0022 * part["plate"]
-        shaped = points + normals * stands_off[:, None]
-        key.data.foreach_set("co", np.asarray(shaped, np.float32).ravel())
-        if key.name == "Basis":
-            mesh.vertices.foreach_set("co", np.asarray(shaped, np.float32).ravel())
-    for polygon in mesh.polygons:
-        polygon.use_smooth = True
-        polygon.material_index = 0
+    hands, obj, mesh = glove_shell("Hands." + name, looks, FINGERS, CUFF)
+    places = places_on_hand(mesh, coordinates(mesh.shape_keys.key_blocks["Basis"]), hands)
+    part = parts_of(places)
+    stands_off = 0.0032 + 0.0012 * part["palm"]
+    skin = lift_off_skin(mesh, stands_off + 0.0058 * part["pad"] + 0.0038 * part["strap"] + 0.0022 * part["plate"])
     mesh.materials.clear()
     mesh.materials.append(material_from(name, painted(mesh, places, picture, is_open), roughness))
+    turn_edges_down(mesh, skin)
     wear(obj, rig)
 
-    hidden = skin_inside(hands, basis, margin=0.045)
+    bare = None
     if is_open:
         # the skin stays wherever it can be seen through the opening
-        for index in np.flatnonzero(hidden):
-            hand = hands[0] if basis[index, 0] > 0 else hands[1]
-            offset = basis[index] - hand.wrist
+        bare = np.zeros(len(basis), bool)
+        for index, point in enumerate(basis):
+            hand = hands[0] if point[0] > 0 else hands[1]
+            offset = point - hand.wrist
             side = np.cross(hand.up_arm, hand.palm)
             across = offset @ side / np.linalg.norm(side)
-            if (offset @ hand.palm < 0.012 and ((CUFF - offset @ hand.up_arm - 0.085) / 0.058) ** 2
-                    + (across / 0.052) ** 2 < 1):
-                hidden[index] = False
-    hides(body, name, hidden)
+            bare[index] = (offset @ hand.palm < 0.012
+                           and ((CUFF - offset @ hand.up_arm - 0.085) / 0.04) ** 2 + (across / 0.038) ** 2 < 1)
+    hides(body, name, skin_inside(hands, bare))
     mesh.calc_loop_triangles()
     return len(mesh.loop_triangles)
 

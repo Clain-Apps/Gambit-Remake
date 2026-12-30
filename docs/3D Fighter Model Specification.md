@@ -333,7 +333,9 @@ part of the styles in `TWO_PART_HAIR`. Painted stubble keeps its own colours.
 
 Two pairs of fighting gloves (`build_fighting_gloves.py`) and six pairs of shoes (`build_fighting_shoes.py`)
 are modelled after the pictures in the art repository's `reference/gear`. They await a verdict and are not in
-the game. A glove is about 5,000 triangles and a pair of shoes 10,000 to 13,500, so both need slimming first.
+the game. A pair of gloves is about 6,000 triangles and a pair of shoes 10,000 to 13,500, so both need slimming first.
+Every glove, the cycling pair too, is made by `glove_shell.py`: cut along exact lines and hemmed down onto
+the skin, with skin hidden only where a whole face of it lies inside.
 
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front

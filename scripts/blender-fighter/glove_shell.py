@@ -1,12 +1,19 @@
-# A fingerless glove is the hand's own surface, cut off short of the finger tips and up the wrist, so that it
-# moves and grows exactly as the hand under it does. build_looks.py and build_fighting_gloves.py share this.
+# A fingerless glove is the hand's own surface, cut off cleanly short of the finger tips and up the wrist and
+# lifted a little off the skin, so that it moves and grows exactly as the hand under it does. Every cut edge is
+# turned down onto the skin, which gives the glove its thickness and leaves no gap. build_looks.py and
+# build_fighting_gloves.py share this.
 import types
 
 import bmesh
+import bpy
 import numpy as np
-from mathutils import Vector
 
-from part_building import BONE, body, head_of, weight_of
+from part_building import BONE, body, head_of
+
+FINGERS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
+# How far under the skin the turned edge ends, and how far inside a cut the skin must be to be left out, in metres.
+TUCK = 0.0006
+UNSEEN_BY = 0.004
 
 
 def hand_layout(side, finger_cuts, cuff):
@@ -28,65 +35,187 @@ def hand_layout(side, finger_cuts, cuff):
     return types.SimpleNamespace(side=side, wrist=wrist, up_arm=up_arm, palm=palm, cuts=cuts, cuff=cuff)
 
 
-def hand_points(hand, basis):
-    """Which body points belong to this hand and as much of its wrist as the glove covers."""
-    bones = [group.name.removeprefix(BONE) for group in body.vertex_groups]
-    mine = weight_of(*[name for name in bones if name.startswith(hand.side + "Hand")], hand.side + "ForeArm")
-    return (mine > 0.5) & ((basis - hand.wrist) @ hand.up_arm < hand.cuff + 0.03)
+def inside_by(hands, points, weights):
+    """How far inside the glove each point is, in metres: below nothing is cut away. weights holds how much each
+    bone moves each point. Points that are not of a hand or forearm are far outside."""
+    depths = np.full(len(points), -1.0)
+    for index, (point, row) in enumerate(zip(points, weights)):
+        hand = hands[0] if point[0] > 0 else hands[1]
+        arm = sum(w for bone, w in row.items() if bone.startswith(hand.side + "Hand")
+                  or bone == hand.side + "ForeArm")
+        if arm <= 0.3:
+            continue
+        depth = hand.cuff - (point - hand.wrist) @ hand.up_arm
+        shares = {finger: sum(w for bone, w in row.items() if bone.startswith(f"{hand.side}Hand{finger}"))
+                  for finger in FINGERS}
+        finger = max(shares, key=shares.get)
+        if shares[finger] > 0.35:
+            spot, direction = hand.cuts[finger]
+            depth = min(depth, -(point - spot) @ direction)
+        depths[index] = depth
+    return depths
 
 
-def cut_to_shape(mesh, obj, hands, basis):
-    """Keeps the hands and wrists, with a clean edge round each finger and round each wrist."""
-    names = {group.index: group.name.removeprefix(BONE) for group in obj.vertex_groups}
-    trunk = hand_points(hands[0], basis) | hand_points(hands[1], basis)
+def weights_of(obj, mesh):
+    names = [group.name.removeprefix(BONE) for group in obj.vertex_groups]
+    return [{names[g.group]: g.weight for g in vertex.groups if g.group < len(names)} for vertex in mesh.vertices]
+
+
+def cut_to_shape(mesh, obj, hands):
+    """Keeps the hands and wrists, split exactly along the line where each finger and wrist of the glove ends."""
+    points = np.array([vertex.co for vertex in mesh.vertices])
+    depths = inside_by(hands, points, weights_of(obj, mesh))
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[int(i)] for i in np.flatnonzero(~trunk)], context="VERTS")
-    weights = bm.verts.layers.deform.active
-
-    def cut(chosen, spot, direction):
-        faces = [f for f in bm.faces if any(chosen(v) for v in f.verts)]
-        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
-        bmesh.ops.bisect_plane(
-            bm, geom=geom, plane_co=Vector(spot), plane_no=Vector(direction), clear_outer=True, dist=1e-5,
-        )
-
-    for hand in hands:
-        sign = 1 if hand.side == "Left" else -1
-        for finger, (spot, direction) in hand.cuts.items():
-            prefix = f"{hand.side}Hand{finger}"
-            cut(lambda v: sum(w for g, w in v[weights].items() if names.get(g, "").startswith(prefix)) > 0.5,
-                spot, direction)
-        cut(lambda v: v.co.x * sign > 0, hand.wrist + hand.up_arm * hand.cuff, hand.up_arm)
+    depth_of = {vertex: depth for vertex, depth in zip(bm.verts, depths)}
+    added = []
+    for edge in list(bm.edges):
+        one, other = edge.verts
+        first, second = depth_of[one], depth_of[other]
+        if first * second < 0 and min(first, second) > -1.0:
+            _, vertex = bmesh.utils.edge_split(edge, one, first / (first - second))
+            depth_of[vertex] = 0.0
+            added.append(vertex)
+        elif first * second < 0:
+            depth_of[one], depth_of[other] = max(first, 0.0) or first, max(second, 0.0) or second
+    bmesh.ops.connect_verts(bm, verts=added)
+    bmesh.ops.delete(bm, geom=[v for v, depth in depth_of.items() if depth < 0], context="VERTS")
     # A cut can leave the far end of a finger behind, joined to nothing.
     loose = set(bm.verts)
     islands = []
     while loose:
-        island, edge = [], [loose.pop()]
-        while edge:
-            vert = edge.pop()
+        island, edges = [], [loose.pop()]
+        while edges:
+            vert = edges.pop()
             island.append(vert)
             for other in (e.other_vert(vert) for e in vert.link_edges):
                 if other in loose:
                     loose.remove(other)
-                    edge.append(other)
+                    edges.append(other)
         islands.append(island)
     islands.sort(key=len, reverse=True)
     bmesh.ops.delete(bm, geom=[v for island in islands[2:] for v in island], context="VERTS")
+    # the cuts leave slivers, whose normals would throw points out as spikes
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0012)
+    # finer than the skin, so that straps and plates have edges of their own
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
 
 
-def skin_inside(hands, basis, margin=0.012):
-    """The skin a glove covers, well enough inside its edges that no gap shows. margin is how far below the top
-    of the cuff the skin is kept: a face of skin goes with any one of its points, and reaches well past it."""
-    hidden = np.zeros(len(basis), bool)
-    for hand in hands:
-        mine = hand_points(hand, basis) & ((basis - hand.wrist) @ hand.up_arm < hand.cuff - margin)
-        for finger, (spot, direction) in hand.cuts.items():
-            past = (basis - spot) @ direction
-            mine &= (weight_of(*[f"{hand.side}Hand{finger}{n}" for n in (1, 2, 3)]) <= 0.45) | (past < -0.01)
-        hidden |= mine
-    return hidden
+def glove_shell(name, collection, finger_cuts, cuff):
+    """Both hands' glove, still lying on the skin, with the body's shapes for each physique."""
+    hands = tuple(hand_layout(side, finger_cuts, cuff) for side in ("Left", "Right"))
+    old = bpy.data.objects.get(name)
+    if old:
+        bpy.data.objects.remove(old, do_unlink=True)
+    mesh = body.data.copy()
+    mesh.name = name
+    obj = body.copy()
+    obj.data = mesh
+    obj.name = name
+    obj.modifiers.clear()
+    obj.animation_data_clear()
+    collection.objects.link(obj)
+    for key in list(mesh.shape_keys.key_blocks)[::-1]:
+        if key.name != "Basis" and not key.name.startswith("physique_"):
+            obj.shape_key_remove(key)
+    for key in mesh.shape_keys.key_blocks:
+        key.value = 0
+    cut_to_shape(mesh, obj, hands)
+    return hands, obj, mesh
+
+
+def normals_of(mesh, points):
+    """The way each point faces in one shape, evened out so that lifting the surface raises no spikes."""
+    copy = mesh.copy()
+    holder = bpy.data.objects.new("normals", copy)
+    holder.shape_key_clear()
+    bpy.data.objects.remove(holder)
+    copy.vertices.foreach_set("co", np.asarray(points, np.float32).ravel())
+    copy.update()
+    normals = np.array([vertex.normal for vertex in copy.vertices])
+    bpy.data.meshes.remove(copy)
+    edges = np.array([edge.vertices for edge in mesh.edges])
+    for _ in range(3):
+        total = normals.copy()
+        np.add.at(total, edges[:, 0], normals[edges[:, 1]])
+        np.add.at(total, edges[:, 1], normals[edges[:, 0]])
+        normals = total / np.linalg.norm(total, axis=1)[:, None]
+    return normals
+
+
+def lift_off_skin(mesh, stands_off):
+    """Lifts the shell off the skin by stands_off metres at each point, in every shape, and says where the skin
+    was, for the hem."""
+    skin = {}
+    for key in mesh.shape_keys.key_blocks:
+        points = np.empty(len(mesh.vertices) * 3, np.float32)
+        key.data.foreach_get("co", points)
+        points = points.reshape(-1, 3).astype(float)
+        normals = normals_of(mesh, points)
+        skin[key.name] = points - normals * TUCK
+        shaped = points + normals * np.asarray(stands_off)[:, None]
+        key.data.foreach_set("co", np.asarray(shaped, np.float32).ravel())
+        if key.name == "Basis":
+            mesh.vertices.foreach_set("co", np.asarray(shaped, np.float32).ravel())
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+        polygon.material_index = 0
+    mesh.update()
+    return skin
+
+
+def turn_edges_down(mesh, skin):
+    """Runs a narrow wall from every cut edge down to the skin. skin is what lift_off_skin gave."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    rim = [edge for edge in bm.edges if edge.is_boundary]
+    for edge in rim:
+        # a sharp turn, not a rounded one
+        edge.smooth = False
+    sources = [vertex.index for vertex in {v for edge in rim for v in edge.verts}]
+    index_of = {bm.verts[i]: i for i in sources}
+    made = bmesh.ops.extrude_edge_only(bm, edges=rim)["geom"]
+    below = {}
+    for face in (item for item in made if isinstance(item, bmesh.types.BMFace)):
+        face.smooth = True
+        for edge in face.edges:
+            top, bottom = edge.verts
+            if (top in index_of) != (bottom in index_of):
+                if bottom in index_of:
+                    top, bottom = bottom, top
+                below[bottom] = index_of[top]
+    bm.verts.index_update()
+    pairs = [(vertex.index, source) for vertex, source in below.items()]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(mesh)
+    bm.free()
+    for key in mesh.shape_keys.key_blocks:
+        points = np.empty(len(mesh.vertices) * 3, np.float32)
+        key.data.foreach_get("co", points)
+        points = points.reshape(-1, 3)
+        for vertex, source in pairs:
+            points[vertex] = skin[key.name][source]
+        key.data.foreach_set("co", points.ravel())
+        if key.name == "Basis":
+            mesh.vertices.foreach_set("co", points.ravel())
+    mesh.update()
+
+
+def skin_inside(hands, bare=None):
+    """The skin that cannot be seen under a glove. A face of skin goes with any one of its points, so a point is
+    left out only when every face round it lies well inside. bare marks skin an opening shows."""
+    points = np.array([point.co for point in body.data.shape_keys.key_blocks["Basis"].data])
+    covered = inside_by(hands, points, weights_of(body, body.data)) > UNSEEN_BY
+    if bare is not None:
+        covered &= ~bare
+    unseen = covered.copy()
+    for polygon in body.data.polygons:
+        corners = list(polygon.vertices)
+        if not covered[corners].all():
+            unseen[corners] = False
+    return unseen
