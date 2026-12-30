@@ -336,6 +336,11 @@ The user chose Spider's body as the picture of strength 1, fitness 1. That shape
 love handles and slack chest the same day by `shape_unfit_belly.py`; it awaits their verdict and is **not
 yet in the game**. `make_fighter.py` does not run it, so run it again after a rebuild.
 
+On 30 December 2026 the user found the hips, buttocks and thighs out of shape. `shape_hips_and_thighs.py`
+refits all nine to a man’s girths (the table at its top), tapers each thigh into the knee, stretches every
+pair of shorts across the seat and moves the seat’s weighting toward the pelvis. It is **not yet in the
+game** either. Run it after `shape_unfit_belly.py` on a rebuilt file.
+
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
 artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:
