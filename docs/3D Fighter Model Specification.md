@@ -377,14 +377,15 @@ The same day two faults that drew hard-edged lines on the chest were fixed. Blen
 as the game has none. `mend_chest_relief.py` fills a blank patch that the bake had left across the pecs of
 both relief pictures; run it after `bake_textures.py`. The published model still carries the old pictures.
 
-The user chose Spider's body as the picture of strength 1, fitness 1. That shape alone was given his belly,
-love handles and slack chest the same day by `shape_unfit_belly.py`; it awaits their verdict and is **not
-yet in the game**. `make_fighter.py` does not run it, so run it again after a rebuild.
+`soften_unfit_bodies.py` shapes the three fitness 1 bodies: strength 1 is strength 3 made smaller by as much
+as the two differ at fitness 3, and all three have their muscle outlines smoothed away and their chest and
+belly slightly slack, without growing. It awaits the user’s verdict and is **not yet in the game**.
+`make_fighter.py` does not run it: after a rebuild, run it last, after the scripts below.
 
 On 30 December 2026 the user found the hips, buttocks and thighs out of shape. `shape_hips_and_thighs.py`
 refits all nine to a man’s girths (the table at its top), tapers each thigh into the knee, stretches every
 pair of shorts across the seat and moves the seat’s weighting toward the pelvis. It is **not yet in the
-game** either. Run it after `shape_unfit_belly.py` on a rebuilt file.
+game** either. Run it first on a rebuilt file.
 
 The same day `carry_shoulders.py` tied the top of each shoulder to its collarbone, so that a punching
 shoulder rises with the arm, and the jab lifts that shoulder further. The movement is in the game; the
