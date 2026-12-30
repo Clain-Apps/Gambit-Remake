@@ -592,31 +592,28 @@ def wave(phase, peak, times=1):
     return math.cos(2 * math.pi * times * (phase - peak))
 
 
-def strolling():
+# A fighter closing in: hands up, chin down, weight low over a wide base, and the shoulders rolling behind
+# each step. Feet on their own tracks and level hips keep it from reading as a stroll.
+def advancing():
     def shape(phase):
-        changed = dict(WALK_POSE)
+        changed = dict(ADVANCING_POSE)
         for side, side_name, sign, at in (("left", "Left", 1, phase), ("right", "Right", -1, (phase + 0.5) % 1)):
-            foot_turn = -sign * 7.0
-            ankle = walking_ankle(side_name, sign * 0.085, foot_turn, at)
+            foot_turn = -6.0 if side == "left" else 18.0
+            ankle = walking_ankle(side_name, sign * 0.155, foot_turn, at)
             changed["foot_" + side] = (ankle.x, -ankle.y, ankle.z)
             changed["foot_turn_" + side] = foot_turn
             changed["foot_pitch_" + side] = curve(WALK_FOOT_PITCH, at)
             changed["toe_pitch_" + side] = curve(WALK_TOE_PITCH, at)
-            # Each arm swings with the opposite leg, the elbow following a little behind the shoulder.
-            changed["hand_" + side] = (
-                "arm_" + side, (-7 + 17 * wave(at, 0.52), 19 + 9 * wave(at, 0.58), 14.0),
-            )
-            changed["palm_" + side] = (-0.45, -0.9, -0.2)
-            changed["fist_" + side] = 0.8
-            changed["reach_" + side] = 4 * wave(at, 0.52)
-        # The hips sink as the weight is taken, and ride over the standing leg, towards which they shift
-        # while the other side drops. The shoulders turn against them and the head stays steady.
-        changed["hips"] = (0.022 * wave(phase, 0.29), 0.0, 0.9475 - 0.0105 * wave(phase, 0.03, 2))
-        changed["turn"] = 6 * wave(phase, 0.0)
-        changed["tilt"] = -3.5 * wave(phase, 0.2)
-        changed["lean"] = 3 + 0.8 * wave(phase, 0.08, 2)
-        changed["spine"] = (1 - 0.8 * wave(phase, 0.12, 2), -13 * wave(phase, 0.03), 4.5 * wave(phase, 0.22))
-        changed["head"] = (3 + 0.8 * wave(phase, 0.12, 2), -1.5 * wave(phase, 0.05), 0.8 * wave(phase, 0.25))
+            # The hands stay up, each pumping a little against its own leg.
+            left, forwards, up = ADVANCING_POSE["hand_" + side]
+            changed["hand_" + side] = (left, forwards + 0.045 * wave(at, 0.52), up + 0.012 * wave(at, 0.52))
+        # The weight drops heavily onto each foot.
+        changed["hips"] = (0.012 * wave(phase, 0.29), 0.0, 0.892 - 0.016 * wave(phase, 0.03, 2))
+        changed["turn"] = 14 + 5 * wave(phase, 0.0)
+        changed["tilt"] = -1.0 * wave(phase, 0.2)
+        changed["lean"] = 7 + 1.5 * wave(phase, 0.08, 2)
+        changed["spine"] = (12 - 1.5 * wave(phase, 0.12, 2), -4 - 9 * wave(phase, 0.03), 1.5 * wave(phase, 0.22))
+        changed["head"] = (8 + 1.0 * wave(phase, 0.12, 2), 6.0, 0.0)
         return changed
 
     return loop(WALK_SECONDS, shape)
@@ -767,7 +764,12 @@ def backing_away(seconds):
     return loop(seconds, shape)
 
 
-# An ordinary walk: upright, with the arms hanging loose and swinging.
+# The guard carried forwards, a little more open and squarer than when standing to trade.
+ADVANCING_POSE = make(
+    GUARD, hips=(0.0, 0.0, 0.892), turn=14.0, lean=7.0, shrug=8.0, neck_back=10.0, reach_left=4.0,
+    hand_left=(0.22, 0.33, 1.23), hand_right=(-0.23, 0.265, 1.23),
+)
+# Upright, with the arms hanging loose: what the run starts from.
 WALK_POSE = make(
     STAND, hips=(0.0, 0.0, 0.932), turn=4.0, lean=1.0, spine=(2.0, 0.0, 0.0), head=(2.0, 2.0, 0.0), neck_back=9.0,
     hand_left=(0.25, 0.04, 0.855), hand_right=(-0.25, 0.04, 0.855), fist_left=0.4, fist_right=0.4,
@@ -1168,41 +1170,38 @@ def falling_foot(side, seconds):
 
 
 # ------------------------------------------------------------------ being sick
-# His stomach turns and he heaves, pitching forwards over a hurried step. He catches himself with one hand on
-# his thigh and claps the other to his mouth to hold it in, shudders once more, swallows, and gets his guard
-# back up. The fight gives this one second.
-SICK_TURNING = make(
-    hips=(0.0, -0.05, 0.875), turn=22.0, lean=-2.0, spine=(-3.0, -3.0, 0.0), head=(-4.0, -12.0, 0.0), shrug=15.0,
+# His stomach turns and he claps a hand to his mouth, then loses the fight with it: he doubles over with his
+# hands on his knees, head thrust out, and retches three times, each a little weaker than the one before. He
+# wipes his mouth and gets his guard back up. The feet never leave their places. The fight gives this two
+# and a half seconds.
+SICK_BRACED = make(
+    RESTING, hips=(0.0, -0.11, 0.80), turn=16.0, lean=32.0, spine=(32.0, 0.0, 0.0), head=(2.0, 36.0, 0.0),
+    neck_back=0.0, shrug=12.0, foot_left=GUARD["foot_left"], foot_turn_left=GUARD["foot_turn_left"],
+    foot_right=GUARD["foot_right"], foot_turn_right=GUARD["foot_turn_right"], foot_pitch_right=14.0,
+    reach_left=6.0, hand_left=("knee_left", (0.04, 0.115, 0.07)), hand_right=("knee_right", (-0.035, 0.11, 0.07)),
 )
-SICK_HEAVING = make(
-    hips=(0.0, -0.04, 0.745), turn=16.0, lean=32.0, spine=(50.0, 0.0, 3.0), head=(4.0, 52.0, 0.0), shrug=14.0,
-    neck_back=0.0, foot_left=(0.18, 0.40, 0.075), foot_pitch_right=20.0,
+# The whole back arches as it comes up, and the chin juts down and out.
+SICK_HEAVING = shifted(
+    SICK_BRACED, hips=(0.0, 0.015, -0.035), lean=6.0, spine=(14.0, 0.0, 0.0), head=(0.0, 20.0, 0.0), shrug=10.0,
 )
-SICK_HOLDING = shifted(
-    SICK_HEAVING, hips=(0.0, -0.01, 0.04), lean=-8.0, spine=(-14.0, 0.0, 0.0), head=(0.0, -20.0, 0.0), shrug=-9.0,
+# Dragging a breath in between heaves, head still hanging.
+SICK_DRAWING_BREATH = shifted(
+    SICK_BRACED, hips=(0.0, -0.01, 0.035), lean=-7.0, spine=(-12.0, 0.0, 0.0), head=(0.0, -12.0, 0.0), shrug=-8.0,
 )
-SICK_SHUDDERING = shifted(SICK_HEAVING, hips=(0.0, 0.0, 0.012), lean=-2.0, spine=(-3.0, 0.0, 0.0), head=(0.0, -5.0, 0.0))
-SICK_SWALLOWING = make(
-    hips=(0.0, -0.03, 0.855), turn=25.0, lean=8.0, spine=(15.0, -2.0, 0.0), head=(5.0, 2.0, 0.0), shrug=7.0,
+# Half upright, one hand still on the knee while the other drags across the mouth.
+SICK_WIPING = make(
+    SICK_BRACED, hips=(0.0, -0.07, 0.84), lean=18.0, spine=(22.0, -3.0, 0.0), head=(0.0, 20.0, 0.0), shrug=5.0,
+    hand_left=(0.34, 0.30, 0.86), point_left=None, palm_left=(-1.0, -0.2, 0.0), hand_right=("head", (-0.085, 0.175, -0.035)), elbow_right=(0.9, 0.6, -0.8), fist_right=0.15,
+    point_right=(1.0, 0.0, 0.25), palm_right=(0.0, -1.0, 0.0),
 )
-SICK_REACHING = make(
-    hand_left=("thigh_left", (0.03, 0.20, 0.16)), elbow_left=(1.0, -0.2, -0.3), fist_left=0.15,
-    point_left=(-0.27, 0.66, -0.70), palm_left=(0.0, -0.7, -0.7),
-    hand_right=("head", (-0.15, 0.29, -0.24)), elbow_right=(1.0, 0.2, -1.0), fist_right=0.1,
-    point_right=(0.9, 0.15, 0.25), palm_right=(0.0, -1.0, 0.2),
-)
-SICK_CAUGHT = make(
-    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.19, 0.10)), hand_right=("head", (-0.085, 0.145, -0.065)),
-)
-# The hand leaves the thigh before the other leaves the mouth.
-SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, point_left=(-0.2, 0.8, 0.5), palm_left=(-1.0, -0.2, 0.0))
+SICK_WIPED = make(SICK_WIPING, hand_right=("head", (0.015, 0.185, -0.03)), point_right=(1.0, 0.1, 0.0))
 
 # Something is coming up: a hand to the mouth, the other on the stomach, the shoulders hunching.
 SICK_QUEASY = make(
     hips=(0.0, -0.03, 0.875), turn=22.0, lean=6.0, spine=(14.0, -3.0, 0.0), head=(8.0, 10.0, 0.0), shrug=13.0,
-    hand_right=("head", (-0.035, 0.15, -0.047)), elbow_right=(0.9, 0.3, -0.93), fist_right=0.2,
-    point_right=(1.0, -0.1, 0.45), palm_right=(0.0, -1.0, 0.1),
-    hand_left=(0.11, 0.23, 1.04), elbow_left=(1.0, -0.2, -0.5), fist_left=0.15,
+    hand_right=("head", (-0.07, 0.17, -0.035)), elbow_right=(0.8, 0.7, -0.9), fist_right=0.15,
+    point_right=(1.0, -0.05, 0.3), palm_right=(0.0, -1.0, 0.1),
+    hand_left=(0.11, 0.255, 1.04), elbow_left=(1.0, -0.2, -0.5), fist_left=0.15,
     point_left=(-1.0, 0.1, -0.1), palm_left=(0.0, -1.0, 0.0),
 )
 # The stomach turns over once, and they hold the mouth tighter.
@@ -1216,26 +1215,21 @@ def feeling_sick():
     ])
 
 
-# Three heaves, each a little less than the one before, then a long swallow and a slow straightening.
 def being_sick():
-    again = shifted(SICK_HEAVING, hips=(0.0, 0.0, 0.02), lean=-3.0, spine=(-6.0, 0.0, 0.0), head=(0.0, -8.0, 0.0))
-    body, seconds = keyframed([
-        (0.0, SICK_QUEASY, "smooth"), (0.22, SICK_TURNING, "smooth"), (0.55, SICK_HEAVING, "smooth"),
-        (0.82, SICK_HOLDING, "smooth"), (0.98, SICK_SHUDDERING, "snap"), (1.22, SICK_HOLDING, "smooth"),
-        (1.38, again, "snap"), (1.62, SICK_HOLDING, "smooth"), (2.05, SICK_SWALLOWING, "smooth"),
-        (2.5, GUARD, "smooth"),
+    # The hand comes away from the mouth forwards and round, not down through the chest.
+    letting_go = make(
+        blend(SICK_GAGGING, SICK_BRACED, 0.5), hand_left=(0.27, 0.40, 0.98), hand_right=(-0.29, 0.43, 1.03),
+    )
+    second = blend(SICK_BRACED, SICK_HEAVING, 0.85)
+    third = blend(SICK_BRACED, SICK_HEAVING, 0.55)
+    return keyframed([
+        (0.0, SICK_QUEASY, "smooth"), (0.18, SICK_GAGGING, "snap"), (0.31, letting_go, "smooth"),
+        (0.48, SICK_BRACED, "smooth"),
+        (0.6, SICK_HEAVING, "snap"), (0.86, shifted(SICK_HEAVING, head=(0.0, 4.0, 0.0)), "linear"),
+        (1.06, SICK_DRAWING_BREATH, "smooth"), (1.18, second, "snap"), (1.4, second, "linear"),
+        (1.58, SICK_DRAWING_BREATH, "smooth"), (1.69, third, "snap"), (1.84, SICK_BRACED, "smooth"),
+        (2.04, SICK_WIPING, "smooth"), (2.22, SICK_WIPED, "smooth"), (2.5, GUARD, "smooth"),
     ])
-    arms, _ = keyframed([
-        (0.0, SICK_QUEASY, "smooth"), (0.42, SICK_REACHING, "smooth"), (0.62, SICK_CAUGHT, "snap"),
-        (1.68, SICK_CAUGHT, "linear"), (2.08, SICK_RISING, "smooth"), (2.5, GUARD, "smooth"),
-    ])
-
-    def at(seconds):
-        pose = with_arms(body(seconds), arms(seconds))
-        pose["foot_left"] = stepping("foot_left", seconds, SICK_HEAVING, (0.25, 0.5), (1.95, 2.3), 0.035)
-        return pose
-
-    return at, seconds
 
 
 # ------------------------------------------------------------------ driven back by a body kick
@@ -1379,7 +1373,7 @@ def celebrating():
 ANIMATIONS = {
     "guard": (guard_loop, True, None),
     "stand": (portrait(2.4), True, None),
-    "walk": (strolling(), True, None),
+    "walk": (advancing(), True, None),
     "run": (running(), True, None),
     "back-away": (backing_away(0.8), True, None),
     "punch": (jabbing(), False, 0.28),

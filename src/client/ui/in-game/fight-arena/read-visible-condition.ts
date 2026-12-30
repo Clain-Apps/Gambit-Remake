@@ -24,6 +24,8 @@ export function readVisibleCondition(fighterAtTime: FighterAtTime): VisibleCondi
 // Whatever is most the matter with them, and otherwise their spirit.
 function chooseExpression({ pose, mood, energy, stamina, spirit }: FighterAtTime): ShownExpression {
   if (pose === "victorious") return { expression: "victory" };
+  // The face with the mouth hanging open, for retching.
+  if (pose === "being-sick") return { expression: "exhausted" };
   if (mood === "hallucinating") return { expression: "stunned" };
   if (mood === "rampaging") return { expression: "exertion" };
   if (energy < lowEnergy) return { expression: "exhausted" };

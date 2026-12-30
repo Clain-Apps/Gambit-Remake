@@ -75,3 +75,8 @@ it("shows on the face what is most the matter", () => {
   ]).map(({ expression }) => expression);
   expect(faces).toEqual(["neutral", "focus", "pain", "exhausted", "stunned", "victory"]);
 });
+
+it("hangs a fighter's mouth open while they are being sick", () => {
+  const [retching] = readConditions([{ pose: "being-sick", spirit: 4 }]);
+  expect(retching.expression).toBe("exhausted");
+});
