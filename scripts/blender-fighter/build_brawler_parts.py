@@ -1,5 +1,5 @@
 # Builds what the fighter "Brawler" wears, after the artwork in reference/brawler: the braided mohawk over
-# shaved sides, the pointed beard, the torn three-quarter cargos and the laced boots. Each goes into the
+# shaved sides, the pointed the torn three-quarter cargos and the laced boots. Each goes into the
 # "Fighter looks" collection for the Gambit panel. Run in "Gambit fighters.blend".
 import math
 import os
@@ -16,10 +16,9 @@ from fighter_parts import coordinates, hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    HEAD, MIDDLE, TOP, Shape, basis, body, cloth_weights, follow_face, gathered_band, grain, joined_to, laced_shoes,
-    leg_middle, lock, loft_of_trousers, make, material_from, nearest_points, physiques, plain, points, remeshed,
-    round_leg, skin_shell, skin_under, skin_weights, strand_picture, stubble, surface, threads, waist_height,
-    weight_of,
+    HEAD, MIDDLE, TOP, Shape, basis, body, cloth_weights, gathered_band, grain, joined_to, laced_shoes, leg_middle,
+    lock, loft_of_trousers, make, material_from, nearest_points, physiques, plain, points, remeshed, round_leg,
+    skin_weights, strand_picture, stubble, surface, threads, waist_height, weight_of,
 )
 
 random = np.random.default_rng(41)
@@ -166,86 +165,6 @@ def braided_mohawk():
         np.full(len(ties.vertices), follows[tie]))
     add(cap, stubble_material, [{"Head": 1.0}] * len(cap.vertices),
         nearest_points(np.array(cap.vertices), scalp))
-
-
-# ---------- the beard and moustache
-
-LIPS_LOW, LIPS_HIGH, NOSE_BASE = 1.561, 1.579, 1.595
-BEARD_POINT = np.array((0.0, -0.152, 1.462))
-
-
-def beard_top(across):
-    """The height the beard reaches up to, this far to the side of the middle of the face."""
-    return np.interp(across, (0.0, 0.022, 0.030, 0.040, 0.050, 0.062, 0.072, 0.095),
-                     (1.558, 1.561, 1.587, 1.580, 1.577, 1.590, 1.625, 1.650))
-
-
-def in_beard(place):
-    x, y, z = place
-    across = abs(x)
-    if y > -0.045 or z < 1.515 or across > 0.073:
-        return False
-    is_moustache = LIPS_HIGH < z < NOSE_BASE - 0.002 - across * 0.12 and across < 0.042
-    if not is_moustache and (z > beard_top(across) or (across < 0.029 and LIPS_LOW < z < LIPS_HIGH)):
-        return False
-    # not the throat, nor the inside of the mouth
-    spot, normal = skin_under(place)
-    hit, _, _, _ = surface.ray_cast(Vector(spot + normal * 0.002), Vector(normal), 0.025)
-    return hit is None and normal[2] > -0.93
-
-
-def thickness(place):
-    x, y, z = place
-    chin = math.exp(-((z - 1.54) / 0.028) ** 2 - (x / 0.045) ** 2)
-    edge = np.clip((beard_top(abs(x)) - z) / 0.014, 0.12, 1)
-    if LIPS_HIGH < z < NOSE_BASE and abs(x) < 0.042:
-        return 0.0035
-    # close cropped towards the ears
-    cropped = np.clip((0.078 - abs(x)) / 0.028, 0.15, 1)
-    return 0.0006 + edge * (0.0035 * cropped + 0.006 * chin)
-
-
-def beard():
-    shape = skin_shell(in_beard, 3, thickness, lambda p: (p[0] * 9 + p[1] * 3, p[2] * 8))
-    corners = np.array([[shape.vertices[i] for i in face] for face in shape.faces])
-    areas = np.array([np.linalg.norm(np.cross(c[1] - c[0], c[2] - c[0])) for c in corners])
-    for index in random.choice(len(corners), 2600, p=areas / areas.sum()):
-        a, b = random.random(2)
-        if a + b > 1:
-            a, b = 1 - a, 1 - b
-        root = corners[index][0] + (corners[index][1] - corners[index][0]) * a \
-            + (corners[index][2] - corners[index][0]) * b
-        _, out = skin_under(root)
-        x, _, z = root
-        chin = math.exp(-((z - 1.535) / 0.022) ** 2 - (x / 0.032) ** 2)
-        if z > LIPS_HIGH and abs(x) < 0.040:
-            # the moustache sweeps out and down to each side
-            way, length = np.array((math.copysign(0.9, x), -0.15, -0.45)), 0.014 + random.random() * 0.012
-        elif chin > 0.35:
-            # the long hair of the chin gathers to a point
-            way, length = BEARD_POINT - root, np.linalg.norm(BEARD_POINT - root) * (0.55 + random.random() * 0.5)
-        else:
-            inner = min(1, 0.04 / max(abs(x), 0.04)) ** 2
-            way, length = np.array((-x * 2.0, -0.25, -1.0)), 0.006 + random.random() * 0.011 * inner
-        way = way + random.normal(0, 0.12, 3) * np.linalg.norm(way)
-        way /= np.linalg.norm(way)
-        line = []
-        for step in range(5):
-            share = step / 4
-            place = root + way * length * share + out * (0.004 if abs(x) < 0.055 else 0.001) * math.sin(share * 2.6)
-            spot, normal = skin_under(place)
-            if np.linalg.norm(place - spot) < 0.02 and (place - spot) @ normal < 0.001:
-                place = spot + normal * 0.001
-            line.append(place)
-        lock(shape, line, out, 0.0034 + 0.002 * chin, 0.9, random)
-
-    material = material_from("Beard", strand_picture(), 0.7, tint=True)
-    places = np.array(shape.vertices)
-    open_skin = np.flatnonzero(HEAD & np.array([in_beard(p) for p in points]))
-    follows = nearest_points(places, open_skin)
-    obj = make("FacialHair.Pointed beard", shape.vertices, shape.faces, shape.uvs,
-               [{"Head": 1.0}] * len(shape.vertices), material, follows)
-    follow_face(obj, places, follows)
 
 
 # ---------- the hand wraps
@@ -445,9 +364,9 @@ def boots():
     laced_shoes("Boots", 0.195, 0.024, 1.0, 0.0, leather, (66, 56, 50), (70, 64, 62), 0.6)
 
 
-for build in (braided_mohawk, beard, maroon_wraps, torn_cargos, boots):
+for build in (braided_mohawk, maroon_wraps, torn_cargos, boots):
     build()
 result = {
     name: len(bpy.data.objects[name].data.polygons)
-    for name in ("Hair.Braided mohawk", "FacialHair.Pointed beard", "Legs.Torn cargos", "Feet.Boots")
+    for name in ("Hair.Braided mohawk", "Legs.Torn cargos", "Feet.Boots")
 }

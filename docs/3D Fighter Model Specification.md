@@ -368,6 +368,12 @@ The user then found the buttocks flat. `shape_buttocks.py` makes them high and r
 and slacker on unfit ones, and fuller with strength. It awaits their verdict and is **not yet in the
 game**. Run it after the hips script on a rebuilt file.
 
+Hyena's spikes, Spider's side sweep, Feral's mullet and goatee and Brawler's beard were remade on the same day
+as see-through cards of fine strands (`build_hair.py`, with the technique in `hair_cards.py`), which awaits
+the user's verdict. Each is 4,000 to 6,300 triangles, against 16,000 to 55,000 for the solid locks before; a
+game version of a fighter still needs hair and beard together slimmed to the 6,000 allowed above, and the
+braided mohawk (18,800) rebuilt.
+
 The user then found fitness 5 skinny, and less impressive than fitness 3, when fitness is meant to show
 as definition. `define_fittest.py` gives the strength 1 and 3 fitness 5 bodies fuller muscle with furrows
 between it (from `muscle_shapes.py`), and the panel now paints a fitness 3 body with much less muscle

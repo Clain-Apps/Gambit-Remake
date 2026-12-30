@@ -16,83 +16,11 @@ from fighter_parts import hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, lock, loft, make, material_from,
-    nearest_points, physiques, plain, points, remeshed, surface, swept_line, threads, waist_room, weight_of,
+    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, loft, make, material_from, nearest_points,
+    physiques, plain, points, remeshed, surface, threads, waist_room, weight_of,
 )
 
 random = np.random.default_rng(29)
-
-# ---------- the side-swept hair
-
-HEAD = weight_of("Head") > 0.6
-TOP = float(points[HEAD, 2].max())
-MIDDLE = np.array((0.0, float(points[HEAD & (points[:, 2] > TOP - 0.08), 1].mean()), TOP - 0.1))
-
-
-def hair_picture(size=512):
-    """Strands running up the picture: black at the root, pale towards the tip, where the dye takes."""
-    v = np.mgrid[0:size, 0:size][0] / size
-    streaks = grain(size, 160, 41)[0]
-    strands = 0.55 + 0.9 * np.tile(streaks, (size, 1))
-    dyed = np.clip((v - 0.62 - (np.tile(grain(size, 40, 43)[0], (size, 1)) - 0.5) * 0.45) / 0.3, 0, 1)
-    pale = 0.035 + dyed * 0.965
-    return np.clip(pale * strands, 0, 1)[..., None] * np.ones(3)
-
-
-def side_sweep():
-    # Hair grows on a broad strip over the top of the head; the sides stay shaved.
-    body.data.calc_loop_triangles()
-    scalp = np.array([
-        list(t.vertices) for t in body.data.loop_triangles if all(HEAD[list(t.vertices)])
-    ])
-    corners = points[scalp]
-    areas = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    chosen = random.choice(len(corners), 60000, p=areas / areas.sum())
-    share = random.random((60000, 2))
-    share = np.where((share.sum(1) > 1)[:, None], 1 - share, share)
-    roots = corners[chosen, 0] + (corners[chosen, 1] - corners[chosen, 0]) * share[:, :1] \
-        + (corners[chosen, 2] - corners[chosen, 0]) * share[:, 1:]
-    out = roots - MIDDLE
-    turn = np.degrees(np.abs(np.arctan2(out[:, 0], -out[:, 1])))
-    hairline = TOP - np.interp(turn, (0, 40, 70, 110, 150, 180), (0.042, 0.038, 0.040, 0.050, 0.095, 0.115))
-    # narrower on the side the hair falls away from
-    on_top = (roots[:, 0] > -0.036) & (roots[:, 0] < 0.052) & (roots[:, 2] > hairline)
-    roots = roots[on_top]
-    spread = [int(np.argmax(roots[:, 2]))]
-    distance = np.linalg.norm(roots - roots[spread[0]], axis=1)
-    while len(spread) < 900:
-        spread.append(int(np.argmax(distance)))
-        distance = np.minimum(distance, np.linalg.norm(roots - roots[spread[-1]], axis=1))
-
-    shape = Shape()
-    front_edge = MIDDLE[1] - 0.045
-    for root in roots[spread]:
-        is_fringe = root[1] < front_edge and root[2] > TOP - 0.06
-        is_crown = root[1] > MIDDLE[1] + 0.075
-        if is_fringe:
-            # forward and across, to hang over the fighter's left brow
-            way, length, lift, fall = (0.55, -0.66, 0.1), 0.105 + random.random() * 0.065, 0.028, 1.15
-        elif is_crown:
-            # back and across, standing up in spikes and lying down towards the nape
-            way, length, lift, fall = (0.4, 0.75, 0.35), 0.06 + random.random() * 0.075, 0.022, 0.7
-        else:
-            way, length, lift, fall = (0.45, -0.85, 0.2), 0.09 + random.random() * 0.06, 0.038, 0.6
-        line, out = swept_line(root, way, length, lift * (0.5 + random.random()), fall, random)
-        lock(shape, line, out, 0.009 + random.random() * 0.006, 0.45 + length * (6.0 if is_fringe else 3.6), random)
-    # locks laid back from just ahead of the crown, over the line where the fringe and the back part
-    for root in roots[spread]:
-        if MIDDLE[1] + 0.015 < root[1] < MIDDLE[1] + 0.085:
-            line, out = swept_line(root, (0.3, 0.9, 0.45), 0.075 + random.random() * 0.04, 0.026, 0.45, random)
-            lock(shape, line, out, 0.012, 0.6, random)
-    # short hair underneath, so that no scalp shows where the long locks part
-    for root in roots[spread[:300]]:
-        line, out = swept_line(root, (0.3, 0.9, 0.2), 0.035, 0.009, 0.2, random, 5)
-        lock(shape, line, out, 0.014, 0.4, random)
-    material = material_from("Hair Side sweep", hair_picture(), 0.75, tint=True)
-    follows = nearest_points(np.array(shape.vertices), np.flatnonzero(HEAD))
-    make("Hair.Side sweep", shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices),
-         material, follows)
-
 
 # ---------- torn shorts over tights
 
@@ -334,6 +262,5 @@ def tights(shorts):
     mesh.materials.append(material)
 
 
-side_sweep()
 torn_shorts()
-result = {name: len(bpy.data.objects[name].data.polygons) for name in ("Hair.Side sweep", "Legs.Slit shorts and tights")}
+result = {name: len(bpy.data.objects[name].data.polygons) for name in ("Legs.Slit shorts and tights")}

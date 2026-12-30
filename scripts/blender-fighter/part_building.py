@@ -101,7 +101,7 @@ def material_from(name, pixels, roughness, metallic=0.0, tint=False):
         bpy.data.images.remove(old)
     image = bpy.data.images.new(name, width, height, alpha=True)
     rgba = np.ones((height, width, 4), np.float32)
-    rgba[..., :3] = np.clip(pixels, 0, 1)
+    rgba[..., :pixels.shape[2]] = np.clip(pixels, 0, 1)
     image.pixels.foreach_set(rgba.ravel())
     image.pack()
     material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
@@ -128,6 +128,14 @@ def material_from(name, pixels, roughness, metallic=0.0, tint=False):
         tree.links.new(dye.outputs[0], mix.inputs[7])
         colour = mix.outputs[2]
     tree.links.new(colour, shader.inputs["Base Color"])
+    if pixels.shape[2] == 4:
+        # A fourth channel is cut out, not blended: that is what phones draw cheaply.
+        cut = tree.nodes.new("ShaderNodeMath")
+        cut.operation = "GREATER_THAN"
+        cut.inputs[1].default_value = 0.5
+        tree.links.new(texture.outputs["Alpha"], cut.inputs[0])
+        tree.links.new(cut.outputs[0], shader.inputs["Alpha"])
+        material.surface_render_method = "DITHERED"
     tree.links.new(shader.outputs[0], output.inputs["Surface"])
     return material
 
@@ -555,7 +563,7 @@ def skin_shell(chosen, cuts, lift_at, uv_at):
     return shape
 
 
-def stubble(hairline):
+def stubble(hairline, cuts=1):
     """A see-through speckle over the scalp, so that the skin tone under it still shows."""
     def chosen(place):
         is_ear = place[2] < TOP - 0.07 and abs(place[0]) > 0.079
@@ -567,7 +575,7 @@ def stubble(hairline):
         turn = math.atan2(out[1], out[0])
         return 0.5 + math.cos(turn) * from_top * 0.7, 0.5 + math.sin(turn) * from_top * 0.7
 
-    shape = skin_shell(chosen, 2, lambda place: 0.0007, uv_at)
+    shape = skin_shell(chosen, cuts, lambda place: 0.0007, uv_at)
     size = 1024
     speckle = grain(size, 512, 71) * 0.7 + grain(size, 260, 72) * 0.3
     pixels = np.ones((size, size, 4), np.float32)
