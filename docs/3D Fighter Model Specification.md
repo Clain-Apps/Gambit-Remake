@@ -474,6 +474,8 @@ whatever is worn on the head: a longer lower face, ears lower and closer, rounde
 nose and a thinner lower lip. It awaits the user's verdict and is **not in the game**. On a rebuild run
 `build_mouth.py`, then `shape_skull.py`, then `shape_faces.py`. Fewer teeth now show, those at the sides
 in shadow, and the disc that takes a picked eye colour is an iris only, the size of the one under it.
+Where a hairstyle built for an earlier head has sunk into this one, `lift_hair.py` lifts it clear; only
+the styles listed at its top are done.
 
 The punch was made one unbroken movement, and `scripts/blender-fighter/soften_shoulders.py` handed
 most of the skin below each armpit back to the torso, so that a reaching arm no longer drags a point
