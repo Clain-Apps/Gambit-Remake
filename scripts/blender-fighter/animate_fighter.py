@@ -336,8 +336,6 @@ KICK_CONTACT = make(
     foot_right=(0.0, 1.117, 1.39), knee_right=(1.0, 0.0, 0.38), instep=1.0,
     hand_left=(0.33, 0.18, 1.41), hand_right=(0.04, 0.40, 1.39),
 )
-KICK_EXTENSION = make(KICK_CONTACT, foot_right=(-0.18, 1.016, 1.35))
-KICK_FOLLOW_THROUGH = make(KICK_CONTACT, foot_right=(0.085, 1.105, 1.38), turn=-83.0)
 
 COVER = make(
     hips=(0.0, -0.05, 0.835), lean=14.0, spine=(22.0, -6.0, 0.0), head=(24.0, 6.0, 0.0), shrug=18.0,
@@ -877,6 +875,37 @@ JAB_CONTACT = make(
 JAB_THROUGH = shifted(JAB_CONTACT, hand_left=(-0.004, 0.012, 0.0), turn=2.0, spine=(0.0, 3.0, 0.0), hips=(0.0, 0.008, -0.004))
 
 
+def passing_through(stops):
+    """One unbroken movement through (seconds, pose, speed) stops: nobody comes to rest on the way. The speed is in
+    stops per second, and None takes it from the time to the stops on either side."""
+    def speed(index):
+        if stops[index][2] is not None:
+            return stops[index][2]
+        before, after = (1 / (stops[i + 1][0] - stops[i][0]) for i in (index - 1, index))
+        return 2 * before * after / (before + after)
+
+    def at(seconds):
+        for index, ((start, a, _), (end, b, _)) in enumerate(zip(stops, stops[1:])):
+            if seconds <= end:
+                length = end - start
+                share = travelled(0.0, 1.0, speed(index), speed(index + 1), length, max(seconds - start, 0) / length)
+                return blend(a, b, share)
+        return stops[-1][1]
+
+    return at
+
+
+# A snap: the knee comes up without a halt, the shin whips out into the blow and straight back.
+def kicking():
+    out = passing_through([
+        (0.0, KICK_GUARD, 0.0), (0.28, KICK_WIND_UP, None), (0.50, KICK_CHAMBER, None), (0.62, KICK_CONTACT, 12.0),
+    ])
+    back = passing_through([
+        (0.62, KICK_CONTACT, 14.0), (0.69, KICK_CHAMBER, None), (0.77, KICK_WIND_UP, None), (0.90, KICK_GUARD, 0.0),
+    ])
+    return (lambda seconds: out(seconds) if seconds <= 0.62 else back(seconds)), 0.90
+
+
 def jabbing():
     seconds = 0.6
 
@@ -1354,13 +1383,7 @@ ANIMATIONS = {
     "run": (running(), True, None),
     "back-away": (backing_away(0.8), True, None),
     "punch": (jabbing(), False, 0.28),
-    "kick": (keyframed([
-        (0.0, KICK_GUARD, "smooth"), (0.28, KICK_WIND_UP, "smooth"), (0.50, KICK_CHAMBER, "smooth"),
-        (0.58, KICK_EXTENSION, "linear"), (0.62, KICK_CONTACT, "linear"),
-        (0.64, KICK_FOLLOW_THROUGH, "linear"), (0.68, KICK_EXTENSION, "smooth"),
-        (0.72, KICK_CHAMBER, "linear"),
-        (0.78, KICK_WIND_UP, "smooth"), (0.90, KICK_GUARD, "smooth"),
-    ]), False, 0.62),
+    "kick": (kicking(), False, 0.62),
     "cover-up": (shelling_up(), False, None),
     "block": (keyframed([
         (0.0, GUARD, "smooth"), (0.05, BLOCK, "snap"), (0.11, BLOCK_JOLT, "snap"), (0.34, BLOCK, "smooth"),
