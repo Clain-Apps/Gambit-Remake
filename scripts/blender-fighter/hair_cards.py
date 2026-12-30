@@ -13,10 +13,11 @@ from part_building import (
 COLUMNS = 4
 
 
-def card_picture(shade, seed, size=1024, strands=20, tips=(0.2, 0.8)):
+def card_picture(shade, seed, size=1024, strands=20, tips=(0.2, 0.8), thickness=1.0):
     """Four clumps of strands side by side, roots at the bottom. shade(height, column) says how bright a
     strand is that far up, for the dye to colour; the fourth channel is where there is hair at all. tips is how
-    far apart across a clump its strands end: narrow makes a spike."""
+    far apart across a clump its strands end: narrow makes a spike. thickness is how
+    broad each strand is painted."""
     random = np.random.default_rng(seed)
     wide = size // COLUMNS
     across = np.arange(wide) / wide
@@ -31,7 +32,7 @@ def card_picture(shade, seed, size=1024, strands=20, tips=(0.2, 0.8)):
             rows = int(length * size)
             share = np.arange(rows) / rows
             middle = root + (tip - root) * share + np.sin(share * random.uniform(3, 8) + random.random() * 6) * 0.025
-            half = random.uniform(0.022, 0.042) * (1 - share ** 1.6) + 0.004
+            half = (random.uniform(0.022, 0.042) * (1 - share ** 1.6) + 0.004) * thickness
             covered = np.abs(across[None, :] - middle[:, None]) < half[:, None]
             colour = shade(height[:rows], column) * random.uniform(0.6, 1.45)
             block = clump[:rows]
