@@ -13,14 +13,14 @@ def coordinates(key_block):
 
 
 def shaped_points(obj):
-    """Where the points really lie: with the standing shapes on, but no physique and no expression."""
+    """Where the points really lie: with the standing shapes on, but no physique, expression or other face."""
     keys = obj.data.shape_keys
     if keys is None:
         return np.array([vertex.co for vertex in obj.data.vertices])
     basis = coordinates(keys.key_blocks[0])
     points = basis.copy()
     for key in keys.key_blocks[1:]:
-        if key.value and not key.name.startswith(("physique_", "face_")):
+        if key.value and not key.name.startswith(("physique_", "face_", "head_")):
             points += (coordinates(key) - coordinates(key.relative_key)) * key.value
     return points
 

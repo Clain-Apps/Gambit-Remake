@@ -32,7 +32,7 @@ def worn_shape():
     """The head as the game gets it: the basis with the shaping done by hand, the cavity aside."""
     base = read("Basis")
     return base + sum(read(k.name) - base for k in keys[1:]
-                      if not k.name.startswith(("physique_", "face_")) and k.name != "Mouth cavity")
+                      if not k.name.startswith(("physique_", "face_", "head_")) and k.name != "Mouth cavity")
 
 
 def material(name, colour, roughness, gloss=0.5):

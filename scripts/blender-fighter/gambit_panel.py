@@ -38,6 +38,12 @@ EXPRESSIONS = (
 EXPRESSION_TINTS = {"sick": (0.8, 1.02, 0.62), "rampage": (1.3, 0.56, 0.5)}
 EXPRESSION_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 
+# The faces a fighter can have, and the skin tones that go with each, the usual one first. A face other than
+# White is the shape key "head_<name>" and the picture of the same name in the faces folder (build_faces.py).
+FACES = {"White": ("Light", "Tan", "Bronze"), "Asian": ("Light", "Tan", "Bronze"), "Black": ("Brown", "Dark")}
+# What a new fighter starts as, apart from the face and skin tone.
+NEW_FIGHTER = {"hair": "Shaved", "hairColour": "Black", "tipColour": "Black"}
+
 # Colours are None for the colour as painted. Hair and clothes are turned grey first and then
 # coloured; skin is only made darker.
 SKIN_TONES = {
@@ -79,12 +85,13 @@ PIERCINGS = {
 
 # What a fighter is made of. Tattoos and scars are the pictures found in their folders.
 PARTS = {
+    "face": ("Face", tuple(FACES)),
     "hair": ("Hair", HAIRSTYLES),
     "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
     "tipColour": ("Dye colour", tuple(TIP_COLOURS)),
     "facialHair": ("Facial hair", BEARDS),
     "bodyHair": ("Body hair", None),
-    "skinTone": ("Skin tone", tuple(SKIN_TONES)),
+    "skinTone": ("Skin tone", None),
     "legs": ("Shorts or pants", LEGWEAR),
     "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
     "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
@@ -126,10 +133,15 @@ def list_pictures(folder):
 
 
 def part_items(part):
-    def items(_scene, _context):
-        choices = PARTS[part][1] or list_pictures(part + "s")
-        pictures_listed[part] = [(name, name, "") for name in choices]
-        return pictures_listed[part]
+    def items(scene, _context):
+        if part == "skinTone":
+            # each tone keeps its number whichever face narrows the list
+            tones = list(SKIN_TONES)
+            listed = [(name, name, "", tones.index(name)) for name in FACES[scene.gambit_face or "White"]]
+        else:
+            listed = [(name, name, "") for name in PARTS[part][1] or list_pictures(part + "s")]
+        pictures_listed[part] = listed
+        return listed
 
     return items
 
@@ -305,8 +317,20 @@ def show_expression(expression):
             show(eyes, EXPRESSION_EYES.get(expression) == name)
 
 
+def show_face(face):
+    """Gives the head, the mouth and the beards the shape of one face."""
+    beards = [look("FacialHair." + name) for name in BEARDS[1:]]
+    for worn in (fighter_objects().get("Body"), fighter_objects().get("Mouth"), *beards):
+        keys = worn.data.shape_keys if worn else None
+        for key in keys.key_blocks if keys else ():
+            if key.name.startswith("head_"):
+                key.value = 1 if key.name == "head_" + face.lower() else 0
+
+
 def paint_skin(scene):
     pictures = []
+    if scene.gambit_face != "White":
+        pictures.append(("features", beside_file("faces", scene.gambit_face + ".png")))
     for part in ("bodyHair", "tattoo", "scar", "paint"):
         chosen = getattr(scene, "gambit_" + part)
         if chosen not in ("", "None"):
@@ -322,6 +346,7 @@ def dress(scene):
     if objects is None:
         return
     paint_skin(scene)
+    show_face(scene.gambit_face)
 
     for name in HAIRSTYLES:
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
@@ -403,6 +428,7 @@ def undress():
     for name in ("Hair", "Wraps", "Shorts"):
         show(objects[name], True)
     show_expression("neutral")
+    show_face("White")
     body = objects["Body"]
     for modifier in body.modifiers:
         if modifier.name.startswith("Gambit hides "):
@@ -447,14 +473,38 @@ class GAMBIT_OT_fighter(bpy.types.Operator):
     def execute(self, context):
         fighter = next(f for f in read_fighters() if f["name"] == self.name)
         scene = context.scene
+        # a fighter saved before there were faces gets the one that goes with their skin
+        tone = fighter.get("skinTone") or "Light"
+        face = fighter.get("face") or next(name for name, tones in FACES.items() if tone in tones)
         for part in PARTS:
-            chosen = fighter.get(part) or (PARTS[part][1] or ("None",))[0]
+            usual = FACES[face] if part == "skinTone" else PARTS[part][1] or ("None",)
+            chosen = face if part == "face" else fighter.get(part) or usual[0]
             try:
                 setattr(scene, "gambit_" + part, chosen)
             except TypeError:
                 self.report({"WARNING"}, f"{self.name}: no {PARTS[part][0].lower()} called {fighter.get(part)}")
         scene.gambit_name = self.name
         dress(scene)
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_new_fighter(bpy.types.Operator):
+    bl_idname = "gambit.new_fighter"
+    bl_label = "New fighter"
+    bl_description = "Add a saved fighter with this face, ready to change"
+    face: bpy.props.EnumProperty(items=[(name, name, "") for name in FACES])
+
+    def execute(self, context):
+        fighters = read_fighters()
+        taken = {fighter["name"] for fighter in fighters}
+        number = 1
+        while f"New {self.face} {number}" in taken:
+            number += 1
+        name = f"New {self.face} {number}"
+        usual = {part: (choices or ("None",))[0] for part, (_label, choices) in PARTS.items()}
+        fighter = {"name": name, **usual, **NEW_FIGHTER, "face": self.face, "skinTone": FACES[self.face][0]}
+        write_fighters([*fighters, fighter])
+        bpy.ops.gambit.fighter(name=name)
         return {"FINISHED"}
 
 
@@ -553,6 +603,7 @@ class GAMBIT_PT_fighters(GambitPanel, bpy.types.Panel):
         for fighter in read_fighters():
             name = fighter["name"]
             column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_name).name = name
+        self.layout.operator_menu_enum("gambit.new_fighter", "face", text="New fighter", icon="ADD")
 
 
 class GAMBIT_PT_look(GambitPanel, bpy.types.Panel):
@@ -563,7 +614,8 @@ class GAMBIT_PT_look(GambitPanel, bpy.types.Panel):
         layout.use_property_split = True
         layout.use_property_decorate = False
         for part in PARTS:
-            layout.prop(context.scene, "gambit_" + part, text=PARTS[part][0])
+            if part != "face":
+                layout.prop(context.scene, "gambit_" + part, text=PARTS[part][0])
         layout.prop(context.scene, "gambit_name", text="Name")
         layout.operator("gambit.save", icon="FILE_TICK")
 
@@ -582,8 +634,15 @@ class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
         self.layout.label(text="S is strength, F is fitness")
 
 
+class GAMBIT_PT_face(GambitPanel, bpy.types.Panel):
+    bl_label = "4. Face"
+
+    def draw(self, context):
+        self.layout.row(align=True).prop(context.scene, "gambit_face", expand=True)
+
+
 class GAMBIT_PT_expressions(GambitPanel, bpy.types.Panel):
-    bl_label = "4. Facial expressions"
+    bl_label = "5. Facial expressions"
 
     def draw(self, context):
         self.layout.operator("gambit.close_up", icon="ZOOM_IN")
@@ -596,7 +655,7 @@ class GAMBIT_PT_expressions(GambitPanel, bpy.types.Panel):
 
 
 class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
-    bl_label = "5. Animation"
+    bl_label = "6. Animation"
 
     def draw(self, context):
         is_playing = context.screen.is_animation_playing
@@ -610,9 +669,9 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 
 CLASSES = (
-    GAMBIT_OT_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
+    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
     GAMBIT_OT_expression, GAMBIT_OT_close_up,
-    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_expressions, GAMBIT_PT_animation,
+    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_face, GAMBIT_PT_expressions, GAMBIT_PT_animation,
 )
 
 
@@ -620,9 +679,17 @@ def redress(scene, _context):
     dress(scene)
 
 
+def change_face(scene, _context):
+    """Moves the skin to the new face's usual tone when the old one does not go with it."""
+    if scene.gambit_skinTone not in FACES[scene.gambit_face]:
+        scene.gambit_skinTone = FACES[scene.gambit_face][0]
+    dress(scene)
+
+
 def register():
     for part in PARTS:
-        setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=redress))
+        update = change_face if part == "face" else redress
+        setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=update))
     bpy.types.Scene.gambit_name = bpy.props.StringProperty()
     bpy.types.Scene.gambit_expression = bpy.props.StringProperty(default="neutral")
     bpy.types.Scene.gambit_strength = bpy.props.IntProperty(default=3)

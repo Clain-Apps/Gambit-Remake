@@ -317,6 +317,12 @@ skin picture; each is a see-through layer in the `tattoos` or `scars` folder of 
 
 Every physique has the same hands (decided 29 December 2026).
 
+**Faces** (30 December 2026). The panel has three: White, Asian and Black, and each allows only the skin
+tones that go with it (`FACES` in `gambit_panel.py`). `build_faces.py` makes the Asian and Black ones from
+pictures in `reference/faces` of `Gambit-Blender`: a `head_*` shape on the body, mouth and beards, and a
+see-through picture of brows and lips in the `faces` folder. White is the head as it was. They await the
+user’s verdict and are **not in the game**. Run the script again after a rebuild or a change to the head.
+
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
 view and paints the dark eyes and black nails; `build_moth_parts.py` makes the leopard crop, nylon
