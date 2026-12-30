@@ -20,6 +20,12 @@ FULLEST, UPWARD, DOWNWARD = 1.092, 0.190, 0.098
 # Where the gut's own part of each shape is kept, so that clothes built later do not swell with it.
 ATTRIBUTE = "gut_"
 DONE = "rounded_gut"
+# How much of its width and depth each fat waist keeps, so that fitness 1 stands as far from fitness 3 as
+# fitness 3 does from fitness 5, or near it.
+TRIMS = {"physique_s3_f1": (0.80, 0.73), "physique_s5_f1": (0.84, 0.80)}
+# The waist is drawn in toward a line this far behind the middle of the body, so that the belly gives the most.
+SPINE_LINE = 0.035
+TRIMMED = "trimmed_gut"
 
 
 def round_gut():
@@ -106,4 +112,34 @@ def round_gut():
     return "rounded"
 
 
-result = {"guts": round_gut()}
+def trim_waists():
+    body = bpy.data.collections["Game fighter"].objects["Body"]
+    if body.data.get(TRIMMED):
+        return "already trimmed"
+    everything = [
+        obj for name in ("Game fighter", "Fighter looks") for obj in bpy.data.collections[name].objects
+        if obj.type == "MESH" and obj.data.shape_keys
+    ]
+    for shape, (width, depth) in TRIMS.items():
+        for obj in everything:
+            block = obj.data.shape_keys.key_blocks.get(shape)
+            if not block:
+                continue
+            points = coordinates(block)
+            x, y, z = points.T
+            # in full round the waist, easing away up to the chest and down to the thighs, and never the arms
+            share = ramp(z, 0.86, 1.02) * ramp(z, 1.30, 1.16) * ramp(np.abs(x), 0.30, 0.24)
+            keeps = np.stack((1 - share * (1 - width), 1 - share * (1 - depth), np.ones(len(points))), 1)
+            middle = np.array((0.0, SPINE_LINE, 0.0))
+            block.data.foreach_set("co", np.asarray(middle + (points - middle) * keeps, np.float32).ravel())
+            obj.data.update()
+            kept = obj == body and body.data.attributes.get(ATTRIBUTE + shape)
+            if kept:
+                swollen = np.zeros(len(points) * 3, np.float32)
+                kept.data.foreach_get("vector", swollen)
+                kept.data.foreach_set("vector", (swollen.reshape(-1, 3) * keeps).astype(np.float32).ravel())
+    body.data[TRIMMED] = True
+    return "trimmed"
+
+
+result = {"guts": round_gut(), "waists": trim_waists()}
