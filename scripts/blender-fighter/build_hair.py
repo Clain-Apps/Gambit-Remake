@@ -142,7 +142,7 @@ def side_sweep():
 
 def shaggy_mullet():
     def shade(height, column):
-        return 0.32 + height * (0.75 + column * 0.06)
+        return 0.22 + height * (0.45 + column * 0.11)
 
     def on_strip(low, high):
         return lambda p: abs(p[0]) < 0.056 and p[2] > strip_hairline(p) and low < pitch_of(p) < high
@@ -194,7 +194,7 @@ def shaggy_mullet():
         row = {bone: w * (1 - share) for bone, w in skin_weights[under].items()}
         row["Head"] = row.get("Head", 0) + share
         rows.append(row)
-    material = material_from("Hair Shaggy", card_picture(shade, 7), 0.65, tint=True)
+    material = material_from("Hair Shaggy", card_picture(shade, 7), 0.85, tint=True)
     obj = make("Hair.Shaggy mullet", shape.vertices, shape.faces, shape.uvs, rows, material,
                np.where(on_head > 0.5, head_follow, back_follow))
     add_stubble(obj, strip_hairline)
@@ -231,9 +231,8 @@ def face_uv(place):
     return math.atan2(place[0], -(place[1] - MIDDLE[1])) * 0.9, place[2] * 9
 
 
-def undercoat(name, chosen, colour, density, seed, is_soft=False):
-    """A second skin of fine flecks, so that no bare skin shows through the beard. A soft one is blended
-    rather than cut out, for a shadow of stubble that would otherwise vanish at a distance."""
+def undercoat(name, chosen, colour, density, seed):
+    """A second skin of fine see-through flecks, so that no bare skin shows through the beard."""
     size = 512
     # short strokes, running down the face
     flecks = grain(size, 200, seed) * 0.65 + grain(size, 90, seed + 1) * 0.35
@@ -242,16 +241,9 @@ def undercoat(name, chosen, colour, density, seed, is_soft=False):
     pixels = np.ones((size, size, 4), np.float32)
     pixels[..., :3] = colour
     pixels[..., :3] *= (0.6 + grain(size, 110, seed + 2) * 0.9)[..., None]
-    pixels[..., 3] = 0.25 + 0.75 * np.clip((flecks - threshold) * 8, 0, 1) if is_soft else flecks > threshold
+    pixels[..., 3] = flecks > threshold
     shape = skin_shell(chosen, 1, lambda place: 0.0009, face_uv)
-    material = material_from(name, pixels, 0.75)
-    if is_soft:
-        tree = material.node_tree
-        texture = next(node for node in tree.nodes if node.type == "TEX_IMAGE")
-        fade = next(node for node in tree.nodes if node.type == "MATH")
-        fade.operation = "MULTIPLY"
-        fade.inputs[1].default_value = 0.8
-    return shape, material
+    return shape, material_from(name, pixels, 0.75)
 
 
 def growing(chosen, count):
@@ -329,31 +321,88 @@ def pointed_beard():
 
 
 def goatee():
-    def shade(height, column):
-        return 0.2 + height * (0.26 + column * 0.04)
+    """A simple moustache and short stubble, painted on a second skin with soft edges: no loose strands."""
+    low, high, size = 1.500, 1.610, 1024
 
-    top = lambda across: np.interp(across, (0.0, 0.022, 0.030, 0.040, 0.055, 0.068),  # noqa: E731
-                                   (1.558, 1.561, 1.580, 1.565, 1.565, 1.595))
-    chosen = beard_area(top, 0.068, 0.034)
-    roots, open_skin = growing(chosen, 700)
-    shape = Shape()
-    for root in roots:
-        spot, out = skin_under(root)
-        x, _, z = spot
-        if LIPS_HIGH < z < NOSE_BASE and abs(x) < 0.034:
-            way, length, width = np.array((math.copysign(1.0, x), -0.1, -0.45)), random.uniform(0.010, 0.017), 0.013
-        elif z < 1.555 and abs(x) < 0.024:
-            way, length, width = np.array((-x * 5, -0.4, -1.0)), random.uniform(0.010, 0.020), 0.012
-        elif random.random() < 0.4:
-            way, length, width = np.array((-x, -0.2, -1.0)), random.uniform(0.004, 0.008), 0.008
-        else:
-            continue
-        way = way / np.linalg.norm(way) + random.normal(0, 0.15, 3)
-        line = [spot + out * 0.001 + way * length * s + out * 0.0015 * math.sin(s * 2.6) for s in (0, 0.5, 1)]
-        card(shape, line, out, width, int(random.integers(4)), 0.6)
-    coat = undercoat("Beard shadow", chosen, (0.07, 0.042, 0.028), 0.55, 185, is_soft=True)
-    material = material_from("Goatee", card_picture(shade, 13, 512, 9), 0.75, tint=True)
-    put_on_face("FacialHair.Goatee", shape, material, coat, open_skin)
+    def uv_at(place):
+        turn = math.atan2(place[0], 0.03 - place[1])
+        return 0.5 + turn / 2.0, (place[2] - low) / (high - low)
+
+    def near_the_mouth(place):
+        return place[1] < -0.045 and abs(place[0]) < 0.085 and 1.495 < place[2] < 1.615 and on_the_face(place)
+
+    shape = skin_shell(near_the_mouth, 0, lambda place: 0.0006, uv_at)
+    # where on the face each point of the picture lies
+    places = np.zeros((size, size, 3))
+    is_on_face = np.zeros((size, size), bool)
+    for face in shape.faces:
+        for k in range(1, len(face) - 1):
+            corners = [face[0], face[k], face[k + 1]]
+            a, b, c = (np.array(shape.uvs[i]) * size for i in corners)
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            low_u, low_v = np.clip(np.floor(np.min((a, b, c), 0)).astype(int) - 1, 0, size - 1)
+            high_u, high_v = np.clip(np.ceil(np.max((a, b, c), 0)).astype(int) + 1, 0, size - 1)
+            if abs(area) < 1e-9 or high_u <= low_u or high_v <= low_v:
+                continue
+            v, u = np.mgrid[low_v:high_v + 1, low_u:high_u + 1] + 0.5
+            first = ((b[0] - u) * (c[1] - v) - (c[0] - u) * (b[1] - v)) / area
+            second = ((c[0] - u) * (a[1] - v) - (a[0] - u) * (c[1] - v)) / area
+            third = 1 - first - second
+            inside = (first > -0.02) & (second > -0.02) & (third > -0.02)
+            rows, columns = np.nonzero(inside)
+            spot = sum(share[inside][:, None] * shape.vertices[i]
+                       for share, i in zip((first, second, third), corners))
+            places[rows + low_v, columns + low_u] = spot
+            is_on_face[rows + low_v, columns + low_u] = True
+
+    x, z = places[..., 0], places[..., 2]
+    across = np.abs(x)
+
+    def soft(value, edge, width):
+        """1 well below the edge, 0 well above it, and a gradual change between."""
+        return np.clip((edge - value) / width + 0.5, 0, 1)
+
+    # the moustache: thin in the middle, drooping past the corners of the mouth
+    lip_top = np.interp(across, (0.0, 0.008, 0.020, 0.030, 0.040), (1.5815, 1.583, 1.5795, 1.571, 1.562))
+    moustache = soft(z, lip_top + 0.0085 - across * 0.06, 0.004) * soft(lip_top, z, 0.002) * soft(across, 0.028, 0.008)
+    # the chin, and the patch under the lower lip
+    chin = soft(np.sqrt((x / 0.030) ** 2 + ((z - 1.533) / 0.022) ** 2), 1.0, 0.5)
+    patch = soft(np.sqrt((x / 0.008) ** 2 + ((z - 1.554) / 0.007) ** 2), 1.0, 0.7)
+    # lighter stubble along the jaw, up towards the ears
+    jaw_top = np.interp(across, (0.0, 0.022, 0.034, 0.050, 0.065, 0.085), (1.556, 1.556, 1.556, 1.560, 1.578, 1.608))
+    jaw = soft(z, jaw_top, 0.012) * soft(1.512, z, 0.010)
+    density = np.maximum.reduce((moustache * 1.15, chin * 1.05, patch * 0.9, jaw * 0.6)) * is_on_face
+
+    # short hairs: flecks longer than they are wide
+    def flecks(wide, tall, seed):
+        values = np.random.default_rng(seed).random((64, 64, 64))
+        cells = places * np.array((wide, wide, tall))
+        low_cell, share = np.floor(cells).astype(int), cells % 1
+        total = 0
+        for corner in np.ndindex(2, 2, 2):
+            weight = np.prod(np.where(corner, share, 1 - share), -1)
+            index = (low_cell + corner) % 64
+            total = total + weight * values[index[..., 0], index[..., 1], index[..., 2]]
+        return total
+
+    hairs = np.clip((flecks(1500, 650, 185) - 0.46) * 4.5, 0, 1)
+    pixels = np.zeros((size, size, 4), np.float32)
+    pixels[..., :3] = np.array((36, 24, 19)) / 255 * (0.6 + flecks(700, 350, 186) * 0.8)[..., None]
+    pixels[..., 3] = np.clip(density * (0.55 + 0.7 * hairs), 0, 0.94)
+    material = material_from("Goatee", pixels, 0.8)
+    # blended, not cut out: stubble is a soft shade on the skin
+    tree = material.node_tree
+    texture = next(node for node in tree.nodes if node.type == "TEX_IMAGE")
+    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    tree.links.new(texture.outputs["Alpha"], shader.inputs["Alpha"])
+    tree.nodes.remove(next(node for node in tree.nodes if node.type == "MATH"))
+    material.surface_render_method = "BLENDED"
+    open_skin = np.flatnonzero(HEAD & np.array([near_the_mouth(p) for p in points]))
+    where = np.array(shape.vertices)
+    follows = nearest_points(where, open_skin)
+    obj = make("FacialHair.Goatee", shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(where), material,
+               follows)
+    follow_face(obj, where, follows)
 
 
 BUILDS = {

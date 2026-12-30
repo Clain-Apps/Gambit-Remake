@@ -374,6 +374,9 @@ the user's verdict. Each is 4,000 to 6,300 triangles, against 16,000 to 55,000 f
 game version of a fighter still needs hair and beard together slimmed to the 6,000 allowed above, and the
 braided mohawk (18,800) rebuilt.
 
+The user rejected that goatee. Feral's moustache and stubble are now painted on a soft second skin, with no
+loose strands, and his hair takes its colour from the artwork.
+
 The user then found fitness 5 skinny, and less impressive than fitness 3, when fitness is meant to show
 as definition. `define_fittest.py` gives the strength 1 and 3 fitness 5 bodies fuller muscle with furrows
 between it (from `muscle_shapes.py`), and the panel now paints a fitness 3 body with much less muscle

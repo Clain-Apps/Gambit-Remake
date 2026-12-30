@@ -49,7 +49,7 @@ SKIN_TONES = {
 TIP_COLOURS = {
     "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
     "Purple": (0.18, 0.015, 0.33),
-    "Auburn": (0.24, 0.048, 0.012), "Dirty blond": (0.17, 0.085, 0.028),
+    "Auburn": (0.24, 0.048, 0.012), "Dirty blond": (0.32, 0.155, 0.048),
     "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
@@ -371,8 +371,10 @@ def dress(scene):
     for name in BEARDS[1:]:
         beard = look("FacialHair." + name)
         if beard:
-            beard.data.materials[0].node_tree.nodes["Hair tip"].outputs[0].default_value = (
-                *TIP_COLOURS[scene.gambit_tipColour], 1)
+            # painted stubble has no dye: it keeps the colours it was painted in
+            tip = beard.data.materials[0].node_tree.nodes.get("Hair tip")
+            if tip:
+                tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
             show(beard, scene.gambit_facialHair == name)
     for name in ("Hands.Bandage", "Hands.Rings"):
         obj = look(name)
