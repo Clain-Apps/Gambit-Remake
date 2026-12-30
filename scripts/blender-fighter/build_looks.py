@@ -73,6 +73,7 @@ MADE_FROM_ARTWORK = (
     "Piercings.Ear hoops", "Piercings.Septum ring", "Hair.Side sweep", "Legs.Slit shorts and tights",
     "Hair.Braided mohawk", "FacialHair.Pointed beard", "Legs.Torn cargos", "Feet.Boots", "Hands.Maroon wraps",
     "Legs.Ripped jeans", "Legs.Cargo joggers", "Feet.Work boots", "Feet.Low sneakers",
+    "Hair.Shaggy mullet", "FacialHair.Goatee", "Legs.Stitched joggers",
 )
 
 
@@ -875,7 +876,8 @@ def build_looks():
     # Removing the skin masks above took the artwork parts' masks with them.
     for name in ("Stitched denim", "Tied wraps", "Ankle wraps", "Nylon cargos", "Sneakers",
                  "Slit shorts and tights", "Torn cargos", "Boots",
-                 "Ripped jeans", "Cargo joggers", "Work boots", "Low sneakers"):
+                 "Ripped jeans", "Cargo joggers", "Work boots", "Low sneakers",
+                 "Stitched joggers"):
         group = body.vertex_groups.get("under " + name)
         if group:
             mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")

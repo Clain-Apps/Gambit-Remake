@@ -16,54 +16,13 @@ from fighter_parts import coordinates, hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    Shape, basis, body, cloth_weights, gathered_band, grain, joined_to, laced_shoes, leg_middle, lock,
-    loft_of_trousers, make, material_from, nearest_points, physiques, plain, points, remeshed, round_leg,
-    skin_weights, surface, threads, waist_height, weight_of,
+    HEAD, MIDDLE, TOP, Shape, basis, body, cloth_weights, follow_face, gathered_band, grain, joined_to, laced_shoes,
+    leg_middle, lock, loft_of_trousers, make, material_from, nearest_points, physiques, plain, points, remeshed,
+    round_leg, skin_shell, skin_under, skin_weights, strand_picture, stubble, surface, threads, waist_height,
+    weight_of,
 )
 
 random = np.random.default_rng(41)
-
-HEAD = weight_of("Head") > 0.6
-TOP = float(points[HEAD, 2].max())
-MIDDLE = np.array((0.0, float(points[HEAD & (points[:, 2] > TOP - 0.08), 1].mean()), TOP - 0.1))
-
-
-def strand_picture(size=512):
-    """Pale hairs running up the picture, for the dye to colour."""
-    streaks = np.tile(grain(size, 190, 61)[0], (size, 1)) * 0.75 + np.tile(grain(size, 55, 62)[0], (size, 1)) * 0.25
-    mottle = 0.85 + grain(size, 40, 63) * 0.3
-    return np.clip((0.35 + 1.05 * streaks) * mottle, 0, 1)[..., None] * np.ones(3)
-
-
-def skin_under(place):
-    spot, normal, _, _ = surface.find_nearest(Vector(place))
-    return np.array(spot), np.array(normal)
-
-
-def skin_shell(chosen, cuts, lift_at, uv_at):
-    """A second skin over the faces that are chosen, cut finer and lifted off by what lift_at says."""
-    bm = bmesh.new()
-    made = {}
-    for triangle in body.data.loop_triangles:
-        corners = list(triangle.vertices)
-        if all(HEAD[corners]) and any(chosen(points[i]) for i in corners):
-            for i in corners:
-                if i not in made:
-                    made[i] = bm.verts.new(tuple(points[i]))
-            bm.faces.new([made[i] for i in corners])
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not chosen(np.array(v.co))], context="VERTS")
-    bm.normal_update()
-    bm.verts.index_update()
-    shape = Shape()
-    for vert in bm.verts:
-        place = np.array(vert.co)
-        shape.vertices.append(place + np.array(vert.normal) * lift_at(place))
-        shape.uvs.append(uv_at(place))
-    shape.faces += [[v.index for v in face.verts] for face in bm.faces]
-    bm.free()
-    return shape
-
 
 # ---------- the shaved sides and the braid
 
@@ -73,46 +32,6 @@ def hairline(place):
     turn = abs(math.degrees(math.atan2(out[0], -out[1])))
     return TOP - np.interp(turn, (0, 35, 55, 68, 82, 100, 125, 150, 180),
                            (0.038, 0.036, 0.055, 0.088, 0.066, 0.072, 0.115, 0.140, 0.145))
-
-
-def stubble():
-    """A see-through speckle over the scalp, so that the skin tone under it still shows."""
-    def chosen(place):
-        is_ear = place[2] < TOP - 0.07 and abs(place[0]) > 0.079
-        return not is_ear and place[2] > hairline(place)
-
-    def uv_at(place):
-        out = (place - MIDDLE) / np.linalg.norm(place - MIDDLE)
-        from_top = math.acos(np.clip(out[2], -1, 1)) / math.pi
-        turn = math.atan2(out[1], out[0])
-        return 0.5 + math.cos(turn) * from_top * 0.7, 0.5 + math.sin(turn) * from_top * 0.7
-
-    shape = skin_shell(chosen, 2, lambda place: 0.0007, uv_at)
-    size = 1024
-    speckle = grain(size, 512, 71) * 0.7 + grain(size, 260, 72) * 0.3
-    pixels = np.ones((size, size, 4), np.float32)
-    pixels[..., :3] = (0.12, 0.075, 0.055)
-    pixels[..., 3] = np.clip((speckle - 0.42) * 3.2, 0, 0.85)
-    old = bpy.data.images.get("Hair Stubble")
-    if old:
-        bpy.data.images.remove(old)
-    image = bpy.data.images.new("Hair Stubble", size, size, alpha=True)
-    image.pixels.foreach_set(pixels.ravel())
-    image.pack()
-    material = bpy.data.materials.get("Stubble") or bpy.data.materials.new("Stubble")
-    material.use_nodes = True
-    material.surface_render_method = "DITHERED"
-    tree = material.node_tree
-    tree.nodes.clear()
-    output = tree.nodes.new("ShaderNodeOutputMaterial")
-    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
-    texture = tree.nodes.new("ShaderNodeTexImage")
-    texture.image = image
-    shader.inputs["Roughness"].default_value = 0.8
-    tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
-    tree.links.new(texture.outputs["Alpha"], shader.inputs["Alpha"])
-    tree.links.new(shader.outputs[0], output.inputs["Surface"])
-    return shape, material
 
 
 # How far out the braid's middle stands from what it lies on, and where its tie sits.
@@ -208,7 +127,7 @@ def braided_mohawk():
                              * (1 - share ** 3 * 0.7))
         lock(shape, points_of, out, 0.006, 0.8, random)
 
-    cap, stubble_material = stubble()
+    cap, stubble_material = stubble(hairline)
     hair = material_from("Hair Braid", strand_picture(), 0.6, tint=True)
     vertices = np.array(shape.vertices)
     station = np.array([np.argmin(np.linalg.norm(line - v, axis=1)) for v in vertices])
@@ -326,14 +245,7 @@ def beard():
     follows = nearest_points(places, open_skin)
     obj = make("FacialHair.Pointed beard", shape.vertices, shape.faces, shape.uvs,
                [{"Head": 1.0}] * len(shape.vertices), material, follows)
-    # It goes with the face under it in every expression.
-    keys = body.data.shape_keys.key_blocks
-    for key in keys:
-        if key.name.startswith("face_"):
-            moved = coordinates(key) - basis
-            made = obj.shape_key_add(name=key.name)
-            made.value = 0
-            made.data.foreach_set("co", np.asarray(places + moved[follows], np.float32).ravel())
+    follow_face(obj, places, follows)
 
 
 # ---------- the hand wraps

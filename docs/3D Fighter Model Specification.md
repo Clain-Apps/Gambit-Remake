@@ -338,6 +338,11 @@ every expression), the dark red wraps, the torn three-quarter cargos and the lac
 `paint_brawler_skin.py` paints the furnace tattoo, the scars and the body hair. The panel gained **Facial
 hair** and **Body hair** choices; body hair is a see-through picture in the `bodyHairs` folder.
 
+The fighter "Feral" was made on 30 December 2026 from the user's three views in `reference/feral`, and awaits
+their verdict. `build_feral_parts.py` makes the shaggy mullet, the goatee and the stitched joggers, and
+`paint_feral_skin.py` paints the rat tattoo and the scars. What the hair and trouser scripts share is in
+`part_building.py`.
+
 `build_wardrobe_parts.py` makes clothes for any fighter from `reference/wardrobe`: ripped jeans, cargo
 joggers, work boots and low sneakers. Trousers and laced shoes are built by shared functions in
 `part_building.py`.

@@ -45,11 +45,11 @@ SKIN_TONES = {
     "Bronze": (0.79, 0.64, 0.54),
 }
 # Hair with a dye of its own: the tips of the two-coloured styles, the yellow of the leopard crop, and the
-# whole of the braided mohawk and the beard.
+# whole of the braided mohawk, the shaggy mullet and the beards.
 TIP_COLOURS = {
     "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
     "Purple": (0.18, 0.015, 0.33),
-    "Auburn": (0.24, 0.048, 0.012),
+    "Auburn": (0.24, 0.048, 0.012), "Dirty blond": (0.17, 0.085, 0.028),
     "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
@@ -64,13 +64,13 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-DYED = ("Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk")
+DYED = ("Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk", "Shaggy mullet")
 HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
 OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
            "Nylon cargos", "Slit shorts and tights", "Torn cargos",
-           "Ripped jeans", "Cargo joggers")
-BEARDS = ("None", "Pointed beard")
+           "Ripped jeans", "Cargo joggers", "Stitched joggers")
+BEARDS = ("None", "Pointed beard", "Goatee")
 # Piercings by what is worn of them.
 PIERCINGS = {
     "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),

@@ -509,3 +509,212 @@ def laced_shoes(name, shaft_top, sole_height, bulk, lugs, upper_picture, sole_co
                 group.add([first + index], weight, "REPLACE")
     feet = weight_of("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftLeg", "RightLeg") > 0.6
     hides(body, name, feet & (points[:, 2] < shaft_top - 0.03))
+
+
+# ---------- the head
+
+HEAD = weight_of("Head") > 0.6
+TOP = float(points[HEAD, 2].max())
+MIDDLE = np.array((0.0, float(points[HEAD & (points[:, 2] > TOP - 0.08), 1].mean()), TOP - 0.1))
+
+
+def strand_picture(size=512):
+    """Pale hairs running up the picture, for the dye to colour."""
+    streaks = np.tile(grain(size, 190, 61)[0], (size, 1)) * 0.75 + np.tile(grain(size, 55, 62)[0], (size, 1)) * 0.25
+    mottle = 0.85 + grain(size, 40, 63) * 0.3
+    return np.clip((0.35 + 1.05 * streaks) * mottle, 0, 1)[..., None] * np.ones(3)
+
+
+def skin_under(place):
+    spot, normal, _, _ = surface.find_nearest(Vector(place))
+    return np.array(spot), np.array(normal)
+
+
+def skin_shell(chosen, cuts, lift_at, uv_at):
+    """A second skin over the faces that are chosen, cut finer and lifted off by what lift_at says."""
+    bm = bmesh.new()
+    made = {}
+    for triangle in body.data.loop_triangles:
+        corners = list(triangle.vertices)
+        if all(HEAD[corners]) and any(chosen(points[i]) for i in corners):
+            for i in corners:
+                if i not in made:
+                    made[i] = bm.verts.new(tuple(points[i]))
+            bm.faces.new([made[i] for i in corners])
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not chosen(np.array(v.co))], context="VERTS")
+    bm.normal_update()
+    bm.verts.index_update()
+    shape = Shape()
+    for vert in bm.verts:
+        place = np.array(vert.co)
+        shape.vertices.append(place + np.array(vert.normal) * lift_at(place))
+        shape.uvs.append(uv_at(place))
+    shape.faces += [[v.index for v in face.verts] for face in bm.faces]
+    bm.free()
+    return shape
+
+
+def stubble(hairline):
+    """A see-through speckle over the scalp, so that the skin tone under it still shows."""
+    def chosen(place):
+        is_ear = place[2] < TOP - 0.07 and abs(place[0]) > 0.079
+        return not is_ear and place[2] > hairline(place)
+
+    def uv_at(place):
+        out = (place - MIDDLE) / np.linalg.norm(place - MIDDLE)
+        from_top = math.acos(np.clip(out[2], -1, 1)) / math.pi
+        turn = math.atan2(out[1], out[0])
+        return 0.5 + math.cos(turn) * from_top * 0.7, 0.5 + math.sin(turn) * from_top * 0.7
+
+    shape = skin_shell(chosen, 2, lambda place: 0.0007, uv_at)
+    size = 1024
+    speckle = grain(size, 512, 71) * 0.7 + grain(size, 260, 72) * 0.3
+    pixels = np.ones((size, size, 4), np.float32)
+    pixels[..., :3] = (0.12, 0.075, 0.055)
+    pixels[..., 3] = np.clip((speckle - 0.42) * 3.2, 0, 0.85)
+    old = bpy.data.images.get("Hair Stubble")
+    if old:
+        bpy.data.images.remove(old)
+    image = bpy.data.images.new("Hair Stubble", size, size, alpha=True)
+    image.pixels.foreach_set(pixels.ravel())
+    image.pack()
+    material = bpy.data.materials.get("Stubble") or bpy.data.materials.new("Stubble")
+    material.use_nodes = True
+    material.surface_render_method = "DITHERED"
+    tree = material.node_tree
+    tree.nodes.clear()
+    output = tree.nodes.new("ShaderNodeOutputMaterial")
+    shader = tree.nodes.new("ShaderNodeBsdfPrincipled")
+    texture = tree.nodes.new("ShaderNodeTexImage")
+    texture.image = image
+    shader.inputs["Roughness"].default_value = 0.8
+    tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    tree.links.new(texture.outputs["Alpha"], shader.inputs["Alpha"])
+    tree.links.new(shader.outputs[0], output.inputs["Surface"])
+    return shape, material
+
+
+def swept_line(root, way, length, lift, fall, random, stations=9):
+    """From a root, running the way given, standing off the head and then dropping towards its end."""
+    spot, normal, _, _ = surface.find_nearest(Vector(root))
+    point, out = np.array(spot), np.array(normal)
+    line = [point + out * 0.002]
+    way = np.array(way, float)
+    way /= np.linalg.norm(way)
+    for station in range(1, stations):
+        share = station / (stations - 1)
+        step = way + out * (0.9 * (1 - share * 2)) + np.array((0.0, 0.0, -fall * share * share * 2.2))
+        step = step + random.normal(0, 0.09, 3)
+        point = line[-1] + step / np.linalg.norm(step) * length / (stations - 1)
+        spot, normal, _, _ = surface.find_nearest(Vector(point))
+        spot, out = np.array(spot), np.array(normal)
+        clearance = 0.003 + lift * math.sin(min(share * 1.5, 1) * math.pi / 2)
+        if (point - spot) @ out < clearance:
+            point = spot + out * clearance
+        line.append(point)
+    return line, out
+
+
+def follow_face(obj, places, follows):
+    """Gives something on the face the face's expressions, moving each place with the body point it follows."""
+    for key in body.data.shape_keys.key_blocks:
+        if key.name.startswith("face_"):
+            made = obj.shape_key_add(name=key.name)
+            made.value = 0
+            moved = coordinates(key) - basis
+            made.data.foreach_set("co", np.asarray(places + moved[follows], np.float32).ravel())
+
+
+# ---------- what trousers share
+
+
+def folds(point, gathers):
+    """How far the cloth creases in or out here, in metres. gathers lists height, spread and depth of the
+    places where it bunches."""
+    x, y, z = point
+    turn = round_leg(point) * (1 if x >= 0 else -1)
+    wobble = noise.noise(Vector((x * 14, y * 14, z * 9)))
+    rolls = math.sin((z + 0.02 * math.sin(turn * 2 + x * 9) + wobble * 0.03) * 2 * math.pi / 0.07)
+    deep = sum(depth * math.exp(-((z - height) / spread) ** 2) for height, spread, depth in gathers)
+    slant = noise.noise(Vector((turn * 2.1 + z * 5, z * 11 - turn * 1.3, x * 3)))
+    shift = math.copysign(abs(rolls) ** 0.6, rolls) * deep + (1 - abs(slant) * 2.4) * 0.004
+    return shift * (0.15 if z > 0.97 else 1)
+
+
+def cloth_of(mesh):
+    return BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons])
+
+
+def trouser_surface(leg, seat, hem, gathers, faces):
+    mesh = remeshed(loft_of_trousers(leg, seat, hem), 0.006, faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.normal_update()
+    for vert in bm.verts:
+        vert.co += vert.normal * folds(vert.co, gathers)
+        spot, normal, _, _ = surface.find_nearest(vert.co)
+        gap = (vert.co - spot).dot(normal)
+        if gap < 0.008 and (vert.co - spot).length < 0.05:
+            vert.co += normal * (0.008 - gap)
+    bmesh.ops.bisect_plane(
+        bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, waist_height(0)),
+        plane_no=(0, -0.15, 1), clear_outer=True,
+    )
+    bmesh.ops.bisect_plane(
+        bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, hem), plane_no=(0, 0, 1),
+        clear_inner=True,
+    )
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    return mesh
+
+
+def cloth_uv(point):
+    """Across the picture goes once round a leg with the front in the middle; up is the height, in the lower
+    nine tenths. The top tenth is the pockets."""
+    return round_leg(point) / (2 * math.pi) + 0.5, point[2] / 1.2 * 0.9
+
+
+def trousers(name, shape, picture, roughness):
+    places = np.array(shape.vertices)
+    edges_of = bpy.data.meshes.new("edges")
+    edges_of.from_pydata([tuple(v) for v in places], [], shape.faces)
+    weights, moved, _ = cloth_weights(edges_of, places)
+    bpy.data.meshes.remove(edges_of)
+    obj = make("Legs." + name, shape.vertices, shape.faces, shape.uvs, weights,
+               material_from("Legs " + name, picture, roughness), growth=1)
+    obj.shape_key_add(name="Basis")
+    for number, key_name in enumerate(physiques):
+        key = obj.shape_key_add(name=key_name)
+        key.data.foreach_set("co", np.asarray(places + moved[:, number], np.float32).ravel())
+    return obj
+
+
+def waistband(cloth, colour, name, puckering=0.0024):
+    def edge(way):
+        hit, _, _, _ = cloth.ray_cast(Vector((way[0] * 0.5, way[1] * 0.5 - 0.012, 0.98)), Vector(-way))
+        return hit.y if hit else 0.0
+
+    band = Shape()
+    gathered_band(band, cloth, -0.042, 0.002, 0.0015, 40, puckering,
+                  lambda z: (0.0, -0.012), 0.5, tilt=lambda way: waist_height(edge(way)))
+    return band, material_from(name + " waistband", plain(colour, 0.35, 161), 0.85)
+
+
+def on_cloth(cloth, start, towards, lift):
+    hit, normal, _, _ = cloth.ray_cast(Vector(start), Vector(towards).normalized())
+    if hit is None:
+        hit, normal, _, _ = cloth.find_nearest(Vector(start))
+    return np.array(hit) + np.array(normal) * lift
+
+
+def hide_under(name, hem, torn=None):
+    trunk = weight_of("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot",
+                      "RightFoot") > 0.5
+    unseen = trunk & (basis[:, 2] > hem + 0.04) & (basis[:, 2] < 0.97)
+    if torn:
+        # the skin stays wherever a tear can show it
+        unseen &= np.array([not (unseen[i] and torn(points[i]) > -0.9) for i in range(len(points))])
+    hides(body, name, unseen)

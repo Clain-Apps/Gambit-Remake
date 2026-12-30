@@ -9,16 +9,12 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector, noise
-from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from fighter_parts import hides  # noqa: E402
-
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    Shape, basis, body, cloth_weights, gathered_band, grain, joined_to, laced_shoes, leg_middle, loft_of_trousers,
-    make, material_from, plain, points, remeshed, round_leg, surface, threads, waist_height, weight_of,
-    physiques,
+    Shape, cloth_of, cloth_uv, gathered_band, grain, hide_under, joined_to, laced_shoes, leg_middle, material_from,
+    on_cloth, plain, round_leg, threads, waist_height, trouser_surface, trousers, waistband,
 )
 
 random = np.random.default_rng(67)
@@ -41,19 +37,6 @@ SEAT = (
 HOLES = ((1, 0.515, 0, 0.040, 0.030), (1, 0.720, 28, 0.016, 0.026), (-1, 0.660, -5, 0.022, 0.042))
 
 
-def folds(point, gathers):
-    """How far the cloth creases in or out here, in metres. gathers lists height, spread and depth of the
-    places where it bunches."""
-    x, y, z = point
-    turn = round_leg(point) * (1 if x >= 0 else -1)
-    wobble = noise.noise(Vector((x * 14, y * 14, z * 9)))
-    rolls = math.sin((z + 0.02 * math.sin(turn * 2 + x * 9) + wobble * 0.03) * 2 * math.pi / 0.07)
-    deep = sum(depth * math.exp(-((z - height) / spread) ** 2) for height, spread, depth in gathers)
-    slant = noise.noise(Vector((turn * 2.1 + z * 5, z * 11 - turn * 1.3, x * 3)))
-    shift = math.copysign(abs(rolls) ** 0.6, rolls) * deep + (1 - abs(slant) * 2.4) * 0.004
-    return shift * (0.15 if z > 0.97 else 1)
-
-
 def hole_at(point):
     """How far inside a tear this point is: above nothing is torn away."""
     x, y, z = point
@@ -66,84 +49,6 @@ def hole_at(point):
         ragged = noise.noise(Vector((x * 90, z * 90, y * 90))) * 0.45
         deepest = max(deepest, 1 + ragged - math.hypot(across / wide, (z - height) / tall))
     return deepest
-
-
-def cloth_of(mesh):
-    return BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons])
-
-
-def trouser_surface(leg, hem, gathers, faces):
-    mesh = remeshed(loft_of_trousers(leg, SEAT, hem), 0.006, faces)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.normal_update()
-    for vert in bm.verts:
-        vert.co += vert.normal * folds(vert.co, gathers)
-        spot, normal, _, _ = surface.find_nearest(vert.co)
-        gap = (vert.co - spot).dot(normal)
-        if gap < 0.008 and (vert.co - spot).length < 0.05:
-            vert.co += normal * (0.008 - gap)
-    bmesh.ops.bisect_plane(
-        bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, waist_height(0)),
-        plane_no=(0, -0.15, 1), clear_outer=True,
-    )
-    bmesh.ops.bisect_plane(
-        bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, hem), plane_no=(0, 0, 1),
-        clear_inner=True,
-    )
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
-    return mesh
-
-
-def cloth_uv(point):
-    """Across the picture goes once round a leg with the front in the middle; up is the height, in the lower
-    nine tenths. The top tenth is the pockets."""
-    return round_leg(point) / (2 * math.pi) + 0.5, point[2] / 1.2 * 0.9
-
-
-def trousers(name, shape, picture, roughness):
-    places = np.array(shape.vertices)
-    edges_of = bpy.data.meshes.new("edges")
-    edges_of.from_pydata([tuple(v) for v in places], [], shape.faces)
-    weights, moved, _ = cloth_weights(edges_of, places)
-    bpy.data.meshes.remove(edges_of)
-    obj = make("Legs." + name, shape.vertices, shape.faces, shape.uvs, weights,
-               material_from("Legs " + name, picture, roughness), growth=1)
-    obj.shape_key_add(name="Basis")
-    for number, key_name in enumerate(physiques):
-        key = obj.shape_key_add(name=key_name)
-        key.data.foreach_set("co", np.asarray(places + moved[:, number], np.float32).ravel())
-    return obj
-
-
-def waistband(cloth, colour, name):
-    def edge(way):
-        hit, _, _, _ = cloth.ray_cast(Vector((way[0] * 0.5, way[1] * 0.5 - 0.012, 0.98)), Vector(-way))
-        return hit.y if hit else 0.0
-
-    band = Shape()
-    gathered_band(band, cloth, -0.042, 0.002, 0.0015, 40, 0.0006 if name == "Ripped jeans" else 0.0024,
-                  lambda z: (0.0, -0.012), 0.5, tilt=lambda way: waist_height(edge(way)))
-    return band, material_from(name + " waistband", plain(colour, 0.35, 161), 0.85)
-
-
-def on_cloth(cloth, start, towards, lift):
-    hit, normal, _, _ = cloth.ray_cast(Vector(start), Vector(towards).normalized())
-    if hit is None:
-        hit, normal, _, _ = cloth.find_nearest(Vector(start))
-    return np.array(hit) + np.array(normal) * lift
-
-
-def hide_under(name, hem, torn=None):
-    trunk = weight_of("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot",
-                      "RightFoot") > 0.5
-    unseen = trunk & (basis[:, 2] > hem + 0.04) & (basis[:, 2] < 0.97)
-    if torn:
-        # the skin stays wherever a tear can show it
-        unseen &= np.array([not (unseen[i] and torn(points[i]) > -0.9) for i in range(len(points))])
-    hides(body, name, unseen)
 
 
 # ---------- ripped jeans
@@ -178,7 +83,7 @@ def denim_picture(size=1024):
 
 def ripped_jeans():
     hem = 0.095
-    mesh = trouser_surface(JEANS_LEG, hem, ((0.17, 0.06, 0.008), (0.52, 0.06, 0.005)), 22000)
+    mesh = trouser_surface(JEANS_LEG, SEAT, hem, ((0.17, 0.06, 0.008), (0.52, 0.06, 0.005)), 22000)
     whole = cloth_of(mesh)
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -219,7 +124,7 @@ def ripped_jeans():
     threads(frayed, whole, hem_edge, random)
 
     obj = trousers("Ripped jeans", shape, denim_picture(), 0.9)
-    joined_to(obj, *waistband(whole, (22, 22, 28), "Ripped jeans"))
+    joined_to(obj, *waistband(whole, (22, 22, 28), "Ripped jeans", 0.0006))
     joined_to(obj, frayed, material_from("Jeans thread", plain((96, 82, 66), 0.45, 176, 64), 0.95))
     hide_under("Ripped jeans", hem, hole_at)
 
@@ -259,7 +164,7 @@ def jogger_picture(size=1024):
 
 def cargo_joggers():
     cuff = 0.13
-    mesh = trouser_surface(JOGGER_LEG, cuff, ((0.22, 0.06, 0.009), (0.34, 0.08, 0.005), (0.55, 0.08, 0.004)), 15000)
+    mesh = trouser_surface(JOGGER_LEG, SEAT, cuff, ((0.22, 0.06, 0.009), (0.34, 0.08, 0.005), (0.55, 0.08, 0.004)), 15000)
     cloth = cloth_of(mesh)
     shape = Shape()
     for vert in mesh.vertices:

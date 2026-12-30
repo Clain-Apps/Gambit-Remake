@@ -16,9 +16,8 @@ from fighter_parts import hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, lock, loft, make,
-    material_from, nearest_points,
-    physiques, plain, points, remeshed, surface, threads, waist_room, weight_of,
+    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, lock, loft, make, material_from,
+    nearest_points, physiques, plain, points, remeshed, surface, swept_line, threads, waist_room, weight_of,
 )
 
 random = np.random.default_rng(29)
@@ -38,27 +37,6 @@ def hair_picture(size=512):
     dyed = np.clip((v - 0.62 - (np.tile(grain(size, 40, 43)[0], (size, 1)) - 0.5) * 0.45) / 0.3, 0, 1)
     pale = 0.035 + dyed * 0.965
     return np.clip(pale * strands, 0, 1)[..., None] * np.ones(3)
-
-
-def swept_line(root, way, length, lift, fall, stations=9):
-    """From a root, running the way given, standing off the head and then dropping towards its end."""
-    spot, normal, _, _ = surface.find_nearest(Vector(root))
-    point, out = np.array(spot), np.array(normal)
-    line = [point + out * 0.002]
-    way = np.array(way, float)
-    way /= np.linalg.norm(way)
-    for station in range(1, stations):
-        share = station / (stations - 1)
-        step = way + out * (0.9 * (1 - share * 2)) + np.array((0.0, 0.0, -fall * share * share * 2.2))
-        step = step + random.normal(0, 0.09, 3)
-        point = line[-1] + step / np.linalg.norm(step) * length / (stations - 1)
-        spot, normal, _, _ = surface.find_nearest(Vector(point))
-        spot, out = np.array(spot), np.array(normal)
-        clearance = 0.003 + lift * math.sin(min(share * 1.5, 1) * math.pi / 2)
-        if (point - spot) @ out < clearance:
-            point = spot + out * clearance
-        line.append(point)
-    return line, out
 
 
 def side_sweep():
@@ -99,16 +77,16 @@ def side_sweep():
             way, length, lift, fall = (0.4, 0.75, 0.35), 0.06 + random.random() * 0.075, 0.022, 0.7
         else:
             way, length, lift, fall = (0.45, -0.85, 0.2), 0.09 + random.random() * 0.06, 0.038, 0.6
-        line, out = swept_line(root, way, length, lift * (0.5 + random.random()), fall)
+        line, out = swept_line(root, way, length, lift * (0.5 + random.random()), fall, random)
         lock(shape, line, out, 0.009 + random.random() * 0.006, 0.45 + length * (6.0 if is_fringe else 3.6), random)
     # locks laid back from just ahead of the crown, over the line where the fringe and the back part
     for root in roots[spread]:
         if MIDDLE[1] + 0.015 < root[1] < MIDDLE[1] + 0.085:
-            line, out = swept_line(root, (0.3, 0.9, 0.45), 0.075 + random.random() * 0.04, 0.026, 0.45)
+            line, out = swept_line(root, (0.3, 0.9, 0.45), 0.075 + random.random() * 0.04, 0.026, 0.45, random)
             lock(shape, line, out, 0.012, 0.6, random)
     # short hair underneath, so that no scalp shows where the long locks part
     for root in roots[spread[:300]]:
-        line, out = swept_line(root, (0.3, 0.9, 0.2), 0.035, 0.009, 0.2, 5)
+        line, out = swept_line(root, (0.3, 0.9, 0.2), 0.035, 0.009, 0.2, random, 5)
         lock(shape, line, out, 0.014, 0.4, random)
     material = material_from("Hair Side sweep", hair_picture(), 0.75, tint=True)
     follows = nearest_points(np.array(shape.vertices), np.flatnonzero(HEAD))
