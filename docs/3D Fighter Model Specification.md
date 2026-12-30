@@ -364,6 +364,10 @@ The same day `carry_shoulders.py` tied the top of each shoulder to its collarbon
 shoulder rises with the arm, and the jab lifts that shoulder further. The movement is in the game; the
 skin weights go with the new bodies. Run it after the hips script on a rebuilt file.
 
+The user then found the buttocks flat. `shape_buttocks.py` makes them high and round on fit fighters, lower
+and slacker on unfit ones, and fuller with strength. It awaits their verdict and is **not yet in the
+game**. Run it after the hips script on a rebuilt file.
+
 The user then found fitness 5 skinny, and less impressive than fitness 3, when fitness is meant to show
 as definition. `define_fittest.py` gives the strength 1 and 3 fitness 5 bodies fuller muscle with furrows
 between it (from `muscle_shapes.py`), and the panel now paints a fitness 3 body with much less muscle
