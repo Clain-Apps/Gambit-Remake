@@ -323,6 +323,11 @@ pictures in `reference/faces` of `Gambit-Blender`: a `head_*` shape on the body,
 see-through picture of brows and lips in the `faces` folder. White is the head as it was. They await the
 user’s verdict and are **not in the game**. Run the script again after a rebuild or a change to the head.
 
+The same day `build_face_hair.py` made fourteen hairstyles and five beards from the user’s fifteen pictures in
+that folder. Both faces were refined against the later eight. They too await the verdict and are **not in the
+game**. Run it after `build_hair.py`, then `build_faces.py`, which gives the new beards the face shapes. Each
+is 1,500 to 13,700 triangles, so several need slimming before the game can use them.
+
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
 view and paints the dark eyes and black nails; `build_moth_parts.py` makes the leopard crop, nylon

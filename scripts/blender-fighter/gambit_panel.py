@@ -56,7 +56,7 @@ TIP_COLOURS = {
     "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
     "Purple": (0.18, 0.015, 0.33),
     "Auburn": (0.24, 0.048, 0.012), "Dirty blond": (0.32, 0.155, 0.048),
-    "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
+    "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Grey": (0.36, 0.36, 0.38), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
     "Wine red": None, "Black": (0.12, 0.11, 0.11), "Brown": (1.4, 0.75, 0.35),
@@ -70,13 +70,19 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-DYED = ("Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk", "Shaggy mullet")
-HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
+DYED = (
+    "Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk", "Shaggy mullet", "Curtains", "Tied-back locs",
+    "Bandana locs", "Swept undercut", "Cornrow braid", "Long side sweep", "Striped curls", "Long braid",
+    "Short twists", "Warrior knot", "Short crop", "Cornrow tails", "Spiky crop",
+)
+# Bald has no part of its own: it is the picture of the same name in the scalps folder, over the painted stubble.
+HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved", "Bald")
 OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
            "Nylon cargos", "Slit shorts and tights", "Torn cargos",
            "Ripped jeans", "Cargo joggers", "Stitched joggers")
-BEARDS = ("None", "Pointed beard", "Goatee")
+BEARDS = ("None", "Pointed beard", "Goatee", "Full beard", "Trimmed beard", "Pencil moustache", "Moustache and chin",
+          "Grey beard")
 # Piercings by what is worn of them.
 PIERCINGS = {
     "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),
@@ -331,6 +337,8 @@ def paint_skin(scene):
     pictures = []
     if scene.gambit_face != "White":
         pictures.append(("features", beside_file("faces", scene.gambit_face + ".png")))
+    if scene.gambit_hair == "Bald":
+        pictures.append(("scalp", beside_file("scalps", "Bald.png")))
     for part in ("bodyHair", "tattoo", "scar", "paint"):
         chosen = getattr(scene, "gambit_" + part)
         if chosen not in ("", "None"):
@@ -352,8 +360,10 @@ def dress(scene):
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
         if obj:
             if name in DYED:
-                tip = obj.data.materials[0].node_tree.nodes["Hair tip"]
-                tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
+                for material in obj.data.materials:
+                    tip = material.node_tree.nodes.get("Hair tip")
+                    if tip:
+                        tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
             else:
                 paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
             show(obj, scene.gambit_hair == name)

@@ -1,9 +1,14 @@
 # Hair as see-through cards: a few flat strips, each painted with many fine strands. They look finer than
 # solid locks and cost a fraction of the triangles, which the game has few of to spare.
+import math
+
 import numpy as np
 from mathutils import Vector
 
-from part_building import HEAD, body, points, surface
+from part_building import (
+    HEAD, MIDDLE, body, follow_face, grain, joined_to, make, material_from, nearest_points, points, skin_shell,
+    skin_under, skin_weights, surface,
+)
 
 COLUMNS = 4
 
@@ -88,3 +93,104 @@ def guided_line(path, stations, clearance=0.003):
             point = spot + normal * clearance
         line.append(point)
     return line
+
+
+def put_on_head(name, shape, material):
+    follows = nearest_points(np.array(shape.vertices), np.flatnonzero(HEAD))
+    return make(name, shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices), material,
+                follows)
+
+
+def put_hanging(name, shape, material):
+    """Hair long enough to reach below the skull: the head carries it, and where it hangs lower it goes more
+    and more with the back."""
+    scalp = np.flatnonzero(HEAD)
+    back = np.flatnonzero((np.abs(points[:, 0]) < 0.09) & (points[:, 1] > -0.02) & (points[:, 2] > 1.36)
+                          & (points[:, 2] < 1.66))
+    vertices = np.array(shape.vertices)
+    on_head = np.clip((vertices[:, 2] - 1.50) / 0.10, 0, 1)
+    on_head[vertices[:, 1] < MIDDLE[1] + 0.06] = 1
+    head_follow, back_follow = nearest_points(vertices, scalp), nearest_points(vertices, back)
+    rows = []
+    for share, under in zip(on_head, back_follow):
+        row = {bone: w * (1 - share) for bone, w in skin_weights[under].items()}
+        row["Head"] = row.get("Head", 0) + share
+        rows.append(row)
+    return make(name, shape.vertices, shape.faces, shape.uvs, rows, material,
+                np.where(on_head > 0.5, head_follow, back_follow))
+
+
+# ---------- beards
+
+LIPS_LOW, LIPS_HIGH, NOSE_BASE = 1.561, 1.579, 1.595
+
+
+def on_the_face(place):
+    """Whether a place is open skin of the face, not the throat or the inside of the mouth."""
+    spot, normal = skin_under(place)
+    hit = surface.ray_cast(Vector(spot + normal * 0.002), Vector(normal), 0.025)[0]
+    return hit is None and normal[2] > -0.93
+
+
+def beard_area(top, half_wide, lip_width):
+    def chosen(place):
+        x, y, z = place
+        across = abs(x)
+        if y > -0.045 or z < 1.515 or across > half_wide:
+            return False
+        is_moustache = LIPS_HIGH < z < NOSE_BASE - 0.002 - across * 0.12 and across < lip_width
+        if not is_moustache and (z > top(across) or (across < 0.029 and LIPS_LOW < z < LIPS_HIGH)):
+            return False
+        return on_the_face(place)
+
+    return chosen
+
+
+def face_uv(place):
+    """Lays a picture round the jaw without stretching it."""
+    return math.atan2(place[0], -(place[1] - MIDDLE[1])) * 0.9, place[2] * 9
+
+
+def undercoat(name, chosen, colour, density, seed):
+    """A second skin of fine see-through flecks, so that no bare skin shows through the beard."""
+    size = 512
+    # short strokes, running down the face
+    flecks = grain(size, 200, seed) * 0.65 + grain(size, 90, seed + 1) * 0.35
+    flecks = (flecks + np.roll(flecks, 3, 0) + np.roll(flecks, 6, 0)) / 3
+    threshold = np.quantile(flecks, 1 - density)
+    pixels = np.ones((size, size, 4), np.float32)
+    pixels[..., :3] = colour
+    pixels[..., :3] *= (0.6 + grain(size, 110, seed + 2) * 0.9)[..., None]
+    pixels[..., 3] = flecks > threshold
+    shape = skin_shell(chosen, 1, lambda place: 0.0009, face_uv)
+    return shape, material_from(name, pixels, 0.75)
+
+
+def growing(chosen, count, random):
+    """Places spread over the skin of a beard."""
+    open_skin = np.flatnonzero(HEAD & np.array([chosen(p) for p in points]))
+    body.data.calc_loop_triangles()
+    wanted = set(open_skin.tolist())
+    corners = np.array([
+        points[list(t.vertices)] for t in body.data.loop_triangles if wanted.intersection(t.vertices)
+    ])
+    areas = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
+    roots = []
+    while len(roots) < count:
+        face = corners[random.choice(len(corners), p=areas / areas.sum())]
+        a, b = random.random(2)
+        if a + b > 1:
+            a, b = 1 - a, 1 - b
+        root = face[0] + (face[1] - face[0]) * a + (face[2] - face[0]) * b
+        if chosen(root):
+            roots.append(root)
+    return roots, open_skin
+
+
+def put_on_face(name, shape, material, coat, open_skin):
+    places = np.array(shape.vertices)
+    obj = make(name, shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices), material,
+               nearest_points(places, open_skin))
+    follow_face(obj, places, nearest_points(places, open_skin))
+    # the second skin moves with the face as the nearest hair does
+    joined_to(obj, coat[0], coat[1])

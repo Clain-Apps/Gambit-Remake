@@ -74,6 +74,10 @@ MADE_FROM_ARTWORK = (
     "Hair.Braided mohawk", "FacialHair.Pointed beard", "Legs.Torn cargos", "Feet.Boots", "Hands.Maroon wraps",
     "Legs.Ripped jeans", "Legs.Cargo joggers", "Feet.Work boots", "Feet.Low sneakers",
     "Hair.Shaggy mullet", "FacialHair.Goatee", "Legs.Stitched joggers",
+    "Hair.Curtains", "Hair.Tied-back locs", "Hair.Bandana locs", "Hair.Swept undercut", "Hair.Cornrow braid",
+    "Hair.Long side sweep", "FacialHair.Full beard", "FacialHair.Trimmed beard", "FacialHair.Pencil moustache",
+    "FacialHair.Moustache and chin", "Hair.Striped curls", "Hair.Long braid", "Hair.Short twists",
+    "Hair.Warrior knot", "Hair.Short crop", "Hair.Cornrow tails", "Hair.Spiky crop", "FacialHair.Grey beard",
 )
 
 

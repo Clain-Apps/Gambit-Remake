@@ -1,6 +1,7 @@
 # Gives the fighter other faces for the panel's Face section: a shape key "head_<name>" on the body, mouth
 # and beards, and a see-through picture of brows and lips in the "faces" folder. Run inside Blender with the
 # art file open; running it again rebuilds them all.
+import math
 import os
 import sys
 
@@ -17,7 +18,7 @@ from skin_painting import blurred, body, paint_layer, save
 #   ("move", place, reach, movement)      ("widen", place, reach, how many times as wide)
 SHAPES = {
     "black": (
-        ("widen", (0, -0.170, 1.601), (0.022, 0.030, 0.014), 1.62),       # broad nostrils
+        ("widen", (0, -0.170, 1.601), (0.022, 0.030, 0.014), 1.72),       # broad nostrils
         ("move", (0, -0.170, 1.622), (0.014, 0.030, 0.026), (0, 0.0075, 0)),  # low, straight bridge
         ("move", (0, -0.176, 1.603), (0.013, 0.022, 0.011), (0, 0.0045, 0)),
         ("move", (0, -0.158, 1.580), (0.034, 0.040, 0.024), (0, -0.0045, 0)),  # mouth sits forward
@@ -26,22 +27,25 @@ SHAPES = {
         ("widen", (0, -0.155, 1.578), (0.030, 0.030, 0.012), 1.12),
         ("move", (0.028, -0.152, 1.653), (0.028, 0.035, 0.010), (0, -0.0035, 0)),  # heavy brow
         ("move", (0.058, -0.122, 1.625), (0.022, 0.040, 0.018), (0.0040, -0.0022, 0)),  # cheekbones
-        ("move", (0.043, -0.130, 1.590), (0.020, 0.040, 0.020), (0.0015, -0.0030, 0)),  # less hollow cheeks
+        ("move", (0.043, -0.128, 1.592), (0.022, 0.042, 0.024), (0.0025, -0.0055, 0)),  # full cheeks
+        ("move", (0.030, -0.150, 1.6455), (0.018, 0.022, 0.0055), (0, -0.0022, -0.0012)),  # heavy lids
+        ("widen", (0, -0.100, 1.585), (0.085, 0.090, 0.050), 1.04),
         ("move", (0.062, -0.085, 1.565), (0.022, 0.045, 0.022), (0.0055, 0, 0)),  # square jaw
     ),
     "asian": (
         ("move", (0, -0.168, 1.628), (0.015, 0.035, 0.028), (0, 0.0125, 0)),  # low bridge
         ("move", (0, -0.176, 1.603), (0.016, 0.028, 0.015), (0, 0.0095, 0.001)),  # small nose
-        ("widen", (0, -0.168, 1.600), (0.022, 0.030, 0.012), 1.10),
+        ("widen", (0, -0.168, 1.600), (0.022, 0.030, 0.013), 1.28),
         ("widen", (0, -0.100, 1.600), (0.090, 0.090, 0.055), 1.075),        # broad face
         ("move", (0.028, -0.150, 1.653), (0.028, 0.035, 0.012), (0, 0.0050, 0.001)),  # flat brow
-        ("move", (0.030, -0.148, 1.6445), (0.020, 0.022, 0.0055), (0, -0.0035, -0.0024)),  # full upper lid
+        ("move", (0.030, -0.148, 1.6445), (0.021, 0.022, 0.0058), (0, -0.0040, -0.0032)),  # full upper lid
         ("move", (0.014, -0.148, 1.637), (0.0055, 0.018, 0.0055), (0.0015, -0.0016, -0.0012)),  # inner fold
         ("move", (0.049, -0.140, 1.640), (0.010, 0.022, 0.008), (0.001, 0, 0.0040)),  # outer corner lifted
         ("move", (0.054, -0.124, 1.618), (0.024, 0.042, 0.019), (0.0042, -0.0055, 0)),  # high, wide cheekbones
-        ("move", (0.042, -0.130, 1.592), (0.022, 0.040, 0.022), (0.0020, -0.0050, 0)),  # full cheeks
+        ("move", (0.042, -0.128, 1.592), (0.023, 0.042, 0.025), (0.0025, -0.0065, 0)),  # full cheeks
         ("move", (0.060, -0.090, 1.570), (0.024, 0.045, 0.022), (0.0035, 0, 0)),
         ("move", (0, -0.150, 1.548), (0.024, 0.030, 0.014), (0, 0.003, 0.001)),
+        ("move", (0.031, -0.146, 1.6320), (0.016, 0.018, 0.0040), (0, -0.0010, 0.0010)),  # lower lid raised
     ),
 }
 
@@ -135,6 +139,22 @@ def skin_without_brows(points):
     return around, blurred(cover, 3)
 
 
+def brow_hairs(line):
+    """Short strokes along a brow, each a start and a direction across the face, leaning up and outwards."""
+    random = np.random.default_rng(31)
+    hairs = []
+    for (x1, z1, t1), (x2, z2, t2) in zip(line, line[1:]):
+        for _ in range(55):
+            share = random.random()
+            thickness = t1 + (t2 - t1) * share
+            start = np.array((x1 + (x2 - x1) * share, z1 + (z2 - z1) * share + random.uniform(-0.5, 0.4) * thickness))
+            lean = math.atan2(z2 - z1, x2 - x1) + random.uniform(0.05, 0.45)
+            # short towards the tail, or the last hairs would streak out to the temple
+            length = random.uniform(0.003, 0.0052) * min(1.0, 0.35 + thickness / 0.006)
+            hairs.append((start, np.array((math.cos(lean), math.sin(lean))) * length))
+    return hairs
+
+
 def paint_faces():
     points = shaped_points(body)
     around, cover = skin_without_brows(points)
@@ -155,18 +175,40 @@ def paint_faces():
             colour[:, 3] = lip * face["lip strength"]
             return colour
 
-        def brows_at(where, face=face):
+        hairs = brow_hairs(face["brow"])
+
+        def brows_at(where, face=face, hairs=hairs):
+            """A soft shade with the brow's own hairs drawn over it."""
             colour = np.zeros((len(where), 4), np.float32)
             colour[:, :3] = face["brow colour"]
             brow = np.clip(near_line(where, face["brow"]) * 1.9, 0, 1) * (where[:, 1] < -0.1)
-            colour[:, 3] = brow * face["brow strength"]
+            if not (np.abs(where[:, 2] - face["brow"][1][1]) < 0.03).any():
+                return colour
+            drawn = np.zeros(len(where))
+            flat = np.stack((np.abs(where[:, 0]), where[:, 2]), 1)
+            for start, way in hairs:
+                along = np.clip((flat - start) @ way / (way @ way), 0, 1)
+                off = np.linalg.norm(flat - start - along[:, None] * way, axis=1)
+                drawn = np.maximum(drawn, np.clip((0.00062 * (1 - 0.6 * along) - off) / 0.0003 + 0.5, 0, 1))
+            drawn *= where[:, 1] < -0.1
+            colour[:, 3] = np.maximum(brow * face["brow strength"] * 0.55, drawn * face["brow strength"])
+            return colour
+
+        def creases_at(where):
+            """The folds that make a face a grown man's: beside the nose and mouth, and under the eyes."""
+            colour = np.zeros((len(where), 4), np.float32)
+            colour[:, :3] = (0.22, 0.12, 0.09)
+            fold = near_line(where, ((0.019, 1.605, 0.004), (0.031, 1.591, 0.0055), (0.036, 1.571, 0.002)))
+            under = near_line(where, ((0.015, 1.627, 0.002), (0.030, 1.6235, 0.006), (0.047, 1.629, 0.002)))
+            colour[:, 3] = np.maximum(fold * 0.55, under * 0.35) * (where[:, 1] < -0.1)
             return colour
 
         # the covered brows first, then lips and brows laid over them
         layer = np.dstack((around * (1 + (grain.random(cover.shape) - 0.5) * 0.10)[..., None], cover)).astype(np.float32)
-        for painter in (lips_at, brows_at):
+        for painter, softness in ((creases_at, 3), (lips_at, 1), (brows_at, 0)):
             top = paint_layer(painter, points)
-            top[..., 3] = blurred(top[..., 3], 1)
+            if softness:
+                top[..., 3] = blurred(top[..., 3], softness)
             # short uneven hairs and creases rather than one flat colour
             top[..., :3] *= (1 + (blurred(grain.random(cover.shape), 1) - 0.5) * 0.7)[..., None]
             share = top[..., 3:]

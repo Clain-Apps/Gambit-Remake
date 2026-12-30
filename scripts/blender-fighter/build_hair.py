@@ -12,10 +12,13 @@ from mathutils import Vector
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 for module in ("part_building", "hair_cards"):
     sys.modules.pop(module, None)
-from hair_cards import card, card_picture, guided_line, scalp_roots  # noqa: E402
+from hair_cards import (  # noqa: E402
+    LIPS_HIGH, beard_area, card, card_picture, growing, guided_line, put_hanging,
+    put_on_face, put_on_head, scalp_roots, undercoat,
+)
 from part_building import (  # noqa: E402
-    HEAD, MIDDLE, TOP, Shape, body, follow_face, grain, joined_to, make, material_from, nearest_points, points,
-    skin_shell, skin_under, skin_weights, stubble, surface, swept_line,
+    HEAD, MIDDLE, TOP, Shape, body, follow_face, joined_to, make, material_from, nearest_points, points,
+    skin_shell, skin_under, stubble, surface, swept_line,
 )
 
 random = np.random.default_rng(97)
@@ -36,12 +39,6 @@ def strip_hairline(place):
 def pitch_of(place):
     """Degrees over the top of the head: under nothing at the front, over it at the back."""
     return math.degrees(math.atan2(place[1] - MIDDLE[1], place[2] - MIDDLE[2]))
-
-
-def put_on_head(name, shape, material):
-    follows = nearest_points(np.array(shape.vertices), np.flatnonzero(HEAD))
-    return make(name, shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices), material,
-                follows)
 
 
 def add_stubble(obj, hairline):
@@ -181,100 +178,12 @@ def shaggy_mullet():
         line, out = swept_line(root, (0.0, 0.8, -0.2), 0.028, 0.007, 0.2, random, 4)
         card(shape, line, out, 0.019, int(random.integers(4)), 0.3)
 
-    scalp = np.flatnonzero(HEAD)
-    back = np.flatnonzero((np.abs(points[:, 0]) < 0.09) & (points[:, 1] > -0.02) & (points[:, 2] > 1.36)
-                          & (points[:, 2] < 1.66))
-    # The head carries the hair; where it hangs below the skull it goes more and more with the back.
-    vertices = np.array(shape.vertices)
-    on_head = np.clip((vertices[:, 2] - 1.50) / 0.10, 0, 1)
-    on_head[vertices[:, 1] < MIDDLE[1] + 0.06] = 1
-    head_follow, back_follow = nearest_points(vertices, scalp), nearest_points(vertices, back)
-    rows = []
-    for share, under in zip(on_head, back_follow):
-        row = {bone: w * (1 - share) for bone, w in skin_weights[under].items()}
-        row["Head"] = row.get("Head", 0) + share
-        rows.append(row)
     material = material_from("Hair Shaggy", card_picture(shade, 7), 0.85, tint=True)
-    obj = make("Hair.Shaggy mullet", shape.vertices, shape.faces, shape.uvs, rows, material,
-               np.where(on_head > 0.5, head_follow, back_follow))
+    obj = put_hanging("Hair.Shaggy mullet", shape, material)
     add_stubble(obj, strip_hairline)
 
 
 # ---------- beards
-
-LIPS_LOW, LIPS_HIGH, NOSE_BASE = 1.561, 1.579, 1.595
-
-
-def on_the_face(place):
-    """Whether a place is open skin of the face, not the throat or the inside of the mouth."""
-    spot, normal = skin_under(place)
-    hit = surface.ray_cast(Vector(spot + normal * 0.002), Vector(normal), 0.025)[0]
-    return hit is None and normal[2] > -0.93
-
-
-def beard_area(top, half_wide, lip_width):
-    def chosen(place):
-        x, y, z = place
-        across = abs(x)
-        if y > -0.045 or z < 1.515 or across > half_wide:
-            return False
-        is_moustache = LIPS_HIGH < z < NOSE_BASE - 0.002 - across * 0.12 and across < lip_width
-        if not is_moustache and (z > top(across) or (across < 0.029 and LIPS_LOW < z < LIPS_HIGH)):
-            return False
-        return on_the_face(place)
-
-    return chosen
-
-
-def face_uv(place):
-    """Lays a picture round the jaw without stretching it."""
-    return math.atan2(place[0], -(place[1] - MIDDLE[1])) * 0.9, place[2] * 9
-
-
-def undercoat(name, chosen, colour, density, seed):
-    """A second skin of fine see-through flecks, so that no bare skin shows through the beard."""
-    size = 512
-    # short strokes, running down the face
-    flecks = grain(size, 200, seed) * 0.65 + grain(size, 90, seed + 1) * 0.35
-    flecks = (flecks + np.roll(flecks, 3, 0) + np.roll(flecks, 6, 0)) / 3
-    threshold = np.quantile(flecks, 1 - density)
-    pixels = np.ones((size, size, 4), np.float32)
-    pixels[..., :3] = colour
-    pixels[..., :3] *= (0.6 + grain(size, 110, seed + 2) * 0.9)[..., None]
-    pixels[..., 3] = flecks > threshold
-    shape = skin_shell(chosen, 1, lambda place: 0.0009, face_uv)
-    return shape, material_from(name, pixels, 0.75)
-
-
-def growing(chosen, count):
-    """Places spread over the skin of a beard."""
-    open_skin = np.flatnonzero(HEAD & np.array([chosen(p) for p in points]))
-    body.data.calc_loop_triangles()
-    wanted = set(open_skin.tolist())
-    corners = np.array([
-        points[list(t.vertices)] for t in body.data.loop_triangles if wanted.intersection(t.vertices)
-    ])
-    areas = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    roots = []
-    while len(roots) < count:
-        face = corners[random.choice(len(corners), p=areas / areas.sum())]
-        a, b = random.random(2)
-        if a + b > 1:
-            a, b = 1 - a, 1 - b
-        root = face[0] + (face[1] - face[0]) * a + (face[2] - face[0]) * b
-        if chosen(root):
-            roots.append(root)
-    return roots, open_skin
-
-
-def put_on_face(name, shape, material, coat, open_skin):
-    places = np.array(shape.vertices)
-    obj = make(name, shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices), material,
-               nearest_points(places, open_skin))
-    follow_face(obj, places, nearest_points(places, open_skin))
-    # the second skin moves with the face as the nearest hair does
-    joined_to(obj, coat[0], coat[1])
-
 
 def pointed_beard():
     def shade(height, column):
@@ -284,7 +193,7 @@ def pointed_beard():
                                    (1.558, 1.561, 1.587, 1.580, 1.577, 1.590, 1.625, 1.650))
     chosen = beard_area(top, 0.073, 0.042)
     point = np.array((0.0, -0.148, 1.476))
-    roots, open_skin = growing(chosen, 620)
+    roots, open_skin = growing(chosen, 620, random)
     shape = Shape()
     for root in roots:
         spot, out = skin_under(root)

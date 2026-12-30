@@ -324,9 +324,10 @@ def lock(shape, line, outward, width, dye_reach, random):
     shape.grid(rows, closed=False, uv=lambda i, j: (column + j * 0.08, i / (len(line) - 1) * dye_reach))
 
 
-def joined_to(obj, extra, material, weights=None):
+def joined_to(obj, extra, material, weights=None, is_mapped=False):
     """Adds a second material's points to a part that already stands, so that it is put on with it. They move
-    with the bones given, or without any as the nearest point of the part does."""
+    with the bones given, or without any as the nearest point of the part does. is_mapped keeps the layout of the
+    added points on their picture; without it a picture is one flat colour on them."""
     mesh = obj.data
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -352,8 +353,12 @@ def joined_to(obj, extra, material, weights=None):
         for bone, weight in (weights or {}).items():
             vert[deform][groups[bone]] = weight
         added.append(vert)
+    layer = bm.loops.layers.uv.verify()
     for face in extra.faces:
         made = bm.faces.new([added[i] for i in face])
+        if is_mapped:
+            for loop, index in zip(made.loops, face):
+                loop[layer].uv = extra.uvs[index]
         made.material_index = len(mesh.materials)
         made.smooth = True
     bm.to_mesh(mesh)
