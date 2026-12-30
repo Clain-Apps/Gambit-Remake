@@ -1,5 +1,5 @@
 # Builds the legwear after the pictures in reference/legwear: pleated shorts, patched cutoffs,
-# striped joggers, jeans with a chain and biker jeans with a jacket tied round them. Run in
+# striped joggers, jeans with a chain and biker jeans. Run in
 # "Gambit fighters.blend".
 import math
 import os
@@ -326,58 +326,42 @@ def chain_jeans():
     hide_under("Chain jeans", hem, torn_open)
 
 
+def snug_waist(obj, low=0.94, high=1.01, gap=0.004):
+    """Draws the top of a pair in to the skin of each body, or it stands off the waist and shows inside. Where a
+    belly stands out, the front is let out to go over it."""
+    body = bpy.data.objects["Body"]
+    body_keys = body.data.shape_keys.key_blocks
+    base = coordinates(body_keys[0])
+    worn = base + sum(key.value * (coordinates(key) - base) for key in body_keys[1:]
+                      if not key.name.startswith(("physique_", "face_", "head_")))
+    polygons = [list(face.vertices) for face in body.data.polygons]
+    for key in obj.data.shape_keys.key_blocks:
+        physique = body_keys.get(key.name) if key.name.startswith("physique_") else None
+        skin = worn + (coordinates(physique) - base if physique else 0)
+        surface = BVHTree.FromPolygons([Vector(point) for point in skin], polygons)
+        points = coordinates(key)
+        for index in np.flatnonzero(points[:, 2] > 0.88):
+            middle = np.array((0.0, -0.012, points[index, 2]))
+            out = points[index] - middle
+            reach = np.linalg.norm(out)
+            way = out / reach
+            hit = surface.ray_cast(Vector(middle + way * 0.26), Vector(-way))[0]
+            if not hit:
+                continue
+            clear = np.linalg.norm(np.array(hit) - middle) + gap
+            share = min(max((points[index, 2] - low) / (high - low), 0.0), 1.0)
+            wanted = reach + (clear - reach) * share * share * (3 - 2 * share)
+            if way[1] < -0.3:
+                wanted = max(wanted, clear)
+            points[index] = middle + way * wanted
+        key.data.foreach_set("co", points.astype(np.float32).ravel())
+    obj.data.update()
+
+
 def biker_jeans():
     hem = 0.10
-    obj, cloth, _ = legwear("Biker jeans", JEANS_LEG, hem, jeans_cloth(), 0.92, 24000, JEANS_GATHERS, seat=JEANS_SEAT)
-    leather = washed((86, 28, 30), 0.55, (130, 74, 62), 552)
-    striped = leather.copy()
-    for start in (0.14, 0.24):
-        striped[(V > start) & (V < start + 0.055)] = rgb(176, 170, 156)
-    jacket = material_from("Tied jacket", leather, 0.55)
-    sleeves = material_from("Tied jacket sleeves", striped, 0.55)
-
-    def at_waist(turn, drop, lift):
-        way = np.array((math.sin(turn), -math.cos(turn), 0.0))
-        start = np.array((0.0, -0.012, waist_height(-0.012 + way[1] * 0.11) - drop))
-        return on_cloth(cloth, start + way * 0.5, -way, lift)
-
-    # the jacket hanging behind from hip to hip, flaring out from the seat
-    back = Shape()
-    rows = []
-    for i in range(12):
-        share = i / 11
-        row = []
-        for j in range(33):
-            turn = math.radians(62 + 236 * j / 32)
-            way = np.array((math.sin(turn), -math.cos(turn), 0.0))
-            top = at_waist(turn, 0.035, 0.012)
-            hang = top + way * (0.038 * share + 0.008 * math.sin(j * 1.3) * share)
-            hang[2] = top[2] - share * (0.20 + 0.07 * math.sin(math.pi * j / 32))
-            row.append(hang)
-        rows.append(row)
-    back.grid(rows, closed=False, uv=lambda i, j: (j / 32, i / 11))
-    on_body(obj, back, jacket)
-    # rolled round the waist, knotted in front, both sleeves hanging from the knot
-    roll = Shape()
-    ring = [at_waist(turn, 0.035 + 0.02 * max(math.cos(turn), 0), 0.017) for turn in np.arange(48) / 48 * 2 * math.pi]
-    roll.tube(ring, 0.019, 10, closed=True, uv=lambda i, j: (i / 24, j / 10))
-    knot = at_waist(0.0, 0.065, 0.034)
-    for tilt in (-1, 1):
-        roll.tube([knot + np.array((math.cos(t) * 0.028, math.sin(t * 2) * 0.008, math.sin(t) * 0.019 * tilt))
-                   for t in np.arange(14) / 14 * 2 * math.pi], 0.014, 8, closed=True,
-                  uv=lambda i, j: (i / 14, j / 8))
-    on_body(obj, roll, jacket)
-    ends = Shape()
-    for sign, length in ((-1, 0.20), (1, 0.27)):
-        rows = []
-        for i in range(10):
-            share = i / 9
-            centre = on_cloth(cloth, (sign * (0.012 + 0.075 * share), -0.6, knot[2] - length * share), (0, 1, 0),
-                              0.022 + 0.008 * math.sin(math.pi * share))
-            half = 0.022 + 0.018 * share
-            rows.append([centre + np.array((a * half, -0.006 * (1 - a * a), 0.0)) for a in (-1, -0.5, 0, 0.5, 1)])
-        ends.grid(rows, closed=False, uv=lambda i, j: (j / 4, 1 - i / 9))
-    on_body(obj, ends, sleeves)
+    obj, _, _ = legwear("Biker jeans", JEANS_LEG, hem, jeans_cloth(), 0.92, 24000, JEANS_GATHERS, seat=JEANS_SEAT)
+    snug_waist(obj)
     hide_under("Biker jeans", hem, torn_open)
 
 
