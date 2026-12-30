@@ -10,10 +10,12 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 sys.modules.pop("part_building", None)
 sys.modules.pop("jeans_rips", None)
+from fighter_parts import coordinates  # noqa: E402
 from jeans_rips import torn_open  # noqa: E402
 from part_building import (  # noqa: E402
     Shape, body, cloth_of, cloth_uv, gathered_band, grain, hide_under, joined_to, leg_middle, material_from,
@@ -136,7 +138,7 @@ def on_body(obj, part, material):
             keys[name].data[first + index].co = Vector(point + moved[near])
 
 
-def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.08, 0.004),), torn=None, seat=SEAT):
+def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.08, 0.004),), torn=None, seat=SEAT, let_in=None):
     """One pair, cut away wherever torn says so. Returns it with the cloth's shape and its cut edges."""
     mesh = trouser_surface(leg, seat, hem, gathers, faces)
     whole = cloth_of(mesh)
@@ -145,6 +147,8 @@ def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.0
     if torn:
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if torn(v.co) > 0], context="VERTS")
     edges = np.array([v.co for v in bm.verts if v.is_boundary and v.co.z < 0.9])
+    if let_in:
+        let_in(bm)
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
@@ -156,7 +160,10 @@ def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.0
     old = bpy.data.objects.get("Legs." + name)
     if old:
         bpy.data.objects.remove(old, do_unlink=True)
-    return trousers(name, shape, picture, roughness), whole, edges
+    obj = trousers(name, shape, picture, roughness)
+    # which faces are pocket and which cloth
+    obj.data.polygons.foreach_set("material_index", [face.material_index for face in mesh.polygons])
+    return obj, whole, edges
 
 
 def band_round_waist(cloth, low, high, hug, puckering):
@@ -566,7 +573,7 @@ PUFF_LEG = ((0.37, 0.058, 0.064), (0.42, 0.082, 0.092), (0.50, 0.090, 0.103), (0
             (0.68, 0.102, 0.118), (0.78, 0.108, 0.124), (0.86, 0.102, 0.118), (0.92, 0.086, 0.104))
 # Each vent: which leg, then its corners as degrees round that leg (0 in front, 90 outside) and height.
 VENTS = (
-    ("Left", ((36, 0.865), (12, 0.695), (72, 0.675))),
+    ("Left", ((34, 0.855), (10, 0.690), (68, 0.672))),
     ("Right", ((84, 0.645), (8, 0.545), (86, 0.440))),
 )
 
@@ -633,38 +640,143 @@ def honeycomb(size=256):
     return colour
 
 
-def vents(obj, cloth):
-    mesh_fill, tape, teeth = Shape(), Shape(), Shape()
-    for side, corners in VENTS:
-        sign = 1 if side == "Left" else -1
+# How far behind the cloth the mesh of a pocket lies, in metres.
+POCKET_DEPTH = 0.017
 
-        def on_leg(degrees, height, lift):
+
+class Vent:
+    """One triangle let into a trouser leg: where its corners are on the cloth, and the flat cuts between them."""
+
+    def __init__(self, side, corners, cloth):
+        self.side = side
+        sign = 1 if side == "Left" else -1
+        places, ways = [], []
+        for degrees, height in corners:
             way = np.array((sign * math.sin(math.radians(degrees)), -math.cos(math.radians(degrees)), 0.0))
             middle = np.array((*leg_middle(side, height), height))
-            return on_cloth(cloth, middle + way * 0.3, -way, lift)
+            places.append(on_cloth(cloth, middle + way * 0.3, -way, 0.0))
+            ways.append(way)
+        self.corners = places
+        self.middle = np.mean(places, axis=0)
+        self.out = np.mean(ways, axis=0) / np.linalg.norm(np.mean(ways, axis=0))
+        # each side of the triangle as a plane, facing into it
+        self.sides = []
+        for first in range(3):
+            start, end, third = (places[(first + step) % 3] for step in range(3))
+            inward = np.cross(end - start, self.out)
+            inward /= np.linalg.norm(inward)
+            if inward @ (third - start) < 0:
+                inward = -inward
+            self.sides.append((start, end, inward))
+        self.reach = max(np.linalg.norm(place - self.middle) for place in places) + 0.03
 
-        a, b, c = (np.array(corner, float) for corner in corners)
-        steps = 14
-        rows = []
-        for i in range(steps + 1):
-            start, end = a + (b - a) * i / steps, a + (c - a) * i / steps
-            rows.append([on_leg(*(start + (end - start) * j / steps), 0.016) for j in range(steps + 1)])
-        mesh_fill.grid(rows, closed=False, uv=lambda i, j: (j / steps * i / steps * 0.9, i / steps * 1.3))
-        for one, other in ((a, b), (b, c), (c, a)):
-            line = [on_leg(*(one + (other - one) * share), 0.019) for share in np.linspace(-0.03, 1.03, 14)]
-            tape.tube(line, 0.0075, 6)
-            for number in range(1, len(line) - 1):
-                teeth.tube([line[number] + (0, -0.003, 0), (line[number] + line[number + 1]) / 2 + (0, -0.003, 0)],
-                           0.0038, 4)
-        # the sliders: at the top, and at the far end of the lower teeth
-        for corner, drop in ((a, 0.042), (c, 0.032)):
-            top = on_leg(*corner, 0.022)
-            hang = [on_leg(corner[0], corner[1] - drop * share, 0.024) for share in (0.0, 0.45, 1.0)]
-            teeth.tube([top, hang[1]], 0.006, 6)
-            teeth.tube([hang[1], hang[2]], 0.0045, 6)
-    joined_to(obj, mesh_fill, material_from("Vent mesh", honeycomb(), 0.7), is_mapped=True)
-    joined_to(obj, tape, material_from("Vent tape", plain((34, 31, 32), 0.3, 618, 64), 0.6))
+    def inside(self, point):
+        """How far within the triangle a place is, seen from outside the leg; below nothing when beyond it."""
+        return min((np.asarray(point) - start) @ inward for start, _, inward in self.sides)
+
+    def is_near(self, point):
+        offset = np.asarray(point) - self.middle
+        return np.linalg.norm(offset) < self.reach and abs(offset @ self.out) < 0.07
+
+
+def cut_pocket(bm, vent):
+    """Opens the triangle and sets what was in it back behind the cloth, with walls round it."""
+    for start, _, inward in vent.sides:
+        bm.normal_update()
+        faces = [f for f in bm.faces if vent.is_near(f.calc_center_median()) and np.array(f.normal) @ vent.out > 0]
+        geometry = set(faces) | {e for f in faces for e in f.edges} | {v for f in faces for v in f.verts}
+        bmesh.ops.bisect_plane(bm, geom=list(geometry), plane_co=Vector(start), plane_no=Vector(inward), dist=0.0004)
+    bm.normal_update()
+    opening = [
+        f for f in bm.faces if vent.is_near(f.calc_center_median()) and np.array(f.normal) @ vent.out > 0
+        and vent.inside(f.calc_center_median()) > 0
+    ]
+    made = bmesh.ops.extrude_face_region(bm, geom=opening)["geom"]
+    floor = {item for item in made if isinstance(item, bmesh.types.BMFace)}
+    sunk = [item for item in made if isinstance(item, bmesh.types.BMVert)]
+    walls = {f for vert in sunk for f in vert.link_faces} - floor
+    # the cloth cut out is left standing over the pocket until it is taken away
+    covering = [face for face in opening if face.is_valid and face not in floor]
+    walls -= set(covering)
+    bmesh.ops.delete(bm, geom=covering, context="FACES_ONLY")
+    vent.rim = [np.array(v.co) for v in {v for f in walls if f.is_valid for v in f.verts} - set(sunk)]
+    for vert in sunk:
+        drawn = vent.middle + (np.array(vert.co) - vent.middle) * 0.95
+        vert.co = Vector(drawn - vent.out * POCKET_DEPTH)
+    for face in floor:
+        face.material_index = 1
+    for face in walls:
+        face.material_index = 2
+
+
+def rim_of(vent, start, end, inward):
+    """The points along one edge of an opening, evenly spaced."""
+    along = (end - start) / np.linalg.norm(end - start)
+    line = sorted((p for p in vent.rim if abs((p - start) @ inward) < 0.0012), key=lambda p: (p - start) @ along)
+    marks = np.concatenate(([0.0], np.cumsum([(b - a) @ along for a, b in zip(line, line[1:])])))
+    spaced = np.linspace(0, marks[-1], max(int(marks[-1] / 0.0065), 2))
+    even = np.array([[np.interp(at, marks, [p[i] for p in line]) for i in range(3)] for at in spaced])
+    # a zip runs smooth even where the cloth under it is rumpled
+    for _ in range(6):
+        even[1:-1] = (even[:-2] + even[1:-1] * 2 + even[2:]) / 4
+    return list(even)
+
+
+def vents(obj, cloth, openings):
+    """A zip round each opening, lying flat on the cloth."""
+
+    def lying(point, lift, out):
+        hit, _, _, _ = cloth.ray_cast(Vector(point + out * 0.02), Vector(-out), 0.04)
+        return (np.array(hit) if hit else point) + out * lift
+
+    tape, teeth = Shape(), Shape()
+    for vent, (_, corners) in zip(openings, VENTS):
+        out = vent.out
+        for number, (start, end, inward) in enumerate(vent.sides):
+            line = rim_of(vent, start, end, inward)
+            tape.grid([[p + inward * 0.001 - out * 0.001 for p in line], [p + out * 0.0028 for p in line],
+                       [lying(p - inward * 0.0055, 0.0028, out) for p in line],
+                       [lying(p - inward * 0.0095, 0.0006, out) for p in line]], closed=False)
+            # the left pocket zips down both sides from its top, the right one along the two that meet in front
+            is_zipped = number != 1 if vent.side == "Left" else number != 2
+            if not is_zipped:
+                continue
+            for index, point in enumerate(line[1:-1]):
+                lean = inward * (0.0006 if index % 2 else -0.0006)
+                teeth.tube([point - inward * 0.0045 + lean + out * 0.0038, point + lean + out * 0.0038], 0.0016, 4)
+        top = vent.corners[0] + out * 0.006
+        down = np.array((0.0, 0.0, -1.0))
+        for place, drop in ((top, 0.040), (vent.corners[1 if vent.side == "Left" else 2] + out * 0.006, 0.028)):
+            teeth.tube([place + down * -0.004, place + down * 0.008], 0.0055, 6)
+            teeth.tube([place + down * 0.008, place + down * drop * 0.55 + out * 0.003], 0.0022, 4)
+            teeth.tube([place + down * drop * 0.55 + out * 0.003, place + down * drop + out * 0.003], 0.0046, 4)
+    joined_to(obj, tape, material_from("Vent tape", plain((31, 28, 30), 0.3, 618, 64), 0.6))
     joined_to(obj, teeth, metal("Vent zip"))
+    move_as_one(obj.data, openings)
+
+
+def move_as_one(mesh, openings):
+    """Reshapes each pocket and its zip together from body to body, each point going as the cloth about it does
+    on the whole, so that no tooth is pulled out of line."""
+    keys = mesh.shape_keys.key_blocks
+    basis = coordinates(keys["Basis"])
+    cloth = sorted({i for face in mesh.polygons if face.material_index == 0 for i in face.vertices})
+    tree = KDTree(len(cloth))
+    for index in cloth:
+        tree.insert(basis[index], index)
+    tree.balance()
+    near = [index for index, place in enumerate(basis) if any(vent.is_near(place) for vent in openings)]
+    shares = []
+    for index in near:
+        found = tree.find_n(basis[index], 60)
+        closeness = np.array([1 / (distance + 0.02) ** 2 for _, _, distance in found])
+        shares.append(([i for _, i, _ in found], closeness / closeness.sum()))
+    for key in keys:
+        shaped = coordinates(key)
+        moved = shaped - basis
+        for index, (others, weights) in zip(near, shares):
+            shaped[index] = basis[index] + weights @ moved[others]
+        key.data.foreach_set("co", np.asarray(shaped, np.float32).ravel())
 
 
 def eased_uv(point):
@@ -679,8 +791,20 @@ def eased_uv(point):
 def zip_trousers():
     hem = 0.37
     colour, normal = nylon_pictures()
-    obj, cloth, _ = legwear("Zip trousers", PUFF_LEG, hem, colour, 0.68, 26000,
-                            ((0.43, 0.04, 0.008), (0.52, 0.05, 0.004)), seat=JEANS_SEAT)
+    openings = []
+
+    def let_in(bm):
+        uncut = BVHTree.FromBMesh(bm)
+        openings.extend(Vent(side, corners, uncut) for side, corners in VENTS)
+        for vent in openings:
+            cut_pocket(bm, vent)
+
+    obj, _, _ = legwear("Zip trousers", PUFF_LEG, hem, colour, 0.68, 26000,
+                        ((0.43, 0.04, 0.008), (0.52, 0.05, 0.004)), seat=JEANS_SEAT, let_in=let_in)
+    # the pocket faces are numbered 1 and 2, so their materials go on before anything else does
+    lining = plain((14, 13, 15), 0.3, 620, 64)
+    for material in (material_from("Vent mesh", honeycomb(), 0.7), material_from("Vent lining", lining, 0.8)):
+        obj.data.materials.append(material)
     # crumples in the cloth itself, big enough to break its outline
     mesh = obj.data
     normals = np.array([vertex.normal for vertex in mesh.vertices])
@@ -690,18 +814,20 @@ def zip_trousers():
     def crumple_at(point):
         u, v = eased_uv(point)
         x, y, z = point
-        # the cloth is left smooth where a vent is let into it
-        near_vent = min(
-            math.hypot((math.degrees(round_leg(point)) - degrees) * 0.0016, z - height)
-            for side, corners in VENTS if (side == "Left") == (x >= 0)
-            for degrees, height in (np.mean(corners, axis=0),)
-        )
-        quiet = min(1.0, max(0.25, (near_vent - 0.04) / 0.05))
+        # the cloth is left smooth where a pocket is let into it
+        beyond = min([-vent.inside(point) for vent in openings if vent.is_near(point)], default=1.0)
+        quiet = min(1.0, max(0.0, (beyond - 0.014) / 0.035))
         crotch = min(1.0, max(0.1, (abs(x) - 0.04) / 0.05)) if z > 0.68 else 1.0
         return (broad[int(v * SIZE) % SIZE, int(u * SIZE) % SIZE] - 0.5) * 0.024 * min(1.0, max(0.0, (0.95 - z) / 0.08)) * quiet * crotch
 
     layer = mesh.uv_layers[0].data
     for face in mesh.polygons:
+        if face.material_index == 1:
+            # the holes of the mesh run level and keep their size
+            out = min(openings, key=lambda vent: np.linalg.norm(vent.middle - np.array(face.center))).out
+            for loop, index in zip(face.loop_indices, face.vertices):
+                layer[loop].uv = ((places[index][1] * out[0] - places[index][0] * out[1]) / 0.07, places[index][2] / 0.07)
+            continue
         at = [eased_uv(places[index]) for index in face.vertices]
         is_split = max(u for u, _ in at) - min(u for u, _ in at) > 0.5
         for loop, (u, v) in zip(face.loop_indices, at):
@@ -712,8 +838,10 @@ def zip_trousers():
         key.data.foreach_get("co", shaped)
         key.data.foreach_set("co", (shaped + (normals * crumple[:, None]).ravel()).astype(np.float32))
     mesh.vertices.foreach_set("co", (places + normals * crumple[:, None]).astype(np.float32).ravel())
-    cloth = BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons])
+    cloth = BVHTree.FromPolygons(
+        [v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons if p.material_index == 0])
 
+    mesh.set_sharp_from_angle(angle=math.radians(55))
     tree = mesh.materials[0].node_tree
     image = bpy.data.images.get("Zip trousers creases")
     if image:
@@ -739,7 +867,7 @@ def zip_trousers():
                       lambda z: tuple(leg_middle(side, z)), 0.12)
     joined_to(obj, cuffs, ribbed)
     drawstring(obj, cloth, (156, 138, 116), "Zip trousers")
-    vents(obj, cloth)
+    vents(obj, cloth, openings)
     hide_under("Zip trousers", hem)
 
 
