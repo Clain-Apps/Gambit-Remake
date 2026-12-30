@@ -322,19 +322,21 @@ def pointed_beard():
 
 def goatee():
     """A simple moustache and short stubble, painted on a second skin with soft edges: no loose strands."""
-    low, high, size = 1.500, 1.610, 1024
+    low, high, size = 1.500, 1.610, 1536
 
     def uv_at(place):
         turn = math.atan2(place[0], 0.03 - place[1])
-        return 0.5 + turn / 2.0, (place[2] - low) / (high - low)
+        return 0.5 + turn / 1.8, (place[2] - low) / (high - low)
 
     def near_the_mouth(place):
-        return place[1] < -0.045 and abs(place[0]) < 0.085 and 1.495 < place[2] < 1.615 and on_the_face(place)
+        return place[1] < -0.045 and abs(place[0]) < 0.085 and 1.495 < place[2] < 1.615
 
     shape = skin_shell(near_the_mouth, 0, lambda place: 0.0006, uv_at)
     # where on the face each point of the picture lies
     places = np.zeros((size, size, 3))
     is_on_face = np.zeros((size, size), bool)
+    # the inside of the mouth lies behind the lips in this picture, so only the frontmost place is kept
+    nearest_front = np.full((size, size), np.inf)
     for face in shape.faces:
         for k in range(1, len(face) - 1):
             corners = [face[0], face[k], face[k + 1]]
@@ -352,8 +354,11 @@ def goatee():
             rows, columns = np.nonzero(inside)
             spot = sum(share[inside][:, None] * shape.vertices[i]
                        for share, i in zip((first, second, third), corners))
-            places[rows + low_v, columns + low_u] = spot
-            is_on_face[rows + low_v, columns + low_u] = True
+            is_front = spot[:, 1] < nearest_front[rows + low_v, columns + low_u]
+            rows, columns, spot = rows[is_front] + low_v, columns[is_front] + low_u, spot[is_front]
+            nearest_front[rows, columns] = spot[:, 1]
+            places[rows, columns] = spot
+            is_on_face[rows, columns] = True
 
     x, z = places[..., 0], places[..., 2]
     across = np.abs(x)
@@ -362,33 +367,72 @@ def goatee():
         """1 well below the edge, 0 well above it, and a gradual change between."""
         return np.clip((edge - value) / width + 0.5, 0, 1)
 
-    # the moustache: thin in the middle, drooping past the corners of the mouth
-    lip_top = np.interp(across, (0.0, 0.008, 0.020, 0.030, 0.040), (1.5815, 1.583, 1.5795, 1.571, 1.562))
-    moustache = soft(z, lip_top + 0.0085 - across * 0.06, 0.004) * soft(lip_top, z, 0.002) * soft(across, 0.028, 0.008)
-    # the chin, and the patch under the lower lip
-    chin = soft(np.sqrt((x / 0.030) ** 2 + ((z - 1.533) / 0.022) ** 2), 1.0, 0.5)
-    patch = soft(np.sqrt((x / 0.008) ** 2 + ((z - 1.554) / 0.007) ** 2), 1.0, 0.7)
-    # lighter stubble along the jaw, up towards the ears
-    jaw_top = np.interp(across, (0.0, 0.022, 0.034, 0.050, 0.065, 0.085), (1.556, 1.556, 1.556, 1.560, 1.578, 1.608))
-    jaw = soft(z, jaw_top, 0.012) * soft(1.512, z, 0.010)
-    density = np.maximum.reduce((moustache * 1.15, chin * 1.05, patch * 0.9, jaw * 0.6)) * is_on_face
+    def oval(middle_across, middle_up, half_wide, half_tall, blur=0.7):
+        return soft(np.sqrt(((across - middle_across) / half_wide) ** 2 + ((z - middle_up) / half_tall) ** 2), 1.0, blur)
 
-    # short hairs: flecks longer than they are wide
-    def flecks(wide, tall, seed):
-        values = np.random.default_rng(seed).random((64, 64, 64))
-        cells = places * np.array((wide, wide, tall))
-        low_cell, share = np.floor(cells).astype(int), cells % 1
-        total = 0
-        for corner in np.ndindex(2, 2, 2):
-            weight = np.prod(np.where(corner, share, 1 - share), -1)
-            index = (low_cell + corner) % 64
-            total = total + weight * values[index[..., 0], index[..., 1], index[..., 2]]
-        return total
+    # Where each part of the beard grows, as in the artwork: a full soft moustache from the nose to the upper lip
+    # (which parts from the lower at 1.574), a tuft under the lip, a scruffy chin, and thin stubble along the jaw.
+    sides = (0.000, 0.008, 0.018, 0.026, 0.031, 0.035)
+    lip = np.interp(across, sides, (1.5818, 1.5828, 1.5805, 1.5765, 1.5700, 1.5640))
+    nose = np.interp(across, sides, (1.5930, 1.5945, 1.5915, 1.5855, 1.5790, 1.5700))
+    jaw_top = np.interp(across, (0.0, 0.022, 0.034, 0.050, 0.065, 0.085), (1.556, 1.556, 1.556, 1.560, 1.578, 1.604))
+    front = is_on_face & (places[..., 1] < -0.11)
+    moustache = soft(lip, z, 0.002) * soft(z, nose, 0.004) * soft(across, 0.031, 0.007) * front
+    tuft = oval(0.0, 1.558, 0.008, 0.007) * front
+    chin = oval(0.0, 1.534, 0.031, 0.021) * is_on_face * (z < 1.556)
+    joins = oval(0.029, 1.555, 0.007, 0.017, 1.0) * front
+    jaw = soft(z, jaw_top, 0.012) * soft(1.512, z, 0.010) * is_on_face
 
-    hairs = np.clip((flecks(1500, 650, 185) - 0.46) * 4.5, 0, 1)
     pixels = np.zeros((size, size, 4), np.float32)
-    pixels[..., :3] = np.array((36, 24, 19)) / 255 * (0.6 + flecks(700, 350, 186) * 0.8)[..., None]
-    pixels[..., 3] = np.clip(density * (0.55 + 0.7 * hairs), 0, 0.94)
+    pixels[..., :3] = np.array((61, 43, 30)) / 255
+    pixels[..., 3] = np.maximum.reduce((moustache * 0.42, tuft * 0.35, chin * 0.3, joins * 0.12, jaw * 0.13))
+
+    # every pixel of the face, filed by where it is, so that each hair only looks at those close by
+    at = places[is_on_face]
+    colour = pixels[is_on_face]
+    cell = 0.0035
+    keys = np.floor(at / cell).astype(int)
+    order = np.lexsort(keys.T)
+    names, starts = np.unique(keys[order], axis=0, return_index=True)
+    filed = {tuple(name): members for name, members in zip(names, np.split(order, starts[1:]))}
+
+    random = np.random.default_rng(187)
+    browns = np.array(((31, 21, 16), (54, 37, 25), (82, 59, 39), (120, 93, 67))) / 255
+
+    def grow(area, count, way_of, lengths, half_width, strength, shares):
+        chances = area[is_on_face].astype(float)
+        # a pixel of a surface turned away covers more skin, but roots need only be spread, not exact
+        for index in random.choice(len(at), count, p=chances / chances.sum()):
+            root = at[index]
+            _, out = skin_under(root)
+            way = np.array(way_of(root[0]), float)
+            way = way / np.linalg.norm(way) + random.normal(0, 0.28, 3)
+            way -= out * (way @ out)
+            along = way / np.linalg.norm(way) * random.uniform(*lengths)
+            key = np.floor(root / cell).astype(int)
+            near = [filed.get((key[0] + i, key[1] + j, key[2] + k)) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)
+                    for k in (-2, -1, 0, 1, 2)]
+            near = np.concatenate([members for members in near if members is not None])
+            near = near[(np.abs(at[near] - root) < lengths[1] + half_width * 2).all(1)]
+            share = np.clip((at[near] - root) @ along / (along @ along), 0, 1)
+            off = np.linalg.norm(at[near] - root - share[:, None] * along, axis=1)
+            half = half_width * (1 - 0.75 * share)
+            line = np.clip((half - off) / 0.00012 + 0.5, 0, 1) * strength * (1 - 0.3 * share)
+            near, line = near[line > 0], line[line > 0][:, None]
+            shade = browns[random.choice(4, p=shares)]
+            alpha = colour[near, 3:]
+            total = line + alpha * (1 - line)
+            colour[near, :3] = (shade * line + colour[near, :3] * alpha * (1 - line)) / total
+            colour[near, 3:] = total
+
+    # moustache hairs run down and outwards from under the nose
+    grow(moustache, 1500, lambda side: (side * 45, 0.0, -0.8), (0.0030, 0.0062), 0.00021, 0.9, (0.3, 0.4, 0.22, 0.08))
+    grow(tuft, 220, lambda side: (side * 15, 0.0, -1.0), (0.0028, 0.0055), 0.00021, 0.9, (0.35, 0.4, 0.2, 0.05))
+    # the chin is the scruffiest: longer hairs, some of them catching the light
+    grow(chin, 2100, lambda side: (side * 18, -0.2, -1.0), (0.0025, 0.0060), 0.00021, 0.85, (0.22, 0.33, 0.28, 0.17))
+    grow(joins, 140, lambda side: (side * 6, 0.0, -1.0), (0.0020, 0.0040), 0.00019, 0.7, (0.3, 0.4, 0.3, 0.0))
+    grow(jaw, 2400, lambda side: (side * 6, 0.0, -1.0), (0.0008, 0.0022), 0.00022, 0.6, (0.3, 0.4, 0.3, 0.0))
+    pixels[is_on_face] = colour
     material = material_from("Goatee", pixels, 0.8)
     # blended, not cut out: stubble is a soft shade on the skin
     tree = material.node_tree
