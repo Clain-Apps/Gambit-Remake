@@ -118,7 +118,11 @@ it("walks by the ground covered, and backs away with the guard up", () => {
 
 it("shows a mood only while nothing more important happens", () => {
   const rampaging = { mood: "rampaging" } as const;
-  const rampage = recordFighter([0, "standing", rampaging], [1000, "punching", rampaging]);
+  const rampage = recordFighter(
+    [0, "roaring", rampaging],
+    [420, "standing", rampaging],
+    [1000, "punching", rampaging],
+  );
   expect(readFrames(rampage, [100, 600, 1050])).toEqual(["rampage", "guard", "punch"]);
 
   const hallucinating = { mood: "hallucinating" } as const;

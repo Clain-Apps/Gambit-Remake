@@ -42,6 +42,9 @@ export function measureGap(one: Body, other: Body): number {
   return Math.hypot(Math.max(0, across), one.position.y - other.position.y);
 }
 
+// Closer than this, an opponent is right on top of them.
+export const closeRangeDistance = 110;
+
 export function readSideOf(from: Point, to: Point): Facing {
   return to.x < from.x ? "left" : "right";
 }

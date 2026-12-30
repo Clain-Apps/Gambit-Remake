@@ -50,7 +50,7 @@ export const modelActions: ModelAction[] = [
     name: "Rampage roar",
     isContinuous: false,
     playsMilliseconds: 420,
-    momentAt: () => ({ pose: "standing", mood: "rampaging" }),
+    momentAt: () => ({ pose: "roaring", mood: "rampaging" }),
   },
 ];
 
@@ -69,7 +69,6 @@ export function readActionMoment(action: ModelAction, milliseconds: number): Sho
     energy: 1,
     distanceInPose: 0,
     millisecondsInPose: actionTime,
-    millisecondsInMood: actionTime,
     fighter: { wasAssaulted: false, wasHurtInTraining: false, isOvertrained: false },
     poseMilliseconds: playsMilliseconds,
     ...momentAt(actionTime),

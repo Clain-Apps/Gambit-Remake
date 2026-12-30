@@ -49,6 +49,7 @@ const guarding: Joints = {
 const joints: Record<FighterPose, Joints> = {
   standing,
   walking: standing,
+  roaring: standing,
   running: { ...standing, head: [9, 77], neck: [6, 65], frontHand: [18, 54], backHand: [-10, 44] },
   "backing-away": guarding,
   "punch-wind-up": {

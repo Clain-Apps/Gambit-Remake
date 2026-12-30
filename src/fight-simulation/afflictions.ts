@@ -1,6 +1,12 @@
 import { measureDistance } from "./arena";
 import { readCapabilities } from "./fighter-capabilities";
-import type { ActivityName, FightingFighter } from "./fight-state";
+import {
+  listStandingFighters,
+  type ActivityName,
+  type FightingFighter,
+  type FightState,
+} from "./fight-state";
+import { closeRangeDistance } from "./fighter-reach";
 import { startStages } from "./perform-action";
 import type { Chance } from "./seeded-chance";
 
@@ -17,14 +23,17 @@ const realisingMilliseconds = 600;
 const vomitingMilliseconds = 2500;
 const hallucinationMilliseconds = 5000;
 
-const activitiesSicknessCanStartDuring = ["deciding", "move", "watch", "recover", "defend"];
+// One turn of the animation of holding their head.
+const stareMilliseconds = 2400;
+
+const activitiesAfflictionsCanInterrupt = ["deciding", "move", "watch", "recover", "defend"];
 
 export function sufferAfflictions(
   fighter: FightingFighter,
-  now: number,
+  state: FightState,
   milliseconds: number,
-  chance: Chance,
 ): void {
+  const { now, chance } = state;
   const { condition, activity } = fighter;
   const seconds = milliseconds / 1000;
   // Nothing puts it off, whatever they are doing when it comes.
@@ -39,7 +48,7 @@ export function sufferAfflictions(
     condition.isSick &&
     fighter.vomitsAt === null &&
     now - fighter.lastBeingSickAt > millisecondsBetweenBeingSick &&
-    activitiesSicknessCanStartDuring.includes(activity.name) &&
+    activitiesAfflictionsCanInterrupt.includes(activity.name) &&
     chance.happens(chanceOfBeingSickPerSecond * seconds)
   ) {
     const { shortest, longest } = sickWarningMilliseconds;
@@ -56,7 +65,19 @@ export function sufferAfflictions(
     chance.happens(chanceOfSeeingThingsPerSecond * seconds)
   ) {
     fighter.hallucinationEndsAt = now + hallucinationMilliseconds;
+    stopAndStare(fighter, state);
   }
+}
+
+// Seeing things for the first moment stops them in their tracks, unless somebody is right there.
+function stopAndStare(fighter: FightingFighter, state: FightState): void {
+  if (!activitiesAfflictionsCanInterrupt.includes(fighter.activity.name)) return;
+  const isCrowded = listStandingFighters(state).some(
+    (other) =>
+      other !== fighter && measureDistance(fighter.position, other.position) < closeRangeDistance,
+  );
+  if (isCrowded) return;
+  startStages(fighter, "daze", state.now, [{ pose: "stunned", milliseconds: stareMilliseconds }]);
 }
 
 // An injury hurts most when a blow lands on it.

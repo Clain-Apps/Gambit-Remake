@@ -18,7 +18,7 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
-import type { FighterExpression } from "../../fighter-art/fighter-expressions";
+import { choosePaintedFace, type FighterExpression } from "../../fighter-art/fighter-expressions";
 import { readBodySteps } from "../read-body-steps";
 import type { readModelVersion } from "./model-files";
 import { createVomit } from "./vomit";
@@ -53,6 +53,17 @@ export const modelHeightMetres = 1.749;
 // How far round towards the camera a fighter is turned from side on.
 const turnToCamera = (15 * Math.PI) / 180;
 
+// What a face does besides moving: the colour the skin of the face takes, and what is laid over the
+// eyes, by the name of its material.
+const faceTints: Partial<Record<FighterExpression, [number, number, number]>> = {
+  sick: [0.8, 1.02, 0.62],
+  rampage: [1.3, 0.56, 0.5],
+};
+const eyeOverlays: Partial<Record<string, FighterExpression>> = {
+  "Eyes Spiral": "hallucinating",
+  "Eyes Red": "rampage",
+};
+
 export async function createFighterModel(
   modelFiles: ReturnType<typeof readModelVersion>["files"],
 ): Promise<FighterModel> {
@@ -75,6 +86,7 @@ export async function createFighterModel(
   camera.lookAt(0, 0, 0);
 
   const meshes: Mesh[] = [];
+  const laidOverEyes: { mesh: Mesh; expression: FighterExpression }[] = [];
   let skin: MeshStandardMaterial | null = null;
   gltf.scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
@@ -83,6 +95,8 @@ export async function createFighterModel(
     object.frustumCulled = false;
     const material = object.material as MeshStandardMaterial;
     if (material.name === "Skin") skin = material;
+    const expression = eyeOverlays[material.name];
+    if (expression) laidOverEyes.push({ mesh: object, expression });
   });
   if (skin === null) throw new Error("The fighter model has no skin.");
   const skinMaterial: MeshStandardMaterial = skin;
@@ -120,7 +134,9 @@ export async function createFighterModel(
   // Each physique shape is a mix of the two nearest steps of strength and of fitness.
   function shape(body: FighterBody, expression: FighterExpression): void {
     const { strength, fitness } = readBodySteps(body);
-    const weights = new Map<string, number>([[`face_${expression}`, 1]]);
+    // A retired model has only the painted faces, and shows the nearest of them.
+    const face = hasFace(expression) ? expression : choosePaintedFace(expression).expression;
+    const weights = new Map<string, number>([[nameFaceShape(face), 1]]);
     for (const [strengthShape, strengthShare] of shareStep(strength)) {
       for (const [fitnessShape, fitnessShare] of shareStep(fitness)) {
         weights.set(`physique_s${strengthShape}_f${fitnessShape}`, strengthShare * fitnessShare);
@@ -135,12 +151,22 @@ export async function createFighterModel(
     skinMaterial.normalMap = fitness < 3 ? softNormal : tonedNormal;
   }
 
+  function nameFaceShape(expression: FighterExpression): string {
+    return `face_${expression.replace("-", "_")}`;
+  }
+
+  function hasFace(expression: FighterExpression): boolean {
+    return meshes.some((mesh) => nameFaceShape(expression) in (mesh.morphTargetDictionary ?? {}));
+  }
+
   function render(view: ModelView): HTMLCanvasElement {
     const { area, width, height, facing } = view;
     shape(view.body, view.expression);
     marks.sweat.value = view.sweat;
     marks.bruises.value = view.isBruised ? 1 : 0;
     marks.assault.value = view.wasAssaulted ? 1 : 0;
+    marks.faceTint.value.setRGB(...(faceTints[view.expression] ?? [1, 1, 1]));
+    for (const { mesh, expression } of laidOverEyes) mesh.visible = expression === view.expression;
     pose(view.clips);
     // Stills of somebody feeling ill are taken before the first retch, so they stay clean.
     vomit.show(view.clips.find(({ name }) => name === "be-sick")?.seconds ?? null);
@@ -180,13 +206,18 @@ function createLights() {
   return [key, fill, room];
 }
 
-// Lays bruises and the marks of an assault over the skin, and makes the sweaty places darker and
-// glossier.
+// Lays bruises and the marks of an assault over the skin, makes the sweaty places darker and
+// glossier, and colours the face.
 function showMarksOnSkin(
   material: MeshStandardMaterial,
   maps: { bruises: Texture; assault: Texture; sweat: Texture },
 ) {
-  const amounts = { bruises: { value: 0 }, assault: { value: 0 }, sweat: { value: 0 } };
+  const amounts = {
+    bruises: { value: 0 },
+    assault: { value: 0 },
+    sweat: { value: 0 },
+    faceTint: { value: new Color(1, 1, 1) },
+  };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       bruisesMap: { value: maps.bruises },
@@ -195,17 +226,34 @@ function showMarksOnSkin(
       bruisesAmount: amounts.bruises,
       assaultAmount: amounts.assault,
       sweatAmount: amounts.sweat,
+      faceTint: amounts.faceTint,
     });
+    // How much of each place is face. A model without it reads nothing, and is never coloured.
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        attribute float _faceflush;
+        varying float vFaceFlush;`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vFaceFlush = _faceflush;`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
         `#include <common>
         uniform sampler2D bruisesMap, assaultMap, sweatMap;
-        uniform float bruisesAmount, assaultAmount, sweatAmount;`,
+        uniform float bruisesAmount, assaultAmount, sweatAmount;
+        uniform vec3 faceTint;
+        varying float vFaceFlush;`,
       )
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
+        diffuseColor.rgb *= mix(vec3(1.0), faceTint, vFaceFlush);
         vec4 bruise = texture2D(bruisesMap, vMapUv);
         diffuseColor.rgb = mix(diffuseColor.rgb, bruise.rgb, bruise.a * bruisesAmount);
         vec4 wound = texture2D(assaultMap, vMapUv);

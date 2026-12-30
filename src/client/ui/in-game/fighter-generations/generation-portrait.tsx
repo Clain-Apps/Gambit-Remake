@@ -1,6 +1,6 @@
 import type { GameImage } from "@/client/asset-preloading/game-image";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import type { FighterExpression } from "../fighter-art/fighter-expressions";
+import type { FighterExpression, readTemper } from "../fighter-art/fighter-expressions";
 import { findAshFace } from "./drawn-2d/ash/ash";
 import { findBaldManFace } from "./drawn-2d/bald-man/bald-man";
 import { isModelGeneration } from "./model-3d/model-files";
@@ -60,11 +60,22 @@ export function GenerationPortrait({
   );
 }
 
+const temperFaces: Partial<Record<FighterExpression, ReturnType<typeof readTemper>>> = {
+  victory: "amped",
+  amped: "amped",
+  rampage: "amped",
+  focus: "confident",
+  confident: "confident",
+  pain: "scared",
+  scared: "scared",
+  worried: "worried",
+};
+
 // The painted faces show a temper, and the rest of the generations only have the one.
 function findFace({ generation, body }: EarlierLook, expression: FighterExpression): GameImage {
   if (generation === "rook") return findRookHead();
   if (generation === "bald-man") return findBaldManFace(body);
-  const temper = { victory: "amped", focus: "confident", pain: "scared" }[expression as string];
+  const temper = temperFaces[expression];
   return generation === "ash"
     ? findAshFace(temper ?? "neutral")
     : findPaintedManFace(body, temper ?? "neutral");

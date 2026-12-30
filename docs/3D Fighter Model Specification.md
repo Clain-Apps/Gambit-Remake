@@ -254,13 +254,26 @@ Blend the skin relief from the soft map to the toned one by `(fitness step - 1) 
 
 ### Faces
 
-`Body` also has `face_focus`, `face_exertion`, `face_pain`, `face_exhausted`, `face_stunned` and
-`face_victory`, matching `fighter-expressions.ts`; neutral is no face morph. `read-visible-condition.ts`
-already says which to show, and when sweat and marks show.
+`Body` has a `face_*` morph for every expression in `fighter-expressions.ts` except neutral, which is no
+morph; `knocked-out` is `face_knocked_out`. `read-visible-condition.ts` says which shows. The first that
+applies wins:
 
-The Gambit panel in Blender also has `face_scared`, `face_worried`, `face_confident`, `face_amped`,
-`face_sick`, `face_hallucinating` and `face_rampage`, with a face that turns green or red and coloured
-eyes for the last two. They are a first pass in Blender only: **the game does not have them yet**.
+| Recorded pose or state            | Face                                                    |
+| --------------------------------- | ------------------------------------------------------- |
+| `knocked-out`                     | knocked out (eyes closed)                               |
+| `victorious`                      | victory                                                 |
+| rampaging                         | rampage, for as long as the rampage lasts               |
+| hallucinating                     | hallucinating, for as long as the hallucination lasts   |
+| `feeling-sick`, `being-sick`      | sick                                                    |
+| `stunned`                         | stunned                                                 |
+| `taking-hit`, `flinching`         | pain                                                    |
+| winding up, punching, kicking     | exertion                                                |
+| hardly any energy, then stamina   | exhausted, then pain                                    |
+| anything else, defending included | by spirit: scared, worried, neutral, confident or amped |
+
+Sick turns the face green and rampage red, by the `_FACEFLUSH` attribute of the body's skin, which says how
+much of each place is face. Rampage and hallucinating also lay the `Eyes.Red` and `Eyes.Spiral` meshes over
+the eyes. A retired model has only the first six faces, and shows the nearest of them.
 
 ### Animations
 
@@ -281,8 +294,8 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `walking`, hurt                      | `hurt-walk`, sped to the ground covered                            |
 | `feeling-sick`                       | `feel-sick`, held on its last frame                                |
 | `being-sick`                         | `be-sick`, once, with vomit from the mouth on each retch           |
-| hallucinating                        | `hallucinate`                                                      |
-| a rampage starting                   | `rampage-roar`                                                     |
+| `stunned`                            | `hallucinate`                                                      |
+| `roaring`, as a rampage takes hold   | `rampage-roar`                                                     |
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
 | `victorious`                         | `victory`, then repeated from 1.4 s while they are shown           |
 

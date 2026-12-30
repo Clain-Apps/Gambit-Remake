@@ -135,6 +135,9 @@ function readReadiness(
       return 1;
     case "deciding":
     case "watch":
+    // Fury does not stop them answering as usual, which cuts the roar short.
+    case "roar":
+    case "daze":
       return 0.18;
     case "move":
       return movement?.action === "back-away" ? 0.45 : 0.1;

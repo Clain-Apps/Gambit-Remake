@@ -1,7 +1,6 @@
 import {
   lowEnergy,
   lowStamina,
-  rampageRoarMilliseconds,
   type FighterAtTime,
   type Strike,
 } from "../../fight-arena/read-fight-at";
@@ -75,7 +74,6 @@ export type ShownMoment = Pick<
   | "energy"
   | "distanceInPose"
   | "millisecondsInPose"
-  | "millisecondsInMood"
   | "poseMilliseconds"
 > & {
   fighter: Pick<FighterAtTime["fighter"], "wasAssaulted" | "wasHurtInTraining" | "isOvertrained">;
@@ -112,11 +110,10 @@ function chooseFadeMilliseconds(pose: FighterPose, previousPose: FighterPose): n
 
 function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<ModelClip, "weight"> {
   const { pose, mood, strike, stamina, energy, distanceInPose } = fighterAtTime;
-  const { millisecondsInPose, millisecondsInMood, poseMilliseconds, fighter } = fighterAtTime;
+  const { millisecondsInPose, poseMilliseconds, fighter } = fighterAtTime;
   const isInjured = fighter.wasAssaulted || fighter.wasHurtInTraining;
   const isHurt = isInjured || stamina < lowStamina;
   const isSpent = fighter.isOvertrained || energy < lowEnergy;
-  const isQuiet = pose === "standing" || pose in strideLengths;
 
   function has(name: ClipName): ClipName {
     if (name in lengths || !(name in standInClips)) return name;
@@ -147,9 +144,6 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
   }
 
   if (strike !== null) return chooseStrikeClip(strike, lengths);
-  if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
-    return { name: "rampage-roar", seconds: millisecondsInMood / 1000 };
-  }
   switch (pose) {
     case "walking": {
       // As when standing, pain shows unless something else has taken them over.
@@ -164,7 +158,6 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
     case "backing-away":
       return stride("back-away", strideLengths["backing-away"]);
     case "standing":
-      if (mood === "hallucinating") return loop("hallucinate");
       // An injury shows whatever else is the matter.
       if (mood === "normal" && isInjured) return loop("hurt");
       if (mood === "normal" && isSpent) return loop("exhausted");
@@ -189,6 +182,8 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
       return once("take-hit", fighterAtTime.previousPose === "stunned" ? slumpedSeconds : 0);
     case "stunned":
       return loop("hallucinate");
+    case "roaring":
+      return once("rampage-roar");
     case "flinching":
       return stretched("flinch");
     case "recovering":

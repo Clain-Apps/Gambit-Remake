@@ -12,6 +12,8 @@ OUTPUT = os.path.join(REPO, "public", "fighter-model")
 FPS = animate["FRAMES_PER_SECOND"]
 
 collection = bpy.data.collections["Game fighter"]
+# Laid over the eyes by some expressions. The game shows them only with those.
+eye_overlays = [bpy.data.collections["Fighter looks"].objects[name] for name in ("Eyes.Spiral", "Eyes.Red")]
 rig = collection.objects["FighterRig"]
 body = collection.objects["Body"]
 
@@ -96,6 +98,14 @@ def as_exported(obj):
             key.data.foreach_set("co", read(key) + added)
         mesh.vertices.foreach_set("co", read(mesh.shape_keys.key_blocks[0]))
     if obj == body:
+        # Only attributes whose names start with "_" go in the file, and the game reads one: where the face is,
+        # which some expressions colour.
+        for private in [a.name for a in mesh.attributes if a.name.startswith("_")]:
+            mesh.attributes.remove(mesh.attributes[private])
+        flush = mesh.attributes["Face flush"]
+        values = np.empty(len(flush.data), np.float32)
+        flush.data.foreach_get("value", values)
+        mesh.attributes.new("_FACEFLUSH", "FLOAT", "POINT").data.foreach_set("value", values)
         groups = {obj.vertex_groups[name].index for name in ("under Shorts", "under Wraps")}
         bm = bmesh.new()
         bm.from_mesh(mesh, use_shape_key=True, shape_key_index=0)
@@ -131,7 +141,9 @@ def export():
     scene = bpy.context.scene
     scene.render.fps = FPS
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in collection.objects:
+    for obj in eye_overlays:
+        obj.hide_set(False)
+    for obj in (*collection.objects, *eye_overlays):
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
     for bone in rig.pose.bones:
@@ -151,7 +163,7 @@ def export():
         track.mute = True
 
     path = os.path.join(OUTPUT, "fighter.glb")
-    shaped = [obj for obj in collection.objects if obj.type == "MESH" and obj.data.shape_keys]
+    shaped = [obj for obj in (*collection.objects, *eye_overlays) if obj.type == "MESH" and obj.data.shape_keys]
     wholes = {obj: as_exported(obj) for obj in shaped}
     shaded, plain = plain_skin()
     bpy.ops.export_scene.gltf(
@@ -174,6 +186,7 @@ def export():
         export_morph_animation=False,
         export_try_sparse_sk=True,
         export_skins=True,
+        export_attributes=True,
         export_influence_nb=4,
         export_meshopt_compression_enable=True,
     )
@@ -182,6 +195,8 @@ def export():
         obj.data = whole
         bpy.data.meshes.remove(copy)
         whole.name = whole.name.removesuffix(" in Blender")
+    for obj in eye_overlays:
+        obj.hide_set(True)
     bpy.data.materials.remove(plain)
     shaded.name = "Skin"
     for track in list(data.nla_tracks):

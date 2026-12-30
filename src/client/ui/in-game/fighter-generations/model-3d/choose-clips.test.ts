@@ -21,7 +21,6 @@ const injuredWalking: ShownMoment = {
   energy: 100,
   distanceInPose: 10,
   millisecondsInPose: 500,
-  millisecondsInMood: 5000,
   poseMilliseconds: 1000,
   fighter: { wasAssaulted: true, wasHurtInTraining: false, isOvertrained: false },
 };
@@ -57,4 +56,13 @@ it("holds a retired model's shorter celebration on its last frame", () => {
   const [clip] = chooseClips(longAfterWinning, animations);
 
   expect(clip.seconds).toBe(animations.victory.seconds);
+});
+
+it("roars only when the fight says the fighter is roaring", () => {
+  const animations = readModelVersion("blender-model").animations;
+  const rampaging: ShownMoment = { ...injuredWalking, pose: "standing", mood: "rampaging" };
+
+  expect(chooseClips(rampaging, animations).at(-1)?.name).not.toBe("rampage-roar");
+  const roaring: ShownMoment = { ...rampaging, pose: "roaring", previousPose: "roaring" };
+  expect(chooseClips(roaring, animations).at(-1)?.name).toBe("rampage-roar");
 });

@@ -14,6 +14,7 @@ export type FighterPose =
   | "dodging"
   | "taking-hit"
   | "stunned"
+  | "roaring"
   | "recovering"
   | "feeling-sick"
   | "being-sick"

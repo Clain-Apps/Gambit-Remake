@@ -1,11 +1,16 @@
 import type { FighterLook } from "@/shared-types/game/fighter-look";
-import { fighterExpressions, type ShownExpression } from "./fighter-expressions";
+import {
+  choosePaintedFace,
+  paintedExpressions,
+  type FighterExpression,
+} from "./fighter-expressions";
 import type { FighterFrame } from "./fighter-frames";
 import { fighterPictures, type FighterPicture } from "./fighter-pictures";
 import { framePictures, isBroad, type PaintedPose } from "./painted-poses";
 
 // What this week has done to a fighter, as far as anybody can see.
-export type VisibleCondition = ShownExpression & {
+export type VisibleCondition = {
+  expression: FighterExpression;
   // From 0 for dry to 1 for dripping.
   sweat: number;
   isBruised: boolean;
@@ -38,7 +43,9 @@ export function pictureFighter(
   if (pose === "standing") {
     return {
       layers: layerStandingFighter(look, condition),
-      missingArt: describeMissingArt(missingArt ?? condition.missingArt),
+      missingArt: describeMissingArt(
+        missingArt ?? choosePaintedFace(condition.expression).missingArt,
+      ),
     };
   }
   const { name, body, face } = findPosePicture(look, pose);
@@ -62,7 +69,7 @@ export function pictureFighter(
 // Every picture a fight may need of somebody.
 export function listPicturesInFight(look: FighterLook): FighterPicture[] {
   const layers = [
-    ...fighterExpressions.flatMap((expression) =>
+    ...paintedExpressions.flatMap((expression) =>
       layerStandingFighter(look, { expression, sweat: 1, isBruised: true, wasAssaulted: true }),
     ),
     ...Object.keys(framePictures).flatMap(
@@ -87,7 +94,7 @@ function layerStandingFighter(
       shorts !== "fitted" && `shorts/${shorts}-${fit}`,
       isHandCovered && "hands/near-hand",
       wraps !== "none" && `wraps/${wraps}-${fit}`,
-      `heads/${face}-${expression}`,
+      `heads/${face}-${choosePaintedFace(expression).expression}`,
       hair !== "shaved" && `hair/${hair}`,
     ].filter((name) => name !== false),
   ).map((layer) => (layer.name === "marks/sweat" ? { ...layer, opacity: sweat } : layer));

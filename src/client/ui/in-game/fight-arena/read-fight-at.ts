@@ -51,7 +51,6 @@ const millisecondsAroundNow = 40;
 // Below these shares a fighter is shown worn out or hurt.
 export const lowEnergy = 0.3;
 export const lowStamina = 0.4;
-export const rampageRoarMilliseconds = 420;
 // How long somebody who is knocked out is still on their feet or knees.
 export const millisecondsBeforeLying = 350;
 

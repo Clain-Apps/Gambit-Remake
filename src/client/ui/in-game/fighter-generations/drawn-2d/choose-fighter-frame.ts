@@ -4,7 +4,6 @@ import {
   lowEnergy,
   lowStamina,
   millisecondsBeforeLying,
-  rampageRoarMilliseconds,
   type FighterAtTime,
 } from "../../fight-arena/read-fight-at";
 
@@ -50,6 +49,7 @@ const motions: Record<Exclude<FighterPose, keyof typeof strides>, Motion> = {
   dodging: { frames: [["duck", 100]], plays: "once" },
   "taking-hit": { frames: [["hit", 100]], plays: "once" },
   stunned: { frames: [["hold-head", 100]], plays: "once" },
+  roaring: { frames: [["rampage", 100]], plays: "once" },
   flinching: {
     frames: [
       ["hit", 420],
@@ -153,16 +153,12 @@ const millisecondsStandingBeforeHit = 60;
 
 export function chooseFighterFrame(fighterAtTime: FighterAtTime): FighterFrame {
   const { pose, millisecondsInPose, poseMilliseconds } = fighterAtTime;
-  const { mood, millisecondsInMood, stamina, energy, distanceInPose } = fighterAtTime;
+  const { mood, stamina, energy, distanceInPose } = fighterAtTime;
   const { strike, isGoingBackwards } = fighterAtTime;
-  const isQuiet = pose === "standing" || pose in strides;
 
   if (strike !== null) return strike.kind;
   // A blink of standing before the blow shows, so that one hit after another can be told apart.
   if (pose === "taking-hit" && millisecondsInPose < millisecondsStandingBeforeHit) return "guard";
-  if (mood === "rampaging" && isQuiet && millisecondsInMood < rampageRoarMilliseconds) {
-    return "rampage";
-  }
   if (isStride(pose)) {
     return readStrideFrame(strides[pose], distanceInPose, isGoingBackwards);
   }

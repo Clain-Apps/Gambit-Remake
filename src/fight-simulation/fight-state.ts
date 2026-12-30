@@ -82,6 +82,8 @@ export type ActivityName =
   | "feel-sick"
   | "be-sick"
   | "flinch"
+  | "roar"
+  | "daze"
   | "knocked-out"
   | "celebrate";
 
@@ -165,6 +167,8 @@ export type FightingFighter = FightEntrant & {
   plan: Plan;
   memory: Map<string, RememberedOpponent>;
   rampageEndsAt: number;
+  // A rampage has started, and they roar as soon as they have finished what they are doing.
+  isAboutToRoar: boolean;
   hallucinationEndsAt: number;
   lastBeingSickAt: number;
   // When they will throw up, once they have felt it coming.

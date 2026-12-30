@@ -73,10 +73,38 @@ it("shows on the face what is most the matter", () => {
     { energy: 0.1, mood: "hallucinating" },
     { pose: "victorious" },
   ]).map(({ expression }) => expression);
-  expect(faces).toEqual(["neutral", "focus", "pain", "exhausted", "stunned", "victory"]);
+  expect(faces).toEqual(["neutral", "confident", "pain", "exhausted", "hallucinating", "victory"]);
 });
 
-it("hangs a fighter's mouth open while they are being sick", () => {
-  const [retching] = readConditions([{ pose: "being-sick", spirit: 4 }]);
-  expect(retching.expression).toBe("exhausted");
+it("shows what a fighter is doing or suffering on their face", () => {
+  const faces = readConditions([
+    { pose: "knocked-out", stamina: 0 },
+    { pose: "feeling-sick" },
+    { pose: "being-sick" },
+    { pose: "stunned" },
+    { pose: "taking-hit" },
+    { pose: "kick-wind-up" },
+    { pose: "roaring", mood: "rampaging" },
+    { pose: "defending", spirit: 0 },
+  ]).map(({ expression }) => expression);
+  expect(faces).toEqual([
+    "knocked-out",
+    "sick",
+    "sick",
+    "stunned",
+    "pain",
+    "exertion",
+    "rampage",
+    "scared",
+  ]);
+});
+
+it("keeps the hallucinating face until the hallucination is over", () => {
+  const faces = readConditions(
+    (["taking-hit", "being-sick", "kicking", "standing"] as const).map((pose) => ({
+      pose,
+      mood: "hallucinating",
+    })),
+  ).map(({ expression }) => expression);
+  expect(new Set(faces)).toEqual(new Set(["hallucinating"]));
 });

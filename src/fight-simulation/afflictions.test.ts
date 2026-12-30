@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sufferAfflictions } from "./afflictions";
 import { placeFighters } from "./enter-arena";
 import type { FightCondition } from "./fight-state";
 import {
@@ -62,5 +63,27 @@ describe("somebody who has trained too much", () => {
     expect(tired.energy).toBeCloseTo(7);
     expect(tired.stamina).toBe(enterAs({}).stamina);
     expect(readCapabilities(tired, 0).strength).toBe(readCapabilities(enterAs({}), 0).strength);
+  });
+});
+
+describe("somebody who starts seeing things", () => {
+  function startSeeingThings(distanceToOpponent: number) {
+    const [fighter, other] = placeFighters(
+      [createEntrant("Tested", {}, { isHallucinating: true }), createEntrant("Other")],
+      createSeededChance(1),
+    );
+    other.position = { x: fighter.position.x + distanceToOpponent, y: fighter.position.y };
+    const chance = { ...createSeededChance(1), happens: () => true };
+    const state = { now: 1, fighters: [fighter, other], events: [], chance };
+    sufferAfflictions(fighter, state, 20);
+    return fighter.activity.stages[0]?.pose;
+  }
+
+  it("stops and holds their head when nobody is close", () => {
+    expect(startSeeingThings(300)).toBe("stunned");
+  });
+
+  it("carries on when somebody is right there", () => {
+    expect(startSeeingThings(40)).not.toBe("stunned");
   });
 });

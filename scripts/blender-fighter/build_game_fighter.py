@@ -79,6 +79,7 @@ FACES = {
                 "eyebrows-right-inner-up": 0.6, "mouth-open": 0.45},
     "victory": {"mouth-open": 0.7, "mouth-corner-puller": 1.0, "eyebrows-left-up": 0.4,
                 "eyebrows-right-up": 0.4, "mouth-upward-retraction": 0.5},
+    "knocked_out": {"eye-left-closure": 1.0, "eye-right-closure": 1.0},
     # What spirit does to a face, from none of it to all of it.
     "scared": {"eye-left-opened-up": 1.6, "eye-right-opened-up": 1.6, "eyebrows-left-inner-up": 1.5,
                "eyebrows-right-inner-up": 1.5, "eyebrows-left-up": 0.9, "eyebrows-right-up": 0.9,

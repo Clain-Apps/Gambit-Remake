@@ -1,6 +1,6 @@
 import {
   chooseTemperExpression,
-  type ShownExpression,
+  type FighterExpression,
 } from "@/client/ui/in-game/fighter-art/fighter-expressions";
 import type { VisibleCondition } from "@/client/ui/in-game/fighter-art/picture-fighter";
 import { lowEnergy, type FighterAtTime } from "./read-fight-at";
@@ -14,7 +14,7 @@ export function readVisibleCondition(fighterAtTime: FighterAtTime): VisibleCondi
   const { energy, isBruised, fighter } = fighterAtTime;
   const sweatFromFighting = (firstSweatEnergy - energy) / (firstSweatEnergy - lowEnergy);
   return {
-    ...chooseExpression(fighterAtTime),
+    expression: chooseExpression(fighterAtTime),
     sweat: Math.min(1, Math.max(fighter.sweatFromTraining, sweatFromFighting)),
     isBruised: isBruised || fighter.wasHurtInTraining,
     wasAssaulted: fighter.wasAssaulted,
@@ -22,13 +22,18 @@ export function readVisibleCondition(fighterAtTime: FighterAtTime): VisibleCondi
 }
 
 // Whatever is most the matter with them, and otherwise their spirit.
-function chooseExpression({ pose, mood, energy, stamina, spirit }: FighterAtTime): ShownExpression {
-  if (pose === "victorious") return { expression: "victory" };
-  // The face with the mouth hanging open, for retching.
-  if (pose === "being-sick") return { expression: "exhausted" };
-  if (mood === "hallucinating") return { expression: "stunned" };
-  if (mood === "rampaging") return { expression: "exertion" };
-  if (energy < lowEnergy) return { expression: "exhausted" };
-  if (stamina < painfulStamina) return { expression: "pain" };
+function chooseExpression(fighterAtTime: FighterAtTime): FighterExpression {
+  const { pose, mood, energy, stamina, spirit, strike } = fighterAtTime;
+  if (pose === "knocked-out") return "knocked-out";
+  if (pose === "victorious") return "victory";
+  // These stay until they pass, whatever else happens.
+  if (mood === "rampaging") return "rampage";
+  if (mood === "hallucinating") return "hallucinating";
+  if (pose === "feeling-sick" || pose === "being-sick") return "sick";
+  if (pose === "stunned") return "stunned";
+  if (pose === "taking-hit" || pose === "flinching") return "pain";
+  if (strike !== null || pose === "punch-wind-up" || pose === "kick-wind-up") return "exertion";
+  if (energy < lowEnergy) return "exhausted";
+  if (stamina < painfulStamina) return "pain";
   return chooseTemperExpression(spirit);
 }

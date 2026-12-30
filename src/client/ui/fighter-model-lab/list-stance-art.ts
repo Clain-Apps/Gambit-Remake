@@ -27,6 +27,7 @@ export const stanceNames: Record<FighterPose, string> = {
   dodging: "Dodging",
   "taking-hit": "Taking a hit",
   stunned: "Stunned",
+  roaring: "Roaring",
   flinching: "Flinching",
   recovering: "Recovering",
   "feeling-sick": "Feeling sick",

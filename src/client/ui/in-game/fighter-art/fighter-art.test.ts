@@ -134,5 +134,5 @@ it("reads more spirit as a braver temper", () => {
     "amped",
     "amped",
   ]);
-  expect(chooseTemperExpression(4)).toEqual({ expression: "focus" });
+  expect(chooseTemperExpression(4)).toBe("confident");
 });

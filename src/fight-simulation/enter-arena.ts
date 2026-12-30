@@ -52,6 +52,7 @@ function createFightingFighter(
     lastBeingSickAt: longAgo,
     vomitsAt: null,
     isGettingClear: false,
+    isAboutToRoar: false,
     lastCombatAt: longAgo,
     lastTookHitAt: longAgo,
     lastLandedAttackAt: longAgo,

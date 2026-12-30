@@ -32,7 +32,8 @@ EXPRESSIONS = (
     ("By spirit, lowest first", (("0 Scared", "scared"), ("1 Worried", "worried"), ("2-3 Neutral", "neutral"),
                                  ("4 Confident", "confident"), ("5 Amped", "amped"))),
     ("In the fight", (("Focus", "focus"), ("Exertion", "exertion"), ("Pain", "pain"), ("Exhausted", "exhausted"),
-                      ("Stunned", "stunned"), ("Victory", "victory"))),
+                      ("Stunned", "stunned"), ("Victory", "victory"),
+                      ("Knocked out", "knocked_out"))),
     ("Taken over", (("Sick", "sick"), ("Hallucinating", "hallucinating"), ("Rampage", "rampage"))),
 )
 # What an expression does besides moving: the colour its skin takes, and what is laid over the eyes.

@@ -34,6 +34,7 @@ const poseMilliseconds: Record<FighterPose, number> = {
   dodging: 700,
   "taking-hit": 720,
   stunned: 500,
+  roaring: 420,
   recovering: 4000,
   "feeling-sick": 600,
   "being-sick": 2500,
@@ -155,11 +156,7 @@ export function FighterGallery() {
       />
       <div className={styles.faces}>
         {galleryLooks.map(([name, look]) => (
-          <FighterPortrait
-            key={name}
-            look={look}
-            expression={chooseTemperExpression(spirit).expression}
-          />
+          <FighterPortrait key={name} look={look} expression={chooseTemperExpression(spirit)} />
         ))}
       </div>
     </div>

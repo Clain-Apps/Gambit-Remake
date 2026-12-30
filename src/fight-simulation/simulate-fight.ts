@@ -12,6 +12,7 @@ import {
   type FightState,
 } from "./fight-state";
 import { forgetOpponent, lookAround } from "./fighter-awareness";
+import { closeRangeDistance } from "./fighter-reach";
 import {
   calculateEnergyCeiling,
   calculateEnergyRegainedPerSecond,
@@ -20,6 +21,7 @@ import {
 import { landStrikes, type Strike } from "./land-strikes";
 import { moveFighters } from "./move-fighters";
 import { changeSpirit, finishStage, startStages } from "./perform-action";
+import { roarIfRampaging } from "./rampage";
 import { createFightRecorder } from "./record-fight";
 import { createSeededChance } from "./seeded-chance";
 
@@ -93,7 +95,8 @@ export function simulateFight(
   };
 }
 
-function passTime(fighter: FightingFighter, { now, chance }: FightState): void {
+function passTime(fighter: FightingFighter, state: FightState): void {
+  const { now } = state;
   const seconds = stepMilliseconds / 1000;
   fighter.energy = Math.min(
     calculateEnergyCeiling(fighter),
@@ -105,18 +108,17 @@ function passTime(fighter: FightingFighter, { now, chance }: FightState): void {
     const change = Math.min(seconds * 0.5, Math.abs(steadySpirit - fighter.spirit));
     changeSpirit(fighter, Math.sign(steadySpirit - fighter.spirit) * change, now);
   }
-  sufferAfflictions(fighter, now, stepMilliseconds, chance);
+  sufferAfflictions(fighter, state, stepMilliseconds);
   fighter.tally.millisecondsByIntention[fighter.plan.intention] += stepMilliseconds;
 }
-
-const flankingDistance = 110;
 
 function countTimeFlanked(state: FightState): void {
   const standingFighters = listStandingFighters(state);
   for (const fighter of standingFighters) {
     const { position, tally } = fighter;
     const closeOpponents = standingFighters.filter(
-      (other) => other !== fighter && measureDistance(position, other.position) < flankingDistance,
+      (other) =>
+        other !== fighter && measureDistance(position, other.position) < closeRangeDistance,
     );
     const isFlanked =
       closeOpponents.some((other) => other.position.x < position.x) &&
@@ -136,6 +138,7 @@ function finishStages(state: FightState): void {
     if (strike === undefined) {
       const finishedActivity = finishStage(fighter, now);
       if (finishedActivity !== null) flinchIfInjured(fighter, finishedActivity, now, chance);
+      roarIfRampaging(fighter, now);
     } else {
       strikes.push({ attacker: fighter, kind: strike, targetId: fighter.activity.targetId });
     }
