@@ -391,7 +391,7 @@ def loft_of_trousers(leg, seat, hem):
         loft(bm, rows)
     rows = []
     levels = [h for h, *_ in seat]
-    for z in np.arange(0.74, 1.07, 0.012):
+    for z in np.arange(max(0.74, levels[0]), 1.07, 0.012):
         wide, deep, middle = (np.interp(z, levels, [row[i] for row in seat]) for i in (1, 2, 3))
         share = float(np.clip((z - 0.84) / 0.12, 0, 1))
         if share:

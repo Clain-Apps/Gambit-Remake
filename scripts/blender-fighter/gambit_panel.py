@@ -87,7 +87,7 @@ OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Muay Thai shorts", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
            "Nylon cargos", "Slit shorts and tights", "Torn cargos",
            "Ripped jeans", "Cargo joggers", "Stitched joggers", "Pleated shorts", "Patched cutoffs", "Striped joggers",
-           "Chain jeans", "Biker jeans")
+           "Chain jeans", "Biker jeans", "Zip trousers")
 BEARDS = ("None", "Pointed beard", "Goatee", "Full beard", "Trimmed beard", "Pencil moustache", "Moustache and chin",
           "Rounded beard")
 # Piercings by what is worn of them.

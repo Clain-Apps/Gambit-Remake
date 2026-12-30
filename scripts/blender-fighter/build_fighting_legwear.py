@@ -9,9 +9,12 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector, noise
+from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 sys.modules.pop("part_building", None)
+sys.modules.pop("jeans_rips", None)
+from jeans_rips import torn_open  # noqa: E402
 from part_building import (  # noqa: E402
     Shape, body, cloth_of, cloth_uv, gathered_band, grain, hide_under, joined_to, leg_middle, material_from,
     nearest_points, on_cloth, physiques, plain, points, round_leg, skin_weights, surface, threads, trouser_surface,
@@ -112,29 +115,6 @@ def jogger_picture():
     return pixels
 
 
-def chain_jeans_picture():
-    pixels = washed((31, 29, 30), 0.6, (104, 86, 70), 541)
-    pixels *= (1 + 0.09 * np.sign(np.sin((U * 2 + V) * 2 * math.pi * 130)))[..., None]
-    for seam in (90, -90):
-        stitched(pixels, round_metres(seam), (96, 76, 52))
-    mouth = HEIGHT - (0.98 - 0.08 * np.clip((np.abs(DEGREES) - 22) / 48, 0, 1) ** 1.6)
-    stitched(pixels, mouth, (96, 76, 52), (np.abs(DEGREES) > 22) & (np.abs(DEGREES) < 75))
-    return pixels
-
-
-def biker_picture():
-    pixels = washed((34, 30, 28), 0.7, (110, 88, 64), 551)
-    pixels *= (1 + 0.09 * np.sign(np.sin((U * 2 + V) * 2 * math.pi * 130)))[..., None]
-    knee = (np.abs(DEGREES) < 68) & (HEIGHT > 0.44) & (HEIGHT < 0.60)
-    ribs = 0.6 + 0.75 * np.abs(np.sin((HEIGHT - 0.44) / 0.02 * math.pi))
-    pixels[knee] *= ribs[knee][:, None]
-    for level in (0.44, 0.60):
-        stitched(pixels, HEIGHT - level, (112, 90, 62), np.abs(DEGREES) < 70)
-    for seam in (90, -90, 34, -34):
-        stitched(pixels, round_metres(seam), (112, 90, 62))
-    return pixels
-
-
 # ---------- making them
 
 
@@ -156,9 +136,9 @@ def on_body(obj, part, material):
             keys[name].data[first + index].co = Vector(point + moved[near])
 
 
-def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.08, 0.004),), torn=None):
+def legwear(name, leg, hem, picture, roughness, faces=12000, gathers=((0.55, 0.08, 0.004),), torn=None, seat=SEAT):
     """One pair, cut away wherever torn says so. Returns it with the cloth's shape and its cut edges."""
-    mesh = trouser_surface(leg, SEAT, hem, gathers, faces)
+    mesh = trouser_surface(leg, seat, hem, gathers, faces)
     whole = cloth_of(mesh)
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -289,23 +269,32 @@ def striped_joggers():
     hide_under("Striped joggers", cuff)
 
 
-def knee_tears(point):
-    x, y, z = point
-    degrees = math.degrees(round_leg(point))
-    height, wide, tall = (0.545, 0.050, 0.022) if x >= 0 else (0.50, 0.044, 0.028)
-    ragged_edge = noise.noise(Vector((x * 90, z * 90, y * 90))) * 0.55
-    return 1 + ragged_edge - math.hypot(math.radians(degrees) * 0.065 / wide, (z - height) / tall)
-
-
 def metal(name):
     return material_from(name, plain((142, 136, 128), 0.45, 545, 64), 0.35, metallic=0.9)
 
 
+# The black jeans are cut close to the body between the legs, so that no slack bridge hangs there when the
+# legs spread. dress_black_jeans.py gives them their cloth and rips.
+JEANS_SEAT = (
+    (0.765, 0.016, 0.046, 0.000), (0.80, 0.082, 0.082, -0.002), (0.85, 0.166, 0.104, -0.006),
+    (0.91, 0.179, 0.116, -0.008), (0.98, 0.164, 0.114, -0.010), (1.07, 0.150, 0.101, -0.012),
+)
+JEANS_LEG = ((0.10, 0.057, 0.064), (0.16, 0.063, 0.070), (0.24, 0.061, 0.071), (0.40, 0.064, 0.075),
+             (0.52, 0.067, 0.080), (0.66, 0.079, 0.093), (0.78, 0.090, 0.106), (0.86, 0.093, 0.110),
+             (0.92, 0.080, 0.100))
+JEANS_GATHERS = ((0.15, 0.05, 0.013), (0.23, 0.05, 0.008), (0.50, 0.08, 0.008), (0.64, 0.05, 0.004),
+                 (0.82, 0.04, 0.004))
+
+
+def jeans_cloth():
+    """Plain dark cloth, until the jeans are dressed."""
+    return plain((34, 31, 30), 0.3, 541, 256)
+
+
+
 def chain_jeans():
-    hem = 0.12
-    obj, cloth, edges = legwear("Chain jeans", SLIM_LEG, hem, chain_jeans_picture(), 0.9, 18000,
-                                ((0.17, 0.06, 0.009), (0.52, 0.06, 0.005)), knee_tears)
-    frayed(obj, cloth, edges[(edges[:, 2] > 0.4) & (edges[:, 2] < 0.62)], (128, 108, 92), "Chain jeans")
+    hem = 0.10
+    obj, cloth, _ = legwear("Chain jeans", JEANS_LEG, hem, jeans_cloth(), 0.92, 24000, JEANS_GATHERS, seat=JEANS_SEAT)
     joined_to(obj, band_round_waist(cloth, -0.048, -0.008, 0.006, 0.0002),
               material_from("Jeans belt", plain((24, 20, 19), 0.5, 543, 128), 0.5))
     hardware = Shape()
@@ -327,13 +316,12 @@ def chain_jeans():
         hardware.tube([centre + along * math.cos(t) * 0.0065 + side * math.sin(t) * 0.0045
                        for t in np.arange(8) / 8 * 2 * math.pi], 0.0014, 5, closed=True)
     on_body(obj, hardware, metal("Chain metal"))
-    hide_under("Chain jeans", hem, knee_tears)
+    hide_under("Chain jeans", hem, torn_open)
 
 
 def biker_jeans():
-    hem = 0.11
-    obj, cloth, _ = legwear("Biker jeans", SLIM_LEG, hem, biker_picture(), 0.82, 18000,
-                            ((0.17, 0.07, 0.012), (0.30, 0.05, 0.006), (0.52, 0.04, 0.003)))
+    hem = 0.10
+    obj, cloth, _ = legwear("Biker jeans", JEANS_LEG, hem, jeans_cloth(), 0.92, 24000, JEANS_GATHERS, seat=JEANS_SEAT)
     leather = washed((86, 28, 30), 0.55, (130, 74, 62), 552)
     striped = leather.copy()
     for start in (0.14, 0.24):
@@ -383,7 +371,7 @@ def biker_jeans():
             rows.append([centre + np.array((a * half, -0.006 * (1 - a * a), 0.0)) for a in (-1, -0.5, 0, 0.5, 1)])
         ends.grid(rows, closed=False, uv=lambda i, j: (j / 4, 1 - i / 9))
     on_body(obj, ends, sleeves)
-    hide_under("Biker jeans", hem)
+    hide_under("Biker jeans", hem, torn_open)
 
 
 # ---------- jeans, gi, fight shorts and the two baggy pairs
@@ -572,13 +560,145 @@ def nylon_cargos():
     hide_under("Nylon cargos", hem)
 
 
+# ---------- the cropped nylon trousers with zipped vents
+
+PUFF_LEG = ((0.37, 0.058, 0.064), (0.42, 0.082, 0.092), (0.50, 0.090, 0.103), (0.60, 0.088, 0.102),
+            (0.68, 0.102, 0.118), (0.78, 0.108, 0.124), (0.86, 0.102, 0.118), (0.92, 0.086, 0.104))
+# Each vent: which leg, then its corners as degrees round that leg (0 in front, 90 outside) and height.
+VENTS = (
+    ("Left", ((38, 0.845), (16, 0.705), (72, 0.690))),
+    ("Right", ((80, 0.625), (14, 0.540), (82, 0.455))),
+)
+
+
+def creases(across, up):
+    """A height field of flat facets meeting in sharp creases, as crumpled nylon does."""
+    random_heights = np.random.default_rng(611).random((64, 64))
+    warp = (grain(SIZE, 9, 612) - 0.5) * 0.9, (grain(SIZE, 9, 613) - 0.5) * 0.9
+    x, y = U * across + warp[0] + V * across * 0.35, V * up + warp[1]
+    column, row = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = x - column, y - row
+
+    def corner(right, above):
+        return random_heights[(row + above) % 64, (column + right) % 64]
+
+    lower = corner(0, 0) + (corner(1, 0) - corner(0, 0)) * fx + (corner(0, 1) - corner(0, 0)) * fy
+    upper = corner(1, 1) + (corner(0, 1) - corner(1, 1)) * (1 - fx) + (corner(1, 0) - corner(1, 1)) * (1 - fy)
+    return np.where(fx + fy < 1, lower, upper)
+
+
+def nylon_pictures():
+    height = creases(13, 26) * 0.7 + creases(31, 62) * 0.3
+    colour = plain((29, 26, 29), 0.14, 614, SIZE) * (0.72 + height * 0.62)[..., None]
+    dust = np.clip((grain(SIZE, 13, 615) - 0.62) * 3, 0, 1) * np.clip(grain(SIZE, 160, 616) * 1.6 - 0.5, 0, 1)
+    colour = colour + dust[..., None] * (rgb(96, 80, 66) - colour) * 0.55
+    for seam in (90, -90, 0):
+        stitched(colour, round_metres(seam), (58, 54, 56))
+    up, across = np.gradient(height)
+    normal = np.dstack((-across * 26, -up * 26, np.ones_like(height)))
+    normal /= np.linalg.norm(normal, axis=2)[..., None]
+    return colour, normal * 0.5 + 0.5
+
+
+def honeycomb(size=256):
+    """Teal mesh pierced with rows of small holes."""
+    y, x = np.mgrid[0:size, 0:size] / size * 14
+    rows = np.floor(y / 0.866)
+    hole = np.hypot((x + rows % 2 * 0.5) % 1 - 0.5, y % 0.866 - 0.433) < 0.31
+    colour = rgb(56, 128, 122) * (0.8 + grain(size, 40, 617) * 0.4)[..., None]
+    colour[hole] *= 0.28
+    return colour
+
+
+def vents(obj, cloth):
+    mesh_fill, tape, teeth = Shape(), Shape(), Shape()
+    for side, corners in VENTS:
+        sign = 1 if side == "Left" else -1
+
+        def on_leg(degrees, height, lift):
+            way = np.array((sign * math.sin(math.radians(degrees)), -math.cos(math.radians(degrees)), 0.0))
+            middle = np.array((*leg_middle(side, height), height))
+            return on_cloth(cloth, middle + way * 0.3, -way, lift)
+
+        a, b, c = (np.array(corner, float) for corner in corners)
+        steps = 14
+        rows = []
+        for i in range(steps + 1):
+            start, end = a + (b - a) * i / steps, a + (c - a) * i / steps
+            rows.append([on_leg(*(start + (end - start) * j / steps), 0.013) for j in range(steps + 1)])
+        mesh_fill.grid(rows, closed=False, uv=lambda i, j: (j / steps * i / steps * 0.9, i / steps * 1.3))
+        for one, other in ((a, b), (b, c), (c, a)):
+            line = [on_leg(*(one + (other - one) * share), 0.016) for share in np.linspace(-0.04, 1.04, 18)]
+            tape.tube(line, 0.0055, 6)
+            for number in range(1, len(line) - 1):
+                teeth.tube([line[number] + (0, -0.003, 0), (line[number] + line[number + 1]) / 2 + (0, -0.003, 0)],
+                           0.0038, 4)
+        # the sliders: at the top, and at the far end of the lower teeth
+        for corner, drop in ((a, 0.042), (c, 0.032)):
+            top = on_leg(*corner, 0.022)
+            hang = [on_leg(corner[0], corner[1] - drop * share, 0.024) for share in (0.0, 0.45, 1.0)]
+            teeth.tube([top, hang[1]], 0.006, 6)
+            teeth.tube([hang[1], hang[2]], 0.0045, 6)
+    joined_to(obj, mesh_fill, material_from("Vent mesh", honeycomb(), 0.7), is_mapped=True)
+    joined_to(obj, tape, material_from("Vent tape", plain((34, 31, 32), 0.3, 618, 64), 0.6))
+    joined_to(obj, teeth, metal("Vent zip"))
+
+
+def zip_trousers():
+    hem = 0.37
+    colour, normal = nylon_pictures()
+    obj, cloth, _ = legwear("Zip trousers", PUFF_LEG, hem, colour, 0.46, 20000,
+                            ((0.43, 0.04, 0.012), (0.52, 0.04, 0.010), (0.62, 0.05, 0.009), (0.80, 0.07, 0.006)))
+    # crumples in the cloth itself, big enough to break its outline
+    mesh = obj.data
+    normals = np.array([vertex.normal for vertex in mesh.vertices])
+    places = np.array([vertex.co for vertex in mesh.vertices])
+    crumple = np.array([
+        noise.noise(Vector((x * 17, y * 17, z * 26))) * 0.016 * min(1.0, max(0.0, (0.95 - z) / 0.08))
+        for x, y, z in places
+    ])
+    for key in mesh.shape_keys.key_blocks:
+        shaped = np.empty(len(places) * 3, np.float32)
+        key.data.foreach_get("co", shaped)
+        key.data.foreach_set("co", (shaped + (normals * crumple[:, None]).ravel()).astype(np.float32))
+    mesh.vertices.foreach_set("co", (places + normals * crumple[:, None]).astype(np.float32).ravel())
+    cloth = BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [list(p.vertices) for p in mesh.polygons])
+
+    tree = mesh.materials[0].node_tree
+    image = bpy.data.images.get("Zip trousers creases")
+    if image:
+        bpy.data.images.remove(image)
+    image = bpy.data.images.new("Zip trousers creases", SIZE, SIZE, alpha=True)
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(np.dstack((normal, np.ones((SIZE, SIZE)))).astype(np.float32).ravel())
+    image.pack()
+    relief, bent = tree.nodes.new("ShaderNodeTexImage"), tree.nodes.new("ShaderNodeNormalMap")
+    relief.image = image
+    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    tree.links.new(relief.outputs["Color"], bent.inputs["Color"])
+    tree.links.new(bent.outputs["Normal"], shader.inputs["Normal"])
+
+    elastic = plain((27, 25, 28), 0.3, 619, 256) * (0.55 + 0.75 * np.abs(np.sin(U[::4, ::4] * math.pi * 44)))[..., None]
+    ribbed = material_from("Zip trousers elastic", elastic, 0.55)
+    joined_to(obj, band_round_waist(cloth, -0.046, 0.008, 0.005, 0.0045), ribbed)
+    cuffs = Shape()
+    for side in ("Left", "Right"):
+        gathered_band(cuffs, cloth, hem - 0.004, hem + 0.040, 0.002, 26, 0.0035,
+                      lambda z: tuple(leg_middle(side, z)), 0.12)
+    joined_to(obj, cuffs, ribbed)
+    drawstring(obj, cloth, (156, 138, 116), "Zip trousers")
+    vents(obj, cloth)
+    hide_under("Zip trousers", hem)
+
+
 BUILDS = (pleated_shorts, patched_cutoffs, striped_joggers, chain_jeans, biker_jeans,
-          blue_jeans, gi_trousers, fight_shorts, stitched_joggers, nylon_cargos)
+          blue_jeans, gi_trousers, fight_shorts, stitched_joggers, nylon_cargos, zip_trousers)
 for build in BUILDS:
     build()
 result = {}
 for name in ("Pleated shorts", "Patched cutoffs", "Striped joggers", "Chain jeans",
-             "Biker jeans", "Jeans", "Gi trousers", "Fight shorts", "Stitched joggers", "Nylon cargos"):
+             "Biker jeans", "Jeans", "Gi trousers", "Fight shorts", "Stitched joggers", "Nylon cargos",
+             "Zip trousers"):
     mesh = bpy.data.objects["Legs." + name].data
     mesh.calc_loop_triangles()
     result[name] = len(mesh.loop_triangles)
