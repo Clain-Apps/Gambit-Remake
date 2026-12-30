@@ -65,6 +65,11 @@
   border-width: 2px;
 }
 
+.contender > select {
+  min-width: 0;
+  background: var(--gambit-night);
+}
+
 .contenderName {
   display: flex;
   gap: 0.5rem;

@@ -1,6 +1,13 @@
 import { WholeFighter } from "@/client/ui/in-game/fighter-art/whole-fighter";
-import type { FightCondition, FightEntrant } from "@/fight-simulation/fight-state";
-import { conditionLabels, lookOfContender, statNames } from "./contenders";
+import type { FightCondition } from "@/fight-simulation/fight-state";
+import {
+  conditionLabels,
+  contenderModels,
+  lookOfContender,
+  statNames,
+  type Contender,
+  type ContenderModel,
+} from "./contenders";
 import styles from "./fight-lab.module.scss";
 
 const conditionNames = Object.keys(conditionLabels) as (keyof FightCondition)[];
@@ -11,12 +18,12 @@ export function ContenderEditor({
   onChange,
   onRemove,
 }: {
-  contender: FightEntrant;
+  contender: Contender;
   index: number;
-  onChange(contender: FightEntrant): void;
+  onChange(contender: Contender): void;
   onRemove(): void;
 }) {
-  const { name, stats, condition } = contender;
+  const { name, model, stats, condition } = contender;
   return (
     <fieldset className={styles.contender}>
       <legend>Fighter {index + 1}</legend>
@@ -31,6 +38,20 @@ export function ContenderEditor({
           Remove
         </button>
       </div>
+      <select
+        aria-label="Fighter model"
+        value={model}
+        onChange={({ target }) =>
+          // Every option is one of the models.
+          onChange({ ...contender, model: target.value as ContenderModel })
+        }
+      >
+        {contenderModels.map((choice) => (
+          <option key={choice} value={choice}>
+            {nameModel(choice)}
+          </option>
+        ))}
+      </select>
       <WholeFighter
         look={lookOfContender(contender)}
         frame="stand-tall"
@@ -81,4 +102,9 @@ export function ContenderEditor({
       </div>
     </fieldset>
   );
+}
+
+function nameModel(model: ContenderModel): string {
+  const words = model.replaceAll("-", " ");
+  return words[0].toUpperCase() + words.slice(1);
 }

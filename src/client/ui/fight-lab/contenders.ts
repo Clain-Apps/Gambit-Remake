@@ -3,9 +3,29 @@ import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
 import {
   blenderFighters,
   fighterGenerations,
+  type BlenderFighter,
+  type FighterGeneration,
   type FighterLook,
 } from "@/shared-types/game/fighter-look";
-import type { FightCondition, FightEntrant, FighterStats } from "@/fight-simulation/fight-state";
+import type {
+  FightCondition,
+  FightEntrant,
+  FightSetup,
+  FighterStats,
+} from "@/fight-simulation/fight-state";
+
+// A saved fighter, which is the latest way of drawing them, or one of the older ways.
+export type ContenderModel = BlenderFighter | Exclude<FighterGeneration, "blender-model">;
+
+export type Contender = FightEntrant & { model: ContenderModel };
+
+export type LabFight = Omit<FightSetup, "entrants"> & { entrants: Contender[] };
+
+// The saved fighters first, then the older ways from the newest back.
+export const contenderModels: ContenderModel[] = [
+  ...blenderFighters,
+  ...fighterGenerations.filter((generation) => generation !== "blender-model").toReversed(),
+];
 
 export const statNames: (keyof FighterStats)[] = [
   "strength",
@@ -46,15 +66,18 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
   { name: "Weak", stats: { strength: 0 } },
 ];
 
-export function lookOfContender({ id, stats }: FightEntrant): FighterLook {
-  // One of each generation of art, going round.
-  const number = Number(id.split("-").pop()) || 0;
-  const generation = fighterGenerations[number % fighterGenerations.length];
-  const character = blenderFighters[number % blenderFighters.length];
-  return { ...findFighterLook(id, null), generation, character, body: chooseBodyForStats(stats) };
+export function lookOfContender({ id, stats, model }: Contender): FighterLook {
+  const look = { ...findFighterLook(id, null), body: chooseBodyForStats(stats) };
+  return isBlenderFighter(model)
+    ? { ...look, generation: "blender-model", character: model }
+    : { ...look, generation: model };
 }
 
-export function createStartingContenders(): FightEntrant[] {
+function isBlenderFighter(model: ContenderModel): model is BlenderFighter {
+  return (blenderFighters as readonly string[]).includes(model);
+}
+
+export function createStartingContenders(): Contender[] {
   return startingFighters.map(({ name, stats }, index) => createContender(index, name, stats));
 }
 
@@ -62,10 +85,12 @@ export function createContender(
   number: number,
   name = "New fighter",
   stats: Partial<FighterStats> = {},
-): FightEntrant {
+): Contender {
   return {
     id: `contender-${number}`,
     name,
+    // Everybody starts as somebody different.
+    model: blenderFighters[number % blenderFighters.length],
     stats: { ...averageStats, ...stats },
     exhaustion: 0,
     condition: { ...freshCondition },

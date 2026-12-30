@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { DevPageHeader } from "@/client/ui/dev-dashboard/dev-page-header";
-import type { FightSetup } from "@/fight-simulation/fight-state";
 import { ContenderEditor } from "./contender-editor";
-import { createContender, createStartingContenders } from "./contenders";
+import { createContender, createStartingContenders, type LabFight } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterGallery } from "./fighter-gallery";
 import { MeasureManyFights } from "./measure-many-fights";
@@ -12,7 +11,11 @@ import { WatchFight } from "./watch-fight";
 
 const maximumContenders = 10;
 
-type Experiment = { kind: "watch" | "measure"; number: number; setup: FightSetup };
+type Experiment = {
+  kind: "watch" | "measure";
+  number: number;
+  setup: LabFight;
+};
 
 // Set up any fight, then watch it or run it a thousand times. It all happens in this browser, with
 // the same simulation the game uses.

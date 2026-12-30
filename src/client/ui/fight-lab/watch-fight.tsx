@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import type { FightSetup } from "@/fight-simulation/fight-state";
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { describeFighter, readCommentary } from "@/client/ui/in-game/fight-arena/describe-fight";
 import { FightScene } from "@/client/ui/in-game/fight-arena/fight-scene";
@@ -13,13 +12,13 @@ import {
 } from "@/client/ui/in-game/fight-arena/venues/fight-venues";
 import { readVisibleCondition } from "@/client/ui/in-game/fight-arena/read-visible-condition";
 import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
-import { lookOfContender } from "./contenders";
+import { lookOfContender, type LabFight } from "./contenders";
 import styles from "./fight-lab.module.scss";
 import { FighterThoughts } from "./fighter-thoughts";
 import { PlaybackControls, usePlayback } from "./playback";
 
 // Plays one fight, which can be paused, wound back and slowed down, with a look into one head.
-export function WatchFight({ setup }: { setup: FightSetup }) {
+export function WatchFight({ setup }: { setup: LabFight }) {
   const { recording, decisions } = useMemo(
     () => simulateFight(setup, { keepsDecisions: true }),
     [setup],
