@@ -17,7 +17,7 @@ from hair_cards import (  # noqa: E402
     scalp_roots, undercoat,
 )
 from part_building import (  # noqa: E402
-    HEAD, MIDDLE, TOP, Shape, grain, joined_to, material_from, skin_shell, skin_under, stubble, surface, swept_line,
+    HEAD, MIDDLE, TOP, Shape, grain, joined_to, material_from, plain, skin_shell, skin_under, stubble, surface, swept_line,
 )
 from skin_painting import blurred, paint_layer, points, save  # noqa: E402
 
@@ -344,21 +344,108 @@ def striped_curls():
     joined_to(obj, stripes, material_from("Shaved lines", np.full((8, 8, 3), 0.008, np.float32), 0.9), {"Head": 1.0})
 
 
+def over_head(start, end, stations, lift):
+    """A line combed over the head from one place to another, standing lift(share of the way) off the skin."""
+    first, last = (np.array(place, float) - MIDDLE for place in (start, end))
+    first, last = first / np.linalg.norm(first), last / np.linalg.norm(last)
+    line = []
+    for share in np.linspace(0, 1, stations):
+        way = first * (1 - share) + last * share
+        way = Vector(way / np.linalg.norm(way))
+        hit, normal, _, _ = surface.ray_cast(Vector(MIDDLE) + way * 0.4, -way)
+        line.append(np.array(hit) + np.array(normal) * lift(share))
+    return line
+
+
+def round_off(obj, materials, share=0.68):
+    """Lights the loose hair mostly as one rounded head of it. What is left of the flat strips it is made of
+    keeps one lock apart from the next."""
+    mesh = obj.data
+    normals = [vertex.normal.copy() for vertex in mesh.vertices]
+    for polygon in mesh.polygons:
+        if mesh.materials[polygon.material_index].name in materials:
+            for index in polygon.vertices:
+                out = (mesh.vertices[index].co - Vector(MIDDLE)).normalized()
+                own = mesh.vertices[index].normal
+                # a strip may face either way
+                own = own if own.dot(out) > 0 else -own
+                normals[index] = own.lerp(out, share).normalized()
+    mesh.normals_split_custom_set_from_vertices(normals)
+
+
 def long_braid():
-    """A short choppy top over shaved sides, and one long plait down the middle of the back."""
+    """Straight black hair over shaved sides, combed forward into a choppy fringe and back into one long plait."""
+    start = outside(math.pi, TOP - 0.078, 0.010)
+    # where the hair starts above the brow
+    forehead = TOP - 0.040
+
+    def has_length(place):
+        return abs(place[0]) < 0.066 and place[2] > top_strip(place) and pitch_of(place) < 112
+
+    def lay(root, end, off, rise, width, taper, stations=8, body=0.004):
+        # body is how full the lock stands between its root and its tip
+        # each lies low at its root and over the next at its tip, so that they overlap one way, like thatch
+        # flat at the temples, where a standing lock would show its underside over the shaved side
+        full = max(0.15, 1 - (abs(root[0]) / 0.062) ** 4)
+        line = over_head(root, end, stations,
+                         lambda s: 0.002 + off * s + full * (body * math.sin(s * math.pi) + rise * s ** 3))
+        out = line[len(line) // 2] - MIDDLE
+        card(shape, line, out / np.linalg.norm(out), width, int(random.integers(4)), taper)
+
     shape = Shape()
-    for root in scalp_roots(shaved_top(0.060, 120), 280, random):
-        pitch = pitch_of(root)
-        way = (random.normal(0, 0.45) + root[0] * 4, -0.9 if pitch < 10 else 0.6, 0.25)
-        line, out = swept_line(root, way, random.uniform(0.032, 0.058), 0.013, 0.45, random, 5)
-        card(shape, line, out, 0.019, int(random.integers(4)), 0.8)
+    for root in scalp_roots(has_length, 230, random):
+        x, pitch = root[0], pitch_of(root)
+        off = random.uniform(0.005, 0.007)
+        if pitch < 8:
+            # the fringe: forward and a little to one side, ending in points at different heights
+            tip = outside(math.atan2(x, 0.07) + random.normal(0, 0.10) + 0.12,
+                          forehead + random.uniform(-0.052, -0.012), 0.0)
+            lay(root, tip, off, random.uniform(0.002, 0.010), 0.024, 0.75, body=random.uniform(0.007, 0.012))
+        else:
+            gathered = start + np.array((x * 0.12 + random.normal(0, 0.004), 0.0, random.normal(0, 0.006)))
+            lay(root, gathered, off, 0.0, 0.022, 0.55, 10)
+    # more of the fringe, so that it falls in thick pieces rather than in strings
+    for root in scalp_roots(lambda p: has_length(p) and pitch_of(p) < 20, 80, random):
+        tip = outside(math.atan2(root[0], 0.07) + random.normal(0, 0.08) + 0.12,
+                      forehead + random.uniform(-0.038, -0.004), 0.0)
+        lay(root, tip, 0.008, random.uniform(0.002, 0.008), 0.020, 0.85, body=random.uniform(0.009, 0.014))
+    # short ends lifting off the crown, so that the outline is not a smooth cap
+    for root in scalp_roots(lambda p: has_length(p) and -15 < pitch_of(p) < 45, 26, random):
+        forward = root + np.array((random.normal(0, 0.012) + root[0] * 0.25, -0.042, -0.004))
+        lay(root, forward, 0.008, random.uniform(0.006, 0.014), 0.012, 0.95, 6)
+
     plait = Shape()
-    start = outside(math.pi, TOP - 0.085, 0.012)
-    braid(plait, guided_line((start, outside(math.pi, 1.57, 0.022), np.array((0.0, 0.090, 1.47)),
-                              np.array((0.0, 0.140, 1.35)), np.array((0.0, 0.155, 1.24))), 40, 0.016), 0.0105)
+    spine = guided_line((start, outside(math.pi, 1.57, 0.022), np.array((0.0, 0.090, 1.47)),
+                         np.array((0.0, 0.140, 1.35)), np.array((0.0, 0.155, 1.25))), 40, 0.016)
+    braid(plait, spine, 0.0105)
     obj = put_hanging("Hair.Long braid", plait, material_from("Hair Plait", rope_picture(2.0), 0.55, tint=True))
-    joined_to(obj, shape, strands("Hair Braid top", 2.0, 53), {"Head": 1.0}, is_mapped=True)
+    # the tie at the end of the plait and the loose tuft under it
+    end, along = spine[-1], spine[-1] - spine[-3]
+    along /= np.linalg.norm(along)
+    tie = Shape()
+    rope(tie, [end + along * step for step in (-0.007, 0.0, 0.007)], 0.0085, 8, 0.0, 0.0)
+    joined_to(obj, tie, material_from("Braid tie", plain((44, 34, 34), 0.3, 66, 64), 0.7), is_mapped=True)
+    tuft = Shape()
+    for turn in np.linspace(0, 2 * math.pi, 10, endpoint=False):
+        across = np.array((math.cos(turn), math.sin(turn) * 0.6, 0.0))
+        card(tuft, [end + along * 0.004 + across * 0.004,
+                    end + along * 0.028 + across * 0.011,
+                    end + along * random.uniform(0.050, 0.064) + across * 0.012],
+             across, 0.012, int(random.integers(4)), 0.9)
+    # fine strands, some catching more light than others, with little shine so that black stays black
+    picture = card_picture(lambda height, column: 0.016 + column * 0.022 + height * 0.012, 53, strands=34)
+    loose = material_from("Hair Braid top", picture, 0.55, tint=True)
+    loose.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.3
+    joined_to(obj, tuft, loose, is_mapped=True)
+    joined_to(obj, shape, loose, {"Head": 1.0}, is_mapped=True)
+    # the hair's own shade on the scalp, so that no skin shows between the strands
+    under = skin_shell(lambda p: has_length(p) and p[2] > max(hairline(p), top_strip(p) + 0.004), 1,
+                       lambda place: 0.0014, scalp_uv)
+    dyed = material_from("Braid under", np.repeat(grain(512, 200, 54)[..., None] * 0.02 + 0.012, 3, 2), 0.8, tint=True)
+    dyed.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    joined_to(obj, under, dyed, {"Head": 1.0}, is_mapped=True)
     add_stubble(obj, top_strip)
+    round_off(obj, {"Hair Braid top", "Braid under"})
 
 
 def short_twists():
