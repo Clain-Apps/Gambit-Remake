@@ -1,4 +1,5 @@
 import {
+  blenderFighters,
   fighterFaces,
   hairstyles,
   handWraps,
@@ -28,5 +29,6 @@ export function findFighterLook(
     hair: pick(hairstyles),
     shorts: pick(shortsStyles),
     wraps: pick(handWraps),
+    character: pick(blenderFighters),
   };
 }

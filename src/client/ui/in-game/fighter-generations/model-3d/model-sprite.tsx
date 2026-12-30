@@ -6,7 +6,7 @@ import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterSprite } from "../fighter-sprite";
 import { modelHeightMetres, type ModelView } from "./fighter-model";
 import { loadFighterModel, readFighterModel } from "./load-fighter-model";
-import type { ModelGeneration } from "./model-files";
+import type { ModelName } from "./model-files";
 import { modelFace, modelPictureArea as wholeArea } from "./model-measurements";
 
 // A still of the 3D fighter, for everywhere outside the arena.
@@ -74,7 +74,7 @@ function describeStill(
 }
 
 export function createModelSprite(
-  generation: ModelGeneration,
+  modelName: ModelName,
   body: FighterBody,
   frame: FighterFrame,
   condition: VisibleCondition = freshCondition,
@@ -82,12 +82,12 @@ export function createModelSprite(
   const view = describeStill(body, frame, condition, wholeArea);
   const isLying = frame === "lying-down";
   return {
-    picture: <ModelStill generation={generation} view={view} area={wholeArea} />,
+    picture: <ModelStill modelName={modelName} view={view} area={wholeArea} />,
     paint(context) {
-      const model = readFighterModel(generation);
+      const model = readFighterModel(modelName);
       if (model === null) {
         // Ready for a later picture.
-        void loadFighterModel(generation).catch(() => undefined);
+        void loadFighterModel(modelName).catch(() => undefined);
         return;
       }
       const { left, top, width, height } = wholeArea;
@@ -103,12 +103,12 @@ export function createModelSprite(
 }
 
 export function ModelPortrait({
-  generation,
+  modelName,
   body,
   expression,
   className,
 }: {
-  generation: ModelGeneration;
+  modelName: ModelName;
   body: FighterBody;
   expression: FighterExpression;
   className?: string;
@@ -117,7 +117,7 @@ export function ModelPortrait({
   return (
     <svg className={className} viewBox="0 0 1 1" aria-hidden="true">
       <ModelStill
-        generation={generation}
+        modelName={modelName}
         view={{ ...view, width: 192, height: 192 }}
         area={{ left: 0, top: 0, width: 1, height: 1 }}
       />
@@ -129,20 +129,20 @@ export function ModelPortrait({
 const stills = new Map<string, string>();
 
 function ModelStill({
-  generation,
+  modelName,
   view,
   area,
 }: {
-  generation: ModelGeneration;
+  modelName: ModelName;
   view: ModelView;
   area: Area;
 }) {
-  const key = JSON.stringify([generation, view]);
+  const key = JSON.stringify([modelName, view]);
   const [drawn, setDrawn] = useState<{ key: string; address: string } | null>(null);
 
   useEffect(() => {
     let isWatching = true;
-    loadFighterModel(generation).then(
+    loadFighterModel(modelName).then(
       (model) => {
         const address = stills.get(key) ?? model.render(JSON.parse(key)[1]).toDataURL();
         stills.set(key, address);
@@ -153,7 +153,7 @@ function ModelStill({
     return () => {
       isWatching = false;
     };
-  }, [generation, key]);
+  }, [modelName, key]);
 
   const address = drawn?.key === key ? drawn.address : stills.get(key);
   if (address === undefined) return null;

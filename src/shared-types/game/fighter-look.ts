@@ -18,9 +18,30 @@ export const fighterGenerations = [
   // The 3D fighter as it first was. Each rework of the 3D model keeps the one before it here.
   "blender-model-1",
   "blender-model-2",
+  "blender-model-3",
   "blender-model",
 ] as const;
 export type FighterGeneration = (typeof fighterGenerations)[number];
+
+// The fighters saved in the Blender file, each with a model of their own in public/fighter-model/fighters.
+export const blenderFighters = [
+  "jessy",
+  "bruce",
+  "sunny",
+  "hyena",
+  "moth",
+  "scum",
+  "brawler",
+  "feral",
+  "jayshon",
+  "feng",
+  "hwey",
+  "steve",
+  "centipede",
+  "jace",
+  "andre",
+] as const;
+export type BlenderFighter = (typeof blenderFighters)[number];
 
 // What the host chooses for a game: only the latest way of drawing fighters, or all of them at once.
 export const fighterModelChoices = ["latest", "legacy"] as const;
@@ -40,4 +61,6 @@ export type FighterLook = {
   hair: (typeof hairstyles)[number];
   shorts: (typeof shortsStyles)[number];
   wraps: (typeof handWraps)[number];
+  // Which Blender fighter they are when drawn by the latest generation.
+  character: BlenderFighter;
 };

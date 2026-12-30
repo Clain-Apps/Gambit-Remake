@@ -11,8 +11,9 @@ export function chooseBodyForStats({
   return `strength-${readPhysiqueStep(strength)}-fitness-${readPhysiqueStep(fitness)}`;
 }
 
-// Five steps. A stat of 5 is the middle one, and 9 or more is the highest.
+// Five steps: 0 to 1, 2 to 3, 4 to 5, 6 to 7, and 8 or more. The 3D fighter shows them in pairs, so that
+// a stat up to 3 is its least, 4 to 7 its middle and 8 or more its most.
 export function readPhysiqueStep(stat: number): PhysiqueStep {
-  const stepsUp = [2, 4, 7, 9].filter((start) => stat >= start).length;
+  const stepsUp = [2, 4, 6, 8].filter((start) => stat >= start).length;
   return (stepsUp + 1) as PhysiqueStep;
 }

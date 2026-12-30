@@ -8,7 +8,7 @@ import type { FighterBody } from "@/shared-types/game/fighter-look";
 import { chooseClips } from "./choose-clips";
 import type { FighterModel } from "./fighter-model";
 import { modelPictureArea as area } from "./model-measurements";
-import { readModelVersion, type ModelGeneration } from "./model-files";
+import { readModelVersion, type ModelName } from "./model-files";
 import { describeModelArea } from "./model-sprite";
 
 const mostPixelsAcross = 700;
@@ -16,14 +16,14 @@ const mostPixelsAcross = 700;
 // One 3D fighter in the arena, on a canvas of their own between the drawings around them.
 export function ModelInArena({
   model,
-  generation,
+  modelName,
   body,
   fighterAtTime,
   camera,
   stepAcross,
 }: {
   model: FighterModel;
-  generation: ModelGeneration;
+  modelName: ModelName;
   body: FighterBody;
   fighterAtTime: FighterInVenue;
   camera: CameraView;
@@ -49,7 +49,7 @@ export function ModelInArena({
     const picture = model.render({
       ...readVisibleCondition(fighterAtTime),
       body,
-      clips: chooseClips(fighterAtTime, readModelVersion(generation).animations),
+      clips: chooseClips(fighterAtTime, readModelVersion(modelName).animations),
       facing,
       area: describeModelArea(area),
       width,

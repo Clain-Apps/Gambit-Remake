@@ -1,5 +1,6 @@
 import type { Professional, Profession } from "@/shared-types/game/employee";
 import {
+  blenderFighters,
   fighterFaces,
   fighterGenerations,
   hairstyles,
@@ -52,11 +53,12 @@ export function dealFighterLook(body: FighterBody): FighterLook {
     hair: pickOne(hairstyles) ?? hairstyles[0],
     shorts: pickOne(shortsStyles) ?? shortsStyles[0],
     wraps: pickOne(handWraps) ?? handWraps[0],
+    character: pickOne(blenderFighters) ?? blenderFighters[0],
   };
 }
 
 // Gives everybody the latest generation of fighter art, or for a legacy game shares all of them as
-// evenly as the numbers allow.
+// evenly as the numbers allow. The Blender fighters are shared out as evenly, so that few look alike.
 export function dealFighterGenerations(
   fighters: { portrait: FighterLook }[],
   fighterModels: FighterModelChoice,
@@ -64,8 +66,13 @@ export function dealFighterGenerations(
   const generations = shuffle(
     fighterModels === "latest" ? fighterGenerations.slice(-1) : fighterGenerations,
   );
+  const characters = shuffle(blenderFighters);
   shuffle(fighters).forEach((fighter, index) => {
-    fighter.portrait = { ...fighter.portrait, generation: generations[index % generations.length] };
+    fighter.portrait = {
+      ...fighter.portrait,
+      generation: generations[index % generations.length],
+      character: characters[index % characters.length],
+    };
   });
 }
 

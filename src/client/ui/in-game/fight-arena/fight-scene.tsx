@@ -1,7 +1,7 @@
 import { findFighterLook } from "@/client/ui/in-game/fighter-art/find-fighter-look";
 import {
   isModelGeneration,
-  modelGenerations,
+  readModelName,
 } from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
 import { useFighterModels } from "@/client/ui/in-game/fighter-generations/model-3d/load-fighter-model";
 import { ModelInArena } from "@/client/ui/in-game/fighter-generations/model-3d/model-in-arena";
@@ -71,9 +71,7 @@ export function FightScene({
     findFighterLook(id, identities.find((identity) => identity.id === id)?.portrait),
   );
   const isArtReady = useFighterArt(looks);
-  const models = useFighterModels(
-    modelGenerations.filter((version) => looks.some(({ generation }) => generation === version)),
-  );
+  const models = useFighterModels(looks.map(readModelName).filter((name) => name !== null));
   const camera = followFight(recording, milliseconds, venue);
   const { centreX, centreY, width, height } = camera;
   // Whoever stands lower on the screen is nearer, so they are drawn last. The fallen lie underneath.
@@ -81,7 +79,8 @@ export function FightScene({
     .map((fighterAtTime, index) => {
       let look = !showsPlainFigures && isArtReady(looks[index]) ? looks[index] : null;
       // A stick figure for the moment it takes the 3D model to arrive.
-      if (look && isModelGeneration(look.generation) && !models[look.generation]) look = null;
+      const modelName = look && readModelName(look);
+      if (modelName && !models[modelName]) look = null;
       return { fighterAtTime: fallInsideCage(fighterAtTime, look, venue), look };
     })
     .toSorted((one, other) => readDepth(one.fighterAtTime) - readDepth(other.fighterAtTime));
@@ -111,15 +110,15 @@ export function FightScene({
   for (const { fighterAtTime, look } of fighters) {
     const { id } = fighterAtTime.fighter;
     const stepAcross = findStepToContact(recording, fighterAtTime, venue, look);
-    const version = look && isModelGeneration(look.generation) ? look.generation : null;
-    const model = version === null ? undefined : models[version];
-    if (look && version !== null && model !== undefined) {
+    const modelName = look && readModelName(look);
+    const model = modelName ? models[modelName] : undefined;
+    if (look && modelName && model !== undefined) {
       finishDrawing();
       layers.push(
         <ModelInArena
           key={id}
           model={model}
-          generation={version}
+          modelName={modelName}
           body={look.body}
           fighterAtTime={fighterAtTime}
           camera={camera}

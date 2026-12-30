@@ -7,6 +7,6 @@ it("gives a fighter a body that suits their strength and fitness", () => {
   expect(chooseBodyForStats({ strength: 1, fitness: 4 })).toBe("strength-1-fitness-3");
 });
 
-it("puts a stat of 5 in the middle of five steps, and 9 at the top", () => {
-  expect([0, 2, 5, 8, 9, 12].map(readPhysiqueStep)).toEqual([1, 2, 3, 4, 5, 5]);
+it("goes up a step of five at 2, 4, 6 and 8", () => {
+  expect([0, 2, 4, 6, 8, 12].map(readPhysiqueStep)).toEqual([1, 2, 3, 4, 5, 5]);
 });

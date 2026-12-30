@@ -9,6 +9,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     hair: "shaved",
     shorts: "muay-thai",
     wraps: "mismatched",
+    character: "jessy",
   },
   Wiry: {
     generation: "layered",
@@ -17,6 +18,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     hair: "pink-mohawk",
     shorts: "cargo",
     wraps: "black",
+    character: "brawler",
   },
   Average: {
     generation: "layered",
@@ -25,6 +27,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     hair: "shaved",
     shorts: "fitted",
     wraps: "none",
+    character: "moth",
   },
   Heavy: {
     generation: "layered",
@@ -33,6 +36,7 @@ export const sampleLooks: Record<string, FighterLook> = {
     hair: "pink-mohawk",
     shorts: "sports",
     wraps: "mismatched",
+    character: "hyena",
   },
   Strong: {
     generation: "layered",
@@ -41,5 +45,6 @@ export const sampleLooks: Record<string, FighterLook> = {
     hair: "pink-mohawk",
     shorts: "muay-thai",
     wraps: "black",
+    character: "andre",
   },
 };

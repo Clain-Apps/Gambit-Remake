@@ -5,7 +5,7 @@ import { modelActions, readActionMoment } from "./list-model-actions";
 
 function readClip(name: string, milliseconds: number) {
   const action = modelActions.find((listed) => listed.name === name)!;
-  const { animations } = readModelVersion("blender-model");
+  const { animations } = readModelVersion("jessy");
   return chooseClips(readActionMoment(action, milliseconds), animations).at(-1)!;
 }
 

@@ -3,7 +3,7 @@ import type { FighterLook } from "@/shared-types/game/fighter-look";
 import type { FighterExpression, readTemper } from "../fighter-art/fighter-expressions";
 import { findAshFace } from "./drawn-2d/ash/ash";
 import { findBaldManFace } from "./drawn-2d/bald-man/bald-man";
-import { isModelGeneration } from "./model-3d/model-files";
+import { isModelGeneration, readModelName } from "./model-3d/model-files";
 import { ModelPortrait } from "./model-3d/model-sprite";
 import { findOriginalPortrait } from "./drawn-2d/original-game/original-game";
 import { findPaintedManFace } from "./drawn-2d/painted-men/painted-men";
@@ -27,7 +27,7 @@ export function GenerationPortrait({
   if (isModelGeneration(look.generation)) {
     return (
       <ModelPortrait
-        generation={look.generation}
+        modelName={readModelName(look)!}
         body={look.body}
         expression={expression}
         className={className}

@@ -4,7 +4,7 @@ import { chooseClips } from "@/client/ui/in-game/fighter-generations/model-3d/ch
 import type { FighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/fighter-model";
 import {
   readModelVersion,
-  type ModelGeneration,
+  type ModelName,
 } from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
 import { modelPictureArea as area } from "@/client/ui/in-game/fighter-generations/model-3d/model-measurements";
 import { describeModelArea } from "@/client/ui/in-game/fighter-generations/model-3d/model-sprite";
@@ -17,12 +17,12 @@ const mostPixelsAcross = 500;
 // The 3D fighter doing one thing over and over, chosen by the same rules as in the arena.
 export function ActionPreview({
   model,
-  generation,
+  modelName,
   body,
   action,
 }: {
   model: FighterModel;
-  generation: ModelGeneration;
+  modelName: ModelName;
   body: FighterBody;
   action: ModelAction;
 }) {
@@ -47,7 +47,7 @@ export function ActionPreview({
       const height = Math.round((width * area.height) / area.width);
       const clips = chooseClips(
         readActionMoment(action, now),
-        readModelVersion(generation).animations,
+        readModelVersion(modelName).animations,
       );
       // Nothing moves during the pause, so it is not drawn again.
       const picture = JSON.stringify([clips, width]);
@@ -74,7 +74,7 @@ export function ActionPreview({
       cancelAnimationFrame(frame);
       watcher.disconnect();
     };
-  }, [model, generation, body, action]);
+  }, [model, modelName, body, action]);
 
   return (
     <canvas

@@ -121,7 +121,7 @@
   "contacts": {
     "punch": {
       "atSeconds": 0.28,
-      "point": [0.032, 1.503, 0.976]
+      "point": [0.031, 1.504, 0.976]
     },
     "kick": {
       "atSeconds": 0.62,

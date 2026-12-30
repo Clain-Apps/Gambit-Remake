@@ -1,5 +1,5 @@
 # Lets the Gambit panel fade the painted muscles off a soft fighter. One skin picture serves every
-# build, and it is painted with a six-pack. make_fighter.py runs this after the export, because the
+# build, and it is painted with a six-pack. make_fighter.py runs this, because the
 # export cannot read the extra shading: the game does not have it yet.
 import bpy
 import numpy as np

@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import { chooseClips, clipNames, standInClips, type ShownMoment } from "./choose-clips";
-import { modelGenerations, readModelVersion } from "./model-files";
+import { modelNames, readModelVersion } from "./model-files";
 
 // A clip a model does not have leaves the fighter standing stiff, arms out.
-it.each(modelGenerations)("only asks %s for animations it has", (generation) => {
-  const animations: Record<string, unknown> = readModelVersion(generation).animations;
+it.each(modelNames)("only asks %s for animations it has", (name) => {
+  const animations: Record<string, unknown> = readModelVersion(name).animations;
   const standIns: Record<string, string> = standInClips;
-  for (const name of clipNames) {
-    const shown = name in animations ? name : (standIns[name] ?? name);
+  for (const clipName of clipNames) {
+    const shown = clipName in animations ? clipName : (standIns[clipName] ?? clipName);
     expect(animations).toHaveProperty([shown, "seconds"]);
   }
 });
@@ -26,7 +26,7 @@ const injuredWalking: ShownMoment = {
 };
 
 it("has an injured fighter limp as they walk", () => {
-  const [clip] = chooseClips(injuredWalking, readModelVersion("blender-model").animations);
+  const [clip] = chooseClips(injuredWalking, readModelVersion("jessy").animations);
 
   expect(clip.name).toBe("hurt-walk");
 });
@@ -44,7 +44,7 @@ const longAfterWinning: ShownMoment = {
 };
 
 it("keeps a winner celebrating instead of freezing them", () => {
-  const animations = readModelVersion("blender-model").animations;
+  const animations = readModelVersion("jessy").animations;
   const [clip] = chooseClips(longAfterWinning, animations);
 
   expect(clip.seconds).toBeGreaterThan(1.4);
@@ -59,7 +59,7 @@ it("holds a retired model's shorter celebration on its last frame", () => {
 });
 
 it("roars only when the fight says the fighter is roaring", () => {
-  const animations = readModelVersion("blender-model").animations;
+  const animations = readModelVersion("jessy").animations;
   const rampaging: ShownMoment = { ...injuredWalking, pose: "standing", mood: "rampaging" };
 
   expect(chooseClips(rampaging, animations).at(-1)?.name).not.toBe("rampage-roar");

@@ -23,9 +23,10 @@ const plainLook: FighterLook = {
   hair: "shaved",
   shorts: "fitted",
   wraps: "none",
+  character: "jessy",
 };
 
-const stats = [1, 3, 5, 8, 10];
+const stats = [1, 3, 5, 6, 10];
 const allLooks = stats.flatMap((strength) =>
   stats.flatMap((fitness) =>
     fighterFaces.flatMap((face) =>
@@ -33,7 +34,7 @@ const allLooks = stats.flatMap((strength) =>
         shortsStyles.flatMap((shorts) =>
           handWraps.map((wraps): FighterLook => {
             const body = chooseBodyForStats({ strength, fitness });
-            return { generation: "layered", body, face, hair, shorts, wraps };
+            return { ...plainLook, body, face, hair, shorts, wraps };
           }),
         ),
       ),

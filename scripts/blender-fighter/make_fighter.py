@@ -1,4 +1,5 @@
-# Rebuilds the whole game fighter from the master and exports it. Open "Gambit fighters.blend" (in the
+# Rebuilds the whole game fighter from the master; publish_fighter.py then puts it into the game. Open
+# "Gambit fighters.blend" (in the
 # private "Gambit-Blender" repository) in Blender, with the MPFB add-on enabled, and run:
 #   exec(open(r"F:\Repos\Active Repos\Gambit-Remake\scripts\blender-fighter\make_fighter.py").read())
 # It never changes the master fighter, and does not save the file.
@@ -37,7 +38,6 @@ def make_fighter():
     run("soften_shoulders.py")
     animate = run("animate_fighter.py")
     animate["animate"]()
-    export = run("export_fighter.py", animate=animate)
     run("shade_skin_by_fitness.py")
     run("game_view.py")["make_game_view"]()
     for image in bpy.data.images:
@@ -49,7 +49,7 @@ def make_fighter():
         workshop.collection.children.unlink(linked)
     bpy.context.window.scene = bpy.data.scenes["Fighters"]
     run("build_looks.py")
-    return {"triangles": build["result"], "exported_bytes": export["exported_bytes"]}
+    return {"triangles": build["result"]}
 
 
 result = make_fighter()

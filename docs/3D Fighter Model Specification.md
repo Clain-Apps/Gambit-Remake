@@ -3,9 +3,8 @@
 The brief for making 3D fighters and getting them into the game. A new session should be able to work
 from this document alone. Keep it true: record every decision and every number that a test changes.
 
-**Status (27 December 2026): the version 1 model is in the game, as one of several generations of
-fighter art** (`src/client/ui/in-game/fighter-generations/model-3d`). The user has not yet judged
-it, and no phone has tested the numbers here.
+**Status (31 December 2026): the latest generation is the fifteen fighters saved in the Blender file**, each
+with a model of their own (`public/fighter-model/fighters`). No phone has tested the numbers here.
 
 ## The goal: version 1
 
@@ -218,39 +217,43 @@ Before exporting the rework:
 
 A retired version's files are never exported over. `version-1` is the 3D fighter as it first was,
 before the waist and chest were reshaped. `version-2` is the one with the tattoos and scars painted into
-its skin, before the jaw, thighs and hands were reshaped.
+its skin, before the jaw, thighs and hands were reshaped. `version-3` is the last single fighter, retired
+on 31 December 2026 when the saved fighters took its place.
 
 ### What exists
 
-`public/fighter-model`, about 4.7 MB to download. It is loaded by address (`/fighter-model/fighter.glb`);
-its textures are not game pictures, so they stay out of `src/client` and its picture preloader. Preload
-them alongside, when the game starts to draw them.
+`public/fighter-model`. Files are loaded by address; their textures are not game pictures, so they stay out
+of `src/client` and its picture preloader.
 
 | File                    | What it is                                                                   |
 | ----------------------- | ---------------------------------------------------------------------------- |
-| `fighter.glb`           | The fighter: five meshes, a 52 bone skeleton and 21 animations               |
+| `fighter.glb`           | The 52 bone skeleton and the animations every saved fighter shares, 1.5 MB   |
+| `fighters/<name>.glb`   | One saved fighter as the Gambit panel dresses them, about 2 MB               |
 | `fighter-manifest.json` | Height, animation lengths, contact moments and points, walking speeds        |
-| `skin-normal-soft.webp` | The relief of an unfit body. The one inside the model is the toned one       |
+| `skin-normal-soft.webp` | The relief of an unfit body. The one inside each model is the toned one      |
 | `skin-bruises.webp`     | Marks, laid over the skin colour by their alpha                              |
 | `skin-assault.webp`     | The heavier marks of an assault, the same way                                |
 | `skin-sweat.webp`       | A mask, white where the skin gets wet. Make those places glossier and darker |
 
-- **Meshes:** `Body`, `Shorts`, `Wraps`, `Hair`, `Eyes`. About 29,700 triangles together.
-- **Materials:** `Skin` (colour and relief, 2048 px), `Shorts` (alpha mask, two sided), `Gear` (wraps, hair
-  and eyes on one 1024 px map, two sided).
-- **The file needs** `EXT_meshopt_compression` and `EXT_texture_webp`. In three.js, set
-  `MeshoptDecoder` on the `GLTFLoader`. Textures are WebP, not yet KTX2, so each takes its full size in
-  graphics memory: measure before adding KTX2.
-- **Space:** metres, y up, origin on the floor between the feet, facing +z. Height 1.75 with the mohawk.
-  Turn the fighter to face left or right; do not mirror.
+- **Who is who:** `blenderFighters` in `shared-types/game/fighter-look.ts` lists them. The server shares
+  them evenly over the pool. A new saved fighter needs publishing and adding to that list.
+- **Loading:** only the animations and the shared textures are preloaded. A fighter's own model is fetched
+  when somebody first needs to see them, and a stick figure stands in until then. All share one WebGL
+  renderer.
+- **Size of a fighter:** 35,000 to 49,000 triangles, over the 30,000 aimed for. Hair, legwear, footwear,
+  wraps and the mouth are slimmed as they are exported (`TRIANGLE_LIMITS`). Colours, tattoos, scars, paint
+  and skin tone are worked into the pictures: skin at 1024 px, everything else at 512 or less.
+- **The files need** `EXT_meshopt_compression`, `KHR_mesh_quantization` and `EXT_texture_webp`. In three.js,
+  set `MeshoptDecoder` on the `GLTFLoader`.
+- **Space:** metres, y up, origin on the floor between the feet, facing +z. Every fighter is the same
+  height. Turn the fighter to face left or right; do not mirror.
 
 ### Physique
 
-`Body`, `Shorts` and `Wraps` have morphs named `physique_s{1,3,5}_f{1,3,5}` (strength, fitness);
-`s3_f3` is the base shape and has no morph. For any pair of steps 1 to 5, share the weight between the
-neighbouring shapes: on each axis, step 2 is half of 1 and half of 3, and the weight of a shape is the
-product of its two shares. `readPhysiqueStep` gives the steps. Set it once when the fighter is loaded.
-Blend the skin relief from the soft map to the toned one by `(fitness step - 1) / 4`.
+Every part a fighter wears has morphs named `physique_s{1,3,5}_f{1,3,5}` (strength, fitness); `s3_f3` is the
+base shape and has no morph. The game has five steps of each stat, and the 3D models show them in pairs
+(`model-3d/model-physique.ts`): a stat of 0 to 3 is shape 1, 4 to 7 is shape 3, and 8 or more is shape 5. Set
+it once when the fighter is loaded. A fitness shape of 1 takes the soft skin relief.
 
 ### Faces
 
@@ -312,13 +315,17 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 
 ### Changing the model
 
-The game fighter is made from the master by script, so change the scripts in
-`scripts/blender-fighter`, not the meshes by hand. Open `Gambit fighters.blend` in Blender and run
-`make_fighter.py`; it takes under a minute. A rebuild loses the shaping done by hand in that file, so to
-put the file as it stands into the game, run `publish_fighter.py` instead. The `Fighters` scene in that file shows the model with a
-side-on orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view
-transform. The safety copy from before this work is
-`old versions\before game version and animations.blend`.
+To put the Blender file as it stands into the game, run `publish_fighter.py` in a Blender of its own, from
+the project folder:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python scripts\blender-fighter\publish_fighter.py
+```
+
+It writes the animations and every saved fighter, then `shrink-fighter-models.mjs` stores the shapes in
+fewer bits, and it never saves the file. `make_fighter.py` rebuilds the model from the master instead, which
+loses the shaping done by hand; publish afterwards. The `Fighters` scene shows the model with a side-on
+orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view transform.
 
 ### Extra looks
 
@@ -491,6 +498,11 @@ out of the side of the chest. The weights are a compromise with the arms-overhea
 - Painted muscles are faded off soft bodies in Blender only (`shade_skin_by_fitness.py`). The game still
   shows them until the export and the game read the same shading.
 - Clips were checked by eye on chosen frames, not on every physique at every frame.
+
+- 31 December 2026: the user asked for every saved fighter in the game, so the hair, faces, clothes and
+  bodies described above as awaiting a verdict or not in the game are now in it. Known faults carried over
+  from the file: Scum's side sweep stands clear of their head, and the zips of Centipede's trousers fly out
+  in a kick.
 
 ## Done means
 

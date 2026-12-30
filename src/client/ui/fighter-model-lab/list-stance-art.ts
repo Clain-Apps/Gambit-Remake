@@ -4,6 +4,7 @@ import type { DrawnGeneration } from "@/client/ui/in-game/fighter-generations/dr
 import { readFighterSprite } from "@/client/ui/in-game/fighter-generations/read-fighter-sprite";
 import type { FighterPose } from "@/shared-types/game/fight-recording";
 import type {
+  BlenderFighter,
   FighterBody,
   FighterGeneration,
   FighterLook,
@@ -45,8 +46,13 @@ export const shownBodies: FighterBody[] = shownSteps.flatMap((strength) =>
   shownSteps.map((fitness): FighterBody => `strength-${strength}-fitness-${fitness}`),
 );
 
-export function createLabLook(generation: FighterGeneration, body: FighterBody): FighterLook {
-  return { generation, body, face: "young", hair: "shaved", shorts: "fitted", wraps: "none" };
+export function createLabLook(
+  generation: FighterGeneration,
+  body: FighterBody,
+  character: BlenderFighter = "jessy",
+): FighterLook {
+  const pieces = { face: "young", hair: "shaved", shorts: "fitted", wraps: "none" } as const;
+  return { generation, body, character, ...pieces };
 }
 
 export function hasStanceArt(look: FighterLook, stance: FighterPose): boolean {

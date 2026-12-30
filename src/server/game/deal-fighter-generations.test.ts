@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { fighterGenerations, type FighterModelChoice } from "@/shared-types/game/fighter-look";
+import {
+  blenderFighters,
+  fighterGenerations,
+  type FighterModelChoice,
+} from "@/shared-types/game/fighter-look";
 import { createTestGame } from "./game-for-tests";
 import { gameSettings } from "./game-settings";
 import { setUpGame } from "./game-setup/set-up-game";
@@ -27,5 +31,14 @@ it("shares all the generations of fighter art evenly over the pool in a legacy g
   );
 
   expect(fighters).toHaveLength(gameSettings.fighterCount);
+  expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+});
+
+it("shares the Blender fighters evenly over the pool", () => {
+  const fighters = dealFighters("latest");
+  const counts = blenderFighters.map(
+    (character) => fighters.filter(({ portrait }) => portrait.character === character).length,
+  );
+
   expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
 });

@@ -8,7 +8,7 @@ import {
 } from "../fighter-art/picture-fighter";
 import { drawnSprites } from "./drawn-2d/read-drawn-sprite";
 import type { FighterSprite } from "./fighter-sprite";
-import { isModelGeneration } from "./model-3d/model-files";
+import { readModelName } from "./model-3d/model-files";
 import { createModelSprite } from "./model-3d/model-sprite";
 
 // A still of a fighter of any generation, in 2D or from the 3D model.
@@ -18,10 +18,10 @@ export function readFighterSprite(
   condition: VisibleCondition = freshCondition,
   spirit?: number,
 ): FighterSprite {
-  const { generation } = look;
-  if (isModelGeneration(generation)) {
-    return createModelSprite(generation, look.body, frame, condition);
-  }
+  const modelName = readModelName(look);
+  if (modelName !== null) return createModelSprite(modelName, look.body, frame, condition);
+  // Only the generations drawn in 2D have no model.
+  const generation = look.generation as keyof typeof drawnSprites;
   return drawnSprites[generation](look, frame, condition, spirit);
 }
 
