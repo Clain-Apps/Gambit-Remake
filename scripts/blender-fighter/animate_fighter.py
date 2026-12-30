@@ -1163,7 +1163,7 @@ SICK_REACHING = make(
     point_right=(0.9, 0.15, 0.25), palm_right=(0.0, -1.0, 0.2),
 )
 SICK_CAUGHT = make(
-    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.155, 0.15)), hand_right=("head", (-0.085, 0.145, -0.065)),
+    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.19, 0.10)), hand_right=("head", (-0.085, 0.145, -0.065)),
 )
 # The hand leaves the thigh before the other leaves the mouth.
 SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, point_left=(-0.2, 0.8, 0.5), palm_left=(-1.0, -0.2, 0.0))
