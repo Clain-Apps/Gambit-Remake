@@ -206,6 +206,55 @@ def turn_edges_down(mesh, skin):
     mesh.update()
 
 
+def places_on_hand(mesh, hands):
+    """For each point: how much it faces the palm's way, how far it is below the glove's top edge, how far short
+    of the end of its finger, and how far across the hand."""
+    points = np.array([vertex.co for vertex in mesh.vertices])
+    normals = normals_of(mesh, points)
+    names = [group.name.removeprefix(BONE) for group in body.vertex_groups]
+    places = np.ones((len(points), 4))
+    for index, vertex in enumerate(mesh.vertices):
+        hand = hands[0] if points[index, 0] > 0 else hands[1]
+        side = np.cross(hand.up_arm, hand.palm)
+        offset = points[index] - hand.wrist
+        places[index, :2] = normals[index] @ hand.palm, hand.cuff - offset @ hand.up_arm
+        places[index, 3] = offset @ side / np.linalg.norm(side)
+        for finger, (spot, direction) in hand.cuts.items():
+            share = sum(g.weight for g in vertex.groups
+                        if g.group < len(names) and names[g.group].startswith(f"{hand.side}Hand{finger}"))
+            if share > 0.5:
+                places[index, 2] = -(points[index] - spot) @ direction
+    return places
+
+
+def painted(mesh, places, colour_at, is_open=False, size=1024):
+    """Paints a design straight onto the body's own picture places, so that its edges are smooth lines.
+    colour_at gives the colour and solidity of places as places_on_hand gives them, at the pixels named."""
+    pixels = np.ones((size, size, 4), np.float32)
+    pixels[..., :3] = np.array((30, 22, 22)) / 255
+    uv = np.array([corner.uv[:] for corner in mesh.uv_layers[0].data]) * size
+    mesh.calc_loop_triangles()
+    for triangle in mesh.loop_triangles:
+        corners = uv[list(triangle.loops)]
+        # A little wider than the face, so that no seam shows where two pieces of the picture meet.
+        low = np.clip(np.floor(corners.min(0)).astype(int) - 2, 0, size - 1)
+        high = np.clip(np.ceil(corners.max(0)).astype(int) + 2, 0, size - 1)
+        columns, rows = np.meshgrid(np.arange(low[0], high[0] + 1), np.arange(low[1], high[1] + 1))
+        edges = np.array((corners[1] - corners[0], corners[2] - corners[0])).T
+        if abs(np.linalg.det(edges)) < 1e-9:
+            continue
+        offset = np.stack((columns + 0.5 - corners[0, 0], rows + 0.5 - corners[0, 1]), -1)
+        shares = offset @ np.linalg.inv(edges).T
+        shares = np.dstack((1 - shares.sum(-1), shares[..., 0], shares[..., 1]))
+        lengths = np.linalg.norm(corners - np.roll(corners, 1, 0), axis=1).max()
+        inside = shares.min(-1) > -2.0 / max(lengths, 1)
+        here = (rows[inside], columns[inside])
+        colour, solid = colour_at(shares[inside] @ places[list(triangle.vertices)], here)
+        pixels[here[0], here[1], :3] = colour
+        pixels[here[0], here[1], 3] = solid
+    return pixels if is_open else pixels[..., :3]
+
+
 def skin_inside(hands, bare=None):
     """The skin that cannot be seen under a glove. A face of skin goes with any one of its points, so a point is
     left out only when every face round it lies well inside. bare marks skin an opening shows."""

@@ -78,6 +78,9 @@ LOOKS = "Fighter looks"
 # Gloves and shoes made after the pictures in reference/gear.
 FIGHTING_GLOVES = ("Gold strap gloves", "Maroon gloves")
 FIGHTING_SHOES = ("Combat boots", "Boxing boots", "Worn canvas", "Buckled boots", "High-tops", "Fight shoes")
+FIGHTING_WRAPS = ("Taped wraps", "Long wraps", "Black wrist wraps", "White hand wraps")
+# Cloth so nearly white that the tint of other cloth would turn it neon.
+PALE_WRAPS = ("Long wraps", "White hand wraps")
 # Hairstyles of one colour with a picture painted on the shared one, which is turned grey and then coloured.
 PAINTED_HAIR = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks")
 # Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
@@ -92,9 +95,10 @@ DYED_ALL_OVER = ("Hair Curls", "Side stubble")
 # Worn with a hairstyle without being hair.
 NOT_HAIR = ("Braid tie", "Bandana", "Shaved lines", "Gear")
 OWN_SHORTS = "Torn denim"
-LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
+LEGWEAR = (OWN_SHORTS, "Muay Thai shorts", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
            "Nylon cargos", "Slit shorts and tights", "Torn cargos",
-           "Ripped jeans", "Cargo joggers", "Stitched joggers")
+           "Ripped jeans", "Cargo joggers", "Stitched joggers", "Pleated shorts", "Patched cutoffs", "Striped joggers",
+           "Chain jeans", "Biker jeans")
 BEARDS = ("None", "Pointed beard", "Goatee", "Full beard", "Trimmed beard", "Pencil moustache", "Moustache and chin",
           "Rounded beard")
 # Piercings by what is worn of them.
@@ -114,7 +118,8 @@ PARTS = {
     "skinTone": ("Skin tone", None),
     "legs": ("Legs", LEGWEAR),
     "shortsColour": ("Legs colour", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", *FIGHTING_GLOVES, "Bandage and rings", "Bare hands")),
+    "wraps": ("Hands", ("Mixed hand wraps", "Maroon wraps", "Tied wraps", *FIGHTING_WRAPS, "Gloves", *FIGHTING_GLOVES,
+                        "Bandage and rings", "Bare hands")),
     "wrapColour": ("Hands colour", tuple(CLOTH_COLOURS)),
     "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers", *FIGHTING_SHOES)),
     "feetColour": ("Feet colour", tuple(CLOTH_COLOURS)),
@@ -475,17 +480,20 @@ def dress(scene):
 
     hands = scene.gambit_wraps
     paint(own_material(objects["Wraps"]), CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
-    show(objects["Wraps"], hands == "Wrapped")
-    hide_skin_under("Wraps", hands in ("Wrapped", "Maroon wraps"))
+    show(objects["Wraps"], hands == "Mixed hand wraps")
+    hide_skin_under("Wraps", hands in ("Mixed hand wraps", "Maroon wraps"))
     maroon = look("Hands.Maroon wraps")
     if maroon:
         paint(maroon.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
         show(maroon, hands == "Maroon wraps")
-    for name in ("Gloves", *FIGHTING_GLOVES):
-        gloves = look("Gloves" if name == "Gloves" else "Hands." + name)
-        if gloves:
-            paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
-            show(gloves, hands == name)
+    for name in ("Gloves", *FIGHTING_GLOVES, *FIGHTING_WRAPS):
+        worn = look("Gloves" if name == "Gloves" else "Hands." + name)
+        if worn:
+            colour = CLOTH_COLOURS[scene.gambit_wrapColour]
+            if colour and name in PALE_WRAPS:
+                colour = tuple(part * 0.16 for part in colour)
+            paint(worn.data.materials[0], colour, grey=True)
+            show(worn, hands == name)
             hide_skin_under(name, hands == name)
     for part, is_worn, colour in (
         ("Tied wraps", hands == "Tied wraps", scene.gambit_wrapColour),

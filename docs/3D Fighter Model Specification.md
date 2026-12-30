@@ -337,6 +337,10 @@ the game. A pair of gloves is about 6,000 triangles and a pair of shoes 10,000 t
 Every glove, the cycling pair too, is made by `glove_shell.py`: cut along exact lines and hemmed down onto
 the skin, with skin hidden only where a whole face of it lies inside.
 
+Six kinds of legwear (`build_fighting_legwear.py`) and four kinds of wraps (`build_fighting_wraps.py`) follow
+the pictures in the art repository's `reference/legwear`. Muay Thai shorts took the place of the boxing
+trunks, and the first wraps are now called Mixed hand wraps. None is in the game yet.
+
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
 view and paints the dark eyes and black nails; `build_moth_parts.py` makes the leopard crop, nylon

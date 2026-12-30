@@ -11,7 +11,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 for module in ("part_building", "glove_shell"):
     sys.modules.pop(module, None)
 from fighter_parts import coordinates  # noqa: E402
-from glove_shell import glove_shell, lift_off_skin, normals_of, skin_inside, turn_edges_down  # noqa: E402
+from glove_shell import glove_shell, lift_off_skin, normals_of, painted, places_on_hand, skin_inside, turn_edges_down  # noqa: E402
 from part_building import basis, body, grain, hides, looks, material_from, plain, rig, wear  # noqa: E402
 
 FINGERS = {"Thumb": (2, 0.5), "Index": (1, 0.72), "Middle": (1, 0.72), "Ring": (1, 0.72), "Pinky": (1, 0.72)}
@@ -19,26 +19,6 @@ FINGERS = {"Thumb": (2, 0.5), "Index": (1, 0.72), "Middle": (1, 0.72), "Ring": (
 CUFF = 0.062
 STRAP = 0.042
 SIZE = 1024
-
-def places_on_hand(mesh, points, hands):
-    """For each point: how much it faces the palm's way, how far it is below the glove's top edge, how far short
-    of the end of its finger, and how far across the hand."""
-    normals = normals_of(mesh, points)
-    names = [name.removeprefix("mixamorig:") for name in (group.name for group in body.vertex_groups)]
-    places = np.ones((len(points), 4))
-    for index, vertex in enumerate(mesh.vertices):
-        hand = hands[0] if points[index, 0] > 0 else hands[1]
-        side = np.cross(hand.up_arm, hand.palm)
-        offset = points[index] - hand.wrist
-        places[index, :2] = normals[index] @ hand.palm, CUFF - offset @ hand.up_arm
-        places[index, 3] = offset @ side / np.linalg.norm(side)
-        for finger, (spot, direction) in hand.cuts.items():
-            share = sum(g.weight for g in vertex.groups
-                        if g.group < len(names) and names[g.group].startswith(f"{hand.side}Hand{finger}"))
-            if share > 0.5:
-                places[index, 2] = -(points[index] - spot) @ direction
-    return places
-
 
 def parts_of(places):
     """Where each part of a glove is, for places given as places_on_hand gives them."""
@@ -102,44 +82,27 @@ def maroon_picture(part, leather, wear_marks):
     return colour
 
 
-def painted(mesh, places, picture, is_open):
-    """Paints the design straight onto the body's own picture places, so that its edges are smooth lines."""
-    leather_grain = (1 + (grain(SIZE, 220, 301) - 0.5) * 0.45 + (grain(SIZE, 30, 302) - 0.5) * 0.35)
+def colour_of(picture, is_open):
+    """The glove's colour, and whether it is there at all, at places given as places_on_hand gives them."""
+    leather_grain = 1 + (grain(SIZE, 220, 301) - 0.5) * 0.45 + (grain(SIZE, 30, 302) - 0.5) * 0.35
     wear_marks = np.clip((grain(SIZE, 24, 303) * 0.6 + grain(SIZE, 110, 304) * 0.4 - 0.56) * 3, 0, 1)
-    pixels = np.ones((SIZE, SIZE, 4), np.float32)
-    pixels[..., :3] = np.array((30, 22, 22)) / 255
-    uv = np.array([corner.uv[:] for corner in mesh.uv_layers[0].data]) * SIZE
-    mesh.calc_loop_triangles()
-    for triangle in mesh.loop_triangles:
-        corners = uv[list(triangle.loops)]
-        # A little wider than the face, so that no seam shows where two pieces of the picture meet.
-        low = np.clip(np.floor(corners.min(0)).astype(int) - 2, 0, SIZE - 1)
-        high = np.clip(np.ceil(corners.max(0)).astype(int) + 2, 0, SIZE - 1)
-        columns, rows = np.meshgrid(np.arange(low[0], high[0] + 1), np.arange(low[1], high[1] + 1))
-        edges = np.array((corners[1] - corners[0], corners[2] - corners[0])).T
-        if abs(np.linalg.det(edges)) < 1e-9:
-            continue
-        offset = np.stack((columns + 0.5 - corners[0, 0], rows + 0.5 - corners[0, 1]), -1)
-        shares = offset @ np.linalg.inv(edges).T
-        shares = np.dstack((1 - shares.sum(-1), shares[..., 0], shares[..., 1]))
-        lengths = np.linalg.norm(corners - np.roll(corners, 1, 0), axis=1).max()
-        inside = shares.min(-1) > -2.0 / max(lengths, 1)
-        here = (rows[inside], columns[inside])
-        part = parts_of(shares[inside] @ places[list(triangle.vertices)])
-        pixels[here[0], here[1], :3] = picture(part, leather_grain[here], wear_marks[here])
-        if is_open:
-            pixels[here[0], here[1], 3] = np.where(part["opening"], 0.0, 1.0)
-    return pixels if is_open else pixels[..., :3]
+
+    def at(places, here):
+        part = parts_of(places)
+        colour = picture(part, leather_grain[here], wear_marks[here])
+        return colour, np.where(part["opening"], 0.0, 1.0) if is_open else 1.0
+
+    return at
 
 
 def gloves(name, picture, roughness, is_open):
     hands, obj, mesh = glove_shell("Hands." + name, looks, FINGERS, CUFF)
-    places = places_on_hand(mesh, coordinates(mesh.shape_keys.key_blocks["Basis"]), hands)
+    places = places_on_hand(mesh, hands)
     part = parts_of(places)
     stands_off = 0.0032 + 0.0012 * part["palm"]
     skin = lift_off_skin(mesh, stands_off + 0.0058 * part["pad"] + 0.0038 * part["strap"] + 0.0022 * part["plate"])
     mesh.materials.clear()
-    mesh.materials.append(material_from(name, painted(mesh, places, picture, is_open), roughness))
+    mesh.materials.append(material_from(name, painted(mesh, places, colour_of(picture, is_open), is_open), roughness))
     turn_edges_down(mesh, skin)
     wear(obj, rig)
 

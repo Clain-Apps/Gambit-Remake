@@ -83,6 +83,9 @@ MADE_FROM_ARTWORK = (
     "Hair.Warrior knot", "Hair.Short crop", "Hair.Cornrow tails", "Hair.Spiky crop", "FacialHair.Rounded beard",
     "Hands.Gold strap gloves", "Hands.Maroon gloves", "Feet.Combat boots", "Feet.Boxing boots", "Feet.Worn canvas",
     "Feet.Buckled boots", "Feet.High-tops", "Feet.Fight shoes",
+    "Legs.Muay Thai shorts", "Legs.Pleated shorts", "Legs.Patched cutoffs", "Legs.Striped joggers",
+    "Legs.Chain jeans", "Legs.Biker jeans", "Hands.Taped wraps", "Hands.Long wraps", "Hands.Black wrist wraps",
+    "Hands.White hand wraps",
 )
 
 
@@ -198,16 +201,6 @@ def seams(pixels, u, colour=None):
             pixels[stitches] = np.array(colour, np.float32) / 255
 
 
-def boxing_trunks():
-    u, v = place()
-    pixels = cloth((158, 24, 30), 0.05, 0.3, 11)
-    for side in (0.25, 0.75):
-        stripe(pixels, np.abs(u - side) < 0.035, (232, 226, 214))
-    stripe(pixels, v > 0.87, (232, 226, 214))
-    pixels[(v > 0.87) & (np.sin(u * 2 * math.pi * 90) > 0.6)] *= 0.86
-    stripe(pixels, v < 0.035, (232, 226, 214))
-    return pixels
-
 
 def fight_shorts():
     u, v = place()
@@ -273,8 +266,6 @@ def jeans():
 # Heights are in metres from the floor. "ease" is how far the cloth stands off the skin, and "hang" how far
 # it falls straight from the widest part of the leg instead of following it (1 is a tube).
 LEGWEAR = {
-    "Boxing trunks": {"waist": 1.075, "hem": 0.57, "ease": 0.014, "hang": 0.7, "flare": 0.014, "paint": boxing_trunks,
-                      "roughness": 0.38},
     "Fight shorts": {"waist": 1.0, "hem": 0.70, "ease": 0.005, "hang": 0.0, "flare": 0.0, "paint": fight_shorts,
                      "roughness": 0.55},
     "Camo shorts": {"waist": 1.03, "hem": 0.47, "ease": 0.014, "hang": 0.75, "flare": 0.012, "paint": camo_shorts,
@@ -785,7 +776,9 @@ def build_looks():
                  "Slit shorts and tights", "Torn cargos", "Boots",
                  "Ripped jeans", "Cargo joggers", "Work boots", "Low sneakers",
                  "Stitched joggers", "Gold strap gloves", "Maroon gloves", "Combat boots", "Boxing boots", "Worn canvas",
-                 "Buckled boots", "High-tops", "Fight shoes"):
+                 "Buckled boots", "High-tops", "Fight shoes", "Muay Thai shorts", "Pleated shorts", "Patched cutoffs",
+                 "Striped joggers", "Chain jeans", "Biker jeans", "Taped wraps", "Long wraps", "Black wrist wraps",
+                 "White hand wraps"):
         group = body.vertex_groups.get("under " + name)
         if group:
             mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")
