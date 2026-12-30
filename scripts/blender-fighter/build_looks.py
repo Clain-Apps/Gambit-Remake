@@ -13,6 +13,9 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from fighter_parts import coordinates, hides, wear  # noqa: E402
+for module in ("part_building", "glove_shell"):
+    sys.modules.pop(module, None)
+from glove_shell import cut_to_shape, hand_layout, skin_inside  # noqa: E402
 
 LOOKS = "Fighter looks"
 GAME = "Game fighter"
@@ -78,6 +81,8 @@ MADE_FROM_ARTWORK = (
     "Hair.Long side sweep", "FacialHair.Full beard", "FacialHair.Trimmed beard", "FacialHair.Pencil moustache",
     "FacialHair.Moustache and chin", "Hair.Striped curls", "Hair.Long braid", "Hair.Short twists",
     "Hair.Warrior knot", "Hair.Short crop", "Hair.Cornrow tails", "Hair.Spiky crop", "FacialHair.Rounded beard",
+    "Hands.Gold strap gloves", "Hands.Maroon gloves", "Feet.Combat boots", "Feet.Boxing boots", "Feet.Worn canvas",
+    "Feet.Buckled boots", "Feet.High-tops", "Feet.Fight shoes",
 )
 
 
@@ -430,77 +435,6 @@ GLOVE_CUFF = 0.035
 GLOVE_STRAP = 0.026
 
 
-class Hand:
-    """One hand's bones, and where each finger of the glove is cut."""
-
-    def __init__(self, side):
-        self.side = side
-        self.wrist = bone_head(side + "Hand")
-        elbow = bone_head(side + "ForeArm")
-        self.up_arm = (elbow - self.wrist) / np.linalg.norm(elbow - self.wrist)
-        self.cuts = {}
-        for finger, (bone, share) in GLOVE_FINGERS.items():
-            joints = [bone_head(f"{side}Hand{finger}{n}") for n in (1, 2, 3)]
-            start, end = joints[bone - 1], joints[bone]
-            self.cuts[finger] = (start + (end - start) * share, (end - start) / np.linalg.norm(end - start))
-        index, pinky = bone_head(side + "HandIndex1"), bone_head(side + "HandPinky1")
-        palm = np.cross(index - pinky, bone_head(side + "HandMiddle1") - self.wrist)
-        self.palm = palm / np.linalg.norm(palm)
-        if (bone_head(side + "HandThumb2") - self.wrist) @ self.palm < 0:
-            self.palm = -self.palm
-
-    def finger_weights(self, finger):
-        return weight_of(*[f"{self.side}Hand{finger}{n}" for n in (1, 2, 3)])
-
-    def mine(self):
-        hand = weight_of(*[name for name in bone_groups() if name.startswith(self.side + "Hand")])
-        return (hand + weight_of(self.side + "ForeArm") > 0.5) & ((basis - self.wrist) @ self.up_arm < GLOVE_CUFF + 0.03)
-
-
-def cut_to_shape(mesh, obj, hands):
-    """Keeps the hands and wrists, with a clean edge round each finger and round each wrist."""
-    names = {group.index: group.name.removeprefix(BONE) for group in obj.vertex_groups}
-    trunk = hands[0].mine() | hands[1].mine()
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[int(i)] for i in np.flatnonzero(~trunk)], context="VERTS")
-    weights = bm.verts.layers.deform.active
-
-    def cut(chosen, spot, direction):
-        faces = [f for f in bm.faces if any(chosen(v) for v in f.verts)]
-        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
-        bmesh.ops.bisect_plane(
-            bm, geom=geom, plane_co=Vector(spot), plane_no=Vector(direction), clear_outer=True, dist=1e-5,
-        )
-
-    for hand in hands:
-        sign = 1 if hand.side == "Left" else -1
-        for finger, (spot, direction) in hand.cuts.items():
-            prefix = f"{hand.side}Hand{finger}"
-            cut(lambda v: sum(w for g, w in v[weights].items() if names.get(g, "").startswith(prefix)) > 0.5,
-                spot, direction)
-        cut(lambda v: v.co.x * sign > 0, hand.wrist + hand.up_arm * GLOVE_CUFF, hand.up_arm)
-    # A cut can leave the far end of a finger behind, joined to nothing.
-    loose = set(bm.verts)
-    islands = []
-    while loose:
-        island, edge = [], [loose.pop()]
-        while edge:
-            vert = edge.pop()
-            island.append(vert)
-            for other in (e.other_vert(vert) for e in vert.link_edges):
-                if other in loose:
-                    loose.remove(other)
-                    edge.append(other)
-        islands.append(island)
-    islands.sort(key=len, reverse=True)
-    bmesh.ops.delete(bm, geom=[v for island in islands[2:] for v in island], context="VERTS")
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
-
-
 def paint_gloves(mesh, hands, size=1024):
     """Paints the design straight onto the body's own picture places, so that its edges are smooth lines."""
     points = coordinates(mesh.shape_keys.key_blocks[0])
@@ -572,7 +506,7 @@ def paint_gloves(mesh, hands, size=1024):
 
 
 def make_gloves():
-    hands = (Hand("Left"), Hand("Right"))
+    hands = tuple(hand_layout(side, GLOVE_FINGERS, GLOVE_CUFF) for side in ("Left", "Right"))
     mesh = body.data.copy()
     mesh.name = "Gloves"
     obj = body.copy()
@@ -587,7 +521,7 @@ def make_gloves():
     for key in mesh.shape_keys.key_blocks:
         key.value = 0
 
-    cut_to_shape(mesh, obj, hands)
+    cut_to_shape(mesh, obj, hands, basis)
     for key in mesh.shape_keys.key_blocks:
         points = coordinates(key)
         normals = normals_at(mesh, points)
@@ -605,14 +539,7 @@ def make_gloves():
     mesh.materials.append(material_from("Gloves", paint_gloves(mesh, hands), 0.65))
     wear(obj, rig)
 
-    hidden = np.zeros(len(basis), bool)
-    for hand in hands:
-        mine = hand.mine() & ((basis - hand.wrist) @ hand.up_arm < GLOVE_CUFF - 0.012)
-        for finger, (spot, direction) in hand.cuts.items():
-            past = (basis - spot) @ direction
-            mine &= (hand.finger_weights(finger) <= 0.45) | (past < -0.01)
-        hidden |= mine
-    hides(body, "Gloves", hidden)
+    hides(body, "Gloves", skin_inside(hands, basis))
 
 
 # ---------- hair
@@ -881,7 +808,8 @@ def build_looks():
     for name in ("Stitched denim", "Tied wraps", "Ankle wraps", "Nylon cargos", "Sneakers",
                  "Slit shorts and tights", "Torn cargos", "Boots",
                  "Ripped jeans", "Cargo joggers", "Work boots", "Low sneakers",
-                 "Stitched joggers"):
+                 "Stitched joggers", "Gold strap gloves", "Maroon gloves", "Combat boots", "Boxing boots", "Worn canvas",
+                 "Buckled boots", "High-tops", "Fight shoes"):
         group = body.vertex_groups.get("under " + name)
         if group:
             mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")

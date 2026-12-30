@@ -75,6 +75,9 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
+# Gloves and shoes made after the pictures in reference/gear.
+FIGHTING_GLOVES = ("Gold strap gloves", "Maroon gloves")
+FIGHTING_SHOES = ("Combat boots", "Boxing boots", "Worn canvas", "Buckled boots", "High-tops", "Fight shoes")
 # Hairstyles of one colour with a picture painted on the shared one, which is turned grey and then coloured.
 PAINTED_HAIR = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks")
 # Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
@@ -111,9 +114,9 @@ PARTS = {
     "skinTone": ("Skin tone", None),
     "legs": ("Legs", LEGWEAR),
     "shortsColour": ("Legs colour", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
+    "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", *FIGHTING_GLOVES, "Bandage and rings", "Bare hands")),
     "wrapColour": ("Hands colour", tuple(CLOTH_COLOURS)),
-    "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers")),
+    "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers", *FIGHTING_SHOES)),
     "feetColour": ("Feet colour", tuple(CLOTH_COLOURS)),
     "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
@@ -471,11 +474,12 @@ def dress(scene):
     maroon = look("Hands.Maroon wraps")
     if maroon:
         show(maroon, hands == "Maroon wraps")
-    gloves = look("Gloves")
-    if gloves:
-        paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
-        show(gloves, hands == "Gloves")
-        hide_skin_under("Gloves", hands == "Gloves")
+    for name in ("Gloves", *FIGHTING_GLOVES):
+        gloves = look("Gloves" if name == "Gloves" else "Hands." + name)
+        if gloves:
+            paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+            show(gloves, hands == name)
+            hide_skin_under(name, hands == name)
     for part, is_worn, colour in (
         ("Tied wraps", hands == "Tied wraps", scene.gambit_wrapColour),
         ("Ankle wraps", scene.gambit_feet == "Ankle wraps", scene.gambit_feetColour),
@@ -488,7 +492,7 @@ def dress(scene):
                     paint(obj.data.materials[0], CLOTH_COLOURS[colour], grey=True)
                 show(obj, is_worn)
         hide_skin_under(part, is_worn)
-    for name in ("Sneakers", "Boots", "Work boots", "Low sneakers"):
+    for name in ("Sneakers", "Boots", "Work boots", "Low sneakers", *FIGHTING_SHOES):
         obj = look("Feet." + name)
         if obj:
             paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_feetColour], grey=True)

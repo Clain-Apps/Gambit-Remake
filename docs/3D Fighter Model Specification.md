@@ -331,6 +331,10 @@ is 1,500 to 13,700 triangles, so several need slimming before the game can use t
 In the panel **Hair colour** is the hair itself, beards included, and **Dye colour** goes only on the dyed
 part of the styles in `TWO_PART_HAIR`. Painted stubble keeps its own colours.
 
+Two pairs of fighting gloves (`build_fighting_gloves.py`) and six pairs of shoes (`build_fighting_shoes.py`)
+are modelled after the pictures in the art repository's `reference/gear`. They await a verdict and are not in
+the game. A glove is about 5,000 triangles and a pair of shoes 10,000 to 13,500, so both need slimming first.
+
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
 view and paints the dark eyes and black nails; `build_moth_parts.py` makes the leopard crop, nylon
