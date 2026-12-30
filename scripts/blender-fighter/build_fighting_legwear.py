@@ -612,7 +612,7 @@ def nylon_pictures():
     lit = np.clip((up - across * 0.6) * 0.09, -0.15, 0.3)
     # and a thin shine along the sharp edge of each crease
     edges = np.abs(np.gradient(up, axis=0)) + np.abs(np.gradient(across, axis=1))
-    lit += np.clip(edges / max(np.percentile(edges, 96), 1e-6), 0, 1) * 0.85
+    lit += np.clip(edges / max(np.percentile(edges, 96), 1e-6), 0, 1) * 0.25
     colour = plain((45, 39, 40), 0.3, 614, SIZE) * (1 + lit)[..., None]
     dust = np.clip((grain(SIZE, 13, 615) - 0.62) * 3, 0, 1) * np.clip(grain(SIZE, 160, 616) * 1.6 - 0.5, 0, 1)
     colour = colour + dust[..., None] * (rgb(96, 80, 66) - colour) * 0.55

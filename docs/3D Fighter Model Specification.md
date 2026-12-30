@@ -380,7 +380,8 @@ both relief pictures; run it after `bake_textures.py`. The published model still
 `soften_unfit_bodies.py` shapes the three fitness 1 bodies. Strength 3 and 5 are fat: muscle outlines
 smoothed away, a slack chest, a soft belly and love handles. Strength 1 is thin and soft: the lean strength 1,
 fitness 3 body with its muscle smoothed off, a small pot belly and a little flesh over the hips. The panel
-paints no muscle on any of them. It awaits the user’s verdict and is **not yet in the game**.
+paints no muscle on any of them. `round_gut.py`, run straight after it, gives the strength 3 and 5 ones one round
+gut that hangs over the waistband; what is worn does not swell with it. It awaits the user’s verdict and is **not yet in the game**.
 `make_fighter.py` does not run it: after a rebuild, run it last, after the scripts below and the three next.
 
 `fit_seat.py` takes the square ledge out of the back of every pair of shorts and trousers.

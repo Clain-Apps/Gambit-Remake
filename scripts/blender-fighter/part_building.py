@@ -23,6 +23,13 @@ physiques = {
     key.name: coordinates(key) - basis
     for key in body.data.shape_keys.key_blocks if key.name.startswith("physique_")
 }
+# A gut hangs over the clothes, so what is worn does not swell with it (round_gut.py).
+for name, moved in physiques.items():
+    gut = body.data.attributes.get("gut_" + name)
+    if gut:
+        swollen = np.zeros(len(moved) * 3, np.float32)
+        gut.data.foreach_get("vector", swollen)
+        moved -= swollen.reshape(-1, 3)
 normals = np.array([vertex.normal for vertex in body.data.vertices])
 bone_names = [group.name.removeprefix(BONE) for group in body.vertex_groups]
 skin_weights = [
