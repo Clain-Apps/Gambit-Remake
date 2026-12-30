@@ -9,7 +9,7 @@ import {
   isDiving,
   varyTiming,
 } from "./fighter-capabilities";
-import { isFacing, isWithinReach, readBody } from "./fighter-reach";
+import { isFacing, isWithinReach } from "./fighter-reach";
 import { findFighter, type AttackKind, type FightingFighter, type FightState } from "./fight-state";
 import { attackTimes, changeSpirit, payForAttack, startStages } from "./perform-action";
 import { startRampageIfProvoked } from "./rampage";
@@ -63,11 +63,7 @@ export function landStrikes(state: FightState, strikes: Strike[]): void {
 function judgeStrike(state: FightState, strike: Strike): JudgedStrike {
   const { attacker, kind } = strike;
   const target = findFighter(state, strike.targetId);
-  if (
-    target === undefined ||
-    target.isKnockedOut ||
-    !isWithinReach(readBody(attacker), readBody(target))
-  ) {
+  if (target === undefined || target.isKnockedOut || !isWithinReach(attacker, target)) {
     return { ...strike, target, outcome: "missed", damage: 0 };
   }
   const outcome = chooseAnswer(state, attacker, target, kind);

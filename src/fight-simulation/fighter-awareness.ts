@@ -1,6 +1,5 @@
 import {
   calculateMaximumStamina,
-  bodyWidths,
   readCapabilities,
   readStaminaShare,
 } from "./fighter-capabilities";
@@ -42,7 +41,7 @@ export function noticeOpponent(
 }
 
 function describeSight(fighter: FightingFighter, now: number): RememberedOpponent {
-  const { activity, plan, build } = fighter;
+  const { activity, plan } = fighter;
   const [stage] = activity.stages;
   const { strength, fitness, speed, isRampaging } = readCapabilities(fighter, now);
   const staminaShare = readStaminaShare(fighter);
@@ -52,7 +51,6 @@ function describeSight(fighter: FightingFighter, now: number): RememberedOpponen
     isInSight: true,
     position: fighter.position,
     facing: fighter.facing,
-    bodyWidth: bodyWidths[build],
     activity: activity.name,
     isExposed: stage?.isExposed === true,
     isWindingUp: activity.name === "attack" && stage?.isExposed !== true,

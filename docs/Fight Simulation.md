@@ -66,6 +66,7 @@ Countering works because of the original's timings. At average speed an attack t
 
 ## Closing in and getting away
 
+- **A punch apart.** Fighters trade blows from the length of a drawn punch (`strikingDistance` in `fighter-reach.ts`), so that fists meet jaws. Everybody is drawn equally tall, so every pair has the same reach. A kick is longer, so the kicker is drawn a short step back as they swing.
 - **No room to swing.** Fighters almost on top of each other step apart to side by side before either attacks, as the hit areas of the original made them.
 - **A swing comes with a step.** While winding up, an attacker keeps coming at their target, straight in and never past them. So backing away only works for somebody quick enough. Speed comes from fitness, aggression and energy, less strength.
 - **Judging it.** A clever fighter weighs how quick they are and how much breath they have against whoever is after them. If they would only be hit in the back, they stay and cover up.

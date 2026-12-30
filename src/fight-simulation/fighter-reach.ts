@@ -1,27 +1,19 @@
-import type { Facing, FighterBuild } from "@/shared-types/game/fight-recording";
+import type { Facing } from "@/shared-types/game/fight-recording";
 import type { Point } from "./arena";
-import { bodyWidths } from "./fighter-capabilities";
 
-// How far apart two bodies stand when one can hit the other. Bigger bodies reach further, and both
-// fighters of a pair always have the same reach.
-const shareOfBodyThatReaches = 0.4;
+// How far apart two fighters stand to trade blows, in arena units. It is the length of a drawn
+// punch: any closer and fists pass through jaws. Every fighter is drawn equally tall, so every pair
+// has the same reach.
+export const strikingDistance = 84;
 const reachAcross = 8;
 const reachUpAndDown = 10;
 
-type Body = { position: Point; bodyWidth: number };
-
-export function readBody({ position, build }: { position: Point; build: FighterBuild }): Body {
-  return { position, bodyWidth: bodyWidths[build] };
-}
-
-export function measureStrikingDistance(one: Body, other: Body): number {
-  return (one.bodyWidth + other.bodyWidth) * shareOfBodyThatReaches;
-}
+type Body = { position: Point };
 
 export function isWithinReach(one: Body, other: Body): boolean {
   const across = Math.abs(one.position.x - other.position.x);
   const upAndDown = Math.abs(one.position.y - other.position.y);
-  return across <= measureStrikingDistance(one, other) + reachAcross && upAndDown <= reachUpAndDown;
+  return across <= strikingDistance + reachAcross && upAndDown <= reachUpAndDown;
 }
 
 // How much closer than striking distance two fighters may stand before there is no room to swing.
@@ -31,14 +23,12 @@ const closestForASwing = 8;
 export function isTooClose(one: Body, other: Body): boolean {
   const across = Math.abs(one.position.x - other.position.x);
   const upAndDown = Math.abs(one.position.y - other.position.y);
-  return (
-    across < measureStrikingDistance(one, other) - closestForASwing && upAndDown <= reachUpAndDown
-  );
+  return across < strikingDistance - closestForASwing && upAndDown <= reachUpAndDown;
 }
 
 // The open ground between two fighters, which is zero when they could trade blows.
 export function measureGap(one: Body, other: Body): number {
-  const across = Math.abs(one.position.x - other.position.x) - measureStrikingDistance(one, other);
+  const across = Math.abs(one.position.x - other.position.x) - strikingDistance;
   return Math.hypot(Math.max(0, across), one.position.y - other.position.y);
 }
 

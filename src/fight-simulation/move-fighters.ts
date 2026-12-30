@@ -1,12 +1,6 @@
 import { keepInsideArena, measureDistance, movePoint, type Point } from "./arena";
 import { maximumEnergy, readCapabilities, readPace } from "./fighter-capabilities";
-import {
-  isTooClose,
-  isWithinReach,
-  measureStrikingDistance,
-  readBody,
-  readSideOf,
-} from "./fighter-reach";
+import { isTooClose, isWithinReach, readSideOf, strikingDistance } from "./fighter-reach";
 import {
   listStandingFighters,
   type FightingFighter,
@@ -101,18 +95,17 @@ function followThrough(
 function isWithinStride(fighter: FightingFighter, opponent: RememberedOpponent): boolean {
   const across = Math.abs(opponent.position.x - fighter.position.x);
   const upAndDown = Math.abs(opponent.position.y - fighter.position.y);
-  return across <= measureStrikingDistance(readBody(fighter), opponent) && upAndDown < 4;
+  return across <= strikingDistance && upAndDown < 4;
 }
 
 // Level with the opponent at striking distance: on the nearer side, unless the fence leaves no room
 // there.
 function findSideBySidePosition(fighter: FightingFighter, opponent: RememberedOpponent): Point {
-  const distance = measureStrikingDistance(readBody(fighter), opponent);
   const nearerSide = fighter.position.x < opponent.position.x ? -1 : 1;
   const [nearer, further] = [nearerSide, -nearerSide].map((side) =>
-    keepInsideArena({ x: opponent.position.x + side * distance, y: opponent.position.y }),
+    keepInsideArena({ x: opponent.position.x + side * strikingDistance, y: opponent.position.y }),
   );
-  return isTooClose({ ...readBody(fighter), position: nearer }, opponent) ? further : nearer;
+  return isTooClose({ position: nearer }, opponent) ? further : nearer;
 }
 
 // The nearest side of the opponent, unless a clever fighter can get behind somebody who is busy.
@@ -122,11 +115,10 @@ function findAttackingPosition(
   now: number,
 ): Point {
   const { judgement } = readCapabilities(fighter, now);
-  const distance = measureStrikingDistance(readBody(fighter), opponent);
   const isDistracted = opponent.targetId !== fighter.id;
   const sides = [-1, 1].map((side) => {
     const position = keepInsideArena({
-      x: opponent.position.x + side * distance,
+      x: opponent.position.x + side * strikingDistance,
       y: opponent.position.y,
     });
     const isBehind = (side === -1) === (opponent.facing === "right");
@@ -143,8 +135,7 @@ function isApproaching({ action }: Movement): boolean {
 function hasArrived(fighter: FightingFighter, { opponentId }: Movement): boolean {
   const opponent = fighter.memory.get(opponentId ?? "");
   if (opponent === undefined) return false;
-  const body = readBody(fighter);
-  return isWithinReach(body, opponent) && !isTooClose(body, opponent);
+  return isWithinReach(fighter, opponent) && !isTooClose(fighter, opponent);
 }
 
 // Backing away keeps the guard up and the eyes on the opponent. Everybody else looks ahead.

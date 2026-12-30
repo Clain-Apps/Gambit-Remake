@@ -51,7 +51,7 @@ describe("standing on top of each other", () => {
 
 describe("swinging at somebody who is backing away", () => {
   it("steps in behind the blow, without turning or walking through them", () => {
-    const { thinker, opponent, state } = createMoment(60);
+    const { thinker, opponent, state } = createMoment(111);
     startAction(thinker, "punch", 0, now);
     for (let step = 0; step < 10; step += 1) moveFighters(state, 20);
     expect(thinker.position.x).toBeGreaterThan(380);

@@ -112,7 +112,6 @@ export type RememberedOpponent = {
   isInSight: boolean;
   position: Point;
   facing: Facing;
-  bodyWidth: number;
   activity: ActivityName;
   isExposed: boolean;
   isWindingUp: boolean;

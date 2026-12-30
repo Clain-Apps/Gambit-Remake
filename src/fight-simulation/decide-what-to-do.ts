@@ -5,7 +5,7 @@ import type { LoggedDecision } from "./decision-log";
 import { listStandingFighters, type FightingFighter, type FightState } from "./fight-state";
 import { listRememberedOpponents } from "./fighter-awareness";
 import { readCapabilities, varyTiming } from "./fighter-capabilities";
-import { measureGap, readBody } from "./fighter-reach";
+import { measureGap } from "./fighter-reach";
 import { createIdleActivity, startAction } from "./perform-action";
 import { readSituation, type Situation } from "./read-situation";
 import type { Chance } from "./seeded-chance";
@@ -59,7 +59,7 @@ function getUpIfThreatened(fighter: FightingFighter, now: number): void {
       opponent.isInSight &&
       opponent.targetId === fighter.id &&
       opponent.busyUntil <= now &&
-      measureGap(readBody(fighter), opponent) < noticingDistance,
+      measureGap(fighter, opponent) < noticingDistance,
   );
   if (!isThreatened) return;
   fighter.activity = createIdleActivity();

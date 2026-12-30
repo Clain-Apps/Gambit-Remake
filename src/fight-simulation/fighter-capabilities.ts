@@ -20,8 +20,6 @@ export const steadySpirit = 3;
 
 const lowEnergy = 2.5;
 
-export const bodyWidths: Record<FighterBuild, number> = { ordinary: 41, fast: 48, muscular: 57 };
-
 export const averageAggression = 3;
 
 export type Capabilities = FighterStats & {

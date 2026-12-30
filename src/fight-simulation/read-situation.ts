@@ -15,14 +15,7 @@ import {
   type Capabilities,
 } from "./fighter-capabilities";
 import { listRememberedOpponents } from "./fighter-awareness";
-import {
-  isFacing,
-  isTooClose,
-  isWithinReach,
-  measureGap,
-  readBody,
-  readSideOf,
-} from "./fighter-reach";
+import { isFacing, isTooClose, isWithinReach, measureGap, readSideOf } from "./fighter-reach";
 import type { AttackKind, FightingFighter, RememberedOpponent } from "./fight-state";
 import { blend, limitToShare } from "./number-ranges";
 import { attackTimes } from "./perform-action";
@@ -215,8 +208,7 @@ function readOpponent(
   now: number,
 ): OpponentReading {
   const { judgement } = capabilities;
-  const body = readBody(fighter);
-  const gap = measureGap(body, opponent);
+  const gap = measureGap(fighter, opponent);
   const isTargetingMe = opponent.targetId === fighter.id;
 
   const vigour = readVigour(opponent, opponent.staminaShare);
@@ -246,8 +238,8 @@ function readOpponent(
     vigour,
     weariness: limitToShare((0.6 - vigour) / 0.4),
     gap,
-    isInReach: isWithinReach(body, opponent),
-    isCrowding: isTooClose(body, opponent),
+    isInReach: isWithinReach(fighter, opponent),
+    isCrowding: isTooClose(fighter, opponent),
     isBehind: !isFacing(fighter.position, fighter.facing, opponent.position),
     isTargetingMe,
     threat,

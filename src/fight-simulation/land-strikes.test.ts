@@ -14,7 +14,7 @@ function createCloseFight(): FightState & Record<"left" | "middle" | "right", Fi
   const fighters = placeFighters(entrants, chance);
   const [left, middle, right] = fighters;
   fighters.forEach((fighter, index) => {
-    fighter.position = { x: 350 + index * 35, y: 170 };
+    fighter.position = { x: 350 + index * 60, y: 170 };
     fighter.facing = "right";
   });
   right.facing = "left";

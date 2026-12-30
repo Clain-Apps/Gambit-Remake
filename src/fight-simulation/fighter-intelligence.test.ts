@@ -42,7 +42,7 @@ function createMoment(
   const state = { now, chance, events: [], fighters };
   thinker.position = { x: 380, y: 170 };
   thinker.facing = "right";
-  opponent.position = { x: 420, y: 170 };
+  opponent.position = { x: 470, y: 170 };
   opponent.facing = "left";
   thinker.plan = { ...thinker.plan, opponentId: opponent.id };
   opponent.plan = { ...opponent.plan, opponentId: thinker.id };
@@ -83,7 +83,7 @@ function compareWants(
 }
 
 function letTheOthersFight({ opponent, third }: Moment): void {
-  opponent.position = { x: 540, y: 170 };
+  opponent.position = { x: 590, y: 170 };
   opponent.facing = "right";
   opponent.plan.opponentId = third.id;
   third.facing = "left";
@@ -204,14 +204,14 @@ describe("knowing themselves and their opponent", () => {
         intelligence,
         ({ thinker, opponent, third }) => {
           thinker.plan.opponentId = null;
-          opponent.position = { x: 500, y: 170 };
+          opponent.position = { x: 550, y: 170 };
           opponent.plan.opponentId = third.id;
           third.plan.opponentId = opponent.id;
           third.energy = 1;
           third.spirit = 0;
           third.stamina *= 0.3;
         },
-        { x: 560, y: 170 },
+        { x: 610, y: 170 },
       );
       const { opponent } = readSituation(thinker, 2, now);
       return state.fighters.find(({ id }) => id === opponent?.id)?.name;
@@ -246,7 +246,7 @@ describe("getting away", () => {
   });
 
   it("clever fighters slip away when somebody else goes for their opponent", () => {
-    const arrival = { x: 520, y: 170 };
+    const arrival = { x: 570, y: 170 };
     const joined = compareWants(({ opponent, third }) => {
       third.plan.opponentId = opponent.id;
       third.facing = "left";
@@ -262,7 +262,7 @@ describe("getting away", () => {
 describe("resting", () => {
   // The opponent is far away, behind the thinker, who has just looked.
   function restWithBackTurned({ thinker, opponent, state }: Moment): void {
-    opponent.position = { x: 700, y: 170 };
+    opponent.position = { x: 750, y: 170 };
     thinker.position = { x: 100, y: 170 };
     thinker.energy = 1;
     lookAround(state);
@@ -283,7 +283,7 @@ describe("resting", () => {
         intelligence,
         ({ thinker, opponent, third, state }) => {
           thinker.energy = 1;
-          opponent.position = { x: 480, y: 170 };
+          opponent.position = { x: 530, y: 170 };
           third.plan.opponentId = opponent.id;
           opponent.plan.opponentId = isSomebodyComing ? thinker.id : third.id;
           thinker.facing = "left";
@@ -291,7 +291,7 @@ describe("resting", () => {
           thinker.facing = "right";
           thinker.lastLookedBehindAt = now;
         },
-        { x: 280, y: 170 },
+        { x: 230, y: 170 },
       );
     }
 
@@ -313,13 +313,13 @@ describe("resting", () => {
         cleverIntelligence,
         (moment) => {
           letTheOthersFight(moment);
-          moment.opponent.position = { x: 470, y: 170 };
+          moment.opponent.position = { x: 520, y: 170 };
           const { thinker } = moment;
           thinker.stamina *= shape.stamina ?? 1;
           thinker.energy *= shape.energy ?? 1;
           thinker.spirit *= shape.spirit ?? 1;
         },
-        { x: 510, y: 170 },
+        { x: 560, y: 170 },
       );
       return readChancesOfWanting(moment);
     }
@@ -346,7 +346,7 @@ describe("resting", () => {
         moment.thinker.stamina *= 0.75;
         moment.thinker.plan.intention = "recover";
       },
-      { x: 660, y: 170 },
+      { x: 710, y: 170 },
     );
     expect(clever.recover).toBeGreaterThan(clever.engage);
   });
@@ -368,9 +368,9 @@ describe("several opponents", () => {
     const { clever } = compareWants(
       (moment) => {
         letTheOthersFight(moment);
-        moment.opponent.position = { x: 470, y: 170 };
+        moment.opponent.position = { x: 520, y: 170 };
       },
-      { x: 510, y: 170 },
+      { x: 560, y: 170 },
     );
     expect(clever.engage).toBeGreaterThan(0.8);
   });
@@ -382,7 +382,7 @@ describe("several opponents", () => {
         letTheOthersFight(moment);
         moment.opponent.facing = "left";
       },
-      { x: 580, y: 170 },
+      { x: 630, y: 170 },
     );
     expect(clever.observe).toBeGreaterThan(0.5);
     expect(stupid.engage).toBeGreaterThan(clever.engage * 2);
@@ -392,9 +392,9 @@ describe("several opponents", () => {
     const { clever } = compareWants(
       (moment) => {
         letTheOthersFight(moment);
-        moment.opponent.position = { x: 600, y: 170 };
+        moment.opponent.position = { x: 650, y: 170 };
       },
-      { x: 640, y: 170 },
+      { x: 690, y: 170 },
     );
     expect(clever.engage).toBeGreaterThan(0.6);
   });
@@ -411,9 +411,9 @@ describe("several opponents", () => {
           letTheOthersFight(moment);
           meetSomebodyStrong(moment);
           moment.opponent.facing = "left";
-          moment.third.position = { x: 500, y: 170 };
+          moment.third.position = { x: 550, y: 170 };
         },
-        { x: 500, y: 170 },
+        { x: 550, y: 170 },
       );
       expect(clever.engage).toBeGreaterThan(0.7);
     });
@@ -425,17 +425,17 @@ describe("several opponents", () => {
           letTheOthersFight(moment);
           meetSomebodyStrong(moment);
           // The helper is nearer, with their back turned.
-          moment.third.position = { x: 480, y: 170 };
+          moment.third.position = { x: 530, y: 170 };
           moment.third.facing = "right";
-          moment.opponent.position = { x: 530, y: 170 };
+          moment.opponent.position = { x: 580, y: 170 };
         },
-        { x: 480, y: 170 },
+        { x: 530, y: 170 },
       );
       expect(readSituation(thinker, 2, now).opponent?.id).toBe(opponent.id);
     });
 
     it("clever fighters will not face them alone", () => {
-      const { clever, stupid } = compareWants(meetSomebodyStrong, { x: 640, y: 170 });
+      const { clever, stupid } = compareWants(meetSomebodyStrong, { x: 690, y: 170 });
       expect(clever.engage).toBeLessThan(0.05);
       expect(stupid.engage).toBeGreaterThan(0.3);
     });
@@ -444,7 +444,7 @@ describe("several opponents", () => {
   it("clever fighters move out from between two opponents", () => {
     const { clever, stupid } = compareWants(
       ({ thinker, opponent, third }) => {
-        opponent.position = { x: 560, y: 170 };
+        opponent.position = { x: 610, y: 170 };
         third.facing = "right";
         thinker.memory.clear();
         thinker.facing = "left";
