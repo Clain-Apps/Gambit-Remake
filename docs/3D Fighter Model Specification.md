@@ -339,7 +339,8 @@ the skin, with skin hidden only where a whole face of it lies inside.
 
 Six kinds of legwear (`build_fighting_legwear.py`) and four kinds of wraps (`build_fighting_wraps.py`) follow
 the pictures in the art repository's `reference/legwear`. Muay Thai shorts took the place of the boxing
-trunks, and the first wraps are now called Mixed hand wraps. None is in the game yet.
+trunks, and the first wraps are now called Mixed hand wraps. None is in the game yet. The same builders later replaced the plainer jeans, gi trousers, fight shorts,
+stitched joggers, nylon cargos, boots, sneakers and maroon wraps under their old names.
 
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
 `Gambit-Blender`, and awaits their verdict. `paint_moth_skin.py` lifts the chest tattoo out of the front
@@ -363,8 +364,8 @@ every expression), the dark red wraps, the torn three-quarter cargos and the lac
 hair** and **Body hair** choices; body hair is a see-through picture in the `bodyHairs` folder.
 
 The fighter "Feral" was made on 30 December 2026 from the user's three views in `reference/feral`, and awaits
-their verdict. `build_feral_parts.py` makes the shaggy mullet, the goatee and the stitched joggers, and
-`paint_feral_skin.py` paints the rat tattoo and the scars. What the hair and trouser scripts share is in
+their verdict. `paint_feral_skin.py`
+paints the rat tattoo and the scars. What the hair and trouser scripts share is in
 `part_building.py`.
 
 `build_wardrobe_parts.py` makes clothes for any fighter from `reference/wardrobe`: ripped jeans, cargo

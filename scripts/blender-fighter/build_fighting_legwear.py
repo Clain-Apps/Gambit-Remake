@@ -414,12 +414,199 @@ def biker_jeans():
     hide_under("Biker jeans", hem)
 
 
-BUILDS = (pleated_shorts, patched_cutoffs, muay_thai_shorts, striped_joggers, chain_jeans, biker_jeans)
+# ---------- jeans, gi, fight shorts and the two baggy pairs
+
+GI_LEG = ((0.11, 0.074, 0.082), (0.24, 0.080, 0.090), (0.40, 0.085, 0.095), (0.52, 0.090, 0.100),
+          (0.66, 0.100, 0.114), (0.78, 0.106, 0.122), (0.86, 0.100, 0.118), (0.92, 0.084, 0.104))
+BAGGY_LEG = ((0.11, 0.050, 0.056), (0.16, 0.072, 0.082), (0.24, 0.092, 0.104), (0.36, 0.096, 0.108),
+             (0.52, 0.090, 0.104), (0.66, 0.100, 0.116), (0.78, 0.108, 0.124), (0.86, 0.100, 0.118),
+             (0.92, 0.084, 0.104))
+
+
+def jeans_picture():
+    pixels = washed((44, 66, 102), 0.45, (112, 138, 170), 561)
+    pixels *= (1 + 0.11 * np.sign(np.sin((U * 2 + V) * 2 * math.pi * 130)))[..., None]
+    faded = np.exp(-((HEIGHT - 0.68) / 0.16) ** 2 - (DEGREES / 45) ** 2)
+    pixels += faded[..., None] * 0.09
+    thread = (178, 128, 62)
+    for seam in (90, -90):
+        stitched(pixels, round_metres(seam), thread)
+    mouth = HEIGHT - (0.985 - 0.085 * np.clip((np.abs(DEGREES) - 22) / 48, 0, 1) ** 1.6)
+    stitched(pixels, mouth, thread, (np.abs(DEGREES) > 22) & (np.abs(DEGREES) < 75))
+    stitched(pixels, round_metres(6), thread, (HEIGHT > 0.84) & (HEIGHT < 1.0))
+    stitched(pixels, HEIGHT - 0.155, thread, V >= 0.1)
+    stitched(pixels, HEIGHT - 0.90, thread, np.abs(np.abs(DEGREES) - 148) < 30)
+    pixels[(HEIGHT < 0.15) & (V >= 0.1)] *= 1.25
+    return pixels
+
+
+def gi_picture():
+    pixels = washed((206, 200, 186), 0.5, (168, 156, 136), 571)
+    pixels *= (1 + 0.07 * np.sign(np.sin(U * 2 * math.pi * 150) * np.sin(V * 2 * math.pi * 150)))[..., None]
+    thread = (138, 128, 110)
+    for seam in (90, -90):
+        stitched(pixels, round_metres(seam), thread)
+    # the doubled cloth over each knee, quilted
+    knee = (np.abs(DEGREES) < 62) & (HEIGHT > 0.40) & (HEIGHT < 0.62)
+    pixels[knee] *= 0.93
+    for level in np.arange(0.40, 0.63, 0.037):
+        stitched(pixels, HEIGHT - level, thread, np.abs(DEGREES) < 62)
+    for level in (0.135, 0.152, 0.169):
+        stitched(pixels, HEIGHT - level, thread)
+    return pixels
+
+
+def fight_picture():
+    pixels = plain((30, 30, 34), 0.18, 581, SIZE) * (0.85 + grain(SIZE, 18, 582) * 0.3)[..., None]
+    side = np.abs(round_metres(90))
+    # a wedge up each side from the hem; higher up, the hips bend any line
+    wide = 0.05 * np.clip((0.73 - HEIGHT) / 0.15, 0, 1)
+    pixels[(side < wide) & (V >= 0.2)] = rgb(116, 26, 32)
+    pixels[(np.abs(side - wide) < 0.004) & (HEIGHT < 0.73) & (V >= 0.2)] = rgb(196, 190, 178)
+    pixels[(np.abs(HEIGHT - 0.585) < 0.009) & (V >= 0.2)] = rgb(196, 190, 178)
+    for seam in (0, -90):
+        stitched(pixels, round_metres(seam), (90, 88, 92), V >= 0.2)
+    paint_waistband(pixels, (116, 26, 32), "along")
+    return pixels
+
+
+def stitches_across(pixels, distance, colour, where):
+    """Big crossed stitches along a line."""
+    cross = ((HEIGHT / 0.024) % 1 < 0.3) & (np.abs(distance) < 0.010)
+    pixels[where & (cross | (np.abs(distance) < 0.0016))] = rgb(*colour)
+
+
+def stitched_picture():
+    pixels = washed((28, 27, 30), 0.55, (66, 62, 62), 591)
+    acid = (168, 172, 52)
+    for degrees, low, high in ((34, 0.30, 0.80), (-64, 0.16, 0.50), (90, 0.55, 0.98)):
+        stitches_across(pixels, round_metres(degrees), acid, (HEIGHT > low) & (HEIGHT < high))
+    patch = (np.abs(DEGREES - 34) < 30) & (np.abs(HEIGHT - 0.38) < 0.055)
+    pixels[patch] = (rgb(72, 66, 50) * (0.8 + grain(SIZE, 80, 592) * 0.4)[..., None])[patch]
+    edge = patch & ~((np.abs(DEGREES - 34) < 27) & (np.abs(HEIGHT - 0.38) < 0.047))
+    pixels[edge & (((U * 90 + HEIGHT * 90) % 1) < 0.45)] = rgb(*acid)
+    return pixels
+
+
+def ripstop_picture():
+    pixels = washed((30, 31, 34), 0.35, (62, 64, 68), 595)
+    # the sheen of nylon along its creases, and the stronger threads woven in as a grid
+    pixels *= (0.8 + grain(SIZE, 22, 596) * 0.45)[..., None]
+    grid = ((U * 110) % 1 < 0.09) | ((V * 130) % 1 < 0.09)
+    pixels[grid] *= 1.45
+    for seam in (90, -90, 0):
+        stitched(pixels, round_metres(seam), (78, 80, 86))
+    return pixels
+
+
+def ankle_cuffs(obj, cloth, hem, colour, name):
+    cuffs = Shape()
+    for side in ("Left", "Right"):
+        gathered_band(cuffs, cloth, hem - 0.004, hem + 0.05, 0.001, 30, 0.0018,
+                      lambda z: tuple(leg_middle(side, z)), 0.11)
+    joined_to(obj, cuffs, material_from(name + " cuff", plain(colour, 0.35, 597, 128), 0.9))
+
+
+def drawstring(obj, cloth, colour, name):
+    cord = Shape()
+    front = on_cloth(cloth, (0.0, -0.6, waist_height(-0.12) - 0.02), (0, 1, 0), 0.009)
+    for sign, length in ((-1, 0.12), (1, 0.10)):
+        hang = [on_cloth(cloth, (sign * (0.007 + 0.014 * s), -0.6, front[2] - length * s), (0, 1, 0), 0.009)
+                for s in np.linspace(0, 1, 10)]
+        cord.tube(hang, 0.0036)
+    joined_to(obj, cord, material_from(name + " cord", plain(colour, 0.25, 598, 64), 0.8), {"Hips": 1.0})
+
+
+def cargo_pockets(obj, cloth, height):
+    """A bellows pocket and its flap on the outer side of each thigh."""
+    pockets = Shape()
+    for side, sign in (("Left", 1), ("Right", -1)):
+        for low, high, half_wide, lift, bulge in ((height - 0.075, height + 0.06, 0.056, 0.005, 0.013),
+                                                  (height + 0.048, height + 0.092, 0.062, 0.017, 0.004)):
+            rows = []
+            for i in range(9):
+                z = low + (high - low) * i / 8
+                row = []
+                for j in range(11):
+                    across = j / 5 - 1
+                    rim = max(abs(across), abs(i / 4 - 1))
+                    out = 0.001 if rim >= 0.99 else lift + bulge * (1 - rim ** 6)
+                    y = leg_middle(side, z)[1] + 0.006 + across * half_wide
+                    row.append(on_cloth(cloth, (sign * 0.6, y, z), (-sign, 0, 0), out))
+                rows.append(row if sign > 0 else row[::-1])
+            pockets.grid(rows, closed=False, uv=lambda i, j: (0.62 + j / 10 * 0.1, 0.35 + i / 8 * 0.08))
+    joined_to(obj, pockets, obj.data.materials[0], is_mapped=True)
+
+
+def blue_jeans():
+    hem = 0.10
+    obj, cloth, _ = legwear("Jeans", SLIM_LEG, hem, jeans_picture(), 0.88, 18000,
+                            ((0.16, 0.06, 0.009), (0.52, 0.06, 0.005), (0.84, 0.04, 0.003)))
+    joined_to(obj, band_round_waist(cloth, -0.046, -0.004, 0.005, 0.0003),
+              material_from("Blue jeans belt", plain((76, 48, 28), 0.45, 563, 128), 0.55))
+    buckle = Shape()
+    middle = on_cloth(cloth, (0.0, -0.6, waist_height(-0.12) - 0.025), (0, 1, 0), 0.013)
+    buckle.tube([middle + np.array((a * 0.028, 0.0, b * 0.021)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                0.0045, 6, closed=True)
+    on_body(obj, buckle, metal("Blue jeans buckle"))
+    hide_under("Jeans", hem)
+
+
+def gi_trousers():
+    hem = 0.12
+    obj, cloth, _ = legwear("Gi trousers", GI_LEG, hem, gi_picture(), 0.95, 15000,
+                            ((0.17, 0.07, 0.008), (0.52, 0.09, 0.007), (0.80, 0.07, 0.005)))
+    cotton = material_from("Gi belt", washed((28, 27, 30), 0.5, (70, 66, 64), 572), 0.9)
+    belt = Shape()
+    joined_to(obj, band_round_waist(cloth, -0.05, -0.004, 0.009, 0.0004), cotton)
+    front = on_cloth(cloth, (0.0, -0.6, waist_height(-0.12) - 0.028), (0, 1, 0), 0.022)
+    belt.tube([front + np.array((math.cos(t) * 0.022, 0.0, math.sin(t) * 0.015))
+               for t in np.arange(12) / 12 * 2 * math.pi], 0.012, 8, closed=True)
+    for sign, length in ((-1, 0.16), (1, 0.13)):
+        belt.tube([on_cloth(cloth, (sign * (0.01 + 0.05 * s), -0.6, front[2] - length * s), (0, 1, 0), 0.016)
+                   for s in np.linspace(0, 1, 9)], 0.011, 6)
+    joined_to(obj, belt, cotton, {"Hips": 1.0})
+    hide_under("Gi trousers", hem)
+
+
+def fight_shorts():
+    obj, cloth, _ = legwear("Fight shorts", SHORTS_LEG, 0.575, fight_picture(), 0.62,
+                            gathers=((0.70, 0.05, 0.004), (0.9, 0.04, 0.003)))
+    own_waistband(obj, cloth, 0.018, 0.0008)
+    drawstring(obj, cloth, (196, 190, 178), "Fight shorts")
+    hide_under("Fight shorts", 0.575)
+
+
+def stitched_joggers():
+    hem = 0.11
+    obj, cloth, _ = legwear("Stitched joggers", BAGGY_LEG, hem, stitched_picture(), 0.9, 18000,
+                            ((0.19, 0.06, 0.012), (0.32, 0.07, 0.007), (0.55, 0.08, 0.005)))
+    ankle_cuffs(obj, cloth, hem, (24, 23, 26), "Stitched joggers")
+    joined_to(obj, band_round_waist(cloth, -0.045, 0.006, 0.002, 0.0026),
+              material_from("Stitched joggers band", plain((24, 23, 26), 0.35, 593, 128), 0.9))
+    drawstring(obj, cloth, (168, 172, 52), "Stitched joggers")
+    hide_under("Stitched joggers", hem)
+
+
+def nylon_cargos():
+    hem = 0.11
+    obj, cloth, _ = legwear("Nylon cargos", BAGGY_LEG, hem, ripstop_picture(), 0.5, 20000,
+                            ((0.18, 0.05, 0.016), (0.27, 0.05, 0.010), (0.55, 0.08, 0.005)))
+    cargo_pockets(obj, cloth, 0.63)
+    ankle_cuffs(obj, cloth, hem, (22, 23, 26), "Nylon cargos")
+    joined_to(obj, band_round_waist(cloth, -0.045, 0.006, 0.002, 0.0026),
+              material_from("Nylon cargos band", plain((22, 23, 26), 0.35, 599, 128), 0.8))
+    drawstring(obj, cloth, (196, 190, 40), "Nylon cargos")
+    hide_under("Nylon cargos", hem)
+
+
+BUILDS = (pleated_shorts, patched_cutoffs, muay_thai_shorts, striped_joggers, chain_jeans, biker_jeans,
+          blue_jeans, gi_trousers, fight_shorts, stitched_joggers, nylon_cargos)
 for build in BUILDS:
     build()
 result = {}
 for name in ("Pleated shorts", "Patched cutoffs", "Muay Thai shorts", "Striped joggers", "Chain jeans",
-             "Biker jeans"):
+             "Biker jeans", "Jeans", "Gi trousers", "Fight shorts", "Stitched joggers", "Nylon cargos"):
     mesh = bpy.data.objects["Legs." + name].data
     mesh.calc_loop_triangles()
     result[name] = len(mesh.loop_triangles)

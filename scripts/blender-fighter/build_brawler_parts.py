@@ -167,28 +167,6 @@ def braided_mohawk():
         nearest_points(np.array(cap.vertices), scalp))
 
 
-# ---------- the hand wraps
-
-
-def maroon_wraps():
-    """The game fighter's own wraps in one dark red, as its own two are painted unlike each other."""
-    name = "Hands.Maroon wraps"
-    old = bpy.data.objects.get(name)
-    if old:
-        bpy.data.meshes.remove(old.data)
-    own = bpy.data.collections["Game fighter"].objects["Wraps"]
-    obj = own.copy()
-    obj.data = own.data.copy()
-    obj.name = obj.data.name = name
-    bpy.data.collections["Fighter looks"].objects.link(obj)
-    obj.data.materials.clear()
-    obj.data.materials.append(material_from(name, plain((92, 30, 34), 0.45, 151), 0.75))
-    for polygon in obj.data.polygons:
-        polygon.material_index = 0
-    obj.hide_set(True)
-    obj.hide_render = True
-
-
 # ---------- torn three-quarter cargos
 
 HEM = 0.435
@@ -351,22 +329,9 @@ def torn_cargos():
     hides(body, "Torn cargos", trunk & (basis[:, 2] > HEM + 0.06) & (basis[:, 2] < 0.97))
 
 
-# ---------- laced boots
-
-
-def boots():
-    leather = plain((38, 34, 34), 0.45, 141, 512)
-    v, u = np.mgrid[0:512, 0:512] / 512
-    for line in (0.12, 0.38, 0.62, 0.88):
-        leather[np.abs(u - line - 0.04 * np.sin(v * 9)) < 0.005] *= 0.5
-    leather[np.abs(v - 0.96) < 0.012] *= 0.6
-    leather *= np.clip(0.85 + grain(512, 9, 142)[..., None] * 0.34, 0, 1.1)
-    laced_shoes("Boots", 0.195, 0.024, 1.0, 0.0, leather, (66, 56, 50), (70, 64, 62), 0.6)
-
-
-for build in (braided_mohawk, maroon_wraps, torn_cargos, boots):
+for build in (braided_mohawk, torn_cargos):
     build()
 result = {
     name: len(bpy.data.objects[name].data.polygons)
-    for name in ("Hair.Braided mohawk", "Legs.Torn cargos", "Feet.Boots")
+    for name in ("Hair.Braided mohawk", "Legs.Torn cargos")
 }

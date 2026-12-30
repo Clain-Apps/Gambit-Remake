@@ -96,9 +96,31 @@ def fight_leather():
     return pixels
 
 
+def oxblood_leather():
+    pixels = leather((92, 30, 32), 0.55, (146, 96, 74), 461)
+    seam(pixels, V - 0.37, (178, 140, 100), where=FROM_SIDE > 0.0)
+    seam(pixels, V - 0.1 - FROM_SIDE * 0.25, (178, 140, 100), where=ON_FOOT)
+    seam(pixels, V - 0.92, (178, 140, 100))
+    return pixels
+
+
+def cream_leather():
+    pixels = leather((204, 190, 164), 0.55, (132, 112, 88), 471)
+    for start, lean in ((0.08, 0.35), (0.2, 0.5), (0.3, -0.25)):
+        seam(pixels, V - start - FROM_SIDE * lean, (148, 130, 106), 0.005, ON_FOOT)
+    pixels[ON_FOOT & (FROM_SIDE < 0.12) & (np.abs(V - 0.17 - FROM_SIDE * 0.5) < 0.035)] *= 0.72
+    return pixels
+
+
 # shaft_top and sole are heights in metres. width widens the whole shoe, rise the upper over the foot, lugs
 # notches the sole. toe_cap is rubber over the toes; straps are the heights of the buckled straps.
 SHOES = {
+    "Boots": {"shaft_top": 0.215, "sole": 0.028, "width": 1.07, "rise": 1.0, "lugs": 0.07,
+              "picture": oxblood_leather, "sole_colour": (148, 118, 84), "lace": (60, 30, 26),
+              "roughness": 0.42},
+    "Sneakers": {"shaft_top": 0.14, "sole": 0.05, "width": 1.14, "rise": 1.06, "lugs": 0.07,
+                 "picture": cream_leather, "sole_colour": (158, 128, 92), "lace": (210, 200, 180),
+                 "roughness": 0.6, "stripe": (90, 72, 54)},
     "Combat boots": {"shaft_top": 0.265, "sole": 0.024, "width": 1.03, "rise": 1.0, "lugs": 0.02,
                      "picture": combat_leather, "sole_colour": (34, 30, 28), "lace": (26, 23, 22),
                      "roughness": 0.55},

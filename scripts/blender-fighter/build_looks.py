@@ -86,6 +86,7 @@ MADE_FROM_ARTWORK = (
     "Legs.Muay Thai shorts", "Legs.Pleated shorts", "Legs.Patched cutoffs", "Legs.Striped joggers",
     "Legs.Chain jeans", "Legs.Biker jeans", "Hands.Taped wraps", "Hands.Long wraps", "Hands.Black wrist wraps",
     "Hands.White hand wraps",
+    "Legs.Jeans", "Legs.Gi trousers", "Legs.Fight shorts",
 )
 
 
@@ -202,17 +203,6 @@ def seams(pixels, u, colour=None):
 
 
 
-def fight_shorts():
-    u, v = place()
-    pixels = cloth((34, 35, 39), 0.16, 0.12, 21)
-    for side in (0.25, 0.75):
-        stripe(pixels, np.abs(u - side) < 0.018, (150, 152, 158))
-    pixels[v > 0.86] *= 1.35
-    pixels[np.abs(v - 0.86) < 0.006] *= 0.55
-    pixels[np.abs(v - 0.07) < 0.004] *= 1.6
-    seams(pixels, u)
-    return pixels
-
 
 def camo_shorts():
     u, v = place()
@@ -231,33 +221,6 @@ def camo_shorts():
     return pixels
 
 
-def gi_pants():
-    u, v = place()
-    pixels = cloth((214, 208, 194), 0.13, 0.22, 41)
-    stripe(pixels, v > 0.93, (38, 34, 34))
-    pixels[np.abs(v - 0.93) < 0.004] *= 0.6
-    for line in (0.035, 0.05, 0.065):
-        pixels[np.abs(v - line) < 0.0025] *= 0.8
-    seams(pixels, u)
-    return pixels
-
-
-def jeans():
-    u, v = place()
-    pixels = cloth((56, 80, 116), 0.28, 0.3, 51)
-    pixels *= (1 + 0.07 * np.sign(np.sin((u + v) * 2 * math.pi * 110)))[..., None]
-    wear_marks = np.exp(-((v - 0.62) / 0.16) ** 2) * np.exp(-((u - 0.5) / 0.1) ** 2)
-    pixels += wear_marks[..., None] * 0.13
-    stripe(pixels, v > 0.945, (50, 70, 100))
-    pixels[np.abs(v - 0.945) < 0.004] *= 0.55
-    stitch = (184, 128, 62)
-    for line in (0.962, 0.985, 0.02):
-        pixels[(np.abs(v - line) < 0.0025) & (np.sin(u * 2 * math.pi * 120) > -0.2)] = np.array(stitch) / 255
-    for middle in (0.3, 0.7):
-        pocket = np.abs(np.hypot((u - middle) / 0.14, (v - 0.945) / 0.13) - 1) < 0.022
-        pixels[pocket & (v < 0.945)] = np.array(stitch) / 255
-    seams(pixels, u, stitch)
-    return pixels
 
 
 # ---------- shorts and pants: the body's own surface, lifted off it and let out
@@ -266,14 +229,8 @@ def jeans():
 # Heights are in metres from the floor. "ease" is how far the cloth stands off the skin, and "hang" how far
 # it falls straight from the widest part of the leg instead of following it (1 is a tube).
 LEGWEAR = {
-    "Fight shorts": {"waist": 1.0, "hem": 0.70, "ease": 0.005, "hang": 0.0, "flare": 0.0, "paint": fight_shorts,
-                     "roughness": 0.55},
     "Camo shorts": {"waist": 1.03, "hem": 0.47, "ease": 0.014, "hang": 0.75, "flare": 0.012, "paint": camo_shorts,
                     "roughness": 0.9},
-    "Gi trousers": {"waist": 1.05, "hem": 0.12, "ease": 0.017, "hang": 0.8, "flare": 0.012, "paint": gi_pants,
-                    "roughness": 0.9},
-    "Jeans": {"waist": 1.03, "hem": 0.095, "ease": 0.008, "hang": 0.3, "flare": 0.004, "paint": jeans,
-              "roughness": 0.8},
 }
 CROTCH = 0.87
 
@@ -778,7 +735,7 @@ def build_looks():
                  "Stitched joggers", "Gold strap gloves", "Maroon gloves", "Combat boots", "Boxing boots", "Worn canvas",
                  "Buckled boots", "High-tops", "Fight shoes", "Muay Thai shorts", "Pleated shorts", "Patched cutoffs",
                  "Striped joggers", "Chain jeans", "Biker jeans", "Taped wraps", "Long wraps", "Black wrist wraps",
-                 "White hand wraps"):
+                 "White hand wraps", "Jeans", "Gi trousers", "Fight shorts", "Maroon wraps"):
         group = body.vertex_groups.get("under " + name)
         if group:
             mask = body.modifiers.get("Gambit hides " + name) or body.modifiers.new("Gambit hides " + name, "MASK")

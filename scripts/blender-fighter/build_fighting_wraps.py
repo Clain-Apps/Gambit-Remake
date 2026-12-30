@@ -21,6 +21,7 @@ SIZE = 1024
 # How far up the arm each reaches in metres, the colour of its cloth, and of the tape or cloth wound over it.
 # tape_from is how far below the top edge the pale tape of a taped pair begins.
 WRAPS = {
+    "Maroon wraps": {"cuff": 0.125, "colour": (112, 30, 38)},
     "Taped wraps": {"cuff": 0.075, "colour": (30, 28, 30), "tape": (206, 192, 170), "tape_from": 0.092},
     "Long wraps": {"cuff": 0.19, "colour": (170, 154, 132)},
     "Black wrist wraps": {"cuff": 0.095, "colour": (33, 31, 33)},
