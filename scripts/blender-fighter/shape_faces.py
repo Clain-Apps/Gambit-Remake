@@ -324,6 +324,8 @@ def shape_mouth(faces):
     mouth = bpy.data.objects["Mouth"]
     opened, lower, upper = mouth_parts()
     shut = coordinates(mouth.data.shape_keys.key_blocks[0])
+    # build_mouth.py adds the tongue to the lower jaw last: a ball of 16 by 10 segments
+    teeth_below, tongue = np.split(lower, [-(16 * 9 + 2)])
     for name, face in faces.items():
         parting = face.get("upper_lip", 0) - face.get("lower_lip", 0)
         if face.get("jaw", 0) < 2 and parting < 3:
@@ -334,8 +336,11 @@ def shape_mouth(faces):
         points[behind] += (0, 0.009, 0)  # the bag at the back would otherwise show at the corners
         points[behind, 0] *= 1.3
         points[upper] += (0, 0.0015, -0.002)
-        # a slack mouth shows no lower teeth
-        points[lower] += (0, 0.009, -0.006) if face.get("slack") else (0, 0.0045, -0.001)
+        points[lower] += (0, 0.0045, -0.001)
+        if face.get("slack"):
+            # a slack mouth shows no lower teeth, but the tongue stays up, or the opening is a flat black hole
+            points[teeth_below] += (0, 0.0045, -0.005)
+            points[tongue] += (0, -0.001, 0.0025)
         angle = math.radians(face.get("jaw", 0))
         ahead, up = points[lower, 1] - JAW_HINGE[0], points[lower, 2] - JAW_HINGE[1]
         points[lower, 1] = JAW_HINGE[0] + ahead * math.cos(angle) - up * math.sin(angle)
