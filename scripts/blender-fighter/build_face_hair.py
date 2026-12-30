@@ -485,6 +485,49 @@ def warrior_knot():
     add_stubble(obj, hairline)
 
 
+def top_knot():
+    """Straight black hair drawn tight up to a small knot on the crown, with a few strands left loose."""
+    knot = outside(math.pi, TOP - 0.016, 0.022)
+    shape = Shape()
+    for root in scalp_roots(lambda p: p[2] > hairline(p) + 0.002, 900, random):
+        side = 1 if root[0] >= 0 else -1
+        over = outside(math.radians(max(6, turn_of(root))) * side, min(TOP - 0.010, max(root[2], knot[2] - 0.028)), 0.005)
+        line = guided_line((root, over, knot + random.normal(0, 0.003, 3)), 9, 0.0025)
+        out = line[4] - MIDDLE
+        card(shape, line[::-1], out / np.linalg.norm(out), 0.012, int(random.integers(4)), 0.7)
+    # the knot: hair wound round and round itself, drawn in at its foot and closed over at the top
+    for turn in range(110):
+        start, level = turn * 2.4, random.uniform(0.0, 1.0)
+        height = -0.004 + 0.040 * level
+        wide = (0.008 + 0.017 * math.sin(math.pi * min(0.12 + level * 0.86, 1)) ** 0.6) * (1 + 0.16 * math.sin(start * 1.7)) + random.uniform(-0.002, 0.004)
+        loop = [knot + np.array((math.cos(start + s) * wide, math.sin(start + s) * wide, height + s * 0.0022))
+                for s in np.linspace(0, 2.6, 8)]
+        outward = np.array((math.cos(start + 1.3), math.sin(start + 1.3), (level - 0.5) * 1.6))
+        card(shape, loop, outward, 0.014, int(random.integers(4)), 0.2)
+    for turn in np.linspace(0, 2 * math.pi, 36, endpoint=False):
+        loop = [knot + np.array((math.cos(turn) * 0.022 * math.sin(s), math.sin(turn) * 0.022 * math.sin(s),
+                                 0.020 + 0.020 * math.cos(s))) for s in np.linspace(0.05, 1.7, 6)]
+        card(shape, loop, np.array((math.cos(turn), math.sin(turn), 1.0)), 0.013, int(random.integers(4)), 0.1)
+    # a few strands fallen from the temples and the nape
+    for side in (1, -1):
+        for turn, low, wide in ((58, 1.575, 0.006), (66, 1.60, 0.005), (74, 1.555, 0.004), (150, 1.53, 0.005),
+                                (165, 1.545, 0.004)):
+            root = outside(math.radians(turn) * side, hairline(outside(math.radians(turn) * side, 1.68, 0)) + 0.012, 0.003)
+            middle = outside(math.radians(turn + 6) * side, (root[2] + low) / 2, 0.010)
+            end = outside(math.radians(turn + 2) * side, max(low, 1.56), 0.008)
+            end[2] = low
+            card(shape, guided_line((root, middle, end), 8), np.array((side, -0.4, 0.2)), wide,
+                 int(random.integers(4)), 0.8)
+    obj = put_hanging("Hair.Top knot", shape, strands("Hair Top knot", 2.0, 67, 0.82))
+    obj.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.12
+    under = skin_shell(lambda p: p[2] > hairline(p) + 0.011, 1, lambda place: 0.0012, scalp_uv)
+    dark = material_from("Top knot under", np.repeat(grain(512, 200, 68)[..., None] * 0.02 + 0.012, 3, 2), 0.8, tint=True)
+    dark.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    joined_to(obj, under, dark, {"Head": 1.0}, is_mapped=True)
+    add_stubble(obj, hairline)
+    round_off(obj, {"Hair Top knot", "Top knot under"})
+
+
 def short_crop():
     """Close curls all over, in whatever colour it is dyed."""
     def shade(height, column):
@@ -638,7 +681,7 @@ BUILDS = {
     "Hair.Swept undercut": swept_undercut, "Hair.Cornrow braid": cornrow_braid,
     "Hair.Long side sweep": long_side_sweep, "Hair.Striped curls": striped_curls, "Hair.Long braid": long_braid,
     "Hair.Short twists": short_twists, "Hair.Warrior knot": warrior_knot, "Hair.Short crop": short_crop,
-    "Hair.Cornrow tails": cornrow_tails, "Hair.Spiky crop": spiky_crop,
+    "Hair.Cornrow tails": cornrow_tails, "Hair.Spiky crop": spiky_crop, "Hair.Top knot": top_knot,
 }
 result = {}
 for name, build in BUILDS.items():

@@ -340,7 +340,7 @@ the skin, with skin hidden only where a whole face of it lies inside.
 
 Six kinds of legwear (`build_fighting_legwear.py`) and four kinds of wraps (`build_fighting_wraps.py`) follow
 the pictures in the art repository's `reference/legwear`. Muay Thai shorts took the place of the boxing
-trunks, and the first wraps are now called Mixed hand wraps. None is in the game yet. The same builders later replaced the plainer jeans, gi trousers, fight shorts,
+trunks (now built by `build_muay_thai_shorts.py`), and the first wraps are now called Mixed hand wraps. None is in the game yet. The same builders later replaced the plainer jeans, gi trousers, fight shorts,
 stitched joggers, nylon cargos, boots, sneakers and maroon wraps under their old names.
 
 The fighter "Moth" was made on 30 December 2026 from the user's three views in `reference/moth` of
@@ -377,10 +377,17 @@ The same day two faults that drew hard-edged lines on the chest were fixed. Blen
 as the game has none. `mend_chest_relief.py` fills a blank patch that the bake had left across the pecs of
 both relief pictures; run it after `bake_textures.py`. The published model still carries the old pictures.
 
-`soften_unfit_bodies.py` shapes the three fitness 1 bodies: strength 1 is strength 3 made smaller by as much
-as the two differ at fitness 3, and all three have their muscle outlines smoothed away and their chest and
-belly slightly slack, without growing. It awaits the user’s verdict and is **not yet in the game**.
-`make_fighter.py` does not run it: after a rebuild, run it last, after the scripts below.
+`soften_unfit_bodies.py` shapes the three fitness 1 bodies into soft, fat ones: strength 1 is strength 3 made
+smaller, and all three have their muscle outlines smoothed away, a slack chest, a soft belly and love
+handles. The panel paints no muscle on them. It awaits the user’s verdict and is **not yet in the game**.
+`make_fighter.py` does not run it: after a rebuild, run it last, after the scripts below and the three next.
+
+`fit_seat.py` takes the square ledge out of the back of every pair of shorts and trousers.
+`build_muay_thai_shorts.py` cuts the Muay Thai shorts after their picture. `dress_black_jeans.py` gives the
+two pairs of black jeans a denim weave, pockets and seams, and smooths their cloth and knees.
+
+`paint_dragon_tattoo.py` lifts a dragon from `reference/dragon` onto the right chest, shoulder and arm. The
+top knot is made of fine strands by `build_face_hair.py`.
 
 On 30 December 2026 the user found the hips, buttocks and thighs out of shape. `shape_hips_and_thighs.py`
 refits all nine to a man’s girths (the table at its top), tapers each thigh into the knee, stretches every

@@ -1,5 +1,5 @@
-# Builds the legwear after the pictures in reference/legwear: pleated shorts, patched cutoffs, Muay Thai
-# shorts, striped joggers, jeans with a chain and biker jeans with a jacket tied round them. Run in
+# Builds the legwear after the pictures in reference/legwear: pleated shorts, patched cutoffs,
+# striped joggers, jeans with a chain and biker jeans with a jacket tied round them. Run in
 # "Gambit fighters.blend".
 import math
 import os
@@ -33,8 +33,6 @@ SEAT = (
 )
 SHORTS_LEG = ((0.40, 0.078, 0.086), (0.55, 0.092, 0.102), (0.68, 0.096, 0.112), (0.78, 0.100, 0.116),
               (0.86, 0.096, 0.114), (0.92, 0.082, 0.102))
-BRIEF_LEG = ((0.55, 0.094, 0.104), (0.66, 0.092, 0.106), (0.78, 0.098, 0.114), (0.86, 0.095, 0.112),
-             (0.92, 0.080, 0.100))
 JOGGER_LEG = ((0.11, 0.046, 0.052), (0.16, 0.054, 0.061), (0.21, 0.075, 0.086), (0.32, 0.080, 0.092),
               (0.50, 0.080, 0.094), (0.66, 0.092, 0.108), (0.78, 0.102, 0.118), (0.86, 0.098, 0.116),
               (0.92, 0.082, 0.102))
@@ -97,18 +95,6 @@ def cutoff_picture():
     pixels[(np.abs(DEGREES - 4) < 1.4) & (HEIGHT > 0.84) & (HEIGHT < 1.0)] = rgb(108, 88, 62)
     loops = (HEIGHT > 0.985) & (np.abs((DEGREES % 72) - 36) < 4)
     pixels[loops] *= 0.55
-    return pixels
-
-
-def muay_thai_picture():
-    pixels = plain((104, 24, 34), 0.12, 521, SIZE)
-    # the light catching folds in satin
-    pixels *= (0.82 + grain(SIZE, 14, 522) * 0.4)[..., None]
-    black = rgb(20, 17, 19)
-    slit = np.clip((0.72 - HEIGHT) / 0.10, 0, 1) * 30
-    trim = ((np.abs(HEIGHT - 0.625) < 0.014) | (np.abs(np.abs(DEGREES - 90) - slit - 4) < 4.5)) & (V >= 0.2)
-    pixels[trim] = black
-    paint_waistband(pixels, (92, 22, 32), "along")
     return pixels
 
 
@@ -279,20 +265,6 @@ def patched_cutoffs():
     ribbed[(V[::4, ::4] < 0.09) | (V[::4, ::4] > 0.91)] *= 0.6
     on_body(obj, sleeve, material_from("Knee sleeve", ribbed, 0.85))
     hide_under("Patched cutoffs", 0.53)
-
-
-def muay_thai_shorts():
-    def slit(point):
-        x, y, z = point
-        if z > 0.71:
-            return -1.0
-        width = (0.71 - z) / 0.10 * 30
-        return width - abs(math.degrees(round_leg(point)) - 90)
-
-    obj, cloth, _ = legwear("Muay Thai shorts", BRIEF_LEG, 0.615, muay_thai_picture(), 0.36,
-                            gathers=((0.68, 0.05, 0.005), (0.9, 0.04, 0.004)), torn=slit)
-    own_waistband(obj, cloth, 0.022, 0.0016)
-    hide_under("Muay Thai shorts", 0.615, slit)
 
 
 def striped_joggers():
@@ -600,12 +572,12 @@ def nylon_cargos():
     hide_under("Nylon cargos", hem)
 
 
-BUILDS = (pleated_shorts, patched_cutoffs, muay_thai_shorts, striped_joggers, chain_jeans, biker_jeans,
+BUILDS = (pleated_shorts, patched_cutoffs, striped_joggers, chain_jeans, biker_jeans,
           blue_jeans, gi_trousers, fight_shorts, stitched_joggers, nylon_cargos)
 for build in BUILDS:
     build()
 result = {}
-for name in ("Pleated shorts", "Patched cutoffs", "Muay Thai shorts", "Striped joggers", "Chain jeans",
+for name in ("Pleated shorts", "Patched cutoffs", "Striped joggers", "Chain jeans",
              "Biker jeans", "Jeans", "Gi trousers", "Fight shorts", "Stitched joggers", "Nylon cargos"):
     mesh = bpy.data.objects["Legs." + name].data
     mesh.calc_loop_triangles()

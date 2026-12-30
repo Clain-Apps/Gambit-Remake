@@ -574,25 +574,6 @@ def slicked_back(surface, roots, mesh, random):
         lock(mesh, line, 0.017, order % 4, out)
 
 
-def top_knot(surface, roots, mesh, random):
-    knot, up = hugging(surface, MIDDLE + (0.0, 0.07, 0.11), 0.024)
-    for order, root in enumerate(spread(roots, 600)):
-        reach = float(np.linalg.norm(knot - root))
-        line, out = combed(surface, root, lambda p: knot - p, min(reach * 1.05, 0.14), 0.004, random)
-        lock(mesh, line, 0.018, order % 4, out)
-    # The knot itself: strips wound round a ball.
-    for order in range(70):
-        axis = random.normal(0, 1, 3)
-        axis /= np.linalg.norm(axis)
-        a = np.cross(axis, (0.0, 0.0, 1.0))
-        a /= np.linalg.norm(a) or 1
-        b = np.cross(axis, a)
-        start, radius = random.random() * 6.3, 0.026 + random.random() * 0.008
-        turns = [a * math.cos(start + t * 0.7) + b * math.sin(start + t * 0.7) for t in range(6)]
-        shift = axis * random.normal(0, 0.012)
-        lock(mesh, [knot + up * 0.006 + shift + turn * radius for turn in turns], 0.015, order % 4, turns)
-
-
 def dreadlocks(surface, roots, mesh, random):
     for order, root in enumerate(spread(roots, 120)):
         point, normal = hugging(surface, root, 0.006)
@@ -723,7 +704,7 @@ def build_looks():
         make_legwear(name, spec)
     make_gloves()
     surface, roots = scalp()
-    for name, style in (("Slicked back", slicked_back), ("Top knot", top_knot), ("Dreadlocks", dreadlocks)):
+    for name, style in (("Slicked back", slicked_back), ("Dreadlocks", dreadlocks)):
         make_hair(name, style, surface, roots)
     make_eyes("Red", red_picture(), 0.0062)
     make_eyes("Spiral", spiral_picture(), 0.0068)

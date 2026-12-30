@@ -71,13 +71,13 @@ FIGHTING_GLOVES = ("Gold strap gloves", "Maroon gloves")
 FIGHTING_SHOES = ("Combat boots", "Boxing boots", "Worn canvas", "Buckled boots", "High-tops", "Fight shoes")
 FIGHTING_WRAPS = ("Maroon wraps", "Taped wraps", "Long wraps", "Black wrist wraps", "White hand wraps")
 # Hairstyles of one colour with a picture painted on the shared one, which is turned grey and then coloured.
-PAINTED_HAIR = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks")
+PAINTED_HAIR = ("Mohawk", "Slicked back", "Dreadlocks")
 # Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
 TWO_PART_HAIR = (
     "Spiked mohawk", "Leopard crop", "Side sweep", "Curtains", "Tied-back locs", "Bandana locs", "Swept undercut",
     "Cornrow braid", "Cornrow tails", "Short twists", "Long side sweep", "Striped curls",
 )
-ONE_PART_HAIR = ("Braided mohawk", "Shaggy mullet", "Long braid", "Warrior knot", "Short crop", "Spiky crop")
+ONE_PART_HAIR = ("Braided mohawk", "Shaggy mullet", "Long braid", "Warrior knot", "Short crop", "Spiky crop", "Top knot")
 HAIRSTYLES = (*PAINTED_HAIR, *TWO_PART_HAIR, *ONE_PART_HAIR, "Shaved", "Bald")
 # Within a two-part style, the materials that are dyed all over.
 DYED_ALL_OVER = ("Hair Curls", "Side stubble")
@@ -427,8 +427,8 @@ def set_physique(strength, fitness):
 
         # How much of the painted muscle is faded out, and how deep the relief stands. The strongest and fittest
         # fades only the paint that does not lie on his own muscles.
-        softness = by_fitness(0.86 + 0.14 * mass, 0.8, 0.6 if definition_weight == 1 else 0.15)
-        relief = by_fitness(0.14 - 0.065 * mass, 0.22, 0.6)
+        softness = by_fitness(1.0, 0.8, 0.6 if definition_weight == 1 else 0.15)
+        relief = by_fitness(0.04, 0.22, 0.6)
         roughness = interpolate(0.64, 0.5, 0.58, 0.54)
         find_node(bpy.data.materials["Skin"], "BSDF_PRINCIPLED").inputs["Roughness"].default_value = roughness
         definition.inputs[1].default_value = softness
