@@ -19,12 +19,15 @@ LID_UNITS = tuple(f"eye-{side}-{move}" for side in ("left", "right") for move in
 
 # Landmarks on the head, in metres. The fighter faces -Y and their left is +X.
 BROWS = {"inner": (0.012, 1.656), "middle": (0.030, 1.662), "outer": (0.048, 1.657)}
-MOUTH_CORNER = (0.026, 1.575)
-MOUTH_HEIGHT = 1.5757
+MOUTH_CORNER = (0.026, 1.5697)
+MOUTH_HEIGHT = 1.5695
 CHEEK = (0.038, 1.612)
-NOSTRIL = (0.016, 1.598)
+NOSTRIL = (0.017, 1.5955)
 JAW_HINGE = (-0.045, 1.608)  # y, z
 IRISES = ((723, 304), (298, 727))  # in fighter_eye, their left first
+IRIS_RADIUS = 0.0072
+# the middle and half width of the iris in the picture of the "Eyes.Hyena" disc, as shares of that picture
+DISC_IRIS = ((0.502, 0.332), 0.258)
 CLOSED_AT = 0.8  # the share of MakeHuman's closure that shuts these eyes; all of it overshoots
 OUTWARD = math.radians(5)  # how far each eye is turned out; dead ahead looks a little cross-eyed
 
@@ -142,21 +145,31 @@ def read_units(body_basis):
     return units
 
 
-def aim_eyes():
-    """Turns each eyeball so that its iris looks straight ahead. Both had been left looking to one side."""
+def iris_middles():
+    """Where the middle of each iris is on its eyeball, their left first."""
     eyes = bpy.data.objects["Eyes"]
     uv = eyes.data.uv_layers.active.data
     atlas = np.zeros((len(eyes.data.vertices), 2))
     for loop in eyes.data.loops:
         atlas[loop.vertex_index] = uv[loop.index].uv
+    points = np.array([vertex.co for vertex in eyes.data.vertices], float)
+    middles = []
+    for side, iris in zip((points[:, 0] > 0, points[:, 0] < 0), IRISES):
+        place = (0.5 + iris[0] / 2048, (1024 - iris[1]) / 2048)
+        nearest = np.argsort(np.linalg.norm(atlas - place, axis=1) + ~side * 10)[:4]
+        middles.append(points[nearest].mean(0))
+    return middles
+
+
+def aim_eyes():
+    """Turns each eyeball so that its iris looks straight ahead. Both had been left looking to one side."""
+    eyes = bpy.data.objects["Eyes"]
     centres = [centre for centre, _ in fit_eyeballs()]
     points = np.array([vertex.co for vertex in eyes.data.vertices], float)
     turns = []
     # where the middle of each iris is in the eye picture, their left first
-    for centre, side, iris in zip(centres, (points[:, 0] > 0, points[:, 0] < 0), IRISES):
-        place = (0.5 + iris[0] / 2048, (1024 - iris[1]) / 2048)
-        nearest = np.argsort(np.linalg.norm(atlas - place, axis=1) + ~side * 10)[:4]
-        gaze = points[nearest].mean(0) - centre
+    for centre, iris in zip(centres, iris_middles()):
+        gaze = iris - centre
         outward = math.copysign(OUTWARD, centre[0])
         turns.append(math.atan2(gaze[0], -gaze[1]) - outward)
     keys = eyes.data.shape_keys.key_blocks if eyes.data.shape_keys else []
@@ -184,13 +197,28 @@ def seat_discs(eyes):
     for disc in (o for o in looks.objects if o.name.startswith("Eyes.")) if looks else ():
         points = np.array([v.co for v in disc.data.vertices], float)
         shift = np.zeros((len(points), 3))
-        for (centre, radius), side in zip(fit_eyeballs(), (points[:, 0] > 0, points[:, 0] < 0)):
-            middle = (points[side, 0].min() + points[side, 0].max()) / 2
-            shift[side, 0] = centre[0] + math.copysign(radius * math.sin(OUTWARD), centre[0]) - middle
+        # the disc that takes a picked eye colour covers the iris exactly and shows nothing but iris
+        is_colour = disc.name == "Eyes.Hyena"
+        for (centre, radius), iris, side in zip(fit_eyeballs(), iris_middles(), (points[:, 0] > 0, points[:, 0] < 0)):
+            middle = (points[side].min(0) + points[side].max(0)) / 2
+            shift[side, 0] = centre[0] + math.copysign(radius * math.sin(OUTWARD), centre[0]) - middle[0]
+            if is_colour:
+                across = (points[side] - middle) / (np.ptp(points[side, 0]) / 2)
+                shift[side, 0] += across[:, 0] * IRIS_RADIUS - (points[side, 0] - middle[0])
+                shift[side, 2] = iris[2] + across[:, 2] * IRIS_RADIUS - points[side, 2]
+        if is_colour:
+            # worked out from where each point lies, so that running this again changes nothing
+            for side in (points[:, 0] > 0, points[:, 0] < 0):
+                placed = points[side] + shift[side]
+                middle = (placed.min(0) + placed.max(0)) / 2
+                for index, point in zip(np.where(side)[0], placed):
+                    share = (point - middle)[[0, 2]] / IRIS_RADIUS
+                    for loop in (l for l in disc.data.loops if l.vertex_index == index):
+                        disc.data.uv_layers.active.data[loop.index].uv = np.array(DISC_IRIS[0]) + share * DISC_IRIS[1]
         for index, (x, y, z) in enumerate(points + shift):
             hit = surface.ray_cast(Vector((x, -0.3, z)), Vector((0, 1, 0)))[0]
             if hit:
-                shift[index, 1] = hit.y - 0.0005 - y
+                shift[index, 1] = hit.y - 0.0002 - y  # under a shut lid, not through it
         keys = disc.data.shape_keys.key_blocks if disc.data.shape_keys else []
         for block in [key.data for key in keys] or [disc.data.vertices]:
             for item, move in zip(block, shift):
@@ -232,10 +260,10 @@ class Head:
         x, y, z = shape.T
         self.front = np.clip((-0.075 - y) / 0.03, 0, 1)
         drop = np.maximum(-units["mouth-open"][:, 2], 0)
-        lip = (np.abs(x) < 0.01) & (z > 1.565) & (z < 1.574) & (y < -0.15)
+        lip = (np.abs(x) < 0.01) & (z > MOUTH_HEIGHT - 0.0107) & (z < MOUTH_HEIGHT - 0.0017) & (y < -0.15)
         # 1 on what hangs from the jaw, 0 on the rest of the head, shading off across the cheeks
         # (evened out, or the inside of the lower lip breaks through its outside)
-        self.jaw = evened(mesh, np.clip(drop / np.percentile(drop[lip], 60), 0, 1) * (z < 1.59), 8)
+        self.jaw = evened(mesh, np.clip(drop / np.percentile(drop[lip], 60), 0, 1) * (z < MOUTH_HEIGHT + 0.0143), 8)
         self.balls = fit_eyeballs()
 
     def spot(self, centre, width, height, below=None):
@@ -335,8 +363,8 @@ def shape_mouth(faces):
         behind = np.setdiff1d(np.arange(len(points)), np.concatenate((upper, lower)))
         points[behind] += (0, 0.009, 0)  # the bag at the back would otherwise show at the corners
         points[behind, 0] *= 1.3
-        points[upper] += (0, 0.0015, -0.002)
-        points[lower] += (0, 0.0045, -0.001)
+        points[upper] += (0, 0.0015, -0.0012)
+        points[lower] += (0, 0.0045, -0.0022)
         if face.get("slack"):
             # a slack mouth shows no lower teeth, but the tongue stays up, or the opening is a flat black hole
             points[teeth_below] += (0, 0.0045, -0.005)
@@ -346,10 +374,6 @@ def shape_mouth(faces):
         points[lower, 1] = JAW_HINGE[0] + ahead * math.cos(angle) - up * math.sin(angle)
         points[lower, 2] = JAW_HINGE[1] + ahead * math.sin(angle) + up * math.cos(angle)
         set_shape(mouth, "face_" + name, points)
-    teeth = bpy.data.materials["Teeth"]
-    colour = (0.42, 0.36, 0.27, 1)
-    teeth.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = colour
-    teeth.diffuse_color = colour
 
 
 def shape_beards(body_basis, deltas):

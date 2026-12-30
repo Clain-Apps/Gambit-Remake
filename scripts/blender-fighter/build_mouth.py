@@ -19,7 +19,9 @@ BITE = 1.5772            # where the upper and lower teeth meet
 CAVITY_DEPTH = 0.030
 # width, thickness, height of each tooth, from the middle outwards
 TEETH = [(0.0066, 0.0030, 0.0095), (0.0054, 0.0030, 0.0085), (0.0057, 0.0045, 0.0092), (0.0052, 0.0058, 0.0076),
-         (0.0052, 0.0060, 0.0072), (0.0074, 0.0076, 0.0066), (0.0070, 0.0074, 0.0060)]
+         (0.0052, 0.0060, 0.0072), (0.0074, 0.0076, 0.0066)]
+# the first tooth of each row, counted from the middle, that sits in the shadow of the cheek
+SHADOWED_UPPER, SHADOWED_LOWER = 3, 2
 
 
 def read(key):
@@ -144,7 +146,8 @@ def build_parts():
                 place += Vector((0, set_back + thickness / 2, middle))
                 point = (lambda p: [p[0] * (1 - 0.35 * max(0, -p[2] if upper else p[2])), p[1], p[2]]) \
                     if index == 2 else None
-                made = add_blob(mesh, place, (width * narrowing, thickness, tall), heading, 0, 0.45, point)
+                slot = 4 if index >= (SHADOWED_UPPER if upper else SHADOWED_LOWER) else 0
+                made = add_blob(mesh, place, (width * narrowing, thickness, tall), heading, slot, 0.45, point)
                 (upper_jaw if upper else lower).extend(made)
             along += width
         for i in range(-11, 12):
@@ -175,9 +178,10 @@ def build_mouth():
     data = bpy.data.meshes.new("Mouth")
     mesh.to_mesh(data)
     mesh.free()
-    for made in (material("Teeth", (0.62, 0.55, 0.42), 0.35), material("Gums", (0.28, 0.055, 0.055), 0.4),
+    for made in (material("Teeth", (0.42, 0.36, 0.27), 0.35), material("Gums", (0.28, 0.055, 0.055), 0.4),
                  material("Tongue", (0.33, 0.075, 0.075), 0.5),
-                 bpy.data.materials["Mouth lining"]):
+                 bpy.data.materials["Mouth lining"],
+                 material("Teeth shadow", (0.13, 0.095, 0.07), 0.5, gloss=0.2)):
         data.materials.append(made)
     mouth = bpy.data.objects.new("Mouth", data)
     for collection in body.users_collection:

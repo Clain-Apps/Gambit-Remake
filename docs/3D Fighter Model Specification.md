@@ -468,6 +468,13 @@ also adds a `Resting face` key under all of them, turns the eyeballs to look ahe
 colours, and repaints in the .blend the shut eyelids and the creases between the brows. These are
 **not in the game**: the published model has the older head and no teeth.
 
+Later that day the user gave a front picture of the head they want, `reference/hyena/head-front.png` in
+the art repository. `shape_skull.py` fits every fighter to it with a `Skull shape` key on the body and on
+whatever is worn on the head: a longer lower face, ears lower and closer, rounder eyes, a straighter
+nose and a thinner lower lip. It awaits the user's verdict and is **not in the game**. On a rebuild run
+`build_mouth.py`, then `shape_skull.py`, then `shape_faces.py`. Fewer teeth now show, those at the sides
+in shadow, and the disc that takes a picked eye colour is an iris only, the size of the one under it.
+
 The punch was made one unbroken movement, and `scripts/blender-fighter/soften_shoulders.py` handed
 most of the skin below each armpit back to the torso, so that a reaching arm no longer drags a point
 out of the side of the chest. The weights are a compromise with the arms-overhead poses.
