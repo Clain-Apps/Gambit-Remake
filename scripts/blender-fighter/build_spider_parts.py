@@ -16,8 +16,9 @@ from fighter_parts import hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, make, material_from, nearest_points,
-    physiques, plain, points, remeshed, surface, waist_room, weight_of,
+    Shape, basis, body, cloth_weights, gathered_band, grain, leg_middle, lock, loft, make,
+    material_from, nearest_points,
+    physiques, plain, points, remeshed, surface, threads, waist_room, weight_of,
 )
 
 random = np.random.default_rng(29)
@@ -37,20 +38,6 @@ def hair_picture(size=512):
     dyed = np.clip((v - 0.62 - (np.tile(grain(size, 40, 43)[0], (size, 1)) - 0.5) * 0.45) / 0.3, 0, 1)
     pale = 0.035 + dyed * 0.965
     return np.clip(pale * strands, 0, 1)[..., None] * np.ones(3)
-
-
-def lock(shape, line, outward, width, dye_reach):
-    """A narrow strip of hair along a line, pointed at its end. dye_reach is how far up the picture it goes."""
-    rows = []
-    for station, centre in enumerate(line):
-        along = line[min(station + 1, len(line) - 1)] - line[max(station - 1, 0)]
-        side = np.cross(along, outward)
-        side /= np.linalg.norm(side) or 1
-        share = station / (len(line) - 1)
-        half = width * (1 - share ** 2 * 0.94) / 2
-        rows.append([centre - side * half, centre + outward * half * 0.5, centre + side * half])
-    column = random.random() * 0.8
-    shape.grid(rows, closed=False, uv=lambda i, j: (column + j * 0.08, i / (len(line) - 1) * dye_reach))
 
 
 def swept_line(root, way, length, lift, fall, stations=9):
@@ -113,16 +100,16 @@ def side_sweep():
         else:
             way, length, lift, fall = (0.45, -0.85, 0.2), 0.09 + random.random() * 0.06, 0.038, 0.6
         line, out = swept_line(root, way, length, lift * (0.5 + random.random()), fall)
-        lock(shape, line, out, 0.009 + random.random() * 0.006, 0.45 + length * (6.0 if is_fringe else 3.6))
+        lock(shape, line, out, 0.009 + random.random() * 0.006, 0.45 + length * (6.0 if is_fringe else 3.6), random)
     # locks laid back from just ahead of the crown, over the line where the fringe and the back part
     for root in roots[spread]:
         if MIDDLE[1] + 0.015 < root[1] < MIDDLE[1] + 0.085:
             line, out = swept_line(root, (0.3, 0.9, 0.45), 0.075 + random.random() * 0.04, 0.026, 0.45)
-            lock(shape, line, out, 0.012, 0.6)
+            lock(shape, line, out, 0.012, 0.6, random)
     # short hair underneath, so that no scalp shows where the long locks part
     for root in roots[spread[:300]]:
         line, out = swept_line(root, (0.3, 0.9, 0.2), 0.035, 0.009, 0.2, 5)
-        lock(shape, line, out, 0.014, 0.4)
+        lock(shape, line, out, 0.014, 0.4, random)
     material = material_from("Hair Side sweep", hair_picture(), 0.75, tint=True)
     follows = nearest_points(np.array(shape.vertices), np.flatnonzero(HEAD))
     make("Hair.Side sweep", shape.vertices, shape.faces, shape.uvs, [{"Head": 1.0}] * len(shape.vertices),
@@ -152,15 +139,6 @@ def waist_height(y):
 def loft_of_shorts():
     bm = bmesh.new()
 
-    def loft(rows):
-        made = [[bm.verts.new(tuple(p)) for p in row] for row in rows]
-        around = len(made[0])
-        for low, high in zip(made, made[1:]):
-            for j in range(around):
-                bm.faces.new((low[j], low[(j + 1) % around], high[(j + 1) % around], high[j]))
-        bm.faces.new(list(reversed(made[0])))
-        bm.faces.new(made[-1])
-
     turns = np.arange(48) / 48 * 2 * math.pi
     heights = [h for h, _, _ in LEG]
     for side, sign in (("Left", 1), ("Right", -1)):
@@ -171,7 +149,7 @@ def loft_of_shorts():
             middle = leg_middle(side, z)
             x = sign * max(abs(middle[0]) + 0.014 * np.clip((0.8 - z) / 0.3, 0, 1), wide * 0.6)
             rows.append([(x + wide * math.sin(t), middle[1] + 0.006 - deep * math.cos(t), z) for t in turns])
-        loft(rows)
+        loft(bm, rows)
     rows = []
     levels = [h for h, *_ in SEAT]
     for z in np.arange(0.74, 1.07, 0.012):
@@ -184,7 +162,7 @@ def loft_of_shorts():
             back = (middle + deep) + max(back + 0.010 - (middle + deep), 0) * share
             middle, deep = (front + back) / 2, (back - front) / 2
         rows.append([(wide * math.sin(t), middle - deep * math.cos(t), z) for t in turns])
-    loft(rows)
+    loft(bm, rows)
     mesh = bpy.data.meshes.new("loft")
     bm.to_mesh(mesh)
     bm.free()
@@ -214,22 +192,6 @@ def shorts_picture(size=1024):
     pixels = pixels * (1 - stain * 0.55) + np.array((88, 66, 48)) / 255 * stain * 0.55
     faded = np.clip((grain(size, 6, 55) - 0.55) * 2.5, 0, 1)[..., None]
     return pixels * (1 + faded * 0.2)
-
-
-def threads(shape, cloth, edge_points):
-    """Loose threads hanging from a torn edge."""
-    for _ in range(420):
-        start = edge_points[random.integers(len(edge_points))]
-        spot, normal, _, _ = cloth.find_nearest(Vector(start))
-        normal = np.array(normal)
-        across = np.cross(normal, (0.0, 0.0, 1.0))
-        across /= np.linalg.norm(across) or 1
-        root = start + normal * 0.0008
-        tip = root + np.array((0.0, 0.0, -(0.005 + random.random() ** 3 * 0.024))) + across * random.normal(0, 0.004)
-        first = len(shape.vertices)
-        shape.vertices += [root - across * 0.0009, root + across * 0.0009, tip]
-        shape.uvs += [(0.5, 0.5)] * 3
-        shape.faces.append([first, first + 1, first + 2])
 
 
 def clear_of_skin(vert):
@@ -288,7 +250,7 @@ def torn_shorts():
     shape.faces += [[first + i for i in face] for face in band.faces]
 
     threads_shape = Shape()
-    threads(threads_shape, cloth, edge)
+    threads(threads_shape, cloth, edge, random)
 
     def add(extra, name, material, growth=None):
         edges_of = bpy.data.meshes.new("edges")

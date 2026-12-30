@@ -8,16 +8,11 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 sys.modules.pop("skin_painting", None)
-from skin_painting import body, paint_layer, points, rig, save, weight_of  # noqa: E402
+from skin_painting import along_stroke, body, lay_scar, on_skin, paint_layer, points, rig, save, surface, weight_of  # noqa: E402
 
-body.data.calc_loop_triangles()
-surface = BVHTree.FromPolygons(
-    [Vector(p) for p in points], [list(t.vertices) for t in body.data.loop_triangles]
-)
 normals = np.array([vertex.normal for vertex in body.data.vertices])
 # Every point of the body with which way it faces and whether it is off the head.
 values = np.concatenate((points, normals, 1 - np.clip(weight_of("Head", "Neck") * 2 - 0.4, 0, 1)[:, None]), 1)
@@ -27,22 +22,6 @@ grain = np.random.default_rng(31).random((64, 64, 64))
 def rough(where, per_metre):
     cells = (where * per_metre).astype(int) % 64
     return grain[cells[:, 0], cells[:, 1], cells[:, 2]]
-
-
-def on_skin(place):
-    """The skin under a place just off it. Well in front or behind, that is straight through from there."""
-    if abs(place[1]) >= 0.15:
-        hit = surface.ray_cast(Vector(place), Vector((0.0, -np.sign(place[1]), 0.0)))[0]
-        if hit:
-            return np.array(hit)
-    return np.array(surface.find_nearest(Vector(place))[0])
-
-
-def along_stroke(where, start, end):
-    """How far along the stroke each place is, from 0 to 1, and how far off it."""
-    way = end - start
-    share = np.clip((where - start) @ way / (way @ way), 0, 1)
-    return share, np.linalg.norm(where - start - share[:, None] * way, axis=1)
 
 
 def blade(where, path, width):
@@ -200,21 +179,10 @@ def scar_colour(at):
     colour = np.zeros((len(at), 4), np.float32)
     ragged = where + (np.stack([rough(where + i * 0.37, 260) for i in range(3)], 1) - 0.5) * 0.0028
 
-    def lay(start, end, width, core, halo, strength):
-        share, off = along_stroke(ragged, on_skin(start), on_skin(end))
-        taper = np.clip(np.sin(share * np.pi), 0, 1) ** 0.5
-        half = width / 2 * (0.25 + taper)
-        around = np.clip(1 - off / (half * 3.2), 0, 1) * 0.5 * strength
-        middle = np.clip((half - off) / 0.0012 + 0.5, 0, 1) * strength
-        for amount, tint in ((around, halo), (middle, core)):
-            is_more = amount > colour[:, 3]
-            colour[is_more, :3] = tint
-            colour[is_more, 3] = amount[is_more]
-
     for start, end, width in (*SCARS, *forearm_scars()):
-        lay(start, end, width, (0.40, 0.11, 0.10), (0.68, 0.36, 0.33), 0.9)
+        lay_scar(colour, ragged, start, end, width, (0.40, 0.11, 0.10), (0.68, 0.36, 0.33), 0.9)
     for start, end, width in FLANK:
-        lay(start, end, width, (0.62, 0.27, 0.28), (0.70, 0.40, 0.38), 0.6)
+        lay_scar(colour, ragged, start, end, width, (0.62, 0.27, 0.28), (0.70, 0.40, 0.38), 0.6)
     colour[:, 3] *= 1 - 0.25 * rough(where, 900) * (is_head < 0.5)
     return colour
 

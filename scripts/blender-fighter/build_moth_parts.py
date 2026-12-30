@@ -10,14 +10,14 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
-from mathutils.kdtree import KDTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from fighter_parts import hides  # noqa: E402
 
 sys.modules.pop("part_building", None)
 from part_building import (  # noqa: E402
-    BONE, Shape, basis, body, cloth_weights, gathered_band, grain, head_of, leg_middle, looks, make, material_from, nearest_points,
+    BONE, Shape, basis, body, cloth_weights, gathered_band, grain, head_of, joined_to, leg_middle, loft,
+    looks, make, material_from, nearest_points,
     physiques, plain, points, random, remeshed, rig, skin_weights, surface, waist_room, weight_of,
 )
 
@@ -158,14 +158,6 @@ SEAT = (
 )
 def loft_of_pants():
     bm = bmesh.new()
-    def loft(rows):
-        made = [[bm.verts.new(tuple(p)) for p in row] for row in rows]
-        around = len(made[0])
-        for low, high in zip(made, made[1:]):
-            for j in range(around):
-                bm.faces.new((low[j], low[(j + 1) % around], high[(j + 1) % around], high[j]))
-        bm.faces.new(list(reversed(made[0])))
-        bm.faces.new(made[-1])
     turns = np.arange(48) / 48 * 2 * math.pi
     heights = [h for h, _, _ in LEG]
     for side, sign in (("Left", 1), ("Right", -1)):
@@ -179,7 +171,7 @@ def loft_of_pants():
             if z > 0.6:
                 x = sign * max(abs(x), wide * 0.55)
             rows.append([(x + wide * math.sin(t), middle[1] + 0.008 - deep * math.cos(t), z) for t in turns])
-        loft(rows)
+        loft(bm, rows)
     rows = []
     levels = [h for h, *_ in SEAT]
     for z in np.arange(0.73, WAIST + 0.03, 0.012):
@@ -193,7 +185,7 @@ def loft_of_pants():
             back = (middle + deep) + max(back + 0.012 - (middle + deep), 0) * share
             middle, deep = (front + back) / 2, (back - front) / 2
         rows.append([(wide * math.sin(t), middle - deep * math.cos(t), z) for t in turns])
-    loft(rows)
+    loft(bm, rows)
     mesh = bpy.data.meshes.new("loft")
     bm.to_mesh(mesh)
     bm.free()
@@ -328,37 +320,6 @@ def nylon_cargos():
     trunk = weight_of("Hips", "Spine", "Spine1", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot",
                       "RightFoot") > 0.5
     hides(body, "Nylon cargos", trunk & (basis[:, 2] > 0.06) & (basis[:, 2] < WAIST - 0.06))
-def joined_to(obj, extra, material, weights):
-    """Adds a second material's points to a part that already stands, so that it is put on with it."""
-    mesh = obj.data
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    keys = list(bm.verts.layers.shape.values())
-    deform = bm.verts.layers.deform.verify()
-    groups = {bone: (obj.vertex_groups.get(BONE + bone) or obj.vertex_groups.new(name=BONE + bone)).index
-              for bone in weights}
-    bm.verts.ensure_lookup_table()
-    standing = KDTree(len(bm.verts))
-    for index, vert in enumerate(bm.verts):
-        standing.insert(vert.co, index)
-    standing.balance()
-    nearest = [bm.verts[standing.find(point)[1]] for point in extra.vertices]
-    moves = [[near[key] - near.co for key in keys] for near in nearest]
-    added = []
-    for point, move in zip(extra.vertices, moves):
-        vert = bm.verts.new(tuple(point))
-        for key, offset in zip(keys, move):
-            vert[key] = Vector(point) + offset
-        for bone, weight in weights.items():
-            vert[deform][groups[bone]] = weight
-        added.append(vert)
-    for face in extra.faces:
-        made = bm.faces.new([added[i] for i in face])
-        made.material_index = len(mesh.materials)
-        made.smooth = True
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(material)
 # ---------- chunky sneakers
 def sneakers():
     upper, sole, laces = Shape(), Shape(), Shape()

@@ -4,6 +4,8 @@ import os
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 from fighter_parts import shaped_points
 
@@ -11,6 +13,10 @@ SIZE = 2048
 body = bpy.data.collections["Game fighter"].objects["Body"]
 rig = bpy.data.collections["Game fighter"].objects["FighterRig"]
 points = shaped_points(body)
+body.data.calc_loop_triangles()
+surface = BVHTree.FromPolygons(
+    [Vector(p) for p in points], [list(t.vertices) for t in body.data.loop_triangles]
+)
 
 
 def weight_of(*bones):
@@ -73,3 +79,33 @@ def blurred(values, radius):
             values = (total.take(range(2 * radius + 1, total.shape[axis]), axis)
                       - total.take(range(0, total.shape[axis] - 2 * radius - 1), axis)) / (2 * radius + 1)
     return values
+
+
+def on_skin(place):
+    """The skin under a place just off it. Well in front or behind, that is straight through from there."""
+    if abs(place[1]) >= 0.15:
+        hit = surface.ray_cast(Vector(place), Vector((0.0, -np.sign(place[1]), 0.0)))[0]
+        if hit:
+            return np.array(hit)
+    return np.array(surface.find_nearest(Vector(place))[0])
+
+
+def along_stroke(where, start, end):
+    """How far along the stroke each place is, from 0 to 1, and how far off it."""
+    way = end - start
+    share = np.clip((where - start) @ way / (way @ way), 0, 1)
+    return share, np.linalg.norm(where - start - share[:, None] * way, axis=1)
+
+
+def lay_scar(colour, ragged, start, end, width, core, halo, strength):
+    """Lays one scar into colour, running over the skin between two places just off it. ragged is where the
+    picture's places are, roughened so that no edge is ruled."""
+    share, off = along_stroke(ragged, on_skin(start), on_skin(end))
+    taper = np.clip(np.sin(share * np.pi), 0, 1) ** 0.5
+    half = width / 2 * (0.25 + taper)
+    around = np.clip(1 - off / (half * 3.2), 0, 1) * 0.5 * strength
+    middle = np.clip((half - off) / 0.0012 + 0.5, 0, 1) * strength
+    for amount, tint in ((around, halo), (middle, core)):
+        is_more = amount > colour[:, 3]
+        colour[is_more, :3] = tint
+        colour[is_more, 3] = amount[is_more]

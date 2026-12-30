@@ -44,11 +44,12 @@ SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
     "Bronze": (0.79, 0.64, 0.54),
 }
-# Hair of two colours keeps its black: only the tips, or the yellow of the leopard crop,
-# take the dye.
+# Hair with a dye of its own: the tips of the two-coloured styles, the yellow of the leopard crop, and the
+# whole of the braided mohawk and the beard.
 TIP_COLOURS = {
     "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
     "Purple": (0.18, 0.015, 0.33),
+    "Auburn": (0.24, 0.048, 0.012),
     "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Black": (0.016, 0.011, 0.012),
 }
 HAIR_COLOURS = {
@@ -63,11 +64,13 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-DYED = ("Spiked mohawk", "Leopard crop", "Side sweep")
+DYED = ("Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk")
 HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved")
 OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
-           "Nylon cargos", "Slit shorts and tights")
+           "Nylon cargos", "Slit shorts and tights", "Torn cargos",
+           "Ripped jeans", "Cargo joggers")
+BEARDS = ("None", "Pointed beard")
 # Piercings by what is worn of them.
 PIERCINGS = {
     "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),
@@ -79,12 +82,14 @@ PARTS = {
     "hair": ("Hair", HAIRSTYLES),
     "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
     "tipColour": ("Dye colour", tuple(TIP_COLOURS)),
+    "facialHair": ("Facial hair", BEARDS),
+    "bodyHair": ("Body hair", None),
     "skinTone": ("Skin tone", tuple(SKIN_TONES)),
     "legs": ("Shorts or pants", LEGWEAR),
     "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
-    "wraps": ("Hands", ("Wrapped", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
+    "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
     "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
-    "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers")),
+    "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers")),
     "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
@@ -288,9 +293,9 @@ def hide_skin_under(name, is_worn):
 
 def show_face(face):
     """Moves the face into one expression and lays on the eyes that go with it."""
-    # the teeth and tongue move with the face they are in
-    for part in ("Body", "Mouth"):
-        worn = fighter_objects().get(part)
+    # the teeth, tongue and beard move with the face they are in
+    beards = [look("FacialHair." + name) for name in BEARDS[1:]]
+    for worn in (fighter_objects().get("Body"), fighter_objects().get("Mouth"), *beards):
         for key in worn.data.shape_keys.key_blocks if worn else ():
             if key.name.startswith("face_"):
                 key.value = 1 if key.name == "face_" + face else 0
@@ -302,7 +307,7 @@ def show_face(face):
 
 def paint_skin(scene):
     pictures = []
-    for part in ("tattoo", "scar", "paint"):
+    for part in ("bodyHair", "tattoo", "scar", "paint"):
         chosen = getattr(scene, "gambit_" + part)
         if chosen not in ("", "None"):
             pictures.append((part, beside_file(part + "s", chosen + ".png")))
@@ -340,7 +345,10 @@ def dress(scene):
     hands = scene.gambit_wraps
     paint(own_material(objects["Wraps"]), CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
     show(objects["Wraps"], hands == "Wrapped")
-    hide_skin_under("Wraps", hands == "Wrapped")
+    hide_skin_under("Wraps", hands in ("Wrapped", "Maroon wraps"))
+    maroon = look("Hands.Maroon wraps")
+    if maroon:
+        show(maroon, hands == "Maroon wraps")
     gloves = look("Gloves")
     if gloves:
         paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
@@ -355,10 +363,17 @@ def dress(scene):
                     paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
                 show(obj, is_worn)
         hide_skin_under(part, is_worn)
-    sneakers = look("Feet.Sneakers")
-    if sneakers:
-        show(sneakers, scene.gambit_feet == "Sneakers")
-        hide_skin_under("Sneakers", scene.gambit_feet == "Sneakers")
+    for name in ("Sneakers", "Boots", "Work boots", "Low sneakers"):
+        obj = look("Feet." + name)
+        if obj:
+            show(obj, scene.gambit_feet == name)
+            hide_skin_under(name, scene.gambit_feet == name)
+    for name in BEARDS[1:]:
+        beard = look("FacialHair." + name)
+        if beard:
+            beard.data.materials[0].node_tree.nodes["Hair tip"].outputs[0].default_value = (
+                *TIP_COLOURS[scene.gambit_tipColour], 1)
+            show(beard, scene.gambit_facialHair == name)
     for name in ("Hands.Bandage", "Hands.Rings"):
         obj = look(name)
         if obj:

@@ -14,6 +14,9 @@ def make_game_view():
     if collection.name not in scene.collection.children:
         scene.collection.children.link(collection)
     scene.render.engine = "BLENDER_EEVEE"
+    # The game casts no shadows. Blender's own fall on the skin in hard, ragged patches, from the lights of
+    # the viewport's surroundings as well as from the two below.
+    scene.eevee.use_shadows = False
     scene.view_settings.view_transform = "Standard"
     scene.render.film_transparent = False
     scene.render.fps = 30

@@ -332,6 +332,20 @@ The fighter "Spider" was made on 30 December 2026 from the user's three views in
 shorts over tights, and `paint_spider_skin.py` draws the broken record tattoo and the scars. What Moth's
 and Spider's scripts share is in `part_building.py` and `skin_painting.py`.
 
+The fighter "Brawler" was made on 30 December 2026 from the user's three views in `reference/brawler`, and
+awaits their verdict. `build_brawler_parts.py` makes the braided mohawk, the pointed beard (which follows
+every expression), the dark red wraps, the torn three-quarter cargos and the laced boots;
+`paint_brawler_skin.py` paints the furnace tattoo, the scars and the body hair. The panel gained **Facial
+hair** and **Body hair** choices; body hair is a see-through picture in the `bodyHairs` folder.
+
+`build_wardrobe_parts.py` makes clothes for any fighter from `reference/wardrobe`: ripped jeans, cargo
+joggers, work boots and low sneakers. Trousers and laced shoes are built by shared functions in
+`part_building.py`.
+
+The same day two faults that drew hard-edged lines on the chest were fixed. Blender's cast shadows are off,
+as the game has none. `mend_chest_relief.py` fills a blank patch that the bake had left across the pecs of
+both relief pictures; run it after `bake_textures.py`. The published model still carries the old pictures.
+
 The user chose Spider's body as the picture of strength 1, fitness 1. That shape alone was given his belly,
 love handles and slack chest the same day by `shape_unfit_belly.py`; it awaits their verdict and is **not
 yet in the game**. `make_fighter.py` does not run it, so run it again after a rebuild.

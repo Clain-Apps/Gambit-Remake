@@ -10,7 +10,7 @@ from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-from fighter_parts import coordinates, shaped_points, wear
+from fighter_parts import coordinates, hides, shaped_points, wear
 
 BONE = "mixamorig:"
 body = bpy.data.collections["Game fighter"].objects["Body"]
@@ -273,3 +273,239 @@ def gathered_band(shape, cloth, low, high, hug, gathers, puckering, middle_at, s
             row.append(np.array(hit) + way * out)
         rows.append(row)
     shape.grid(rows, uv=lambda i, j: (j / 120 * 2, i / 8 * 0.2))
+
+
+def loft(bm, rows):
+    """Closes a stack of rings of equal length into a solid, adding it to a mesh being made."""
+    made = [[bm.verts.new(tuple(p)) for p in row] for row in rows]
+    around = len(made[0])
+    for low, high in zip(made, made[1:]):
+        for j in range(around):
+            bm.faces.new((low[j], low[(j + 1) % around], high[(j + 1) % around], high[j]))
+    bm.faces.new(list(reversed(made[0])))
+    bm.faces.new(made[-1])
+
+
+def threads(shape, cloth, edge_points, random):
+    """Loose threads hanging from a torn edge."""
+    for _ in range(420):
+        start = edge_points[random.integers(len(edge_points))]
+        spot, normal, _, _ = cloth.find_nearest(Vector(start))
+        normal = np.array(normal)
+        across = np.cross(normal, (0.0, 0.0, 1.0))
+        across /= np.linalg.norm(across) or 1
+        root = start + normal * 0.0008
+        tip = root + np.array((0.0, 0.0, -(0.005 + random.random() ** 3 * 0.024))) + across * random.normal(0, 0.004)
+        first = len(shape.vertices)
+        shape.vertices += [root - across * 0.0009, root + across * 0.0009, tip]
+        shape.uvs += [(0.5, 0.5)] * 3
+        shape.faces.append([first, first + 1, first + 2])
+
+
+def lock(shape, line, outward, width, dye_reach, random):
+    """A narrow strip of hair along a line, pointed at its end. dye_reach is how far up the picture it goes."""
+    rows = []
+    for station, centre in enumerate(line):
+        along = line[min(station + 1, len(line) - 1)] - line[max(station - 1, 0)]
+        side = np.cross(along, outward)
+        side /= np.linalg.norm(side) or 1
+        share = station / (len(line) - 1)
+        half = width * (1 - share ** 2 * 0.94) / 2
+        rows.append([centre - side * half, centre + outward * half * 0.5, centre + side * half])
+    column = random.random() * 0.8
+    shape.grid(rows, closed=False, uv=lambda i, j: (column + j * 0.08, i / (len(line) - 1) * dye_reach))
+
+
+def joined_to(obj, extra, material, weights=None):
+    """Adds a second material's points to a part that already stands, so that it is put on with it. They move
+    with the bones given, or without any as the nearest point of the part does."""
+    mesh = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    keys = list(bm.verts.layers.shape.values())
+    deform = bm.verts.layers.deform.verify()
+    groups = {bone: (obj.vertex_groups.get(BONE + bone) or obj.vertex_groups.new(name=BONE + bone)).index
+              for bone in weights or ()}
+    bm.verts.ensure_lookup_table()
+    standing = KDTree(len(bm.verts))
+    for index, vert in enumerate(bm.verts):
+        standing.insert(vert.co, index)
+    standing.balance()
+    nearest = [bm.verts[standing.find(point)[1]] for point in extra.vertices]
+    moves = [[near[key] - near.co for key in keys] for near in nearest]
+    added = []
+    for point, move in zip(extra.vertices, moves):
+        vert = bm.verts.new(tuple(point))
+        for key, offset in zip(keys, move):
+            vert[key] = Vector(point) + offset
+        if weights is None:
+            for group, weight in nearest[len(added)][deform].items():
+                vert[deform][group] = weight
+        for bone, weight in (weights or {}).items():
+            vert[deform][groups[bone]] = weight
+        added.append(vert)
+    for face in extra.faces:
+        made = bm.faces.new([added[i] for i in face])
+        made.material_index = len(mesh.materials)
+        made.smooth = True
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(material)
+
+
+# ---------- trousers
+
+
+def waist_height(y):
+    """The waistband sits lower in front than at the back."""
+    return 1.035 + 0.15 * np.clip(y, -0.16, 0.11)
+
+
+def loft_of_trousers(leg, seat, hem):
+    """A solid the shape of a pair of trousers, to be remeshed. leg holds height, half width and half depth of
+    one leg; seat holds height, half width, half depth and middle of the part round the whole body."""
+    bm = bmesh.new()
+    turns = np.arange(48) / 48 * 2 * math.pi
+    heights = [h for h, _, _ in leg]
+    for side, sign in (("Left", 1), ("Right", -1)):
+        rows = []
+        for z in np.arange(hem - 0.035, 0.921, 0.012):
+            wide = np.interp(z, heights, [w for _, w, _ in leg])
+            deep = np.interp(z, heights, [d for _, _, d in leg])
+            middle = leg_middle(side, z)
+            x = sign * max(abs(middle[0]), wide * 0.6)
+            rows.append([(x + wide * math.sin(t), middle[1] + 0.006 - deep * math.cos(t), z) for t in turns])
+        loft(bm, rows)
+    rows = []
+    levels = [h for h, *_ in seat]
+    for z in np.arange(0.74, 1.07, 0.012):
+        wide, deep, middle = (np.interp(z, levels, [row[i] for row in seat]) for i in (1, 2, 3))
+        share = float(np.clip((z - 0.84) / 0.12, 0, 1))
+        if share:
+            room, front, back = waist_room(min(z, 1.03))
+            wide += max(room + 0.010 - wide, 0) * share
+            front = (middle - deep) + min(front - 0.010 - (middle - deep), 0) * share
+            back = (middle + deep) + max(back + 0.010 - (middle + deep), 0) * share
+            middle, deep = (front + back) / 2, (back - front) / 2
+        rows.append([(wide * math.sin(t), middle - deep * math.cos(t), z) for t in turns])
+    loft(bm, rows)
+    mesh = bpy.data.meshes.new("loft")
+    bm.to_mesh(mesh)
+    bm.free()
+    return mesh
+
+
+def round_leg(point):
+    """The angle of a place round its leg, the front being 0 and the outer side a quarter turn."""
+    x, y, z = point
+    middle = leg_middle("Left" if x >= 0 else "Right", z) if z < 0.82 else np.array((0.0, -0.01))
+    return math.atan2(abs(x) - abs(middle[0]), -(y - middle[1]))
+
+
+# ---------- footwear
+
+
+def laced_shoes(name, shaft_top, sole_height, bulk, lugs, upper_picture, sole_colour, lace_colour, roughness):
+    """A pair of laced shoes over the fighter's feet. shaft_top is how high up the shin they reach, bulk widens
+    the toe and lugs is how deeply the sole is notched."""
+    upper, sole, laces = Shape(), Shape(), Shape()
+    for side, sign in (("Left", 1), ("Right", -1)):
+        ankle, toe = head_of(side + "Foot"), head_of(side + "ToeBase")
+        foot = (weight_of(side + "Foot", side + "ToeBase", side + "Leg") > 0.6) & (points[:, 2] < 0.13)
+        mine = points[foot]
+        heel_y, toe_y = mine[:, 1].max() + 0.010, mine[:, 1].min() - 0.014
+        axis_x = lambda y: float(np.interp(y, (toe[1] - 0.07, toe[1], ankle[1]), (toe[0] + sign * 0.002, toe[0], ankle[0])))
+        share = np.linspace(0, 1, 30)
+        ys = heel_y + (toe_y - heel_y) * share
+        round_ends = np.clip(np.minimum((share + 0.015) / 0.13, (1.015 - share) / 0.17), 0, 1) ** 0.45
+        wide = np.interp(share, (0, 0.2, 0.45, 0.72, 1), (0.052, 0.056, 0.052, 0.064, 0.050)) * round_ends * bulk
+        tall = np.interp(share, (0, 0.12, 0.34, 0.5, 0.68, 0.85, 1), (0.115, 0.125, 0.122, 0.108, 0.078, 0.068, 0.052))
+        floor = sole_height - 0.004
+
+        def ring(i, turns):
+            out = []
+            for t in turns:
+                c, s = math.cos(t), math.sin(t)
+                x = axis_x(ys[i]) + wide[i] * math.copysign(abs(c) ** 0.75, c)
+                height = max(tall[i] * (0.55 + 0.45 * round_ends[i]) - floor, 0.012)
+                z = floor + height * abs(s) ** 0.8 if s >= 0 else floor - 0.006 * abs(s)
+                out.append((x, ys[i], z))
+            return out
+
+        turns = np.arange(32) / 32 * 2 * math.pi
+        first = len(upper.vertices)
+        upper.grid([ring(i, turns) for i in range(30)], uv=lambda i, j: (j / 32, i / 29 * 0.5))
+        upper.faces.append([first + j for j in range(32)][::-1])
+        upper.faces.append([first + 29 * 32 + j for j in range(32)])
+        # the shaft, snug round the ankle and lower shin
+        rows = []
+        for n, z in enumerate(np.linspace(0.075, shaft_top, 12)):
+            middle = np.array((*leg_middle(side, z), z))
+            row = []
+            for t in turns:
+                way = np.array((math.cos(t), math.sin(t), 0.0))
+                hit, _, _, _ = surface.ray_cast(Vector(middle), Vector(way))
+                reach = np.linalg.norm(np.array(hit) - middle) if hit else 0.045
+                puff = 0.006 + (0.004 if n >= 10 else 0.0015 * math.sin(n * 2.1))
+                row.append(middle + way * (min(reach, 0.07) + puff))
+            rows.append(row)
+        upper.grid(rows, uv=lambda i, j: (j / 32, 0.5 + i / 11 * 0.5))
+        rows = []
+        for level, grow in ((0.0, 0.94), (0.2, 1.07), (0.75, 1.09), (1.0, 1.0)):
+            row = []
+            for j in range(64):
+                at = j / 64 * 2
+                along, edge = (at, 1) if at < 1 else (2 - at, -1)
+                i = along * 29
+                low, rest = min(int(i), 28), i - min(int(i), 28)
+                lerp = lambda values: values[low] * (1 - rest) + values[low + 1] * rest
+                notch = lugs * (math.sin(along * 2 * math.pi * 11) > 0.2) * (level < 0.3)
+                row.append((axis_x(lerp(ys)) + edge * max(lerp(wide), 0.006) * (grow - notch) * sign, lerp(ys),
+                            level * sole_height))
+            rows.append(row)
+        first = len(sole.vertices)
+        sole.grid(rows)
+        sole.faces.append([first + j for j in range(64)][::-1])
+        sole.faces.append([first + 3 * 64 + j for j in range(64)])
+        # laces up the front of the foot and the shaft
+        def front_of(height):
+            middle = np.array((*leg_middle(side, height), height))
+            hit, _, _, _ = surface.ray_cast(Vector(middle), Vector((0.0, -1.0, 0.0)))
+            return np.array(hit) + (0.0, -0.009, 0.0)
+
+        eyes = [np.array(ring(i, [math.pi / 2])[0]) + (0.0, 0.0, 0.003) for i in (19, 17, 15, 13)]
+        eyes += [front_of(z) for z in (0.128, 0.150, 0.172) if z < shaft_top - 0.015]
+        for low, high in zip(eyes, eyes[1:]):
+            for cross in (-1, 1):
+                laces.tube([low + (cross * 0.017, 0.002, 0.0), (low + high) / 2 + (0.0, -0.002, 0.002),
+                            high + (-cross * 0.017, 0.002, 0.0)], 0.0024, 6)
+        for end in (-1, 1):
+            knot = eyes[-1] + (0.0, -0.003, 0.002)
+            laces.tube([knot + np.array((end * 0.022 * math.sin(k), -0.004, -0.012 * (1 - math.cos(k))))
+                        for k in np.linspace(0, math.pi * 1.5, 12)], 0.0022, 6)
+
+    def boot_weights(vertices):
+        """Behind the ball of the foot a boot goes with the foot, before it with the toes, and above with the shin."""
+        rows = []
+        for x, y, z in vertices:
+            side = "Left" if x > 0 else "Right"
+            toes = float(np.clip((head_of(side + "ToeBase")[1] + 0.012 - y) / 0.03, 0, 1))
+            shin = float(np.clip((z - 0.09) / 0.07, 0, 1))
+            rows.append({side + "Foot": (1 - toes) * (1 - shin), side + "ToeBase": toes * (1 - shin),
+                         side + "Leg": shin})
+        return rows
+
+    obj = make("Feet." + name, upper.vertices, upper.faces, upper.uvs, boot_weights(upper.vertices),
+               material_from(name + " upper", upper_picture, roughness))
+    for part, material in (
+        (sole, material_from(name + " sole", plain(sole_colour, 0.4, 143), 0.85)),
+        (laces, material_from(name + " laces", plain(lace_colour, 0.3, 144, 64), 0.8)),
+    ):
+        first = len(obj.data.vertices)
+        joined_to(obj, part, material, {})
+        for index, row in enumerate(boot_weights(part.vertices)):
+            for bone, weight in row.items():
+                group = obj.vertex_groups.get("mixamorig:" + bone) or obj.vertex_groups.new(name="mixamorig:" + bone)
+                group.add([first + index], weight, "REPLACE")
+    feet = weight_of("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftLeg", "RightLeg") > 0.6
+    hides(body, name, feet & (points[:, 2] < shaft_top - 0.03))
