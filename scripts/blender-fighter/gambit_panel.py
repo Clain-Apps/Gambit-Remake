@@ -8,6 +8,7 @@ import math
 import os
 
 import bpy
+import numpy as np
 from mathutils import Euler, Vector
 
 bl_info = {"name": "Gambit fighters", "blender": (5, 0, 0), "category": "3D View"}
@@ -42,7 +43,7 @@ EXPRESSION_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 # White is the shape key "head_<name>" and the picture of the same name in the faces folder (build_faces.py).
 FACES = {"White": ("Light", "Tan", "Bronze"), "Asian": ("Light", "Tan", "Bronze"), "Black": ("Brown", "Dark")}
 # What a new fighter starts as, apart from the face and skin tone.
-NEW_FIGHTER = {"hair": "Shaved", "hairColour": "Black", "tipColour": "Black"}
+NEW_FIGHTER = {"hair": "Shaved", "hairColour": "Black"}
 
 # Colours are None for the colour as painted. Hair and clothes are turned grey first and then
 # coloured; skin is only made darker.
@@ -50,17 +51,21 @@ SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
     "Bronze": (0.79, 0.64, 0.54),
 }
-# Hair with a dye of its own: the tips of the two-coloured styles, the yellow of the leopard crop, and the
-# whole of the braided mohawk, the shaggy mullet and the beards.
+# The dye goes on the dyed part of a style that has one. None leaves that part the colour of the hair.
 TIP_COLOURS = {
-    "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5), "Green": (0.03, 0.32, 0.05),
-    "Purple": (0.18, 0.015, 0.33),
-    "Auburn": (0.24, 0.048, 0.012), "Dirty blond": (0.32, 0.155, 0.048),
-    "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1), "White": (0.7, 0.7, 0.72), "Grey": (0.36, 0.36, 0.38), "Black": (0.016, 0.011, 0.012),
+    "None": None, "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5),
+    "Green": (0.03, 0.32, 0.05), "Purple": (0.18, 0.015, 0.33), "Auburn": (0.24, 0.048, 0.012),
+    "Dirty blond": (0.32, 0.155, 0.048), "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1),
+    "White": (0.7, 0.7, 0.72), "Grey": (0.36, 0.36, 0.38), "Black": (0.016, 0.011, 0.012),
 }
+# Each hair colour twice over: what turns a painted style to it, from grey (None is as painted), and the colour
+# of the strands of a style that has a picture of its own.
 HAIR_COLOURS = {
-    "Wine red": None, "Black": (0.12, 0.11, 0.11), "Brown": (1.4, 0.75, 0.35),
-    "Blond": (9.0, 6.5, 2.6), "Grey": (4.0, 4.0, 4.2), "Ginger": (5.0, 1.5, 0.3),
+    "Wine red": (None, (0.09, 0.008, 0.014)), "Black": ((0.12, 0.11, 0.11), (0.004, 0.0035, 0.0038)),
+    "Brown": ((1.4, 0.75, 0.35), (0.06, 0.028, 0.01)), "Auburn": ((3.0, 0.7, 0.2), (0.16, 0.032, 0.008)),
+    "Ginger": ((5.0, 1.5, 0.3), (0.4, 0.09, 0.008)), "Dirty blond": ((5.0, 2.6, 1.0), (0.25, 0.125, 0.04)),
+    "Blond": ((9.0, 6.5, 2.6), (0.4, 0.26, 0.08)), "Grey": ((4.0, 4.0, 4.2), (0.3, 0.3, 0.32)),
+    "White": ((7.0, 7.0, 7.4), (0.65, 0.65, 0.68)),
 }
 CLOTH_COLOURS = {
     "As painted": None, "Black": (0.25, 0.25, 0.27), "Red": (3.0, 0.3, 0.25),
@@ -70,19 +75,25 @@ CLOTH_COLOURS = {
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
 LOOKS = "Fighter looks"
-DYED = (
-    "Spiked mohawk", "Leopard crop", "Side sweep", "Braided mohawk", "Shaggy mullet", "Curtains", "Tied-back locs",
-    "Bandana locs", "Swept undercut", "Cornrow braid", "Long side sweep", "Striped curls", "Long braid",
-    "Short twists", "Warrior knot", "Short crop", "Cornrow tails", "Spiky crop",
+# Hairstyles of one colour with a picture painted on the shared one, which is turned grey and then coloured.
+PAINTED_HAIR = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks")
+# Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
+TWO_PART_HAIR = (
+    "Spiked mohawk", "Leopard crop", "Side sweep", "Curtains", "Tied-back locs", "Bandana locs", "Swept undercut",
+    "Cornrow braid", "Cornrow tails", "Short twists", "Long side sweep", "Striped curls",
 )
-# Bald has no part of its own: it is the picture of the same name in the scalps folder, over the painted stubble.
-HAIRSTYLES = ("Mohawk", *DYED, "Slicked back", "Top knot", "Dreadlocks", "Shaved", "Bald")
+ONE_PART_HAIR = ("Braided mohawk", "Shaggy mullet", "Long braid", "Warrior knot", "Short crop", "Spiky crop")
+HAIRSTYLES = (*PAINTED_HAIR, *TWO_PART_HAIR, *ONE_PART_HAIR, "Shaved", "Bald")
+# Within a two-part style, the materials that are dyed all over.
+DYED_ALL_OVER = ("Hair Curls", "Side stubble")
+# Worn with a hairstyle without being hair.
+NOT_HAIR = ("Braid tie", "Bandana", "Shaved lines", "Gear")
 OWN_SHORTS = "Torn denim"
 LEGWEAR = (OWN_SHORTS, "Boxing trunks", "Fight shorts", "Camo shorts", "Gi trousers", "Jeans", "Stitched denim",
            "Nylon cargos", "Slit shorts and tights", "Torn cargos",
            "Ripped jeans", "Cargo joggers", "Stitched joggers")
 BEARDS = ("None", "Pointed beard", "Goatee", "Full beard", "Trimmed beard", "Pencil moustache", "Moustache and chin",
-          "Grey beard")
+          "Rounded beard")
 # Piercings by what is worn of them.
 PIERCINGS = {
     "None": (), "Ear hoops": ("Ear hoops",), "Septum ring": ("Septum ring",),
@@ -98,17 +109,23 @@ PARTS = {
     "facialHair": ("Facial hair", BEARDS),
     "bodyHair": ("Body hair", None),
     "skinTone": ("Skin tone", None),
-    "legs": ("Shorts or pants", LEGWEAR),
-    "shortsColour": ("Their colour", tuple(CLOTH_COLOURS)),
+    "legs": ("Legs", LEGWEAR),
+    "shortsColour": ("Legs colour", tuple(CLOTH_COLOURS)),
     "wraps": ("Hands", ("Wrapped", "Maroon wraps", "Tied wraps", "Gloves", "Bandage and rings", "Bare hands")),
-    "wrapColour": ("Wrap or glove colour", tuple(CLOTH_COLOURS)),
+    "wrapColour": ("Hands colour", tuple(CLOTH_COLOURS)),
     "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers")),
+    "feetColour": ("Feet colour", tuple(CLOTH_COLOURS)),
     "eyes": ("Eyes", ("Dark", "Amber")),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
     "paint": ("Face paint", None),
     "piercing": ("Piercings", tuple(PIERCINGS)),
 }
+
+# The panel's sections and what is chosen in each, a gap between groups that belong together.
+FACE_AND_HAIR = (("hair", "hairColour", "tipColour", "facialHair"), ("eyes", "paint", "piercing"))
+BODY = (("skinTone", "bodyHair"), ("tattoo", "scar"))
+CLOTHING = (("legs", "shortsColour"), ("wraps", "wrapColour"), ("feet", "feetColour"))
 
 # Blender keeps only a borrowed reference to the words of a list that changes.
 pictures_listed = {}
@@ -237,6 +254,79 @@ def own_material(obj):
     return material
 
 
+def strand_brightness(image):
+    """How bright the hair in a picture is on the whole, which its colour is measured against."""
+    if "strand_brightness" not in image:
+        pixels = np.empty(len(image.pixels), np.float32)
+        image.pixels.foreach_get(pixels)
+        pixels = pixels.reshape(-1, 4)[::7]
+        # the picture is stored brighter than the light it stands for
+        hair = pixels[pixels[:, 3] > 0.5, :3] ** 2.2
+        image["strand_brightness"] = float(hair.mean()) if len(hair) else 1.0
+    return image["strand_brightness"]
+
+
+def recolour(material, hair, dye, has_dyed_part):
+    """Colours a material of card or rope hair. Its picture is dark where the hair is its own colour and pale
+    where it is dyed."""
+    tree = material.node_tree
+    shader = find_node(material, "BSDF_PRINCIPLED")
+    texture = next(node for node in tree.nodes if node.type == "TEX_IMAGE")
+    for node in [n for n in tree.nodes if n not in (shader, texture) and n.type in ("RGB", "MIX", "VALTORGB",
+                 "RGBTOBW", "MATH_COLOUR", "MAP_RANGE") or n.name.startswith("Hair ")]:
+        tree.nodes.remove(node)
+
+    def node(kind, name):
+        made = tree.nodes.new(kind)
+        made.name = "Hair " + name
+        return made
+
+    def mix(blend, under, over, amount, name):
+        made = node("ShaderNodeMix", name)
+        made.data_type, made.blend_type, made.clamp_result = "RGBA", blend, False
+        for socket, value in ((made.inputs[6], under), (made.inputs[7], over), (made.inputs[0], amount)):
+            if isinstance(value, tuple):
+                socket.default_value = (*value, 1)
+            elif isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                tree.links.new(value, socket)
+        return made.outputs[2]
+
+    grey = node("ShaderNodeRGBToBW", "grey")
+    tree.links.new(texture.outputs["Color"], grey.inputs["Color"])
+    dyed_all_over = material.name in DYED_ALL_OVER
+    two_tone = has_dyed_part and dye is not None and not dyed_all_over
+
+    def scaled(low, high, to_low, to_high, name):
+        made = node("ShaderNodeMapRange", name)
+        for socket, value in zip(("From Min", "From Max", "To Min", "To Max"), (low, high, to_low, to_high)):
+            made.inputs[socket].default_value = value
+        tree.links.new(grey.outputs["Val"], made.inputs["Value"])
+        return made.outputs["Result"]
+
+    if material.name == "Stubble":
+        colour = mix("MIX", hair, hair, 0, "colour")
+    elif dyed_all_over and dye is not None:
+        colour = mix("MULTIPLY", texture.outputs["Color"], dye, 1, "colour")
+    else:
+        # in a two-part picture the hair's own part is nearly black; elsewhere the whole picture is the hair
+        usual = 0.0022 if has_dyed_part and not dyed_all_over else strand_brightness(texture.image)
+        shade = scaled(usual * 0.5, usual * 1.5, 0.5, 1.5, "shade")
+        colour = mix("MULTIPLY", hair, shade, 1, "colour")
+        if two_tone:
+            dyed = mix("MULTIPLY", texture.outputs["Color"], dye, 1, "dyed")
+            colour = mix("MIX", colour, dyed, scaled(0.012, 0.12, 0.0, 1.0, "where dyed"), "both")
+    tree.links.new(colour, shader.inputs["Base Color"])
+
+
+def colour_hair(obj, scene, has_dyed_part):
+    hair = HAIR_COLOURS[scene.gambit_hairColour][1]
+    for material in obj.data.materials:
+        if material.name not in NOT_HAIR:
+            recolour(material, hair, TIP_COLOURS[scene.gambit_tipColour], has_dyed_part)
+
+
 def set_relief(fitness):
     material = bpy.data.materials["Skin"]
     texture = find_node(material, "NORMAL_MAP").inputs["Color"].links[0].from_node
@@ -359,13 +449,10 @@ def dress(scene):
     for name in HAIRSTYLES:
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
         if obj:
-            if name in DYED:
-                for material in obj.data.materials:
-                    tip = material.node_tree.nodes.get("Hair tip")
-                    if tip:
-                        tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
+            if name in PAINTED_HAIR:
+                paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour][0], grey=True)
             else:
-                paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour], grey=True)
+                colour_hair(obj, scene, name in TWO_PART_HAIR)
             show(obj, scene.gambit_hair == name)
 
     for name in LEGWEAR:
@@ -389,27 +476,30 @@ def dress(scene):
         paint(gloves.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
         show(gloves, hands == "Gloves")
         hide_skin_under("Gloves", hands == "Gloves")
-    for part, is_worn in (("Tied wraps", hands == "Tied wraps"), ("Ankle wraps", scene.gambit_feet == "Ankle wraps")):
+    for part, is_worn, colour in (
+        ("Tied wraps", hands == "Tied wraps", scene.gambit_wrapColour),
+        ("Ankle wraps", scene.gambit_feet == "Ankle wraps", scene.gambit_feetColour),
+    ):
         kind = "Hands." if part == "Tied wraps" else "Feet."
         for name in (kind + part, kind + part + " tails"):
             obj = look(name)
             if obj:
                 if obj.data.uv_layers:
-                    paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+                    paint(obj.data.materials[0], CLOTH_COLOURS[colour], grey=True)
                 show(obj, is_worn)
         hide_skin_under(part, is_worn)
     for name in ("Sneakers", "Boots", "Work boots", "Low sneakers"):
         obj = look("Feet." + name)
         if obj:
+            paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_feetColour], grey=True)
             show(obj, scene.gambit_feet == name)
             hide_skin_under(name, scene.gambit_feet == name)
     for name in BEARDS[1:]:
         beard = look("FacialHair." + name)
         if beard:
-            # painted stubble has no dye: it keeps the colours it was painted in
-            tip = beard.data.materials[0].node_tree.nodes.get("Hair tip")
-            if tip:
-                tip.outputs[0].default_value = (*TIP_COLOURS[scene.gambit_tipColour], 1)
+            # painted stubble keeps the colours it was painted in
+            if name != "Goatee":
+                colour_hair(beard, scene, False)
             show(beard, scene.gambit_facialHair == name)
     for name in ("Hands.Bandage", "Hands.Rings"):
         obj = look(name)
@@ -489,6 +579,9 @@ class GAMBIT_OT_fighter(bpy.types.Operator):
         for part in PARTS:
             usual = FACES[face] if part == "skinTone" else PARTS[part][1] or ("None",)
             chosen = face if part == "face" else fighter.get(part) or usual[0]
+            # ankle wraps were coloured with the hands before feet had a colour of their own
+            if part == "feetColour" and part not in fighter and fighter.get("feet") == "Ankle wraps":
+                chosen = fighter.get("wrapColour") or usual[0]
             try:
                 setattr(scene, "gambit_" + part, chosen)
             except TypeError:
@@ -515,6 +608,30 @@ class GAMBIT_OT_new_fighter(bpy.types.Operator):
         fighter = {"name": name, **usual, **NEW_FIGHTER, "face": self.face, "skinTone": FACES[self.face][0]}
         write_fighters([*fighters, fighter])
         bpy.ops.gambit.fighter(name=name)
+        return {"FINISHED"}
+
+
+class GAMBIT_OT_rename(bpy.types.Operator):
+    bl_idname = "gambit.rename"
+    bl_label = "Rename fighter"
+    bl_description = "Give the saved fighter on screen another name"
+    name: bpy.props.StringProperty()
+    new_name: bpy.props.StringProperty(name="New name")
+
+    def invoke(self, context, _event):
+        self.new_name = self.name
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        new_name = self.new_name.strip()
+        fighters = read_fighters()
+        names = [fighter["name"] for fighter in fighters]
+        if not new_name or (new_name != self.name and new_name in names):
+            self.report({"ERROR"}, "Type a name no other fighter has")
+            return {"CANCELLED"}
+        fighters[names.index(self.name)]["name"] = new_name
+        write_fighters(fighters)
+        context.scene.gambit_name = new_name
         return {"FINISHED"}
 
 
@@ -614,24 +731,39 @@ class GAMBIT_PT_fighters(GambitPanel, bpy.types.Panel):
             name = fighter["name"]
             column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_name).name = name
         self.layout.operator_menu_enum("gambit.new_fighter", "face", text="New fighter", icon="ADD")
+        chosen = context.scene.gambit_name
+        if any(fighter["name"] == chosen for fighter in read_fighters()):
+            self.layout.operator("gambit.rename", text=f"Rename {chosen}", icon="GREASEPENCIL").name = chosen
+        self.layout.separator()
+        self.layout.label(text="Save the look on screen as")
+        self.layout.prop(context.scene, "gambit_name", text="")
+        self.layout.operator("gambit.save", icon="FILE_TICK")
 
 
-class GAMBIT_PT_look(GambitPanel, bpy.types.Panel):
-    bl_label = "2. Look"
+def draw_choices(layout, scene, groups):
+    column = layout.column()
+    column.use_property_split = True
+    column.use_property_decorate = False
+    for number, group in enumerate(groups):
+        if number:
+            column.separator()
+        for part in group:
+            row = column.row()
+            # the dye does nothing on a style with no dyed part
+            row.enabled = part != "tipColour" or scene.gambit_hair in TWO_PART_HAIR
+            row.prop(scene, "gambit_" + part, text=PARTS[part][0])
+
+
+class GAMBIT_PT_face_and_hair(GambitPanel, bpy.types.Panel):
+    bl_label = "2. Face and hair"
 
     def draw(self, context):
-        layout = self.layout
-        layout.use_property_split = True
-        layout.use_property_decorate = False
-        for part in PARTS:
-            if part != "face":
-                layout.prop(context.scene, "gambit_" + part, text=PARTS[part][0])
-        layout.prop(context.scene, "gambit_name", text="Name")
-        layout.operator("gambit.save", icon="FILE_TICK")
+        self.layout.row(align=True).prop(context.scene, "gambit_face", expand=True)
+        draw_choices(self.layout, context.scene, FACE_AND_HAIR)
 
 
-class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
-    bl_label = "3. Physique"
+class GAMBIT_PT_body(GambitPanel, bpy.types.Panel):
+    bl_label = "3. Body"
 
     def draw(self, context):
         scene = context.scene
@@ -642,13 +774,14 @@ class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
                 button = grid.operator("gambit.physique", text=f"S{strength} F{fitness}", depress=chosen)
                 button.strength, button.fitness = strength, fitness
         self.layout.label(text="S is strength, F is fitness")
+        draw_choices(self.layout, scene, BODY)
 
 
-class GAMBIT_PT_face(GambitPanel, bpy.types.Panel):
-    bl_label = "4. Face"
+class GAMBIT_PT_clothing(GambitPanel, bpy.types.Panel):
+    bl_label = "4. Clothing"
 
     def draw(self, context):
-        self.layout.row(align=True).prop(context.scene, "gambit_face", expand=True)
+        draw_choices(self.layout, context.scene, CLOTHING)
 
 
 class GAMBIT_PT_expressions(GambitPanel, bpy.types.Panel):
@@ -679,9 +812,10 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 
 CLASSES = (
-    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
+    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_rename, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
     GAMBIT_OT_expression, GAMBIT_OT_close_up,
-    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_face, GAMBIT_PT_expressions, GAMBIT_PT_animation,
+    GAMBIT_PT_fighters, GAMBIT_PT_face_and_hair, GAMBIT_PT_body, GAMBIT_PT_clothing, GAMBIT_PT_expressions,
+    GAMBIT_PT_animation,
 )
 
 

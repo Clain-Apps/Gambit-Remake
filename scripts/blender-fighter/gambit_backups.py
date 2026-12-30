@@ -170,7 +170,7 @@ class GAMBIT_OT_back_up(bpy.types.Operator):
 
 
 class GAMBIT_PT_backups(bpy.types.Panel):
-    bl_label = "5. Backups"
+    bl_label = "7. Backups"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "Gambit"

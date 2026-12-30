@@ -204,7 +204,7 @@ def swept_undercut():
         length = random.uniform(0.060, 0.095) if is_front else random.uniform(0.038, 0.062)
         line, out = swept_line(root, way, length, 0.026 if is_front else 0.014, 0.35, random, 6)
         card(shape, line, out, 0.019, int(random.integers(4)), 0.85)
-    obj = put_on_head("Hair.Swept undercut", shape, strands("Hair Undercut", 0.62, 43))
+    obj = put_on_head("Hair.Swept undercut", shape, strands("Hair Undercut", 0.36, 43))
     add_stubble(obj, top_strip)
 
 
@@ -510,8 +510,8 @@ def beards():
     # moustache joined round the mouth to a short pointed chin
     beard("Moustache and chin", along((1.560, 1.562, 1.570, 1.545, 1.520, 1.500, 1.500, 1.500)), 0.040, 0.040,
           (1.498, 0.022), (0.008, 0.014), (18, 0.042, 1.548), 0.7, 330)
-    # a full beard gone grey
-    beard("Grey beard", along(cheeks), 0.074, 0.043, (1.488, 0.048), (0.012, 0.024), (20, 0.050, 1.550), 0.85, 760, 0.17)
+    # full but shorter and rounder
+    beard("Rounded beard", along(cheeks), 0.074, 0.043, (1.488, 0.048), (0.012, 0.024), (20, 0.050, 1.550), 0.85, 760, 0.17)
 
 
 # ---------- bald

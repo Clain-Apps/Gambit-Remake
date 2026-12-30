@@ -77,7 +77,7 @@ MADE_FROM_ARTWORK = (
     "Hair.Curtains", "Hair.Tied-back locs", "Hair.Bandana locs", "Hair.Swept undercut", "Hair.Cornrow braid",
     "Hair.Long side sweep", "FacialHair.Full beard", "FacialHair.Trimmed beard", "FacialHair.Pencil moustache",
     "FacialHair.Moustache and chin", "Hair.Striped curls", "Hair.Long braid", "Hair.Short twists",
-    "Hair.Warrior knot", "Hair.Short crop", "Hair.Cornrow tails", "Hair.Spiky crop", "FacialHair.Grey beard",
+    "Hair.Warrior knot", "Hair.Short crop", "Hair.Cornrow tails", "Hair.Spiky crop", "FacialHair.Rounded beard",
 )
 
 
