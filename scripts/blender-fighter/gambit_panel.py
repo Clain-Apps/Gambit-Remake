@@ -26,17 +26,17 @@ ACTIONS = (
     ("Rampage roar", "rampage-roar"), ("Portrait stance", "stand"),
 )
 
-# Faces, under the heading they are listed by. Each is a face shape of the body's, except the ordinary one.
-FACES = (
+# Facial expressions, under the heading they are listed by. Each is a face shape of the body's, except the ordinary one.
+EXPRESSIONS = (
     ("By spirit, lowest first", (("0 Scared", "scared"), ("1 Worried", "worried"), ("2-3 Neutral", "neutral"),
                                  ("4 Confident", "confident"), ("5 Amped", "amped"))),
     ("In the fight", (("Focus", "focus"), ("Exertion", "exertion"), ("Pain", "pain"), ("Exhausted", "exhausted"),
                       ("Stunned", "stunned"), ("Victory", "victory"))),
     ("Taken over", (("Sick", "sick"), ("Hallucinating", "hallucinating"), ("Rampage", "rampage"))),
 )
-# What a face does besides moving: the colour its skin takes, and what is laid over the eyes.
-FACE_TINTS = {"sick": (0.8, 1.02, 0.62), "rampage": (1.3, 0.56, 0.5)}
-FACE_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
+# What an expression does besides moving: the colour its skin takes, and what is laid over the eyes.
+EXPRESSION_TINTS = {"sick": (0.8, 1.02, 0.62), "rampage": (1.3, 0.56, 0.5)}
+EXPRESSION_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 
 # Colours are None for the colour as painted. Hair and clothes are turned grey first and then
 # coloured; skin is only made darker.
@@ -291,18 +291,18 @@ def hide_skin_under(name, is_worn):
         modifier.show_viewport = modifier.show_render = is_worn
 
 
-def show_face(face):
+def show_expression(expression):
     """Moves the face into one expression and lays on the eyes that go with it."""
     # the teeth, tongue and beard move with the face they are in
     beards = [look("FacialHair." + name) for name in BEARDS[1:]]
     for worn in (fighter_objects().get("Body"), fighter_objects().get("Mouth"), *beards):
         for key in worn.data.shape_keys.key_blocks if worn else ():
             if key.name.startswith("face_"):
-                key.value = 1 if key.name == "face_" + face else 0
-    for name in FACE_EYES.values():
+                key.value = 1 if key.name == "face_" + expression else 0
+    for name in EXPRESSION_EYES.values():
         eyes = look(name)
         if eyes:
-            show(eyes, FACE_EYES.get(face) == name)
+            show(eyes, EXPRESSION_EYES.get(expression) == name)
 
 
 def paint_skin(scene):
@@ -313,7 +313,7 @@ def paint_skin(scene):
             pictures.append((part, beside_file(part + "s", chosen + ".png")))
     paint(
         bpy.data.materials["Skin"], SKIN_TONES[scene.gambit_skinTone], pictures=pictures,
-        flush=FACE_TINTS.get(scene.gambit_face),
+        flush=EXPRESSION_TINTS.get(scene.gambit_expression),
     )
 
 
@@ -386,8 +386,8 @@ def dress(scene):
             show(obj, name in PIERCINGS[scene.gambit_piercing])
     amber = look("Eyes.Hyena")
     if amber:
-        show(amber, scene.gambit_eyes == "Amber" and scene.gambit_face not in FACE_EYES)
-    show_face(scene.gambit_face)
+        show(amber, scene.gambit_eyes == "Amber" and scene.gambit_expression not in EXPRESSION_EYES)
+    show_expression(scene.gambit_expression)
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 
 
@@ -402,7 +402,7 @@ def undress():
         objects[name].data.materials[0] = bpy.data.materials["Gear"]
     for name in ("Hair", "Wraps", "Shorts"):
         show(objects[name], True)
-    show_face("neutral")
+    show_expression("neutral")
     body = objects["Body"]
     for modifier in body.modifiers:
         if modifier.name.startswith("Gambit hides "):
@@ -508,14 +508,14 @@ class GAMBIT_OT_action(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class GAMBIT_OT_face(bpy.types.Operator):
-    bl_idname = "gambit.face"
+class GAMBIT_OT_expression(bpy.types.Operator):
+    bl_idname = "gambit.expression"
     bl_label = "Show expression"
     bl_description = "Put this expression on the face"
-    face: bpy.props.StringProperty()
+    expression: bpy.props.StringProperty()
 
     def execute(self, context):
-        context.scene.gambit_face = self.face
+        context.scene.gambit_expression = self.expression
         dress(context.scene)
         return {"FINISHED"}
 
@@ -582,17 +582,17 @@ class GAMBIT_PT_physique(GambitPanel, bpy.types.Panel):
         self.layout.label(text="S is strength, F is fitness")
 
 
-class GAMBIT_PT_face(GambitPanel, bpy.types.Panel):
-    bl_label = "4. Face"
+class GAMBIT_PT_expressions(GambitPanel, bpy.types.Panel):
+    bl_label = "4. Facial expressions"
 
     def draw(self, context):
         self.layout.operator("gambit.close_up", icon="ZOOM_IN")
-        for heading, faces in FACES:
+        for heading, expressions in EXPRESSIONS:
             self.layout.label(text=heading)
             grid = self.layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
-            for label, face in faces:
-                chosen = face == context.scene.gambit_face
-                grid.operator("gambit.face", text=label, depress=chosen).face = face
+            for label, expression in expressions:
+                chosen = expression == context.scene.gambit_expression
+                grid.operator("gambit.expression", text=label, depress=chosen).expression = expression
 
 
 class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
@@ -611,8 +611,8 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 CLASSES = (
     GAMBIT_OT_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
-    GAMBIT_OT_face, GAMBIT_OT_close_up,
-    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_face, GAMBIT_PT_animation,
+    GAMBIT_OT_expression, GAMBIT_OT_close_up,
+    GAMBIT_PT_fighters, GAMBIT_PT_look, GAMBIT_PT_physique, GAMBIT_PT_expressions, GAMBIT_PT_animation,
 )
 
 
@@ -624,7 +624,7 @@ def register():
     for part in PARTS:
         setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=redress))
     bpy.types.Scene.gambit_name = bpy.props.StringProperty()
-    bpy.types.Scene.gambit_face = bpy.props.StringProperty(default="neutral")
+    bpy.types.Scene.gambit_expression = bpy.props.StringProperty(default="neutral")
     bpy.types.Scene.gambit_strength = bpy.props.IntProperty(default=3)
     bpy.types.Scene.gambit_fitness = bpy.props.IntProperty(default=3)
     bpy.types.Scene.gambit_action = bpy.props.StringProperty(default="guard")
@@ -635,5 +635,5 @@ def register():
 def unregister():
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
-    for name in [*PARTS, "name", "face", "strength", "fitness", "action"]:
+    for name in [*PARTS, "name", "expression", "strength", "fitness", "action"]:
         delattr(bpy.types.Scene, "gambit_" + name)
