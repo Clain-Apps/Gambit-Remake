@@ -463,7 +463,13 @@ def dress(scene):
         obj = objects["Shorts"] if is_own else look("Legs." + name)
         if obj:
             is_worn = scene.gambit_legs == name
-            paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_shortsColour], grey=True)
+            colour = CLOTH_COLOURS[scene.gambit_shortsColour]
+            if name == "Slit shorts and tights":
+                # the shorts stay black, and the colour goes on the tights showing under them
+                paint(obj.data.materials[0], None, grey=True)
+                paint(obj.data.materials["Tights"], colour, grey=True)
+            else:
+                paint(obj.data.materials[0], colour, grey=True)
             show(obj, is_worn)
             hide_skin_under("Shorts" if is_own else name, is_worn)
 
@@ -473,6 +479,7 @@ def dress(scene):
     hide_skin_under("Wraps", hands in ("Wrapped", "Maroon wraps"))
     maroon = look("Hands.Maroon wraps")
     if maroon:
+        paint(maroon.data.materials[0], CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
         show(maroon, hands == "Maroon wraps")
     for name in ("Gloves", *FIGHTING_GLOVES):
         gloves = look("Gloves" if name == "Gloves" else "Hands." + name)
@@ -508,6 +515,11 @@ def dress(scene):
     for name in ("Hands.Bandage", "Hands.Rings"):
         obj = look(name)
         if obj:
+            # the rings stay the colour of their metal
+            if name == "Hands.Bandage":
+                # its picture is nearly white, which the same tint as other cloth would turn neon
+                colour = CLOTH_COLOURS[scene.gambit_wrapColour]
+                paint(obj.data.materials[0], colour and tuple(part * 0.16 for part in colour), grey=True)
             show(obj, hands == "Bandage and rings")
     for name in PIERCINGS["Hoops and septum"]:
         obj = look("Piercings." + name)
