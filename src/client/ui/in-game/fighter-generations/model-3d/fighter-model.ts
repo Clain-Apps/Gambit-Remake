@@ -21,6 +21,7 @@ import type { FighterBody } from "@/shared-types/game/fighter-look";
 import type { FighterExpression } from "../../fighter-art/fighter-expressions";
 import { readBodySteps } from "../read-body-steps";
 import type { readModelVersion } from "./model-files";
+import { createVomit } from "./vomit";
 
 // Draws the 3D fighter from the Blender file. There is one copy of the model, which is dressed and
 // posed afresh for every picture, the way Blender's "Game view" scene shows it.
@@ -110,6 +111,12 @@ export async function createFighterModel(
     mixer.update(0);
   }
 
+  const head = gltf.scene.getObjectByName("mixamorigHead");
+  if (head === undefined) throw new Error("The fighter model has no head.");
+  const vomit = createVomit(fighter, head, (seconds) =>
+    pose([{ name: "be-sick", seconds, weight: 1 }]),
+  );
+
   // Each physique shape is a mix of the two nearest steps of strength and of fitness.
   function shape(body: FighterBody, expression: FighterExpression): void {
     const { strength, fitness } = readBodySteps(body);
@@ -135,6 +142,8 @@ export async function createFighterModel(
     marks.bruises.value = view.isBruised ? 1 : 0;
     marks.assault.value = view.wasAssaulted ? 1 : 0;
     pose(view.clips);
+    // Stills of somebody feeling ill are taken before the first retch, so they stay clean.
+    vomit.show(view.clips.find(({ name }) => name === "be-sick")?.seconds ?? null);
     fighter.rotation.y = facing === "right" ? -turnToCamera : Math.PI + turnToCamera;
     Object.assign(camera, area);
     camera.updateProjectionMatrix();

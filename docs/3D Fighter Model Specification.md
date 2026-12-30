@@ -280,7 +280,7 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `standing`, tired or hurt            | `exhausted`, `hurt`                                                |
 | `walking`, hurt                      | `hurt-walk`, sped to the ground covered                            |
 | `feeling-sick`                       | `feel-sick`, held on its last frame                                |
-| `being-sick`                         | `be-sick`, once                                                    |
+| `being-sick`                         | `be-sick`, once, with vomit from the mouth on each retch           |
 | hallucinating                        | `hallucinate`                                                      |
 | a rampage starting                   | `rampage-roar`                                                     |
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
