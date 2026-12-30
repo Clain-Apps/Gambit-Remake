@@ -348,7 +348,7 @@ COVER = make(
 BLOCK = make(
     COVER, hips=(0.0, -0.03, 0.86), lean=5.0, spine=(8.0, -10.0, 0.0), head=(12.0, 8.0, 0.0),
     hand_left=(0.02, 0.40, 1.47), elbow_left=(0.2, 0.2, -1.0),
-    hand_right=("head", (-0.09, 0.19, 0.04)), elbow_right=(0.15, 0.3, -1.0),
+    hand_right=("head", (-0.09, 0.19, 0.04)), elbow_right=(0.45, 0.3, -1.0),
 )
 BLOCK_JOLT = make(
     BLOCK, hips=(0.0, -0.10, 0.86), lean=-3.0, spine=(2.0, -4.0, 0.0), head=(8.0, 10.0, -5.0),
@@ -381,7 +381,7 @@ EXHAUSTED = make(
 HURT = make(
     STAND, hips=(0.01, -0.03, 0.885), turn=12.0, lean=8.0, tilt=3.0, spine=(18.0, 0.0, 9.0), head=(14.0, 8.0, -5.0),
     shrug=4.0, foot_left=(0.15, 0.09, 0.072), foot_right=(-0.15, -0.07, 0.072), foot_turn_right=18.0,
-    hand_right=("chest", (0.07, 0.235, -0.09)), elbow_right=(0.8, 0.35, -0.7), fist_right=0.15,
+    hand_right=("chest", (0.057, 0.273, -0.09)), elbow_right=(0.8, 0.65, -0.7), fist_right=0.15,
     point_right=(1.0, -0.15, -0.1), palm_right=(0.0, -1.0, 0.0),
     hand_left=("arm_left", (0.0, 24.0, 15.0)), elbow_left=(0.4, -1.0, 0.1), fist_left=0.35,
     point_left=None, palm_left=(-0.8, -0.4, 0.0),
@@ -404,8 +404,8 @@ ROAR = make(
 FLINCH = make(
     hips=(-0.02, -0.07, 0.81), turn=36.0, lean=14.0, tilt=-7.0, spine=(24.0, 6.0, -14.0), head=(20.0, 20.0, -16.0),
     shrug=20.0,
-    hand_left=("chest", (-0.02, 0.23, -0.12)), point_left=(-1.0, 0.2, 0.0),
-    hand_right=("chest", (-0.17, 0.11, -0.14)), elbow_right=(0.6, -0.4, -0.8), point_right=(0.3, 0.6, 0.4),
+    hand_left=("chest", (0.03, 0.255, -0.12)), elbow_left=(1.0, 0.0, -1.0), point_left=(-1.0, 0.2, 0.0),
+    hand_right=("chest", (-0.14, 0.26, -0.11)), elbow_right=(1.1, 0.0, -0.8), point_right=(0.3, 0.6, 0.4),
 )
 
 
@@ -790,9 +790,9 @@ BREATHLESS = ((0.0, 0.0), (0.19, 1.0), (0.24, 0.96), (0.49, 0.06), (0.67, 0.86),
 BREATHLESS_POSE = make(
     turn=6.0, neck_back=4.0, foot_left=(0.20, 0.06, 0.072), foot_turn_left=14.0, foot_right=(-0.20, -0.01, 0.072),
     foot_turn_right=20.0, foot_pitch_right=0.0,
-    hand_left=("thigh_left", (0.04, 0.107, 0.15)), elbow_left=(1.0, 0.1, -0.5), fist_left=0.27,
+    hand_left=("thigh_left", (0.045, 0.155, 0.15)), elbow_left=(1.0, -0.2, -0.5), fist_left=0.27,
     point_left=(-0.27, 0.66, -0.70), palm_left=(0.0, -0.7, -0.7),
-    hand_right=("thigh_right", (0.04, 0.107, 0.15)), elbow_right=(1.0, 0.1, -0.5), fist_right=0.27,
+    hand_right=("thigh_right", (0.03, 0.14, 0.13)), elbow_right=(1.0, 0.1, -0.5), fist_right=0.27,
     point_right=(0.27, 0.66, -0.70), palm_right=(0.0, -0.7, -0.7),
     reach_left=4.0, reach_right=4.0,
 )
@@ -871,7 +871,7 @@ JAB_CONTACT = make(
     hips=(0.012, 0.115, 0.866), turn=48.0, lean=11.0, spine=(4.0, 18.0, -4.0), head=(8.0, 10.0, -3.0), shrug=19.0,
     hand_left=(0.02, 0.862, 1.455), elbow_left=(0.5, 0.0, -1.0), point_left=(-0.10, 1.0, 0.03),
     palm_left=(-0.15, 0.0, -1.0), reach_left=26.0,
-    hand_right=("head", (-0.13, 0.11, -0.11)), elbow_right=(0.7, -0.1, -1.0), point_right=(0.10, 0.16, 1.0),
+    hand_right=("head", (-0.18, 0.11, -0.11)), elbow_right=(1.3, -0.1, -1.0), point_right=(0.10, 0.16, 1.0),
     foot_left=(0.15, 0.345, 0.075), foot_right=(-0.166, -0.205, 0.085), foot_turn_right=36.0, foot_pitch_right=32.0,
 )
 JAB_THROUGH = shifted(JAB_CONTACT, hand_left=(-0.004, 0.012, 0.0), turn=2.0, spine=(0.0, 3.0, 0.0), hips=(0.0, 0.008, -0.004))
@@ -1159,11 +1159,11 @@ SICK_SWALLOWING = make(
 SICK_REACHING = make(
     hand_left=("thigh_left", (0.03, 0.20, 0.16)), elbow_left=(1.0, -0.2, -0.3), fist_left=0.15,
     point_left=(-0.27, 0.66, -0.70), palm_left=(0.0, -0.7, -0.7),
-    hand_right=("head", (-0.15, 0.29, -0.24)), elbow_right=(0.7, 0.2, -1.0), fist_right=0.1,
+    hand_right=("head", (-0.15, 0.29, -0.24)), elbow_right=(1.0, 0.2, -1.0), fist_right=0.1,
     point_right=(0.9, 0.15, 0.25), palm_right=(0.0, -1.0, 0.2),
 )
 SICK_CAUGHT = make(
-    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.128, 0.15)), hand_right=("head", (-0.085, 0.145, -0.065)),
+    SICK_REACHING, hand_left=("thigh_left", (0.04, 0.155, 0.15)), hand_right=("head", (-0.085, 0.145, -0.065)),
 )
 # The hand leaves the thigh before the other leaves the mouth.
 SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, point_left=(-0.2, 0.8, 0.5), palm_left=(-1.0, -0.2, 0.0))
@@ -1171,7 +1171,7 @@ SICK_RISING = make(SICK_CAUGHT, hand_left=(0.24, 0.30, 1.06), fist_left=0.6, poi
 # Something is coming up: a hand to the mouth, the other on the stomach, the shoulders hunching.
 SICK_QUEASY = make(
     hips=(0.0, -0.03, 0.875), turn=22.0, lean=6.0, spine=(14.0, -3.0, 0.0), head=(8.0, 10.0, 0.0), shrug=13.0,
-    hand_right=("head", (-0.035, 0.125, -0.085)), elbow_right=(0.45, 0.3, -1.0), fist_right=0.2,
+    hand_right=("head", (-0.035, 0.15, -0.047)), elbow_right=(0.9, 0.3, -0.93), fist_right=0.2,
     point_right=(1.0, -0.1, 0.45), palm_right=(0.0, -1.0, 0.1),
     hand_left=(0.11, 0.23, 1.04), elbow_left=(1.0, -0.2, -0.5), fist_left=0.15,
     point_left=(-1.0, 0.1, -0.1), palm_left=(0.0, -1.0, 0.0),
@@ -1318,11 +1318,11 @@ FLEXING = make(
 )
 PUMPING_RIGHT = make(
     CELEBRATING, turn=20.0, shrug=10.0, hand_right=(-0.33, 0.24, 1.91), elbow_right=(1.0, 0.3, -0.4),
-    hand_left=(0.25, 0.16, 1.14), elbow_left=(0.7, -1.0, -0.2),
+    hand_left=(0.30, 0.20, 1.14), elbow_left=(1.0, -0.45, -0.5),
 )
 PUMPING_LEFT = make(
     CELEBRATING, turn=-6.0, shrug=10.0, hand_left=(0.33, 0.24, 1.91), elbow_left=(1.0, 0.3, -0.4),
-    hand_right=(-0.25, 0.16, 1.14), elbow_right=(0.7, -1.0, -0.2),
+    hand_right=(-0.30, 0.20, 1.14), elbow_right=(1.0, -0.45, -0.5),
 )
 CELEBRATION_REPEATS_FROM = 1.4
 
