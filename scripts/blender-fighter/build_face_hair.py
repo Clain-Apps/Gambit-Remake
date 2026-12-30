@@ -280,6 +280,35 @@ def side_stubble_picture(size=1024):
     return pixels
 
 
+def roots_under(obj):
+    """A solid layer of roots under the long strands, so that no scalp shows where they part."""
+    cap = skin_shell(lambda p: not shaved_side(p) and p[2] > hairline(p) + 0.006, 1, lambda place: 0.0022,
+                     lambda place: (0.5 + place[0] * 4, 0.05 + (place[1] + 0.12) * 0.9))
+    solid = obj.data.materials[0].copy()
+    solid.name = "Hair Long sweep roots"
+    tree = solid.node_tree
+    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    for link in list(shader.inputs["Alpha"].links):
+        tree.links.remove(link)
+    joined_to(obj, cap, solid, {"Head": 1.0}, is_mapped=True)
+
+
+def temple_locks():
+    """Locks over the temple, between the front thrown across the face and the hair falling down the side."""
+    shape = Shape()
+    chance = np.random.default_rng(5)
+    for _ in range(46):
+        turn = -math.radians(chance.uniform(42, 92))
+        top = outside(turn * 0.8, TOP - chance.uniform(0.014, 0.030), 0.006)
+        brow = outside(turn, TOP - chance.uniform(0.050, 0.064), chance.uniform(0.006, 0.010))
+        cheek = outside(turn * 1.08, TOP - chance.uniform(0.105, 0.125), chance.uniform(0.008, 0.014))
+        end = cheek + np.array((chance.normal(0, 0.008), chance.uniform(0.0, 0.016), -chance.uniform(0.03, 0.09)))
+        out = brow - MIDDLE
+        card(shape, guided_line((top, brow, cheek, end), 9, 0.005), out / np.linalg.norm(out), 0.020,
+             int(chance.integers(4)), 0.75)
+    return shape
+
+
 def long_side_sweep():
     """One side shaved and dyed, the rest long and black, thrown over to the other side and past the eye."""
     shape = Shape()
@@ -310,6 +339,8 @@ def long_side_sweep():
     dyed = material_from("Side stubble", side_stubble_picture(), 0.75, tint=True)
     soften(dyed)
     joined_to(obj, cap, dyed, {"Head": 1.0}, is_mapped=True)
+    roots_under(obj)
+    joined_to(obj, temple_locks(), obj.data.materials[0], {"Head": 1.0}, is_mapped=True)
 
 
 # ---------- the second set of pictures

@@ -40,7 +40,7 @@ def lift_hair(name):
     was = worn_shape(obj)
     points = was.copy()
     mesh.calc_loop_triangles()
-    stubble = {i for i, material in enumerate(mesh.materials) if "stubble" in material.name.lower()}
+    stubble = {i for i, material in enumerate(mesh.materials) if material.name.lower().endswith(("stubble", "roots"))}
     strands = np.array([tri.vertices for tri in mesh.loop_triangles if tri.material_index not in stubble])
 
     def short_of(point, wanted):
