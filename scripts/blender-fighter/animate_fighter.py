@@ -248,7 +248,7 @@ def solve(p):
     for side_name, sign, key in (("Left", 1, "left"), ("Right", -1, "right")):
         shoulder = follow(pose, side_name + "Shoulder")
         chest = pose["Spine2"].to_3x3() @ rest["Spine2"].to_3x3().inverted()
-        shrug = Matrix.Rotation(math.radians(-sign * p["shrug"]), 3, chest @ Vector((0, 1, 0)))
+        shrug = Matrix.Rotation(math.radians(-sign * (p["shrug"] + p["lift_" + key])), 3, chest @ Vector((0, 1, 0)))
         reach = Matrix.Rotation(math.radians(-sign * p["reach_" + key]), 3, chest @ Vector((0, 0, 1)))
         pose[side_name + "Shoulder"] = rotate_about_head(shoulder, reach @ shrug)
         wrist = resolve(pose, p["hand_" + key])
@@ -295,7 +295,7 @@ GUARD = {
     "hand_right": (-0.20, 0.27, 1.31), "elbow_right": (0.85, -0.05, -1.0), "fist_right": 1.0,
     "palm_left": (-1.0, -0.2, 0.0), "palm_right": (-1.0, 0.0, 0.0),
     "point_left": (-0.14, 0.44, 1.0), "point_right": (0.05, 0.42, 1.0),
-    "reach_left": 6.0, "reach_right": 0.0,
+    "reach_left": 6.0, "reach_right": 0.0, "lift_left": 0.0, "lift_right": 0.0,
 }
 
 
@@ -870,7 +870,7 @@ JAB_LOAD = make(
 JAB_CONTACT = make(
     hips=(0.012, 0.115, 0.866), turn=48.0, lean=11.0, spine=(4.0, 18.0, -4.0), head=(8.0, 10.0, -3.0), shrug=19.0,
     hand_left=(0.02, 0.862, 1.455), elbow_left=(0.5, 0.0, -1.0), point_left=(-0.10, 1.0, 0.03),
-    palm_left=(-0.15, 0.0, -1.0), reach_left=26.0,
+    palm_left=(-0.15, 0.0, -1.0), reach_left=26.0, lift_left=13.0,
     hand_right=("head", (-0.18, 0.11, -0.11)), elbow_right=(1.3, -0.1, -1.0), point_right=(0.10, 0.16, 1.0),
     foot_left=(0.15, 0.345, 0.075), foot_right=(-0.166, -0.205, 0.085), foot_turn_right=36.0, foot_pitch_right=32.0,
 )
@@ -1024,7 +1024,7 @@ KO_STILL = shifted(KO_SLAMMED, lean=2.0, spine=(1.0, 0.0, 0.0))
 KO_LOOSE = {
     "fist_left": 0.3, "fist_right": 0.3, "limp_left": 1.0, "limp_right": 1.0,
     "palm_left": (-1.0, 0.0, 0.1), "palm_right": (-1.0, 0.0, 0.1),
-    "reach_left": 0.0, "reach_right": 0.0,
+    "reach_left": 0.0, "reach_right": 0.0, "lift_left": 0.0, "lift_right": 0.0,
     "elbow_left": (0.8, -0.8, -0.3), "elbow_right": (0.8, -0.8, -0.3),
 }
 KO_HANGING = make(KO_GUARD | KO_LOOSE, hand_left=("arm_left", (-4.0, 22.0, 30.0)), hand_right=("arm_right", (-12.0, 16.0, 28.0)))

@@ -341,6 +341,10 @@ refits all nine to a man’s girths (the table at its top), tapers each thigh in
 pair of shorts across the seat and moves the seat’s weighting toward the pelvis. It is **not yet in the
 game** either. Run it after `shape_unfit_belly.py` on a rebuilt file.
 
+The same day `carry_shoulders.py` tied the top of each shoulder to its collarbone, so that a punching
+shoulder rises with the arm, and the jab lifts that shoulder further. The movement is in the game; the
+skin weights go with the new bodies. Run it after the hips script on a rebuilt file.
+
 The fighter "Hyena" was started from artwork the user chose (29 December 2026). They liked its tattoo,
 scars, hand wraps and ankle wraps, and rejected its hair, face and reshaped body as nothing like the
 artwork. The body and faces were put back as they were. These parts live only in `Gambit fighters.blend`:
