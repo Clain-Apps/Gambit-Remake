@@ -328,7 +328,8 @@ that folder. Both faces were refined against the later eight. They too await the
 game**. Run it after `build_hair.py`, then `build_faces.py`, which gives the new beards the face shapes. Each
 is 1,500 to 13,700 triangles, so several need slimming before the game can use them.
 
-In the panel **Hair colour** is the hair itself, beards included, and **Dye colour** goes only on the dyed
+Colours are picked with a colour picker and saved as `#rrggbb`; a picked colour keeps the light and
+dark of what it goes on. In the panel **Hair colour** is the hair itself, beards included, and **Dye colour** goes only on the dyed
 part of the styles in `TWO_PART_HAIR`. Painted stubble keeps its own colours.
 
 Two pairs of fighting gloves (`build_fighting_gloves.py`) and six pairs of shoes (`build_fighting_shoes.py`)

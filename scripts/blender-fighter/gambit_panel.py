@@ -43,34 +43,25 @@ EXPRESSION_EYES = {"hallucinating": "Eyes.Spiral", "rampage": "Eyes.Red"}
 # White is the shape key "head_<name>" and the picture of the same name in the faces folder (build_faces.py).
 FACES = {"White": ("Light", "Tan", "Bronze"), "Asian": ("Light", "Tan", "Bronze"), "Black": ("Brown", "Dark")}
 # What a new fighter starts as, apart from the face and skin tone.
-NEW_FIGHTER = {"hair": "Shaved", "hairColour": "Black"}
+NEW_FIGHTER = {"hair": "Shaved", "hairColour": "#181616"}
 
-# Colours are None for the colour as painted. Hair and clothes are turned grey first and then
-# coloured; skin is only made darker.
+# Skin is only made darker. None is the tone as painted.
 SKIN_TONES = {
     "Light": None, "Tan": (0.78, 0.66, 0.55), "Brown": (0.5, 0.36, 0.27), "Dark": (0.27, 0.18, 0.13),
     "Bronze": (0.79, 0.64, 0.54),
 }
-# The dye goes on the dyed part of a style that has one. None leaves that part the colour of the hair.
-TIP_COLOURS = {
-    "None": None, "Yellow": (0.56, 0.5, 0.025), "Red": (0.36, 0.008, 0.012), "Blue": (0.02, 0.09, 0.5),
-    "Green": (0.03, 0.32, 0.05), "Purple": (0.18, 0.015, 0.33), "Auburn": (0.24, 0.048, 0.012),
-    "Dirty blond": (0.32, 0.155, 0.048), "Orange": (0.6, 0.13, 0.005), "Blond": (0.65, 0.42, 0.1),
-    "White": (0.7, 0.7, 0.72), "Grey": (0.36, 0.36, 0.38), "Black": (0.016, 0.011, 0.012),
+# What is coloured with a picker: its label, and what an unpicked one is called. A picked colour is kept as
+# "#rrggbb"; unpicked, as an empty string.
+COLOURS = {
+    "hairColour": ("Hair colour", "As painted"),
+    "tipColour": ("Dye colour", "No dye"),
+    "eyeColour": ("Eye colour", "As painted"),
+    "shortsColour": ("Legs colour", "As painted"),
+    "wrapColour": ("Hands colour", "As painted"),
+    "feetColour": ("Feet colour", "As painted"),
 }
-# Each hair colour twice over: what turns a painted style to it, from grey (None is as painted), and the colour
-# of the strands of a style that has a picture of its own.
-HAIR_COLOURS = {
-    "Wine red": (None, (0.09, 0.008, 0.014)), "Black": ((0.12, 0.11, 0.11), (0.004, 0.0035, 0.0038)),
-    "Brown": ((1.4, 0.75, 0.35), (0.06, 0.028, 0.01)), "Auburn": ((3.0, 0.7, 0.2), (0.16, 0.032, 0.008)),
-    "Ginger": ((5.0, 1.5, 0.3), (0.4, 0.09, 0.008)), "Dirty blond": ((5.0, 2.6, 1.0), (0.25, 0.125, 0.04)),
-    "Blond": ((9.0, 6.5, 2.6), (0.4, 0.26, 0.08)), "Grey": ((4.0, 4.0, 4.2), (0.3, 0.3, 0.32)),
-    "White": ((7.0, 7.0, 7.4), (0.65, 0.65, 0.68)),
-}
-CLOTH_COLOURS = {
-    "As painted": None, "Black": (0.25, 0.25, 0.27), "Red": (3.0, 0.3, 0.25),
-    "Blue": (0.35, 0.8, 2.8), "Green": (0.45, 1.8, 0.6), "Sand": (2.8, 2.1, 1.1),
-}
+# The strands of a hairstyle with a picture of its own, when no colour is picked.
+WINE_RED = (0.09, 0.008, 0.014)
 
 # The torn shorts, the mohawk and the hand wraps are the game fighter's own. The rest are built by
 # build_looks.py into a collection the export leaves alone.
@@ -79,8 +70,6 @@ LOOKS = "Fighter looks"
 FIGHTING_GLOVES = ("Gold strap gloves", "Maroon gloves")
 FIGHTING_SHOES = ("Combat boots", "Boxing boots", "Worn canvas", "Buckled boots", "High-tops", "Fight shoes")
 FIGHTING_WRAPS = ("Maroon wraps", "Taped wraps", "Long wraps", "Black wrist wraps", "White hand wraps")
-# Cloth so nearly white that the tint of other cloth would turn it neon.
-PALE_WRAPS = ("Long wraps", "White hand wraps")
 # Hairstyles of one colour with a picture painted on the shared one, which is turned grey and then coloured.
 PAINTED_HAIR = ("Mohawk", "Slicked back", "Top knot", "Dreadlocks")
 # Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
@@ -111,19 +100,19 @@ PIERCINGS = {
 PARTS = {
     "face": ("Face", tuple(FACES)),
     "hair": ("Hair", HAIRSTYLES),
-    "hairColour": ("Hair colour", tuple(HAIR_COLOURS)),
-    "tipColour": ("Dye colour", tuple(TIP_COLOURS)),
+    "hairColour": (COLOURS["hairColour"][0], ("",)),
+    "tipColour": (COLOURS["tipColour"][0], ("",)),
     "facialHair": ("Facial hair", BEARDS),
     "bodyHair": ("Body hair", None),
     "skinTone": ("Skin tone", None),
     "legs": ("Legs", LEGWEAR),
-    "shortsColour": ("Legs colour", tuple(CLOTH_COLOURS)),
+    "shortsColour": (COLOURS["shortsColour"][0], ("",)),
     "wraps": ("Hands", ("Mixed hand wraps", "Tied wraps", *FIGHTING_WRAPS, "Gloves", *FIGHTING_GLOVES,
                         "Bandage and rings", "Bare hands")),
-    "wrapColour": ("Hands colour", tuple(CLOTH_COLOURS)),
+    "wrapColour": (COLOURS["wrapColour"][0], ("",)),
     "feet": ("Feet", ("Bare", "Ankle wraps", "Sneakers", "Boots", "Work boots", "Low sneakers", *FIGHTING_SHOES)),
-    "feetColour": ("Feet colour", tuple(CLOTH_COLOURS)),
-    "eyes": ("Eyes", ("Dark", "Amber")),
+    "feetColour": (COLOURS["feetColour"][0], ("",)),
+    "eyeColour": (COLOURS["eyeColour"][0], ("",)),
     "tattoo": ("Tattoo", None),
     "scar": ("Scar", None),
     "paint": ("Face paint", None),
@@ -131,7 +120,7 @@ PARTS = {
 }
 
 # The panel's sections and what is chosen in each, a gap between groups that belong together.
-FACE_AND_HAIR = (("hair", "hairColour", "tipColour", "facialHair"), ("eyes", "paint", "piercing"))
+FACE_AND_HAIR = (("hair", "hairColour", "tipColour", "facialHair"), ("eyeColour", "paint", "piercing"))
 BODY = (("skinTone", "bodyHair"), ("tattoo", "scar"))
 CLOTHING = (("legs", "shortsColour"), ("wraps", "wrapColour"), ("feet", "feetColour"))
 
@@ -211,9 +200,10 @@ def plain_texture(material):
     return texture
 
 
-def paint(material, colour, grey=False, pictures=(), flush=None):
+def paint(material, colour, grey=False, pictures=(), flush=None, brightness=None, is_iris_only=False):
+    """Lays colour over a material. Turned grey first, its brightness is what comes out as exactly that colour."""
     tree = material.node_tree
-    result = plain_texture(material).outputs["Color"]
+    plain_texture_output = result = plain_texture(material).outputs["Color"]
 
     def node(kind, name):
         made = tree.nodes.new(kind)
@@ -247,8 +237,63 @@ def paint(material, colour, grey=False, pictures=(), flush=None):
             to_grey = node("ShaderNodeRGBToBW", "grey")
             tree.links.new(result, to_grey.inputs["Color"])
             result = to_grey.outputs["Val"]
-        result = mix(result, colour, None, "MULTIPLY", "colour")
+        if brightness:
+            shade = node("ShaderNodeMapRange", "shade")
+            shade.inputs["From Max"].default_value = brightness * 2
+            shade.inputs["To Max"].default_value = 2
+            tree.links.new(result, shade.inputs["Value"])
+            result = shade.outputs["Result"]
+        if is_iris_only:
+            # the iris is the only strongly coloured part of a picture of an eye
+            parts = node("ShaderNodeSeparateColor", "parts")
+            parts.mode = "HSV"
+            tree.links.new(plain_texture_output, parts.inputs["Color"])
+            iris = node("ShaderNodeMapRange", "iris")
+            iris.inputs["From Min"].default_value, iris.inputs["From Max"].default_value = 0.45, 0.7
+            tree.links.new(parts.outputs[1], iris.inputs["Value"])
+            tinted = mix(result, colour, None, "MULTIPLY", "colour")
+            result = mix(plain_texture_output, tinted, iris.outputs["Result"], "MIX", "iris only")
+        else:
+            result = mix(result, colour, None, "MULTIPLY", "colour")
     tree.links.new(result, find_node(material, "BSDF_PRINCIPLED").inputs["Base Color"])
+
+
+def picked(value):
+    """A picked colour as Blender lights it, or None where nothing is picked."""
+    if not value:
+        return None
+    shown = [int(value[start:start + 2], 16) / 255 for start in (1, 3, 5)]
+    return tuple(part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in shown)
+
+
+def cloth_brightness(obj, material):
+    """The middling brightness of what a part shows of its picture, which shares the picture with others."""
+    texture = plain_texture(material)
+    image = texture.image
+    known = "brightness of " + obj.name
+    if known not in image:
+        mesh = obj.data
+        slot = list(mesh.materials).index(material)
+        places = np.empty(len(mesh.loops) * 2, np.float32)
+        mesh.uv_layers.active.uv.foreach_get("vector", places)
+        used = [loop for polygon in mesh.polygons if polygon.material_index == slot for loop in polygon.loop_indices]
+        places = places.reshape(-1, 2)[used] % 1
+        pixels = np.empty(len(image.pixels), np.float32)
+        image.pixels.foreach_get(pixels)
+        width, height = image.size
+        pixels = pixels.reshape(height, width, 4)
+        across = (places * (width - 1, height - 1)).astype(int)
+        # the picture is stored brighter than the light it stands for
+        shown = pixels[across[:, 1], across[:, 0], :3] ** 2.2
+        image[known] = max(float(np.median(shown @ (0.2126, 0.7152, 0.0722))), 0.004)
+    return image[known]
+
+
+def dye_cloth(obj, value, material=None):
+    """Turns a part to the picked colour, keeping its light and dark, or leaves it as painted."""
+    material = material or obj.data.materials[0]
+    colour = picked(value)
+    paint(material, colour, grey=True, brightness=colour and cloth_brightness(obj, material))
 
 
 def own_material(obj):
@@ -329,10 +374,10 @@ def recolour(material, hair, dye, has_dyed_part):
 
 
 def colour_hair(obj, scene, has_dyed_part):
-    hair = HAIR_COLOURS[scene.gambit_hairColour][1]
+    hair = picked(scene.gambit_hairColour) or WINE_RED
     for material in obj.data.materials:
         if material.name not in NOT_HAIR:
-            recolour(material, hair, TIP_COLOURS[scene.gambit_tipColour], has_dyed_part)
+            recolour(material, hair, picked(scene.gambit_tipColour), has_dyed_part)
 
 
 def set_relief(fitness):
@@ -458,7 +503,8 @@ def dress(scene):
         obj = objects["Hair"] if name == "Mohawk" else look("Hair." + name)
         if obj:
             if name in PAINTED_HAIR:
-                paint(own_material(obj), HAIR_COLOURS[scene.gambit_hairColour][0], grey=True)
+                own_material(obj)
+                dye_cloth(obj, scene.gambit_hairColour)
             else:
                 colour_hair(obj, scene, name in TWO_PART_HAIR)
             show(obj, scene.gambit_hair == name)
@@ -468,27 +514,25 @@ def dress(scene):
         obj = objects["Shorts"] if is_own else look("Legs." + name)
         if obj:
             is_worn = scene.gambit_legs == name
-            colour = CLOTH_COLOURS[scene.gambit_shortsColour]
+            colour = scene.gambit_shortsColour
             if name == "Slit shorts and tights":
                 # the shorts stay black, and the colour goes on the tights showing under them
-                paint(obj.data.materials[0], None, grey=True)
-                paint(obj.data.materials["Tights"], colour, grey=True)
+                dye_cloth(obj, "")
+                dye_cloth(obj, colour, obj.data.materials["Tights"])
             else:
-                paint(obj.data.materials[0], colour, grey=True)
+                dye_cloth(obj, colour)
             show(obj, is_worn)
             hide_skin_under("Shorts" if is_own else name, is_worn)
 
     hands = scene.gambit_wraps
-    paint(own_material(objects["Wraps"]), CLOTH_COLOURS[scene.gambit_wrapColour], grey=True)
+    own_material(objects["Wraps"])
+    dye_cloth(objects["Wraps"], scene.gambit_wrapColour)
     show(objects["Wraps"], hands == "Mixed hand wraps")
     hide_skin_under("Wraps", hands == "Mixed hand wraps")
     for name in ("Gloves", *FIGHTING_GLOVES, *FIGHTING_WRAPS):
         worn = look("Gloves" if name == "Gloves" else "Hands." + name)
         if worn:
-            colour = CLOTH_COLOURS[scene.gambit_wrapColour]
-            if colour and name in PALE_WRAPS:
-                colour = tuple(part * 0.16 for part in colour)
-            paint(worn.data.materials[0], colour, grey=True)
+            dye_cloth(worn, scene.gambit_wrapColour)
             show(worn, hands == name)
             hide_skin_under(name, hands == name)
     for part, is_worn, colour in (
@@ -500,13 +544,13 @@ def dress(scene):
             obj = look(name)
             if obj:
                 if obj.data.uv_layers:
-                    paint(obj.data.materials[0], CLOTH_COLOURS[colour], grey=True)
+                    dye_cloth(obj, colour)
                 show(obj, is_worn)
         hide_skin_under(part, is_worn)
     for name in ("Sneakers", "Boots", "Work boots", "Low sneakers", *FIGHTING_SHOES):
         obj = look("Feet." + name)
         if obj:
-            paint(obj.data.materials[0], CLOTH_COLOURS[scene.gambit_feetColour], grey=True)
+            dye_cloth(obj, scene.gambit_feetColour)
             show(obj, scene.gambit_feet == name)
             hide_skin_under(name, scene.gambit_feet == name)
     for name in BEARDS[1:]:
@@ -521,17 +565,18 @@ def dress(scene):
         if obj:
             # the rings stay the colour of their metal
             if name == "Hands.Bandage":
-                # its picture is nearly white, which the same tint as other cloth would turn neon
-                colour = CLOTH_COLOURS[scene.gambit_wrapColour]
-                paint(obj.data.materials[0], colour and tuple(part * 0.16 for part in colour), grey=True)
+                dye_cloth(obj, scene.gambit_wrapColour)
             show(obj, hands == "Bandage and rings")
     for name in PIERCINGS["Hoops and septum"]:
         obj = look("Piercings." + name)
         if obj:
             show(obj, name in PIERCINGS[scene.gambit_piercing])
-    amber = look("Eyes.Hyena")
-    if amber:
-        show(amber, scene.gambit_eyes == "Amber" and scene.gambit_expression not in EXPRESSION_EYES)
+    # the eyes as painted are the skin's own; a picked colour lays a pair over them
+    eyes = look("Eyes.Hyena")
+    if eyes:
+        colour = picked(scene.gambit_eyeColour)
+        paint(eyes.data.materials[0], colour, grey=True, brightness=colour and 0.16, is_iris_only=True)
+        show(eyes, bool(colour) and scene.gambit_expression not in EXPRESSION_EYES)
     show_expression(scene.gambit_expression)
     set_physique(scene.gambit_strength, scene.gambit_fitness)
 
@@ -659,6 +704,17 @@ class GAMBIT_OT_save(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class GAMBIT_OT_unpick(bpy.types.Operator):
+    bl_idname = "gambit.unpick"
+    bl_label = "Take the colour off"
+    bl_description = "Leave this uncoloured"
+    part: bpy.props.StringProperty()
+
+    def execute(self, context):
+        setattr(context.scene, "gambit_" + self.part, "")
+        return {"FINISHED"}
+
+
 class GAMBIT_OT_physique(bpy.types.Operator):
     bl_idname = "gambit.physique"
     bl_label = "Show physique"
@@ -748,7 +804,14 @@ def draw_choices(layout, scene, groups):
             row = column.row()
             # the dye does nothing on a style with no dyed part
             row.enabled = part != "tipColour" or scene.gambit_hair in TWO_PART_HAIR
-            row.prop(scene, "gambit_" + part, text=PARTS[part][0])
+            if part not in COLOURS:
+                row.prop(scene, "gambit_" + part, text=PARTS[part][0])
+                continue
+            row.prop(scene, "gambit_" + part + "_picker", text=PARTS[part][0])
+            unpicked = row.operator(
+                "gambit.unpick", text=COLOURS[part][1], depress=not getattr(scene, "gambit_" + part)
+            )
+            unpicked.part = part
 
 
 class GAMBIT_PT_face_and_hair(GambitPanel, bpy.types.Panel):
@@ -809,7 +872,7 @@ class GAMBIT_PT_animation(GambitPanel, bpy.types.Panel):
 
 
 CLASSES = (
-    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_save, GAMBIT_OT_physique, GAMBIT_OT_action,
+    GAMBIT_OT_fighter, GAMBIT_OT_new_fighter, GAMBIT_OT_save, GAMBIT_OT_unpick, GAMBIT_OT_physique, GAMBIT_OT_action,
     GAMBIT_OT_expression, GAMBIT_OT_close_up,
     GAMBIT_PT_fighters, GAMBIT_PT_face_and_hair, GAMBIT_PT_body, GAMBIT_PT_clothing, GAMBIT_PT_expressions,
     GAMBIT_PT_animation,
@@ -827,8 +890,25 @@ def change_face(scene, _context):
     dress(scene)
 
 
+def colour_picker(part):
+    """The swatch that reads and writes a colour kept as "#rrggbb". An unpicked one shows grey."""
+
+    def read(scene):
+        value = getattr(scene, "gambit_" + part) or "#808080"
+        return [int(value[start:start + 2], 16) / 255 for start in (1, 3, 5)]
+
+    def write(scene, colour):
+        setattr(scene, "gambit_" + part, "#" + "".join(f"{round(channel * 255):02x}" for channel in colour))
+
+    return bpy.props.FloatVectorProperty(subtype="COLOR_GAMMA", size=3, min=0, max=1, get=read, set=write)
+
+
 def register():
     for part in PARTS:
+        if part in COLOURS:
+            setattr(bpy.types.Scene, "gambit_" + part, bpy.props.StringProperty(update=redress))
+            setattr(bpy.types.Scene, "gambit_" + part + "_picker", colour_picker(part))
+            continue
         update = change_face if part == "face" else redress
         setattr(bpy.types.Scene, "gambit_" + part, bpy.props.EnumProperty(items=part_items(part), update=update))
     bpy.types.Scene.gambit_name = bpy.props.StringProperty()
@@ -845,5 +925,5 @@ def register():
 def unregister():
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
-    for name in [*PARTS, "name", "fighter", "expression", "strength", "fitness", "action"]:
+    for name in [*PARTS, *(part + "_picker" for part in COLOURS), "name", "fighter", "expression", "strength", "fitness", "action"]:
         delattr(bpy.types.Scene, "gambit_" + name)
