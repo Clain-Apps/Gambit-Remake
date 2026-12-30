@@ -462,6 +462,12 @@ teeth, gums and tongue, about 6,000 triangles, with the same `face_*` shapes as 
 follows every expression. The `Face structure` key lives only in the art file, so a full rebuild with
 `make_fighter.py` would lose it.
 
+`scripts/blender-fighter/shape_faces.py` then reshaped every expression, and is now where a face is
+tuned: it replaces the `face_*` shapes that the build and mouth scripts make, so run it after them. It
+also adds a `Resting face` key under all of them, turns the eyeballs to look ahead, lifts the eye
+colours, and repaints in the .blend the shut eyelids and the creases between the brows. These are
+**not in the game**: the published model has the older head and no teeth.
+
 The punch was made one unbroken movement, and `scripts/blender-fighter/soften_shoulders.py` handed
 most of the skin below each armpit back to the torso, so that a reaching arm no longer drags a point
 out of the side of the chest. The weights are a compromise with the arms-overhead poses.
