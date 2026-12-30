@@ -528,6 +528,56 @@ def top_knot():
     round_off(obj, {"Hair Top knot", "Top knot under"})
 
 
+def streaked_crop():
+    """A choppy black crop standing every way over shaved sides, with long strands down both sides of the
+    face that take the dye."""
+    def on_top(place):
+        return place[2] > max(hairline(place), np.interp(turn_of(place), (0, 45, 62, 90, 125, 150, 180),
+                                                          (TOP - 0.042, TOP - 0.038, TOP - 0.045, TOP - 0.048,
+                                                           TOP - 0.066, TOP - 0.125, TOP - 0.135)))
+
+    shape = Shape()
+    for root in scalp_roots(on_top, 520, random):
+        spot, out = skin_under(root)
+        turn = turn_of(root)
+        jitter = random.normal(0, 0.33, 3)
+        if turn < 75 and root[2] < TOP - 0.008:
+            # a short ragged fringe, forward and down over the forehead
+            way, length, lift = np.array((root[0] * 2, -0.8, -0.55)), random.uniform(0.024, 0.040), 0.005
+        elif turn > 125:
+            # short down the back of the head
+            way, length, lift = np.array((root[0] * 1.5, 0.15, -1.0)), random.uniform(0.018, 0.032), 0.002
+        else:
+            # standing up and forward on the crown
+            way, length, lift = out * 0.25 + (root[0] * 1.5, -0.95, 0.12), random.uniform(0.022, 0.040), 0.008
+        way = way + jitter * 0.6
+        way /= np.linalg.norm(way)
+        middle = spot + way * length * 0.55 + out * (lift + random.uniform(0.0, 0.006))
+        tip = spot + way * length + out * (lift * random.uniform(0.4, 1.6))
+        card(shape, guided_line((spot, middle, tip), 6, 0.003), out, 0.010, int(random.integers(4)), 0.85)
+    obj = put_on_head("Hair.Streaked crop", shape, strands("Hair Crop", 2.0, 71, 0.8))
+    obj.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.15
+
+    streaks = Shape()
+    for side, turn, low, wide in ((1, 26, 1.522, 0.0055), (1, 36, 1.592, 0.0035), (-1, 28, 1.550, 0.0055)):
+        root = outside(math.radians(turn) * side, TOP - 0.030, 0.012)
+        brow = outside(math.radians(turn + 7) * side, TOP - 0.075, 0.013)
+        cheek = outside(math.radians(turn + 9) * side, 1.615, 0.014)
+        end = outside(math.radians(turn + 9) * side, 1.60, 0.016)
+        end[2] = low
+        path = (root, brow, cheek, end) if low < 1.60 else (root, brow, end)
+        for _ in range(2):
+            jog = random.normal(0, 0.0012, 3)
+            card(streaks, guided_line([path[0], *(place + jog for place in path[1:])], 12),
+                 np.array((side * 0.5, -1.0, 0.1)), wide, int(random.integers(4)), 0.7)
+    joined_to(obj, streaks, strands("Hair Streak", -1.0, 72, 0.6), {"Head": 1.0}, is_mapped=True)
+    under = skin_shell(lambda p: on_top(p) and p[2] > hairline(p) + 0.012, 1, lambda place: 0.0012, scalp_uv)
+    dark = material_from("Crop under", np.repeat(grain(512, 200, 73)[..., None] * 0.02 + 0.012, 3, 2), 0.85, tint=True)
+    dark.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.08
+    joined_to(obj, under, dark, {"Head": 1.0}, is_mapped=True)
+    add_stubble(obj, hairline)
+
+
 def short_crop():
     """Close curls all over, in whatever colour it is dyed."""
     def shade(height, column):
@@ -682,6 +732,7 @@ BUILDS = {
     "Hair.Long side sweep": long_side_sweep, "Hair.Striped curls": striped_curls, "Hair.Long braid": long_braid,
     "Hair.Short twists": short_twists, "Hair.Warrior knot": warrior_knot, "Hair.Short crop": short_crop,
     "Hair.Cornrow tails": cornrow_tails, "Hair.Spiky crop": spiky_crop, "Hair.Top knot": top_knot,
+    "Hair.Streaked crop": streaked_crop,
 }
 result = {}
 for name, build in BUILDS.items():

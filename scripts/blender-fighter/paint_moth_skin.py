@@ -133,18 +133,31 @@ def paint_layer_of_eyes_and_nails():
 
     def colour_at(at):
         where, is_head, nail = at[:, :3], at[:, 3], at[:, 4]
-        shade = np.zeros(len(at))
+        wash, deep, rim = np.zeros(len(at)), np.zeros(len(at)), np.zeros(len(at))
         for middle in middles:
             out = where - middle
-            # wider than tall, and reaching further under the eye than over it
-            tall = np.where(out[:, 2] < 0, 0.019, 0.0155)
-            reach = np.hypot(out[:, 0] / 0.027, out[:, 2] / tall)
-            shade = np.maximum(shade, np.clip((1.18 - reach) / 0.6, 0, 1) * (np.abs(out[:, 1]) < 0.045))
+            inward = -out[:, 0] * np.sign(middle[0])
+            facing = np.abs(out[:, 1]) < 0.05
+
+            def oval(right, up, wide, tall):
+                return np.hypot((inward - right) / wide, (out[:, 2] - up) / tall)
+
+            # a soft shadow filling the whole socket, from the brow to well down the cheek and into the nose
+            reach = np.minimum(oval(0.001, -0.005, 0.030, 0.021), oval(0.014, -0.012, 0.018, 0.019))
+            wash = np.maximum(wash, np.clip((1.3 - reach) / 0.85, 0, 1) * facing)
+            # dense round the lids and in the inner corner, smudged out and down
+            near = np.minimum(oval(0.0, -0.001, 0.021, 0.0125), oval(0.013, 0.001, 0.010, 0.012))
+            near = np.minimum(near, oval(-0.012, -0.004, 0.016, 0.009))
+            deep = np.maximum(deep, np.clip((1.45 - near) / 0.8, 0, 1) * facing)
+            # the sore red line under the lower lid
+            rim = np.maximum(rim, np.exp(-((out[:, 2] + 0.0085) / 0.0028) ** 2 - (inward / 0.015) ** 2) * facing)
         cells = (where * 700).astype(int) % 64
-        rough = 0.8 + 0.4 * grain[cells[:, 0], cells[:, 1], cells[:, 2]]
+        rough = 0.75 + 0.5 * grain[cells[:, 0], cells[:, 1], cells[:, 2]]
         colour = np.empty((len(at), 4), np.float32)
-        colour[:, :3] = (0.075, 0.05, 0.05)
-        colour[:, 3] = np.clip(shade * 0.76 * rough, 0, 0.84) * is_head
+        colour[:, :3] = (0.19, 0.10, 0.11)
+        colour[:, :3] += deep[:, None] * (np.array((0.035, 0.022, 0.028)) - colour[:, :3])
+        colour[:, :3] += (rim * 0.55)[:, None] * (np.array((0.36, 0.07, 0.07)) - colour[:, :3])
+        colour[:, 3] = np.clip((wash * 0.55 + deep * 0.45 + rim * 0.2) * rough, 0, 0.92) * is_head
         is_nail = nail > 0.5
         colour[is_nail] = (0.02, 0.018, 0.022, 0.95)
         return colour

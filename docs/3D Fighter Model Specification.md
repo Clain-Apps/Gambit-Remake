@@ -377,14 +377,20 @@ The same day two faults that drew hard-edged lines on the chest were fixed. Blen
 as the game has none. `mend_chest_relief.py` fills a blank patch that the bake had left across the pecs of
 both relief pictures; run it after `bake_textures.py`. The published model still carries the old pictures.
 
-`soften_unfit_bodies.py` shapes the three fitness 1 bodies into soft, fat ones: strength 1 is strength 3 made
-smaller, and all three have their muscle outlines smoothed away, a slack chest, a soft belly and love
-handles. The panel paints no muscle on them. It awaits the user’s verdict and is **not yet in the game**.
+`soften_unfit_bodies.py` shapes the three fitness 1 bodies. Strength 3 and 5 are fat: muscle outlines
+smoothed away, a slack chest, a soft belly and love handles. Strength 1 is thin and soft: the lean strength 1,
+fitness 3 body with its muscle smoothed off, a small pot belly and a little flesh over the hips. The panel
+paints no muscle on any of them. It awaits the user’s verdict and is **not yet in the game**.
 `make_fighter.py` does not run it: after a rebuild, run it last, after the scripts below and the three next.
 
 `fit_seat.py` takes the square ledge out of the back of every pair of shorts and trousers.
-`build_muay_thai_shorts.py` cuts the Muay Thai shorts after their picture. `dress_black_jeans.py` gives the
-two pairs of black jeans a denim weave, pockets and seams, and smooths their cloth and knees.
+`build_muay_thai_shorts.py` cuts the Muay Thai shorts after their picture. `dress_black_jeans.py` turns the
+two pairs of black jeans into ripped, faded punk denim, with the rips listed in `jeans_rips.py`.
+
+The fighter "Centipede" was made on 30 December 2026 from the user's three views in `reference/centipede` of
+`Gambit-Blender`, and awaits their verdict. He is meant for strength 1, fitness 1. `build_face_hair.py` makes
+the streaked crop, `build_fighting_legwear.py` the zipped trousers, and `paint_centipede_skin.py` the tattoo
+and scars. The smoked eyes in `paint_moth_skin.py` were deepened for him, so Moth wears the new ones too.
 
 `paint_dragon_tattoo.py` lifts a dragon from `reference/dragon` onto the right chest, shoulder and arm. The
 top knot is made of fine strands by `build_face_hair.py`.

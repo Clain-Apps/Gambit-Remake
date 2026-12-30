@@ -75,7 +75,7 @@ PAINTED_HAIR = ("Mohawk", "Slicked back", "Dreadlocks")
 # Styles with a part that takes the dye: ends, spots, curls or a shaved side. The rest are hair all through.
 TWO_PART_HAIR = (
     "Spiked mohawk", "Leopard crop", "Side sweep", "Curtains", "Tied-back locs", "Bandana locs", "Swept undercut",
-    "Cornrow braid", "Cornrow tails", "Short twists", "Long side sweep", "Striped curls",
+    "Cornrow braid", "Cornrow tails", "Short twists", "Long side sweep", "Striped curls", "Streaked crop",
 )
 ONE_PART_HAIR = ("Braided mohawk", "Shaggy mullet", "Long braid", "Warrior knot", "Short crop", "Spiky crop", "Top knot")
 HAIRSTYLES = (*PAINTED_HAIR, *TWO_PART_HAIR, *ONE_PART_HAIR, "Shaved", "Bald")

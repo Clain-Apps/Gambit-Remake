@@ -566,36 +566,59 @@ PUFF_LEG = ((0.37, 0.058, 0.064), (0.42, 0.082, 0.092), (0.50, 0.090, 0.103), (0
             (0.68, 0.102, 0.118), (0.78, 0.108, 0.124), (0.86, 0.102, 0.118), (0.92, 0.086, 0.104))
 # Each vent: which leg, then its corners as degrees round that leg (0 in front, 90 outside) and height.
 VENTS = (
-    ("Left", ((38, 0.845), (16, 0.705), (72, 0.690))),
-    ("Right", ((80, 0.625), (14, 0.540), (82, 0.455))),
+    ("Left", ((36, 0.865), (12, 0.695), (72, 0.675))),
+    ("Right", ((84, 0.645), (8, 0.545), (86, 0.440))),
 )
 
 
 def creases(across, up):
-    """A height field of flat facets meeting in sharp creases, as crumpled nylon does."""
-    random_heights = np.random.default_rng(611).random((64, 64))
-    warp = (grain(SIZE, 9, 612) - 0.5) * 0.9, (grain(SIZE, 9, 613) - 0.5) * 0.9
-    x, y = U * across + warp[0] + V * across * 0.35, V * up + warp[1]
-    column, row = np.floor(x).astype(int), np.floor(y).astype(int)
-    fx, fy = x - column, y - row
+    """A height field of flat facets meeting in sharp creases, as crumpled nylon does: triangles of every
+    shape, each corner standing in or out by its own amount. across and up count the facets in the picture."""
+    scatter = np.random.default_rng(611 + across)
+    heights, shifts = scatter.random((up, across)), (scatter.random((up, across, 2)) - 0.5) * 0.85
+    flips = scatter.random((up, across)) < 0.5
+    out = np.zeros_like(U)
 
-    def corner(right, above):
-        return random_heights[(row + above) % 64, (column + right) % 64]
+    def corner(column, row):
+        jog = shifts[row % up, column % across]
+        place = np.array(((column + jog[0]) * SIZE / across, (row + jog[1]) * SIZE / up))
+        return place, heights[row % up, column % across]
 
-    lower = corner(0, 0) + (corner(1, 0) - corner(0, 0)) * fx + (corner(0, 1) - corner(0, 0)) * fy
-    upper = corner(1, 1) + (corner(0, 1) - corner(1, 1)) * (1 - fx) + (corner(1, 0) - corner(1, 1)) * (1 - fy)
-    return np.where(fx + fy < 1, lower, upper)
+    for row in range(-1, up + 1):
+        for column in range(-1, across + 1):
+            a, b, c, d = (corner(column + i, row + j) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1)))
+            halves = ((a, b, d), (b, c, d)) if flips[row % up, column % across] else ((a, b, c), (a, c, d))
+            for (one, h1), (two, h2), (three, h3) in halves:
+                low = np.floor(np.min((one, two, three), axis=0)).astype(int)
+                high = np.ceil(np.max((one, two, three), axis=0)).astype(int) + 1
+                x, y = np.meshgrid(np.arange(low[0], high[0]), np.arange(low[1], high[1]))
+                sides = np.array((two - one, three - one)).T
+                if abs(np.linalg.det(sides)) < 1e-6:
+                    continue
+                shares = np.stack((x - one[0], y - one[1]), -1) @ np.linalg.inv(sides).T
+                inside = (shares[..., 0] >= -0.01) & (shares[..., 1] >= -0.01) & (shares.sum(-1) <= 1.01)
+                value = h1 + shares[..., 0] * (h2 - h1) + shares[..., 1] * (h3 - h1)
+                out[y[inside] % SIZE, x[inside] % SIZE] = value[inside]
+    return out
 
 
 def nylon_pictures():
-    height = creases(13, 26) * 0.7 + creases(31, 62) * 0.3
-    colour = plain((29, 26, 29), 0.14, 614, SIZE) * (0.72 + height * 0.62)[..., None]
+    height = creases(6, 22) * 0.72 + creases(17, 55) * 0.28
+    up, across = np.gradient(height)
+    # each facet catches the light its own way, painted in so that black cloth still shows its creases
+    # slopes measured against their own spread, which keeps them as strong whatever the size of the facets
+    spread = max(float(np.std(np.clip(up, -0.05, 0.05))), 1e-6)
+    up, across = np.clip(up / spread, -2.5, 2.5), np.clip(across / spread, -2.5, 2.5)
+    lit = np.clip((up - across * 0.6) * 0.09, -0.15, 0.3)
+    # and a thin shine along the sharp edge of each crease
+    edges = np.abs(np.gradient(up, axis=0)) + np.abs(np.gradient(across, axis=1))
+    lit += np.clip(edges / max(np.percentile(edges, 96), 1e-6), 0, 1) * 0.85
+    colour = plain((45, 39, 40), 0.3, 614, SIZE) * (1 + lit)[..., None]
     dust = np.clip((grain(SIZE, 13, 615) - 0.62) * 3, 0, 1) * np.clip(grain(SIZE, 160, 616) * 1.6 - 0.5, 0, 1)
     colour = colour + dust[..., None] * (rgb(96, 80, 66) - colour) * 0.55
     for seam in (90, -90, 0):
         stitched(colour, round_metres(seam), (58, 54, 56))
-    up, across = np.gradient(height)
-    normal = np.dstack((-across * 26, -up * 26, np.ones_like(height)))
+    normal = np.dstack((-across * 0.2, -up * 0.2, np.ones_like(height)))
     normal /= np.linalg.norm(normal, axis=2)[..., None]
     return colour, normal * 0.5 + 0.5
 
@@ -625,11 +648,11 @@ def vents(obj, cloth):
         rows = []
         for i in range(steps + 1):
             start, end = a + (b - a) * i / steps, a + (c - a) * i / steps
-            rows.append([on_leg(*(start + (end - start) * j / steps), 0.013) for j in range(steps + 1)])
+            rows.append([on_leg(*(start + (end - start) * j / steps), 0.016) for j in range(steps + 1)])
         mesh_fill.grid(rows, closed=False, uv=lambda i, j: (j / steps * i / steps * 0.9, i / steps * 1.3))
         for one, other in ((a, b), (b, c), (c, a)):
-            line = [on_leg(*(one + (other - one) * share), 0.016) for share in np.linspace(-0.04, 1.04, 18)]
-            tape.tube(line, 0.0055, 6)
+            line = [on_leg(*(one + (other - one) * share), 0.019) for share in np.linspace(-0.03, 1.03, 14)]
+            tape.tube(line, 0.0075, 6)
             for number in range(1, len(line) - 1):
                 teeth.tube([line[number] + (0, -0.003, 0), (line[number] + line[number + 1]) / 2 + (0, -0.003, 0)],
                            0.0038, 4)
@@ -644,19 +667,46 @@ def vents(obj, cloth):
     joined_to(obj, teeth, metal("Vent zip"))
 
 
+def eased_uv(point):
+    """As cloth_uv, but easing from going round each leg to going round the body, so that no crease jumps."""
+    x, y, z = point
+    share = min(1.0, max(0.0, (z - 0.76) / 0.14))
+    leg = leg_middle("Left" if x >= 0 else "Right", z)
+    middle_x, middle_y = abs(leg[0]) * (1 - share), leg[1] * (1 - share) - 0.01 * share
+    return math.atan2(abs(x) - middle_x, -(y - middle_y)) / (2 * math.pi) + 0.5, z / 1.2 * 0.9
+
+
 def zip_trousers():
     hem = 0.37
     colour, normal = nylon_pictures()
-    obj, cloth, _ = legwear("Zip trousers", PUFF_LEG, hem, colour, 0.46, 20000,
-                            ((0.43, 0.04, 0.012), (0.52, 0.04, 0.010), (0.62, 0.05, 0.009), (0.80, 0.07, 0.006)))
+    obj, cloth, _ = legwear("Zip trousers", PUFF_LEG, hem, colour, 0.68, 26000,
+                            ((0.43, 0.04, 0.008), (0.52, 0.05, 0.004)), seat=JEANS_SEAT)
     # crumples in the cloth itself, big enough to break its outline
     mesh = obj.data
     normals = np.array([vertex.normal for vertex in mesh.vertices])
     places = np.array([vertex.co for vertex in mesh.vertices])
-    crumple = np.array([
-        noise.noise(Vector((x * 17, y * 17, z * 26))) * 0.016 * min(1.0, max(0.0, (0.95 - z) / 0.08))
-        for x, y, z in places
-    ])
+    broad = creases(6, 22)
+
+    def crumple_at(point):
+        u, v = eased_uv(point)
+        x, y, z = point
+        # the cloth is left smooth where a vent is let into it
+        near_vent = min(
+            math.hypot((math.degrees(round_leg(point)) - degrees) * 0.0016, z - height)
+            for side, corners in VENTS if (side == "Left") == (x >= 0)
+            for degrees, height in (np.mean(corners, axis=0),)
+        )
+        quiet = min(1.0, max(0.25, (near_vent - 0.04) / 0.05))
+        crotch = min(1.0, max(0.1, (abs(x) - 0.04) / 0.05)) if z > 0.68 else 1.0
+        return (broad[int(v * SIZE) % SIZE, int(u * SIZE) % SIZE] - 0.5) * 0.024 * min(1.0, max(0.0, (0.95 - z) / 0.08)) * quiet * crotch
+
+    layer = mesh.uv_layers[0].data
+    for face in mesh.polygons:
+        at = [eased_uv(places[index]) for index in face.vertices]
+        is_split = max(u for u, _ in at) - min(u for u, _ in at) > 0.5
+        for loop, (u, v) in zip(face.loop_indices, at):
+            layer[loop].uv = (u + 1 if is_split and u < 0.5 else u, v)
+    crumple = np.array([crumple_at(place) for place in places])
     for key in mesh.shape_keys.key_blocks:
         shaped = np.empty(len(places) * 3, np.float32)
         key.data.foreach_get("co", shaped)
@@ -672,6 +722,8 @@ def zip_trousers():
     image.colorspace_settings.name = "Non-Color"
     image.pixels.foreach_set(np.dstack((normal, np.ones((SIZE, SIZE)))).astype(np.float32).ravel())
     image.pack()
+    shader_of = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    shader_of.inputs["Specular IOR Level"].default_value = 0.22
     relief, bent = tree.nodes.new("ShaderNodeTexImage"), tree.nodes.new("ShaderNodeNormalMap")
     relief.image = image
     shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
