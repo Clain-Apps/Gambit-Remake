@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { freshCondition } from "@/client/ui/in-game/fighter-art/picture-fighter";
-import { chooseClips } from "@/client/ui/in-game/fighter-generations/model-3d/choose-clips";
+import {
+  chooseClips,
+  chooseTurnToCamera,
+} from "@/client/ui/in-game/fighter-generations/model-3d/choose-clips";
 import type { FighterModel } from "@/client/ui/in-game/fighter-generations/model-3d/fighter-model";
 import {
   readModelVersion,
@@ -45,12 +48,11 @@ export function ActionPreview({
       const sharpness = Math.min(2, window.devicePixelRatio);
       const width = Math.min(mostPixelsAcross, Math.round(canvas.clientWidth * sharpness));
       const height = Math.round((width * area.height) / area.width);
-      const clips = chooseClips(
-        readActionMoment(action, now),
-        readModelVersion(modelName).animations,
-      );
+      const moment = readActionMoment(action, now);
+      const clips = chooseClips(moment, readModelVersion(modelName).animations);
+      const turnedToCamera = chooseTurnToCamera(moment);
       // Nothing moves during the pause, so it is not drawn again.
-      const picture = JSON.stringify([clips, width]);
+      const picture = JSON.stringify([clips, turnedToCamera, width]);
       if (width === 0 || picture === drawn) return;
       drawn = picture;
       canvas.width = width;
@@ -61,6 +63,7 @@ export function ActionPreview({
           body,
           clips,
           facing: "right",
+          turnedToCamera,
           area: describeModelArea(area),
           width,
           height,

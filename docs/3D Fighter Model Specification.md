@@ -327,6 +327,14 @@ fewer bits, and it never saves the file. `make_fighter.py` rebuilds the model fr
 loses the shaping done by hand; publish afterwards. The `Fighters` scene shows the model with a side-on
 orthographic camera 0.95 m up, two suns (warm 3.2, cool 1.1), EEVEE and the Standard view transform.
 
+### Portraits
+
+Outside the arena a saved fighter is pictured from the waist up with their fists raised, in
+`src/client/ui/in-game/portraits/fighters`. `render_portraits.py` draws them from the Blender file at its
+full quality, so they are not limited by the game models' budget. Run it like `publish_fighter.py`, after
+publishing a change to how a fighter looks. A portrait shows the middle physique, so it does not follow
+strength, fitness or injuries. A new saved fighter also needs adding to `portrait-pictures.ts`.
+
 ### Extra looks
 
 `build_looks.py` makes the other hairstyles, shorts, pants and fingerless cycling gloves for the Gambit panel. They

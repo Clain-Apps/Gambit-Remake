@@ -44,6 +44,8 @@ export type ModelView = {
   wasAssaulted: boolean;
   clips: ModelClip[];
   facing: "left" | "right";
+  // From 0 for side on, as they fight, to 1 for square to the camera.
+  turnedToCamera: number;
   // What the picture covers, in metres from the feet: across towards the right, and upwards.
   area: { left: number; right: number; bottom: number; top: number };
   width: number;
@@ -58,7 +60,8 @@ export type FighterModel = {
 export const modelHeightMetres = 1.749;
 
 // How far round towards the camera a fighter is turned from side on.
-const turnToCamera = (15 * Math.PI) / 180;
+const fightingTurn = (15 * Math.PI) / 180;
+const squareToCamera = -Math.PI / 2;
 
 // What a face does besides moving: the colour the skin of the face takes, and what is laid over the
 // eyes, by the name of its material.
@@ -165,7 +168,7 @@ export async function createFighterModel(
   }
 
   function render(view: ModelView): HTMLCanvasElement {
-    const { area, width, height, facing } = view;
+    const { area, width, height, facing, turnedToCamera } = view;
     shape(view.body, view.expression);
     marks.sweat.value = view.sweat;
     marks.bruises.value = view.isBruised ? 1 : 0;
@@ -175,7 +178,10 @@ export async function createFighterModel(
     pose(view.clips);
     // Stills of somebody feeling ill are taken before the first retch, so they stay clean.
     vomit.show(view.clips.find(({ name }) => name === "be-sick")?.seconds ?? null);
-    fighter.rotation.y = facing === "right" ? -turnToCamera : Math.PI + turnToCamera;
+    // Somebody facing left goes the other way round, so that both turn through their front.
+    const sideOn = facing === "right" ? -fightingTurn : Math.PI + fightingTurn;
+    const front = facing === "right" ? squareToCamera : squareToCamera + 2 * Math.PI;
+    fighter.rotation.y = sideOn + (front - sideOn) * turnedToCamera;
     Object.assign(camera, area);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);

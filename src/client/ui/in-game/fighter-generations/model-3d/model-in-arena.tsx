@@ -5,7 +5,7 @@ import { describeMissingMomentArt } from "../../fight-arena/describe-missing-mom
 import type { CameraView, FighterInVenue } from "../../fight-arena/follow-fight";
 import { readVisibleCondition } from "../../fight-arena/read-visible-condition";
 import type { FighterBody } from "@/shared-types/game/fighter-look";
-import { chooseClips } from "./choose-clips";
+import { chooseClips, chooseTurnToCamera } from "./choose-clips";
 import type { FighterModel } from "./fighter-model";
 import { modelPictureArea as area } from "./model-measurements";
 import { readModelVersion, type ModelName } from "./model-files";
@@ -51,6 +51,7 @@ export function ModelInArena({
       body,
       clips: chooseClips(fighterAtTime, readModelVersion(modelName).animations),
       facing,
+      turnedToCamera: chooseTurnToCamera(fighterAtTime),
       area: describeModelArea(area),
       width,
       height: pixelsHigh,

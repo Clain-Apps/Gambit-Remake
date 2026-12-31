@@ -15,6 +15,18 @@
   object-fit: cover;
 }
 
+// A small square has room for little more than the head and fists of a posed fighter.
+.portrait[data-posed] {
+  overflow: hidden;
+
+  .picture {
+    @container (max-width: 6rem) {
+      transform: scale(1.6);
+      transform-origin: 50% 30%;
+    }
+  }
+}
+
 .initials {
   display: grid;
   place-items: center;

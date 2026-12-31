@@ -67,6 +67,7 @@ function describeStill(
     wasAssaulted,
     clips: [{ name, seconds, weight: 1 }],
     facing: "right",
+    turnedToCamera: name === "victory" ? 1 : 0,
     area: describeModelArea(area),
     width: Math.round(area.width * modelHeightMetres * stillPixelsPerMetre),
     height: Math.round(area.height * modelHeightMetres * stillPixelsPerMetre),

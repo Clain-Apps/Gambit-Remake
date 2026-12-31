@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { chooseClips, clipNames, standInClips, type ShownMoment } from "./choose-clips";
+import {
+  chooseClips,
+  chooseTurnToCamera,
+  clipNames,
+  standInClips,
+  type ShownMoment,
+} from "./choose-clips";
 import { modelNames, readModelVersion } from "./model-files";
 
 // A clip a model does not have leaves the fighter standing stiff, arms out.
@@ -49,6 +55,11 @@ it("keeps a winner celebrating instead of freezing them", () => {
 
   expect(clip.seconds).toBeGreaterThan(1.4);
   expect(clip.seconds).toBeLessThan(animations.victory.seconds);
+});
+
+it("turns only a winner to face the camera", () => {
+  expect(chooseTurnToCamera(longAfterWinning)).toBe(1);
+  expect(chooseTurnToCamera(injuredWalking)).toBe(0);
 });
 
 it("holds a retired model's shorter celebration on its last frame", () => {

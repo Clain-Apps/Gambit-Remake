@@ -249,6 +249,13 @@ $page-width: 622;
       linear-gradient(transparent, #000 25%),
       linear-gradient(90deg, transparent, #000 12% 88%, transparent);
     mask-composite: intersect;
+
+    // A posed fighter is cut off at the waist, and keeps all of their hair and arms.
+    &[data-posed] {
+      bottom: on-page(48);
+      width: on-page(220);
+      mask: linear-gradient(#000 82%, transparent);
+    }
   }
 
   .fighterName {

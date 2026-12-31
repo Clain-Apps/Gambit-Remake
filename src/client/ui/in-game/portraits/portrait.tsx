@@ -1,11 +1,11 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
-import { portraitPictures } from "./portrait-pictures";
+import { fighterPortraitPictures, portraitPictures } from "./portrait-pictures";
 import styles from "./portrait.module.scss";
 
-// Somebody's face, always square. The name is written beside it, so a screen reader skips it. Without
-// a picture, they are their initials.
+// Somebody's face, always square. A saved Blender fighter is pictured from the waist up, fists raised.
+// The name is written beside it, so a screen reader skips it. Without a picture, they are their initials.
 export function Portrait({
   portrait,
   name,
@@ -16,9 +16,23 @@ export function Portrait({
   className?: string;
 }) {
   if (portrait !== null && typeof portrait === "object") {
+    const drawnByTheGame = <FighterPortrait look={portrait} className={styles.picture} />;
+    const isPosed = portrait.generation === "blender-model";
     return (
-      <span className={`${styles.portrait} ${className}`} aria-hidden="true">
-        <FighterPortrait look={portrait} className={styles.picture} />
+      <span
+        className={`${styles.portrait} ${className}`}
+        data-posed={isPosed || undefined}
+        aria-hidden="true"
+      >
+        {isPosed ? (
+          <GamePicture
+            image={fighterPortraitPictures[portrait.character]}
+            className={styles.picture}
+            fallback={drawnByTheGame}
+          />
+        ) : (
+          drawnByTheGame
+        )}
       </span>
     );
   }

@@ -52,6 +52,9 @@ const coveredUpSeconds = 0.4;
 // From here to its end, the celebration repeats. Retired fighters' celebrations are shorter, and hold still.
 const celebratingSeconds = 1.4;
 
+// How long a winner takes to turn from the fight to the camera.
+const turningToCameraMilliseconds = 300;
+
 // Where in taking a hit somebody hangs their head, about to pull themselves together.
 const slumpedSeconds = 0.6;
 
@@ -99,6 +102,14 @@ export function chooseClips(fighterAtTime: ShownMoment, lengths: ClipLengths): M
     { ...before, weight: 1 - share },
     { ...clip, weight: share },
   ];
+}
+
+export function chooseTurnToCamera({
+  pose,
+  millisecondsInPose,
+}: Pick<ShownMoment, "pose" | "millisecondsInPose">): number {
+  if (pose !== "victorious") return 0;
+  return Math.min(1, millisecondsInPose / turningToCameraMilliseconds);
 }
 
 // Only somebody with nothing urgent to do straightens up slowly.

@@ -138,7 +138,8 @@ src/
 │           │   │                             # One folder for each, with its own pictures. The layered pieces are fighter-art/
 │           │   └── model-3d/                 # The 3D fighter from public/fighter-model. model-in-arena.tsx draws each on its own
 │           │                                 # canvas, choose-clips.ts picks the animation, model-measurements.ts its reach
-│           ├── portraits/                    # Everybody's face, and the picture for each portrait name
+│           ├── portraits/                    # Everybody's face, and the picture for each portrait name. fighters/ holds the saved
+│           │                                 # Blender fighters in a fighting pose, drawn by scripts/blender-fighter/render_portraits.py
 │           ├── publicity-rating/             # The megaphone that shows how famous a fighter is, on every screen
 │           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
 │           │                                 # display plays it for the room; otherwise every phone does
