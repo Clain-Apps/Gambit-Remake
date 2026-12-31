@@ -62,6 +62,7 @@ export function GameOnDisplay({
               fight={view.fight}
               weekNumber={view.weekNumber}
               identities={view.fighters}
+              managers={view.managers}
               isDecided={view.isDecided}
             />
           </div>

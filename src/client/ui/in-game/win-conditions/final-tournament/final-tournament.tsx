@@ -44,6 +44,7 @@ export function FinalTournament({
             fight={fight}
             weekNumber={weekNumber}
             identities={fighters}
+            managers={tournament.managers}
             soundChoice={soundChoice}
           />
         )

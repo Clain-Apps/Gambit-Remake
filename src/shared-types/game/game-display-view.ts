@@ -44,6 +44,7 @@ export type GameStageView = { weekNumber: number } & (
       weekStage: "fight-day";
       fight: FightPlayback | null;
       fighters: FighterIdentity[];
+      managers: ManagerIdentity[];
       isDecided: boolean;
     }
   | { weekStage: "game-over"; victory: Victory | null; results: GameResults }

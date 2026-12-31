@@ -48,6 +48,8 @@ export type TournamentMoment = "opening" | "bracket" | "fight" | "champion";
 export type FinalTournamentView = {
   // Who paid for it.
   host: ManagerIdentity;
+  // Everybody, who all watch from the crowd.
+  managers: ManagerIdentity[];
   moment: TournamentMoment;
   momentStartedAtServerTime: number;
   millisecondsSinceMomentStarted: number;

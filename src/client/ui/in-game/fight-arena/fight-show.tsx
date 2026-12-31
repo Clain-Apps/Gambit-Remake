@@ -1,6 +1,7 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FightPlayback } from "@/shared-types/game/player-game-view";
+import type { ManagerIdentity } from "@/shared-types/game/win-conditions";
 import styles from "./fight-arena.module.scss";
 import { FightCall } from "./fight-call/fight-call";
 import { WinnerCall } from "./fight-call/winner-call";
@@ -18,6 +19,7 @@ export function FightShow({
   fight,
   weekNumber,
   identities,
+  managers,
   isDecided = false,
   soundChoice,
 }: {
@@ -26,6 +28,7 @@ export function FightShow({
   // Decides which room it is in, and what the crowd does.
   weekNumber: number;
   identities: FighterIdentity[];
+  managers: ManagerIdentity[];
   // The result is known, so there is nothing left to play.
   isDecided?: boolean;
   // Only on somebody's own phone. The game display always plays the sounds.
@@ -49,6 +52,7 @@ export function FightShow({
           venue={venue}
           crowdSeed={weekNumber}
           identities={identities}
+          managers={managers}
         />
         {countdown > 0 && !isDecided && (
           <p key={countdown} className={styles.countdown}>

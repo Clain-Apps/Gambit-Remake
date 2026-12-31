@@ -19,6 +19,7 @@ import { isBattleRoyale } from "@/shared-game-rules/fight-sizes";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FighterLook } from "@/shared-types/game/fighter-look";
+import type { ManagerIdentity } from "@/shared-types/game/win-conditions";
 import { fallInsideCage } from "./fall-inside-cage";
 import styles from "./fight-scene.module.scss";
 import { FighterName, FighterShadowGradient, standingHeight } from "./fighter-figure";
@@ -32,6 +33,7 @@ import { placeNames } from "./place-names";
 import { readReach, type FighterAtTime } from "./read-fight-at";
 import type { ReactNode } from "react";
 import { measureStepToContact } from "./step-to-contact";
+import { ManagersInCrowd } from "./venues/crowd/managers-in-crowd";
 import { Spectators } from "./venues/crowd/spectators";
 import type { VenueName } from "./venues/fight-venues";
 import { NearFence, type FaceInVenue } from "./venues/near-fence";
@@ -55,6 +57,7 @@ export function FightScene({
   venue,
   crowdSeed,
   identities = [],
+  managers = [],
   showsPlainFigures = false,
 }: {
   recording: FightRecording;
@@ -64,6 +67,8 @@ export function FightScene({
   crowdSeed: number;
   // Who looks like whom. Anybody who is not in here gets a look that follows from their id.
   identities?: FighterIdentity[];
+  // Who is watching from the crowd.
+  managers?: ManagerIdentity[];
   // For comparing the art with the figures it replaced.
   showsPlainFigures?: boolean;
 }) {
@@ -95,6 +100,7 @@ export function FightScene({
   const layers: ReactNode[] = [];
   let drawing: ReactNode[] = [
     <VenueRoom key="room" venue={venue} />,
+    <ManagersInCrowd key="managers" venue={venue} managers={managers} />,
     <WallClock key="clock" venue={venue} milliseconds={milliseconds} />,
   ];
   function finishDrawing(): void {

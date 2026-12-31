@@ -41,6 +41,7 @@ function createStageView(gameState: GameState): GameStageView {
         weekStage,
         fight: gameState.fight && createFightPlayback(gameState, gameState.fight),
         fighters: gameState.weekFighters.map(identifyFighter),
+        managers: gameState.managers.map(identifyManager),
         isDecided: pastFights.at(-1)?.weekNumber === weekNumber,
       };
     case "game-over":

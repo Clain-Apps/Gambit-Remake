@@ -22,6 +22,7 @@ export function FightArena({
       fight={fight}
       weekNumber={gameView.weekNumber}
       identities={gameView.weekFighters}
+      managers={gameView.players}
       isDecided={isDecided}
       soundChoice={soundChoice}
     />

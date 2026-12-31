@@ -6,6 +6,7 @@ import type {
 } from "@/shared-types/game/win-conditions";
 import { isGamePaused, readGameTime, toServerTime } from "./game-clock";
 import type { FightOnShow, GameState } from "./game-state";
+import { identifyManager } from "./identify-manager";
 
 // What everybody watches together, with how far along it is.
 
@@ -51,6 +52,7 @@ export function createFinalTournamentView(gameState: GameState): FinalTournament
   const { host, moment, momentStartedAt, matches, currentMatchIndex, fight } = finalTournament;
   return {
     host,
+    managers: gameState.managers.map(identifyManager),
     moment,
     momentStartedAtServerTime: toServerTime(gameState, momentStartedAt),
     millisecondsSinceMomentStarted: readGameTime(gameState) - momentStartedAt,
