@@ -14,6 +14,7 @@ from mathutils import Euler, Vector
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(FOLDER))
 BLEND = os.path.join(os.path.dirname(REPO), "Gambit-Blender", "Gambit fighters.blend")
+BLAZE = os.path.join(os.path.dirname(REPO), "Gambit-Blender", "Blaze.blend")
 OUTPUT = os.path.join(REPO, "src", "client", "ui", "in-game", "portraits", "fighters")
 
 PIXELS = 768
@@ -42,6 +43,20 @@ def render_portraits():
         panel = open_file()
         render_portrait(panel, fighter, os.path.join(OUTPUT, name + ".webp"))
         print("RENDERED", name)
+    if not given or "blaze" in given:
+        render_blaze(os.path.join(OUTPUT, "blaze.webp"))
+        print("RENDERED blaze")
+
+
+def render_blaze(path):
+    """Blaze is not in the fighters file: build_blaze.py gives them a file of their own."""
+    bpy.ops.wm.open_mainfile(filepath=BLAZE, load_ui=False)
+    rig = bpy.data.objects["FighterRig"]
+    action = bpy.data.actions["fighter.guard"]
+    rig.animation_data.action = action
+    rig.animation_data.action_slot = action.slots[0]
+    bpy.context.scene.frame_set(0)
+    photograph(bpy.context.scene, path)
 
 
 def open_file():
@@ -62,6 +77,10 @@ def render_portrait(panel, fighter, path):
     scene.gambit_strength = scene.gambit_fitness = 3
     bpy.ops.gambit.fighter(name=fighter["name"])
     panel.show_action(scene, "guard")
+    photograph(scene, path)
+
+
+def photograph(scene, path):
     stage_camera(scene)
     light_fighter(scene)
 

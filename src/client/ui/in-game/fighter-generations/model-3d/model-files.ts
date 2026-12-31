@@ -11,9 +11,9 @@ import version2Manifest from "../../../../../../public/fighter-model/version-2/f
 import version3Manifest from "../../../../../../public/fighter-model/version-3/fighter-manifest.json";
 import latestManifest from "../../../../../../public/fighter-model/fighter-manifest.json";
 
-// Every 3D model there is. The latest are the fighters saved in the Blender file, a model each, which share
-// the animations in public/fighter-model. A retired version is one model, with its own copy of everything
-// in a folder beside them. All are made by scripts/blender-fighter.
+// Every 3D model there is. The latest are a model each: the fighters saved in the Blender file share the
+// animations in public/fighter-model, and Blaze has a skeleton of their own. A retired version is one model,
+// with its own copy of everything in a folder beside them. All are made by scripts/blender-fighter.
 const retiredVersions = {
   "blender-model-1": describeRetired("/fighter-model/version-1", version1Manifest),
   "blender-model-2": describeRetired("/fighter-model/version-2", version2Manifest),
@@ -21,6 +21,17 @@ const retiredVersions = {
 } satisfies Partial<Record<FighterGeneration, unknown>>;
 
 type RetiredModel = keyof typeof retiredVersions;
+
+// Blaze's animations are in their own model, posed for their skeleton and as long as everybody else's, and
+// their marks are painted for their own skin picture.
+const blaze = {
+  files: {
+    model: "/fighter-model/fighters/blaze.glb",
+    movements: null,
+    ...describeSkinFiles("/fighter-model/blaze"),
+  },
+  animations: latestManifest.animations,
+};
 export type ModelName = RetiredModel | BlenderFighter;
 export type ModelGeneration = RetiredModel | "blender-model";
 
@@ -44,6 +55,7 @@ export function readModelName({
 
 export function readModelVersion(name: ModelName) {
   if (isRetired(name)) return retiredVersions[name];
+  if (name === "blaze") return blaze;
   return {
     files: {
       model: `/fighter-model/fighters/${name}.glb`,

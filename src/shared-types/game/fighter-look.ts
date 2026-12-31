@@ -40,6 +40,8 @@ export const blenderFighters = [
   "centipede",
   "jace",
   "andre",
+  // Not saved in the Blender file: a finished model with a skeleton of their own, made by build_blaze.py.
+  "blaze",
 ] as const;
 export type BlenderFighter = (typeof blenderFighters)[number];
 

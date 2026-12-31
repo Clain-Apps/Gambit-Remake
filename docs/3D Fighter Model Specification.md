@@ -496,6 +496,19 @@ The punch was made one unbroken movement, and `scripts/blender-fighter/soften_sh
 most of the skin below each armpit back to the torso, so that a reaching arm no longer drags a point
 out of the side of the chest. The weights are a compromise with the arms-overhead poses.
 
+### Blaze
+
+Blaze (31 December 2026) is not saved in the fighters file. They are a finished model the user made with
+Meshy, kept in `reference/blaze` of `Gambit-Blender`, and the user asked for them exactly as that model is,
+on a new skeleton of their own. `build_blaze.py` thins the mesh to about 49,000 triangles, fits a skeleton
+with the Mixamo bone names to their joints, poses the shared movements again for it, paints sweat, bruises
+and assault marks for their skin picture, and writes `Blaze.blend`, `fighters/blaze.glb` and
+`public/fighter-model/blaze`. `render_portraits.py` draws their portrait. Run the script again after a
+change to `animate_fighter.py`, because `publish_fighter.py` does not touch Blaze.
+
+Blaze is one mesh with one picture, so **they look the same in all nine physiques and have no facial
+expressions**. Their model is 3.4 MB and their skin picture 2048 px, both over what the others use.
+
 ### Known weak spots
 
 - The animations were posed by script, not taken from Mixamo, so there is no licence to check. They are

@@ -21,6 +21,7 @@ import promoter from "./promoter.webp";
 import scout from "./scout.webp";
 import trainer from "./trainer.webp";
 import fighterAndre from "./fighters/andre.webp";
+import fighterBlaze from "./fighters/blaze.webp";
 import fighterBrawler from "./fighters/brawler.webp";
 import fighterBruce from "./fighters/bruce.webp";
 import fighterCentipede from "./fighters/centipede.webp";
@@ -83,4 +84,5 @@ export const fighterPortraitPictures: Record<BlenderFighter, GameImage> = {
   centipede: registerFighter(fighterCentipede),
   jace: registerFighter(fighterJace),
   andre: registerFighter(fighterAndre),
+  blaze: registerFighter(fighterBlaze),
 };
