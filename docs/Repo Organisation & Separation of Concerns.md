@@ -159,19 +159,23 @@ src/
 │           ├── portraits/                    # Everybody's face, and the picture for each portrait name. fighters/ holds the saved
 │           │                                 # Blender fighters in a fighting pose, drawn by scripts/blender-fighter/render_portraits.py
 │           ├── publicity-rating/             # The megaphone that shows how famous a fighter is, on every screen
-│           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left. A game
-│           │                                 # display plays it for the room; otherwise every phone does
+│           ├── out-of-time-sound/            # The clock that ticks when 10 seconds of the manager options are left, played by
+│           │                                 # a game display for the room. On a phone, desk-clock.tsx bips instead
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
 │           │                                 # The game display shows it too, without a vote
 │           ├── manager-interface/            # The manager options stage
 │           │   ├── manager-interface.tsx     # The office scene, which is home: the wall sign, the next
 │           │   │                             # fight on the monitor and the desk, with one dialog over it
-│           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
-│           │   │                             # office.webp; office-scene.module.scss places the room
+│           │   ├── _scene-frame.scss         # The room, desk surface and camera framing in scene coordinates
+│           │   ├── desk-computer.tsx         # Monitor with live fight page, keyboard and mouse
+│           │   ├── desk-lamp.tsx             # Lamp and its light on the desk
 │           │   ├── how-to-win-plaque.tsx     # The sign on the wall, turned to lie against it
-│           │   ├── office-status.tsx         # Desk clock, cash, calendar, whiskey and readiness
+│           │   ├── office-status.tsx         # Cash, calendar, whiskey and readiness
+│           │   ├── desk-clock.tsx            # The alarm clock with the time left. It shakes and bips for the last 10 seconds
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
-│           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
+│           │   ├── desk/                     # The objects on the desk, one file each.
+│           │   │                             # arrange-desk.ts sets their scale and prevents collisions.
+│           │   │                             # use-desk-arrangement.ts handles dragging and positions the objects.
 │           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in
 │           │   │                             # the hand: object-face.module.scss places them on the picture.
 │           │   │                             # phone-subjects.ts orders the phone's messages and says which are critical

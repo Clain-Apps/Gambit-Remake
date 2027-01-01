@@ -4,7 +4,7 @@ import { openAudioContext, openSoundOutput } from "@/client/ui/play-sound";
 // each is only a few hundredths of a second of a tone or of noise.
 
 export type InterfaceSoundName =
-  "press" | "open-page" | "close-page" | "accepted" | "refused" | "phone-buzz";
+  "press" | "open-page" | "close-page" | "accepted" | "refused" | "phone-buzz" | "clock-bip";
 
 type Tone = {
   kind: "tone";
@@ -74,6 +74,16 @@ const sounds: Record<InterfaceSoundName, (Tone | Rustle)[]> = {
     seconds: 0.17,
     volume: 0.035,
   })),
+  "clock-bip": [
+    {
+      kind: "tone",
+      shape: "square",
+      pitches: [1760, 1760],
+      startsAfter: 0,
+      seconds: 0.07,
+      volume: 0.05,
+    },
+  ],
 };
 
 export function playInterfaceSound(name: InterfaceSoundName): void {

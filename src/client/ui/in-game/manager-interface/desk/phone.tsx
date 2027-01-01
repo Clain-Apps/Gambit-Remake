@@ -11,7 +11,7 @@ import deskStyles from "./desk.module.scss";
 import styles from "./object-face.module.scss";
 import { pickPhoneSubjects, readSeverity } from "./phone-subjects";
 
-const linesOnScreen = 12;
+const linesOnScreen = 10;
 
 // The latest from the phone, newest first. Picking it up shows everything.
 export function Phone() {
@@ -23,22 +23,37 @@ export function Phone() {
 
   return (
     <DeskObject
-      image={deskPictures.telephone}
-      className={`${deskStyles.phone} ${isUrgent ? deskStyles.vibratingPhone : ""}`}
+      image={deskPictures.phone}
+      className={isUrgent ? deskStyles.vibratingPhone : ""}
       label={"Phone, cash $" + money + ", message history"}
       page={{ name: "phone-history" }}
     >
       <div className={styles.face}>
-        <span className={deskStyles.balance} data-long={String(money).length > 5}>
-          ${money}
-        </span>
-        <span className={deskStyles.messages}>
-          {isUrgent
-            ? urgent.length + hiddenUrgentCount + " urgent"
-            : ordinary.length
-              ? "Messages"
-              : "No messages"}
-        </span>
+        <div className={styles.phoneScreen}>
+          <p className={styles.phoneBalance} data-long={String(money).length > 5}>
+            ${money}
+          </p>
+          <ul className={styles.phoneLines} aria-label="Latest on the phone">
+            {urgent.map((entry) => (
+              <li key={entry.id} className={styles.phoneLine} {...describeLine(entry)}>
+                <PhoneLine entry={entry} />
+              </li>
+            ))}
+            {hiddenUrgentCount > 0 && (
+              <li className={styles.phoneLine} data-severity="critical" data-unread>
+                {hiddenUrgentCount} more urgent
+              </li>
+            )}
+            {ordinary.map((entry) => (
+              <li key={entry.id} className={styles.phoneLine} {...describeLine(entry)}>
+                <PhoneLine entry={entry} />
+              </li>
+            ))}
+            {urgent.length + ordinary.length === 0 && (
+              <li className={styles.phoneLine}>No messages</li>
+            )}
+          </ul>
+        </div>
       </div>
     </DeskObject>
   );

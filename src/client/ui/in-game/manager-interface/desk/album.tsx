@@ -2,7 +2,6 @@ import { GamePicture } from "@/client/ui/game-picture";
 import { deskPictures } from "../pictures/office-pictures";
 import styles from "./album.module.scss";
 import { DeskObject } from "./desk-object";
-import deskStyles from "./desk.module.scss";
 
 export const albumTitles = {
   "known-fighters": "Known Fighters",
@@ -11,20 +10,10 @@ export const albumTitles = {
 
 export type AlbumName = keyof typeof albumTitles;
 
-const placesOnDesk: Record<AlbumName, string> = {
-  "known-fighters": deskStyles.fightersAlbum,
-  "other-managers": deskStyles.managersAlbum,
-};
-
 // One of the two photo albums, closed.
 export function Album({ name }: { name: AlbumName }) {
   return (
-    <DeskObject
-      image={deskPictures.albumCover}
-      className={placesOnDesk[name]}
-      label={albumTitles[name]}
-      page={{ name }}
-    >
+    <DeskObject image={deskPictures.albumCover} label={albumTitles[name]} page={{ name }}>
       <AlbumTitle name={name} />
     </DeskObject>
   );

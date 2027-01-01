@@ -1,17 +1,14 @@
 @use "scene-frame" as frame;
 .controls {
-  position: absolute;
-  top: calc(0px - var(--desk-lift));
-  width: 100%;
   color: #ffe1af;
   font:
-    700 #{frame.on-art(26)}/ 1.15 var(--font-print),
+    700 #{frame.on-art(23)}/ 1.15 var(--font-print),
     Georgia,
     serif;
   img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
     filter: drop-shadow(0 #{frame.on-art(9)} #{frame.on-art(7)} #000b);
   }
   button {
@@ -39,13 +36,12 @@
   }
 }
 .clock {
-  @include frame.place(337, 748, 251, 140);
   > span {
     position: absolute;
     inset: 32% 8% 21%;
     display: grid;
     place-items: center;
-    font: bold #{frame.on-art(54)}/ 1 monospace;
+    font: bold #{frame.on-art(31)}/ 1 monospace;
     color: #8affeb;
     text-shadow: 0 0 0.22em #00ffd5aa;
   }
@@ -54,41 +50,7 @@
     text-shadow: 0 0 0.22em red;
   }
 }
-.calendar {
-  @include frame.place(613, 694, 218, 187);
-  transform: rotate(4deg);
-}
-.controls .cash {
-  @include frame.place(600, 995, 155, 166);
-  object-fit: contain;
-  pointer-events: none;
-}
-.controls[data-cash="bundles"] .cash {
-  @include frame.place(576, 969, 200, 172);
-}
-.controls[data-cash="pile"] .cash {
-  @include frame.place(546, 956, 273, 196);
-}
-.controls:is([data-cash="briefcase"], [data-cash="safe"]) {
-  .cash {
-    @include frame.place(493, 942, 338, 253);
-  }
-  .whiskey {
-    left: frame.on-art(525);
-  }
-  .whiskey,
-  .ashtray {
-    translate: 0 #{frame.on-art(34)};
-  }
-}
-.whiskey {
-  @include frame.place(548, 1167, 117, 152);
-}
-.ashtray {
-  @include frame.place(692, 1173, 135, 147);
-}
 .rivals {
-  @include frame.place(536, 1395, 302, 63);
   display: flex;
   justify-content: center;
   list-style: none;
@@ -100,7 +62,7 @@
     place-items: center;
     aspect-ratio: 1;
     min-width: 0;
-    max-width: frame.on-art(60);
+    max-width: frame.on-art(46);
     width: 100%;
     border-radius: 50%;
     background: #140e0be0;

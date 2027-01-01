@@ -8,14 +8,12 @@ import { Newspaper } from "./newspaper";
 import { Phone } from "./phone";
 import { StaffClipboard } from "./staff-clipboard";
 
-// Everything lying on the desk. Each thing has its own place, so nothing moves when the evidence
-// turns up.
 export function Desk() {
   const { gameView, openPage } = useOffice();
   const { evidence, lawsuits, loan } = gameView.office;
 
   return (
-    <nav aria-label="Desk" className={styles.desk}>
+    <nav aria-label="Desk">
       <Newspaper />
       <StaffClipboard />
       <Phone />
@@ -24,7 +22,8 @@ export function Desk() {
       {(evidence.length > 0 || lawsuits.length > 0) && (
         <button
           type="button"
-          className={`${styles.deskObject} ${styles.evidenceFolder}`}
+          data-prop="evidence"
+          className={styles.deskObject}
           onClick={() => openPage({ name: "evidence" })}
         >
           <GamePicture image={deskPictures.evidenceFolder} className={styles.objectArt} />
@@ -39,7 +38,8 @@ export function Desk() {
       {gameContents[gameView.gameMode].hasLoanShark && (
         <button
           type="button"
-          className={`${styles.deskObject} ${styles.loanSharkCard}`}
+          data-prop="loan"
+          className={styles.deskObject}
           onClick={() => openPage({ name: "loan-shark" })}
         >
           <GamePicture image={deskPictures.loanSharkCard} className={styles.objectArt} />

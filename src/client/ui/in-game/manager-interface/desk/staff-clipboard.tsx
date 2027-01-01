@@ -4,7 +4,6 @@ import type { OfficePage } from "../office-page";
 import { deskPictures } from "../pictures/office-pictures";
 import { usePageTurns } from "../use-page-turns";
 import { DeskObject } from "./desk-object";
-import deskStyles from "./desk.module.scss";
 import styles from "./object-face.module.scss";
 
 // As many as there are printed lines.
@@ -25,7 +24,6 @@ export function StaffClipboard() {
   return (
     <DeskObject
       image={deskPictures.staffClipboard}
-      className={deskStyles.staffClipboard}
       label={`Staff (${staff.length})`}
       page={{ name: "staff" }}
     >

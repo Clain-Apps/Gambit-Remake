@@ -8,7 +8,6 @@ import { jobSeekerPictures } from "../pictures/job-seeker-pictures";
 import { deskPictures } from "../pictures/office-pictures";
 import { usePageTurns } from "../use-page-turns";
 import { DeskObject } from "./desk-object";
-import deskStyles from "./desk.module.scss";
 import styles from "./object-face.module.scss";
 
 // As many as there are printed lines.
@@ -23,7 +22,6 @@ export function Newspaper() {
   return (
     <DeskObject
       image={deskPictures.newspaper}
-      className={deskStyles.newspaper}
       label={`The Herald: job seekers (${jobSeekers.length})`}
       page={{ name: "job-seekers" }}
     >

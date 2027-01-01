@@ -3,7 +3,7 @@ import { useOffice } from "./office-context";
 import styles from "./office-scene.module.scss";
 import { howToWinSignPicture } from "./pictures/office-pictures";
 
-// The sign on the wall. Where the wall is cut off above the monitor, the words show instead.
+// The sign on the wall.
 export function HowToWinPlaque() {
   const { openPage } = useOffice();
 
@@ -14,7 +14,7 @@ export function HowToWinPlaque() {
       onClick={() => openPage({ name: "how-to-win" })}
     >
       <GamePicture image={howToWinSignPicture} className={styles.plaquePicture} />
-      <span className={styles.plaqueWords}>How to Win</span>
+      <span className="visually-hidden">How to Win</span>
     </button>
   );
 }

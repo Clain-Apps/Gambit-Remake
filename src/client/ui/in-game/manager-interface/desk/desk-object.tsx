@@ -9,13 +9,13 @@ import styles from "./desk.module.scss";
 // read, so a near miss never does something the player did not mean.
 export function DeskObject({
   image,
-  className,
+  className = "",
   label,
   page,
   children,
 }: {
   image: GameImage;
-  className: string;
+  className?: string;
   label: string;
   page: OfficePage;
   children: ReactNode;

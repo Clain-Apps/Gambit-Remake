@@ -1,5 +1,5 @@
 import { GamePicture } from "@/client/ui/game-picture";
-import { formatClock } from "@/client/ui/in-game/format-clock";
+import { DeskClock } from "./desk-clock";
 import { useOffice } from "./office-context";
 import styles from "./office-status.module.scss";
 import { deskPictures } from "./pictures/office-pictures";
@@ -20,30 +20,22 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
   const cash = cashPicture(office.money);
   return (
     <section className={styles.controls} aria-label="Manager options" data-cash={cash}>
-      <div
-        className={styles.clock}
-        role="timer"
-        data-running-low={managerOptionsSecondsRemaining <= 15}
-      >
-        <GamePicture image={deskPictures.clock} />
-        <span>
-          <span className="visually-hidden">Time left: </span>
-          {formatClock(managerOptionsSecondsRemaining)}
-        </span>
-      </div>
+      <DeskClock secondsRemaining={managerOptionsSecondsRemaining} />
       <button
         type="button"
-        className={styles.calendar}
+        data-prop="calendar"
         onClick={() => openPage({ name: "schedule" })}
         aria-label={`Schedule, week ${weekNumber}`}
       >
         <GamePicture image={deskPictures.calendar} />
         <span>Week {weekNumber}</span>
       </button>
-      <GamePicture image={deskPictures[cash]} className={styles.cash} />
+      <div data-prop="cash">
+        <GamePicture image={deskPictures[cash]} />
+      </div>
       <button
         type="button"
-        className={styles.whiskey}
+        data-prop="whiskey"
         aria-label={`Manage your options: ${remaining} of ${capacity} actions left`}
         onClick={() => openPage({ name: "my-actions" })}
       >
@@ -54,7 +46,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
       </button>
       <button
         type="button"
-        className={styles.ashtray}
+        data-prop="ashtray"
         disabled={office.hasGivenUp}
         aria-pressed={isReady}
         onClick={() => onSetReady(!isReady)}
@@ -62,7 +54,7 @@ export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): voi
         <GamePicture image={deskPictures.ashtray} />
         <span>{office.hasGivenUp ? "Gave up" : isReady ? "✓ Ready" : "Ready?"}</span>
       </button>
-      <ul className={styles.rivals} aria-label="Other managers">
+      <ul data-prop="rivals" className={styles.rivals} aria-label="Other managers">
         {players
           .filter((player) => player.id !== playerId)
           .map(({ id, name, isReady, hasGivenUp }) => {

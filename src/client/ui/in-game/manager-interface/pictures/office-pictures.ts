@@ -1,4 +1,3 @@
-import telephone from "./desk/telephone.webp";
 import calendar from "./desk/calendar.webp";
 import clock from "./desk/clock.webp";
 import whiskey from "./desk/whiskey.webp";
@@ -28,6 +27,11 @@ import lenderFriendly from "./lender/lender-friendly.webp";
 import lenderFurious from "./lender/lender-furious.webp";
 import lenderImpatient from "./lender/lender-impatient.webp";
 import office from "./office.webp";
+import writingDesk from "./writing-desk.webp";
+import monitor from "./monitor.webp";
+import keyboard from "./keyboard.webp";
+import mouse from "./mouse.webp";
+import deskLamp from "./desk-lamp.webp";
 import victoryPlaque from "./sheets/victory-plaque.webp";
 import goldDomination from "./victories/gold-domination.webp";
 import goldSinister from "./victories/gold-sinister.webp";
@@ -46,7 +50,18 @@ export const officeIcons = {
   lampOff: registerIcon(lampOff),
 };
 
-// The empty office: the bare wall, the monitor with nothing on its page, and the bare desk.
+export const writingDeskPicture = registerImage({
+  source: writingDesk,
+  neededFor: "game-start",
+  width: 852,
+});
+export const computerPictures = {
+  monitor: registerImage({ source: monitor, neededFor: "game-start", width: 620 }),
+  keyboard: registerImage({ source: keyboard, neededFor: "game-start", width: 390 }),
+  mouse: registerDeskObject(mouse),
+};
+export const deskLampPicture = registerDeskObject(deskLamp);
+
 export const officePicture = registerImage({
   source: office,
   neededFor: "game-start",
@@ -74,7 +89,6 @@ function registerLiftedObject(source: StaticImageData) {
 
 // Cut out, so that each one lies on the desk by itself.
 export const deskPictures = {
-  telephone: registerDeskObject(telephone),
   calendar: registerDeskObject(calendar),
   clock: registerDeskObject(clock),
   whiskey: registerDeskObject(whiskey),

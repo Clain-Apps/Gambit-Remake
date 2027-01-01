@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { GuideGameMode } from "@/client/ui/game-guide/guide-game-mode";
 import { GamePicture } from "@/client/ui/game-picture";
 import { playInterfaceSound } from "@/client/ui/interface-sounds/interface-sounds";
-import { useOutOfTimeSound } from "@/client/ui/in-game/out-of-time-sound/use-out-of-time-sound";
 import type {
   CommandAnswer,
   ManagerCommand,
@@ -11,12 +10,14 @@ import type {
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { Desk } from "./desk/desk";
 import { HowToWinPlaque } from "./how-to-win-plaque";
-import { NextFight } from "./next-fight";
+import { DeskComputer } from "./desk-computer";
+import { DeskLamp } from "./desk-lamp";
 import { OfficeContext } from "./office-context";
 import { OfficeDialog } from "./office-dialog";
 import styles from "./office-scene.module.scss";
+import { useDeskArrangement } from "./desk/use-desk-arrangement";
 import { OfficeStatus } from "./office-status";
-import { officePicture } from "./pictures/office-pictures";
+import { officePicture, writingDeskPicture } from "./pictures/office-pictures";
 import { useOfficePages } from "./use-office-pages";
 
 // The manager options stage. The office, with the next fight on its monitor, is always the home view, and
@@ -31,12 +32,12 @@ export function ManagerInterface({
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
 }) {
+  const desk = useDeskArrangement();
   const officePages = useOfficePages();
   const isPageOpen = officePages.openPages.length > 0;
   const [notice, setNotice] = useState("");
   const [turnedPages, setTurnedPages] = useState({ newspaper: 0, clipboard: 0 });
   const { weekNumber, office } = gameView;
-  useOutOfTimeSound(gameView.managerOptionsSecondsRemaining);
 
   const sendDecision = useCallback(
     async (decision: ManagerDecision, requestId: string) => {
@@ -92,18 +93,16 @@ export function ManagerInterface({
           </div>
 
           <GamePicture image={officePicture} className={styles.ambientLight} />
-          {/* The office is one picture, and everything on it is placed in that picture's own pixels, so it
-            all stays on its spot at every size. */}
           <div className={styles.sceneSpace} inert={isPageOpen}>
             <div className={styles.officeScene} data-first-week={weekNumber === 1}>
               <div className={styles.wall}>
                 <GamePicture image={officePicture} className={styles.officeArt} />
                 <HowToWinPlaque />
-                <div className={styles.monitorPage}>
-                  <NextFight />
-                </div>
+                <GamePicture image={writingDeskPicture} className={styles.writingDesk} />
+                <DeskComputer />
+                <DeskLamp />
               </div>
-              <div className={styles.desk}>
+              <div ref={desk} className={styles.desk}>
                 <Desk />
                 <OfficeStatus onSetReady={onSetReady} />
               </div>

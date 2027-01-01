@@ -4,93 +4,29 @@ $ink: #1c130b;
 
 .deskObject {
   position: absolute;
-  top: calc(#{frame.on-art(1)} * var(--top) - var(--desk-lift));
-  left: calc(#{frame.on-art(1)} * var(--left));
-  display: block;
-  width: calc(#{frame.on-art(1)} * var(--width));
   min-height: 0;
   padding: 0;
   border: 0;
   color: $ink;
-  // Turns the words and everything to press on it along with the picture.
-  transform: rotate(var(--turn));
-
   // Keeps its place, and the way back to it, while it is being read.
-  &[data-in-hand]:is(.newspaper, .staffClipboard, .phone, .fightersAlbum, .managersAlbum) {
+  &[data-in-hand] {
     opacity: 0;
   }
 }
 
 .objectArt {
   width: 100%;
-  height: auto;
+  height: 100%;
   filter: drop-shadow(0 0.35rem 0.3rem rgb(0 0 0 / 0.6));
 }
 
 .openObject {
+  height: 100%;
   display: block;
   width: 100%;
   min-height: 0;
   padding: 0;
   border: 0;
-}
-
-.newspaper {
-  --left: 9;
-  --top: 1030;
-  --width: 273;
-  --turn: 3deg;
-}
-
-.staffClipboard {
-  --left: 281;
-  --top: 1014;
-  --width: 244;
-  --turn: 2deg;
-}
-
-.desk:has(+ [data-cash="briefcase"], + [data-cash="safe"]) {
-  .newspaper {
-    --width: 250;
-  }
-  .staffClipboard {
-    --left: 254;
-    --width: 230;
-  }
-}
-.phone {
-  --left: 14;
-  --top: 690;
-  --width: 310;
-  --turn: 0deg;
-}
-
-.fightersAlbum {
-  --left: 2;
-  --top: 1477;
-  --width: 210;
-  --turn: -4deg;
-}
-
-.managersAlbum {
-  --left: 202;
-  --top: 1491;
-  --width: 210;
-  --turn: 3deg;
-}
-
-.evidenceFolder {
-  --left: 404;
-  --top: 1515;
-  --width: 212;
-  --turn: 5deg;
-}
-
-.loanSharkCard {
-  --left: 604;
-  --top: 1585;
-  --width: 238;
-  --turn: -5deg;
 }
 
 // ---------------------------------------------------------------- Evidence and the loan shark
@@ -165,36 +101,4 @@ $ink: #1c130b;
     translate: #{frame.on-art(-5)} 0;
     rotate: -0.8deg;
   }
-}
-
-.balance,
-.messages {
-  position: absolute;
-  white-space: nowrap;
-  color: #9bffda;
-  background: #080b0b;
-  text-align: center;
-}
-.balance {
-  left: 36%;
-  top: 29%;
-  width: 46%;
-  transform: rotate(-9deg);
-  font: bold 10.8cqw/1.12 monospace;
-  text-shadow: 0 0 0.2em #39e9c2;
-  &[data-long="true"] {
-    font-size: 7.4cqw;
-  }
-}
-.messages {
-  left: 50%;
-  bottom: -8%;
-  transform: translateX(-50%);
-  font:
-    600 8cqw/1.3 var(--font-print),
-    serif;
-  padding: 0 0.45em;
-  color: #ffd7a9;
-  border: 1px solid #98674f;
-  border-radius: 0.2em;
 }

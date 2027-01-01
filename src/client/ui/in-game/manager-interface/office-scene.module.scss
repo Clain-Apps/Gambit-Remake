@@ -59,7 +59,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: radial-gradient(circle at 16% 20%, rgb(5 5 12 / 0.75), #05050c 45%);
+    background: radial-gradient(circle at 20% 45%, rgb(5 5 12 / 0.75), #05050c 45%);
     opacity: 0;
     pointer-events: none;
     animation: lamp-comes-on 1.5s linear;
@@ -84,7 +84,6 @@
   }
 }
 
-// The wall and the desk are the same picture, and lie exactly over each other.
 .wall,
 .desk {
   position: absolute;
@@ -95,8 +94,26 @@
 }
 
 .desk {
-  // Lets the monitor and the sign underneath be pressed.
-  height: 0;
+  :is([data-prop], [data-lifts-to]) {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--turn));
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  [data-prop="cash"],
+  [data-prop="clock"],
+  [data-prop="rivals"] {
+    cursor: grab;
+  }
+  :is([data-prop], [data-lifts-to]):active {
+    cursor: grabbing;
+  }
+
+  top: calc(100cqh - var(--frame-bottom) + #{frame.on-art(frame.$tabletop-back)});
+  left: 0;
+  width: frame.on-art(frame.$art-width);
+  height: frame.on-art(frame.$tabletop-depth);
 }
 
 .officeArt {
@@ -105,7 +122,7 @@
 }
 
 .howToWinPlaque {
-  @include frame.place(497, 115, 324, 108);
+  @include frame.place(540, 365, 287, 96);
 
   min-height: 0;
   padding: 0;
@@ -114,26 +131,6 @@
   // from the same eye height as the bricks, which is well below the sign.
   transform: perspective(#{frame.on-art(674)}) rotateY(-35deg);
   transform-origin: 50% frame.on-art(191);
-
-  // The sign is out of the picture, so its words hang above the monitor.
-  @include frame.when-sign-is-cut-off {
-    // Over the browser's tab, which is only a picture, and clear of the page below it.
-    z-index: 1;
-    top: calc(var(--frame-bottom) - 100cqh + #{frame.on-art(6)});
-    right: 0.25rem;
-    left: auto;
-    width: auto;
-    height: frame.on-art(80);
-    padding: 0 0.75rem;
-    border: 1px solid #8a6a3c;
-    background: #14100c;
-    color: #e0b878;
-    transform: none;
-    font:
-      700 0.9rem var(--font-print),
-      Georgia,
-      serif;
-  }
 }
 
 .plaquePicture {
@@ -143,33 +140,63 @@
   height: 100%;
   // Its shadow on the bricks.
   filter: drop-shadow(#{frame.on-art(2)} #{frame.on-art(4)} #{frame.on-art(4)} rgb(0 0 0 / 0.85));
-
-  @include frame.when-sign-is-cut-off {
-    display: none;
-  }
 }
 
-.plaqueWords {
-  opacity: 0;
-
-  @include frame.when-sign-is-cut-off {
-    opacity: 1;
-  }
+.wall::before {
+  content: "";
+  @include frame.place(0, 1500, 852, 380);
+  background: radial-gradient(ellipse at center, #030102e0 10%, #05010380 52%, transparent 73%);
+  pointer-events: none;
 }
 
-// Where the browser on the monitor shows its page.
+// Wider than the scene, as it is seen by somebody sitting at it.
+.writingDesk {
+  @include frame.place(-74, 808, 1000, 1887);
+  max-width: none;
+  filter: drop-shadow(0 #{frame.on-art(24)} #{frame.on-art(23)} #000a);
+}
+.monitor {
+  @include frame.place(205, 477, 570, 390);
+  filter: drop-shadow(0 #{frame.on-art(8)} #{frame.on-art(10)} #000b);
+}
+.monitorFrame,
+.lampFrame {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .monitorPage {
-  @include frame.place(186, 359, 610, 308);
-
+  position: absolute;
+  inset: 11.8% 2% 16.8%;
   container: monitor / size;
-  transform-origin: top;
-  transform: scaleY(0.72);
 }
-
+.keyboard {
+  @include frame.place(256, 866, 400, 115);
+}
+.mouse {
+  @include frame.place(686, 870, 64, 103);
+  transform: rotate(9deg);
+}
+.keyboard,
+.mouse,
+.lampFrame {
+  filter: drop-shadow(0 #{frame.on-art(5)} #{frame.on-art(4)} #000d);
+}
+.lamp {
+  @include frame.place(84, 728, 125, 235);
+  pointer-events: none;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 22% -75% -67% -45%;
+    background: radial-gradient(ellipse, #ffac4c36, transparent 68%);
+    mix-blend-mode: screen;
+  }
+}
 // Over the keyboard, where there is nothing to press.
 .passingNotice {
   position: absolute;
-  top: calc(100cqh - var(--frame-bottom) + #{frame.on-art(598)});
+  top: calc(100cqh - var(--frame-bottom) + #{frame.on-art(882)});
   left: frame.on-art(426);
   z-index: 2;
   width: max-content;

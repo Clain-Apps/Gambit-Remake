@@ -252,6 +252,15 @@ $lines-on-screen: 12;
   }
 }
 
+// Large enough to read from the desk.
+.face:not([data-in-hand]) .phoneBalance {
+  font: bold 19cqw/1.25 monospace;
+  &[data-long="true"] {
+    font-size: 13cqw;
+  }
+  padding: 0;
+  text-align: center;
+}
 .phoneBalance {
   position: sticky;
   top: 0;

@@ -1,20 +1,15 @@
-// The one set of measurements for the office picture. Everything on it is placed in the picture's own
-// pixels, and --art-pixel says how big one of those is on this screen.
-//
-// A tall phone shows the wall from the sign down to the bottom of the desk. As the screen gets
-// shorter, the things on the desk first move up over the keyboard (--desk-lift), then the sign and the
-// albums' lower edges are cut off, and only then does the scene get narrower than the screen.
+// All furniture shares one coordinate system. The free part of the tabletop has its own bounds.
 $art-width: 852;
 $art-height: 1846;
-// Just above the sign, and just above the monitor.
-$sign-top: 98;
-$monitor-top: 243;
-// Just below the lowest thing on the desk, and the furthest the desk can move up.
-$desk-bottom: 1780;
-$highest-desk-lift: 90;
-// How much of the albums' lower edges may be cut off.
-$album-overhang: 46;
-$highest-frame-bottom: $desk-bottom - $highest-desk-lift - $album-overhang;
+// Just under the ceiling, where a tall screen starts.
+$room-top: 90;
+// Just above the sign on the wall, which even the shortest screen shows.
+$sign-top: 340;
+// Keep the front edge in view even on short screens.
+$highest-frame-bottom: 1670;
+// The part of the desk that is free for objects. arrange-desk.ts has the same numbers.
+$tabletop-back: 985;
+$tabletop-depth: 655;
 
 @function on-art($pixels) {
   @return calc(var(--art-pixel) * #{$pixels});
@@ -29,23 +24,12 @@ $highest-frame-bottom: $desk-bottom - $highest-desk-lift - $album-overhang;
 }
 
 @mixin scene-frame {
-  --scene-width: min(100cqw, 100cqh * #{$art-width} / #{$highest-frame-bottom - $monitor-top});
+  --scene-width: min(100cqw, 100cqh * #{$art-width} / #{$highest-frame-bottom - $sign-top});
   --art-pixel: calc(var(--scene-width) / #{$art-width});
   // Where in the picture the bottom of the screen is.
   --frame-bottom: clamp(
     #{on-art($highest-frame-bottom)},
-    100cqh + #{on-art($sign-top)},
+    100cqh + #{on-art($room-top)},
     #{on-art($art-height)}
   );
-  --desk-lift: clamp(
-    0px,
-    #{on-art($desk-bottom)} - var(--frame-bottom),
-    #{on-art($highest-desk-lift)}
-  );
-}
-
-@mixin when-sign-is-cut-off {
-  @container scene-space (min-aspect-ratio: 852 / 1546) {
-    @content;
-  }
 }
