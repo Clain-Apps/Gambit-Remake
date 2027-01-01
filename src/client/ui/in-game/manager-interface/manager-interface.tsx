@@ -31,20 +31,19 @@ import { useOfficePages } from "./use-office-pages";
 // taking any unfinished choice with it.
 export function ManagerInterface({
   gameView,
-  isSoundOn,
   onSetReady,
   onSendCommand,
 }: {
   gameView: PlayerGameView;
-  isSoundOn: boolean;
   onSetReady(isReady: boolean): void;
   onSendCommand(command: ManagerCommand): Promise<CommandAnswer>;
 }) {
   const officePages = useOfficePages();
+  const isPageOpen = officePages.openPages.length > 0;
   const [notice, setNotice] = useState("");
   const [turnedPages, setTurnedPages] = useState({ newspaper: 0, clipboard: 0 });
   const { weekNumber, office } = gameView;
-  useOutOfTimeSound(gameView.managerOptionsSecondsRemaining, isSoundOn);
+  useOutOfTimeSound(gameView.managerOptionsSecondsRemaining);
   const statusReference = useRef<HTMLDivElement>(null);
   const statusHeight = useMeasuredHeight(statusReference);
 
@@ -92,7 +91,7 @@ export function ManagerInterface({
           className={styles.office}
           style={{ "--office-status-height": `${statusHeight}px` } as CSSProperties}
         >
-          <div ref={statusReference} className={styles.statusDock}>
+          <div ref={statusReference} className={styles.statusDock} inert={isPageOpen}>
             <OfficeStatus onSetReady={onSetReady} />
             <div className={styles.notices}>
               {office.hasGivenUp && (
@@ -113,7 +112,7 @@ export function ManagerInterface({
           <GamePicture image={officePicture} className={styles.ambientLight} />
           {/* The office is one picture, and everything on it is placed in that picture's own pixels, so it
             all stays on its spot at every size. */}
-          <div className={styles.sceneSpace}>
+          <div className={styles.sceneSpace} inert={isPageOpen}>
             <div className={styles.officeScene} data-first-week={weekNumber === 1}>
               <div className={styles.wall}>
                 <GamePicture image={officePicture} className={styles.officeArt} />

@@ -5,12 +5,10 @@ import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { Player } from "@/shared-types/player";
-import { GuideGameMode } from "@/client/ui/game-guide/guide-game-mode";
 import { FighterModelsPicker } from "./fighter-models-picker";
 import { GameModePicker } from "./game-mode-picker";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
-import { HowTheGameWorksButton } from "./how-the-game-works-button";
 import { InviteFriends } from "@/client/ui/invitations/invite-friends";
 import { LobbyMessage, LobbyScreen } from "./lobby-screen";
 import { ManagerPicker } from "./manager-picker";
@@ -61,7 +59,6 @@ export function MatchmakingLobby({
       lobbyState={lobbyState}
       globalChat={globalChat}
       isConnected={isConnected}
-      onLeave={() => sendToServer("leaveLobby")}
       onSendMessage={(message) => sendToServer("sendGlobalChatMessage", message)}
       managerPicker={
         <ManagerPicker
@@ -84,12 +81,6 @@ export function MatchmakingLobby({
           }}
           onSent={(way) => sendToServer("recordStep", "invite-sent", way)}
         />
-      }
-      // The guide explains the game they have joined.
-      guideButton={
-        <GuideGameMode value={joinedGame?.gameMode ?? "advanced"}>
-          <HowTheGameWorksButton />
-        </GuideGameMode>
       }
       createGameButton={
         lobbyState !== undefined &&

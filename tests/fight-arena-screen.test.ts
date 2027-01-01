@@ -21,7 +21,6 @@ it("shows only the fight first, and then only who won", async () => {
           createElement(FightArena, {
             fight: gameView.fight,
             gameView,
-            soundChoice: { isSoundOn: true, onSetSoundOn() {} },
           }),
         ),
       );

@@ -4,7 +4,7 @@ import {
   readWayToInstall,
   subscribeToWayToInstall,
 } from "@/client/install-on-phone/install-prompt";
-import styles from "./profile-offers.module.scss";
+import styles from "./profile-button.module.scss";
 
 // How to have Gambit as an app, in the way this browser allows. Nothing where it cannot be one, or
 // already is.

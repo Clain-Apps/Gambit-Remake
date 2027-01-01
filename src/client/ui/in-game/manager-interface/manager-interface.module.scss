@@ -22,13 +22,6 @@ $paper-focus: #1d4ed8;
   }
 }
 
-.dialogPage .guideLink {
-  width: 100%;
-  margin-top: 0.8rem;
-  border-color: var(--gambit-neon-blue);
-  color: var(--gambit-neon-blue);
-}
-
 .dialogPage .addToLawsuit {
   display: block;
   min-height: 2.25rem;
@@ -127,7 +120,9 @@ button.personButton {
 
 .officeDialog {
   // Pages open below the office status strip, which stays in view.
-  --dialog-top: calc(env(safe-area-inset-top) + var(--office-status-height, 0px));
+  --dialog-top: calc(
+    var(--space-above, env(safe-area-inset-top)) + var(--office-status-height, 0px)
+  );
   --page-background: var(--gambit-paper);
   --page-ink: var(--gambit-ink);
   --page-rule: rgb(23 18 13 / 0.35);
@@ -141,6 +136,8 @@ button.personButton {
   // Covers the whole screen, so that a press anywhere outside the page reaches it.
   position: fixed;
   inset: 0;
+  z-index: 3;
+  isolation: isolate;
   width: 100%;
   max-width: none;
   height: 100%;
@@ -158,8 +155,11 @@ button.personButton {
     justify-content: center;
   }
 
-  &::backdrop {
+  &::before {
+    content: "";
+    position: absolute;
     inset: var(--dialog-top, 0) 0 0;
+    z-index: -1;
     width: var(--game-width);
     margin-inline: auto;
     // The office stays in sight, out of focus.
@@ -377,7 +377,7 @@ button.personButton {
 .officeDialog[data-putting-down] {
   pointer-events: none;
 
-  &::backdrop {
+  &::before {
     opacity: 0;
   }
 }
@@ -513,7 +513,7 @@ button.personButton {
     // Keeps the scroll bar inside the round corners.
     overflow: hidden;
     max-height: calc(
-      100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 *
+      100cqh - var(--space-above, env(safe-area-inset-top)) - env(safe-area-inset-bottom) - 2 *
         var(--room-above-and-below)
     );
   }
@@ -528,7 +528,7 @@ button.personButton {
 .officeDialog:has([data-look="ability"]) {
   --dialog-top: 0px;
 
-  &::backdrop {
+  &::before {
     background: rgb(4 8 10 / 0.72);
   }
 }

@@ -1,0 +1,22 @@
+.screenWithTopBar {
+  --top-bar-height: calc(2.75rem + env(safe-area-inset-top));
+
+  position: fixed;
+  // The part that a phone's keyboard leaves in view.
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template: var(--top-bar-height) minmax(0, 1fr) / minmax(0, 1fr);
+  height: var(--visible-height, 100%);
+}
+
+// Containment makes this the whole screen to everything in it that is placed on the screen.
+.screen {
+  // The bar already keeps clear of the top of the phone.
+  --space-above: 0px;
+
+  position: relative;
+  contain: layout paint;
+  container-type: size;
+}

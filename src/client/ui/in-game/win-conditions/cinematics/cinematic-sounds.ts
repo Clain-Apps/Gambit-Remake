@@ -1,5 +1,6 @@
 import { downloadSound, registerSound } from "@/client/asset-preloading/game-sound";
 import { isGameInFocus, listenForGameFocus } from "@/client/ui/game-focus";
+import { readVolume, subscribeToVolume } from "@/client/ui/sound-volume";
 
 export const cinematicSounds = {
   sinisterSuccess: registerSound(new URL("./sounds/sinister-success.mp3", import.meta.url).href),
@@ -14,7 +15,7 @@ export const cinematicSounds = {
   ),
 };
 
-const volume = 0.5;
+const loudness = 0.5;
 
 // Plays along with a cinematic that started at this time on the page's clock, however late the sound
 // arrives. Returns a function that stops it. Without sound, the cinematic is simply silent.
@@ -22,11 +23,15 @@ export function playCinematicSound(address: string, startedAt: number): () => vo
   // Unlike an <audio> element, this can be turned down on an iPhone.
   const audioContext = new AudioContext();
   const output = audioContext.createGain();
-  output.gain.value = volume;
+  followVolume();
   output.connect(audioContext.destination);
   let sound: AudioBuffer | undefined;
   let player: AudioBufferSourceNode | undefined;
   let hasStopped = false;
+
+  function followVolume(): void {
+    output.gain.value = loudness * readVolume();
+  }
 
   async function download(): Promise<void> {
     sound = await audioContext.decodeAudioData(await downloadSound(address));
@@ -54,6 +59,7 @@ export function playCinematicSound(address: string, startedAt: number): () => vo
   const touches = ["pointerup", "keydown"] as const;
   for (const touch of touches) document.addEventListener(touch, playOnlyInFocus);
   const stopListeningForFocus = listenForGameFocus(playOnlyInFocus);
+  const stopFollowingVolume = subscribeToVolume(followVolume);
   // Also after a silence, so that it catches up with the pictures.
   audioContext.addEventListener("statechange", playFromNow);
   download().catch(() => {});
@@ -63,6 +69,7 @@ export function playCinematicSound(address: string, startedAt: number): () => vo
     hasStopped = true;
     for (const touch of touches) document.removeEventListener(touch, playOnlyInFocus);
     stopListeningForFocus();
+    stopFollowingVolume();
     void audioContext.close();
   };
 }

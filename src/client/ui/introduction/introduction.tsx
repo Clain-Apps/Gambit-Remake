@@ -204,14 +204,13 @@ export function Introduction({
   if (isFightOn) {
     const backed = pair.find(({ id }) => id === bet?.fighterId);
     return (
-      <div className={styles.introduction} data-landscape-fight="">
+      <div className={styles.introduction} data-landscape data-fight>
         <FightShow
           label="The fight"
           fight={playback}
           weekNumber={fightNumber}
           identities={pair}
           managers={manager === undefined ? [] : [{ id: "you", name: "You", portrait: manager }]}
-          soundChoice={undefined}
         />
         <p className={styles.fightNote}>
           {backed === undefined
@@ -243,9 +242,11 @@ export function Introduction({
             {seatNote}
           </p>
         )}
-        <button type="button" className={styles.skip} onClick={() => onFinish(!isPractice)}>
-          {isPractice ? "Back" : "Skip"}
-        </button>
+        {!isPractice && (
+          <button type="button" className={styles.skip} onClick={() => onFinish(true)}>
+            Skip
+          </button>
+        )}
       </header>
 
       <div className={styles.stage} key={`${stage}-${fightNumber}`}>

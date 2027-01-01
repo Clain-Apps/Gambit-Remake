@@ -79,6 +79,8 @@ export type ServerConnection = {
   chooseManager(manager: ManagerPortrait | null): void;
   sendManagerCommand(command: ManagerCommand): Promise<CommandAnswer>;
   closeGame(): void;
+  // Out of a game that is still going on. Everybody else waits for them, as if they had closed the app.
+  leaveRunningGame(): void;
 };
 
 // Connects as soon as the app opens, before the client has a name, and reconnects by itself.
@@ -297,6 +299,12 @@ export function useServerConnection(): ServerConnection {
     setGameView(null);
   }
 
+  function leaveRunningGame(): void {
+    closeGame();
+    // Dropping the transport, rather than disconnecting, makes it reconnect by itself, now in the lobby.
+    socketReference.current?.io.engine.close();
+  }
+
   return {
     isConnected,
     player,
@@ -317,5 +325,6 @@ export function useServerConnection(): ServerConnection {
     chooseManager,
     sendManagerCommand,
     closeGame,
+    leaveRunningGame,
   };
 }

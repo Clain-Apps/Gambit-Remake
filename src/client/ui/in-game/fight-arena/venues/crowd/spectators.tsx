@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { decodeImage } from "@/client/asset-preloading/game-image";
+import { readKeepsSceneryStill, subscribeToKeepsSceneryStill } from "@/client/ui/power-saving";
 import type { VenueName } from "../fight-venues";
 import { PaintedPixels, paintedSize } from "../painted-pixels";
 import { spectatorPictures } from "../venue-pictures";
@@ -65,8 +66,12 @@ export function Spectators({
   seed: number;
 }) {
   const isReady = useSpectatorPictures();
-  const prefersNoMotion = usePrefersNoMotion();
-  const canMove = isFightOn && isReady && !prefersNoMotion;
+  const staysStill = useSyncExternalStore(
+    subscribeToKeepsSceneryStill,
+    readKeepsSceneryStill,
+    () => false,
+  );
+  const canMove = isFightOn && isReady && !staysStill;
   const poses = canMove ? chooseCrowdPoses(milliseconds, seed) : stillCrowd;
 
   return (
@@ -107,18 +112,4 @@ function useSpectatorPictures(): boolean {
   }, []);
 
   return decodedPictures.length > 0;
-}
-
-function usePrefersNoMotion(): boolean {
-  return useSyncExternalStore(watchMotionPreference, readMotionPreference, () => false);
-}
-
-function watchMotionPreference(onChange: () => void): () => void {
-  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  preference.addEventListener("change", onChange);
-  return () => preference.removeEventListener("change", onChange);
-}
-
-function readMotionPreference(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

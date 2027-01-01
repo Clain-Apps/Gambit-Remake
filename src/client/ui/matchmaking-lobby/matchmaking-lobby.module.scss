@@ -9,7 +9,7 @@
   @include pre-game-interface;
 
   grid-template:
-    "header" max(15.4cqh, #{scaled(76)})
+    "header" max(10.5cqh, #{scaled(70)})
     "create" #{scaled(54)}
     "games" minmax(0, 1fr)
     "manager" auto
@@ -20,7 +20,7 @@
 // Once in a game, its panel takes the button's place, a little lower.
 .withoutCreateGame {
   grid-template-rows:
-    max(15.4cqh, #{scaled(76)}) scaled(26) minmax(0, 1fr) auto
+    max(10.5cqh, #{scaled(70)}) scaled(26) minmax(0, 1fr) auto
     max(24.8cqh, #{scaled(176)});
 }
 

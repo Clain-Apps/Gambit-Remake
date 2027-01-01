@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { decodeImage } from "@/client/asset-preloading/game-image";
+import { readKeepsSceneryStill, subscribeToKeepsSceneryStill } from "@/client/ui/power-saving";
 import {
   countDrops,
   createDrop,
@@ -80,7 +81,6 @@ function startRain(
     area: { left: 0, top: 0, right: 0, bottom: 0 },
     drops: [],
   }));
-  const prefersNoMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let scene = describeScene(1, 1);
   let pixelRatio = 1;
   let secondsOfRain = 0;
@@ -167,7 +167,7 @@ function startRain(
   function fallOrStop(): void {
     cancelAnimationFrame(frameRequest);
     lastFrameTime = undefined;
-    if (prefersNoMotion.matches) {
+    if (readKeepsSceneryStill()) {
       scenery?.rest();
       lampBrightness = 1;
       draw();
@@ -180,14 +180,14 @@ function startRain(
   const sizeObserver = new ResizeObserver(fitToScreen);
   sizeObserver.observe(canvas);
   document.addEventListener("visibilitychange", fallOrStop);
-  prefersNoMotion.addEventListener("change", fallOrStop);
+  const stopListening = subscribeToKeepsSceneryStill(fallOrStop);
   fallOrStop();
 
   return () => {
     cancelAnimationFrame(frameRequest);
     sizeObserver.disconnect();
     document.removeEventListener("visibilitychange", fallOrStop);
-    prefersNoMotion.removeEventListener("change", fallOrStop);
+    stopListening();
   };
 }
 

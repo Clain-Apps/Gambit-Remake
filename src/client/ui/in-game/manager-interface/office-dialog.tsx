@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from "react";
-import { GameGuide } from "@/client/ui/game-guide/game-guide";
+import { useBackStep } from "@/client/ui/top-bar/back-step";
 import { AbilityCard } from "./ability-card/ability-card";
 import type { ParticipantRole } from "./ability-card/resolve-participant";
 import { EvidencePage } from "./evidence-page";
@@ -14,7 +14,6 @@ import { useOffice } from "./office-context";
 import { readPageTitle, type OfficePage } from "./office-page";
 import { OfficeSheet } from "./office-sheet";
 import { OtherManagersPage } from "./other-managers-page";
-import { PageTitle } from "./page-title";
 import { PhoneHistoryPage } from "./phone-history-page";
 import { ProfessionalPage } from "./professional-page";
 import { RivalPage } from "./rival-page";
@@ -55,11 +54,14 @@ export function OfficeDialog({
     else onReturnToDesk();
   }
 
+  useBackStep(currentPage !== undefined, goOneStepBack);
+
   return (
     <dialog
       ref={dialogReference}
       className={styles.officeDialog}
       aria-label="Office"
+      closedby="closerequest"
       // The Escape key, or a phone's back button.
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -153,13 +155,6 @@ function PageContent({
       return <LoanSharkPage />;
     case "how-to-win":
       return <HowToWinPage />;
-    case "how-the-game-works":
-      return (
-        <>
-          <PageTitle>Guide</PageTitle>
-          <GameGuide rootTopicId="how-the-game-works" />
-        </>
-      );
     case "fighter":
       return <FighterPage fighterId={page.fighterId} />;
     case "rival":

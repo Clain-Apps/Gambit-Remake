@@ -1,19 +1,18 @@
 @use "../pre-game-look/pre-game-styles" as *;
 
-// In the lobby, between the manager and the guide.
+// In the lobby, at the other end from the manager.
 .inviteFriends {
   grid-area: manager;
-  justify-self: center;
+  justify-self: end;
   align-self: center;
-  margin-bottom: scaled(8);
+  margin: 0 4.25% scaled(8) 0;
 }
 
 .openButton {
   @include smoked-glass(0.62);
 
   min-height: scaled(44);
-  margin-inline: scaled(16) 0;
-  padding: scaled(4) scaled(11);
+  padding: scaled(4) scaled(28);
   border: scaled(1.5) solid var(--gambit-neon-pink);
   border-radius: scaled(12);
   color: white;

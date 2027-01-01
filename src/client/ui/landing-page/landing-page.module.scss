@@ -13,13 +13,13 @@
 .interface {
   --setup-unit: 1px;
   --setup-left: 20px;
-  --setup-top: 40px;
+  --setup-top: 24px;
   --setup-width: 224px;
 
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: max(var(--setup-top), env(safe-area-inset-top) + 8px) 0
+  padding: max(var(--setup-top), var(--space-above, env(safe-area-inset-top)) + 8px) 0
     max(16px, env(safe-area-inset-bottom)) max(var(--setup-left), env(safe-area-inset-left) + 12px);
   scrollbar-width: none;
 

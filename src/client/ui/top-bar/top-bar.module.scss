@@ -1,0 +1,77 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: env(safe-area-inset-top) max(0.25rem, env(safe-area-inset-right)) 0
+    max(0.25rem, env(safe-area-inset-left));
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  background: #06080f;
+  color: white;
+  font-family: var(--font-lobby), sans-serif;
+  font-size: 0.85rem;
+}
+
+.back,
+.iconButton {
+  flex: none;
+  min-width: 2.4rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+
+  svg {
+    width: 1.4rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// On the first screen it keeps its place, so that nothing in the bar ever moves.
+.back:disabled {
+  visibility: hidden;
+}
+
+.iconButton[aria-pressed="true"] {
+  color: var(--gambit-neon-green);
+}
+
+.filled {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.timeOfDay {
+  flex: none;
+  color: rgb(255 255 255 / 0.75);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Whatever is left over goes to the name.
+.profile {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.backWord {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .topBar {
+    gap: 0.5rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left));
+    font-size: 0.95rem;
+  }
+
+  .backWord {
+    display: inline;
+  }
+}

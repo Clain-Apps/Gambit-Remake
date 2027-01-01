@@ -1,7 +1,7 @@
 # Onboarding & Player Identity
 
 **Built:** player records, many devices to a person and many people to a device, saving a profile with a
-passkey, joining a second device, and the side icon (1 January 2027).
+passkey, joining a second device, and the player's name in the bar at the top (1 January 2027).
 **Also built:** telling new from experienced players, the ways in, and deleting a profile. See
 [Player Journey](Player%20Journey.md).
 **Not built:** the lobby redesign.
@@ -94,7 +94,7 @@ before playing.
    without a touch, so it is offered, not tried first: by the "I saved my profile" button, and in the
    name box on phones that suggest passkeys there.
 4. **A likely match** is the same name seen on the same network, by somebody longer known. The newcomer
-   is asked, behind the side icon, "Played as Frank before?". The other device then shows "Is this
+   is asked, behind their name in the bar, "Played as Frank before?". The other device then shows "Is this
    you?" with the same four-digit code. Only a yes there joins the two, and the newcomer's record is
    folded into the older one. A no is remembered, and they are not asked again.
 
@@ -107,11 +107,18 @@ phone.
 
 ## Where the offer appears
 
-A small icon at the side, never a pop-up: in the lobby and the waiting room, in manager options, on
-fight day and on the results. It opens only when pressed, shows a dot when there is something to
-answer, and glints now and then while a profile is not saved. The app and the player's privacy choices
-are behind it too. A later
-refinement is to hold it back during a fight the player has bet on.
+Behind the player's name, in the bar at the top of every screen, never a pop-up. It opens only when
+pressed, shows a dot when there is something to answer, and glints now and then while a profile is not
+saved, but never during a fight or a film. The app and the player's privacy choices are behind it too.
+
+Under the name is the player's level of access:
+
+| Level     | Who                                                  |
+| --------- | ---------------------------------------------------- |
+| Anonymous | Has not saved a profile. Only this device knows them |
+| Standard  | Has saved a profile with a passkey                   |
+
+Child and premium levels are planned and do not exist yet. Neither is shown until it does something.
 
 ## The lobby
 
@@ -123,8 +130,8 @@ For a new player, one step to a screen:
 4. **Waiting room**: who is in, and Start or "Waiting for the host". Chat and the list of everybody
    online are closed until asked for.
 
-For an experienced player, one screen with the games and "Create Game" first, and the manager, the
-guide and the chat behind small buttons.
+For an experienced player, one screen with the games and "Create Game" first, and the manager and the chat
+behind small buttons. The guide, Back and the profile have moved to the bar at the top.
 
 ## What is kept
 

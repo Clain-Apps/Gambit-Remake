@@ -21,7 +21,7 @@ const mostRowsOfManagers = 3;
 export function ManagerOptionsBoard({ board }: { board: Board }) {
   const { nextFight, jobSeekers, managers, secondsRemaining } = board;
   // For the whole room, so the phones leave it to this screen.
-  useOutOfTimeSound(secondsRemaining, true);
+  useOutOfTimeSound(secondsRemaining);
   const fightBonus = calculateFightBonus(nextFight);
   const rowsOfManagers = Math.min(
     mostRowsOfManagers,

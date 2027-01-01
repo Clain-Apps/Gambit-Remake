@@ -1,17 +1,32 @@
 import { useEffect } from "react";
 import { downloadSound } from "@/client/asset-preloading/game-sound";
 import { isGameInFocus, listenForGameFocus } from "@/client/ui/game-focus";
+import { readVolume, subscribeToVolume } from "@/client/ui/sound-volume";
 
 export type GameSound = { address: string; volume: number };
 
 // One for the whole page, because a phone only lets a few exist and wakes each by a touch.
 let sharedAudioContext: AudioContext | undefined;
+let sharedOutput: GainNode | undefined;
 const decodedSounds = new Map<string, AudioBuffer>();
 const soundsOnTheirWay = new Set<string>();
 
 export function openAudioContext(): AudioContext {
   sharedAudioContext ??= new AudioContext();
   return sharedAudioContext;
+}
+
+// What every sound goes through, so that one volume governs them all.
+export function openSoundOutput(): AudioNode {
+  if (sharedOutput !== undefined) return sharedOutput;
+  const audioContext = openAudioContext();
+  const output = new GainNode(audioContext, { gain: readVolume() });
+  output.connect(audioContext.destination);
+  subscribeToVolume(() => {
+    output.gain.value = readVolume();
+  });
+  sharedOutput = output;
+  return output;
 }
 
 // Browsers keep a page silent until it has been touched. Nobody has to touch the screen during a fight,
@@ -63,7 +78,7 @@ export function playSound({ address, volume }: GameSound): () => void {
   // Played while asleep, it would be heard much too late.
   if (buffer === undefined || audioContext.state !== "running") return () => {};
   const output = new GainNode(audioContext, { gain: volume });
-  output.connect(audioContext.destination);
+  output.connect(openSoundOutput());
   const player = new AudioBufferSourceNode(audioContext, { buffer });
   player.connect(output);
   player.start();

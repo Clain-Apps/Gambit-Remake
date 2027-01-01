@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { BackButton } from "@/client/ui/back-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
-import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import { AlleyScene } from "./alley-scene";
@@ -16,7 +15,6 @@ export function LobbyScreen({
   createGameButton,
   managerPicker,
   inviteButton,
-  guideButton,
   onLeave,
   onSendMessage,
   children,
@@ -29,24 +27,22 @@ export function LobbyScreen({
   // Only for players.
   managerPicker?: ReactNode;
   inviteButton?: ReactNode;
-  guideButton?: ReactNode;
-  onLeave(): void;
+  // Only on a game display. A player has Back in the bar at the top.
+  onLeave?(): void;
   // Without it, the chat can only be read.
   onSendMessage?(message: string): void;
   // The games.
   children: ReactNode;
 }) {
-  const visibleScreenArea = useVisibleScreenArea();
-
   return (
-    <div className={styles.matchmakingLobby} style={visibleScreenArea}>
+    <div className={styles.matchmakingLobby}>
       <AlleyScene />
 
       <div className={`${styles.interface} ${createGameButton ? "" : styles.withoutCreateGame}`}>
         <header className={styles.header}>
           <GambitLogo />
           <div className={styles.navigation}>
-            <BackButton disabled={!isConnected} onClick={onLeave} />
+            {onLeave && <BackButton disabled={!isConnected} onClick={onLeave} />}
             <p role="status" className={styles.connectionStatus}>
               {isConnected ? "" : "Reconnecting…"}
             </p>
@@ -66,7 +62,6 @@ export function LobbyScreen({
 
         {managerPicker}
         {inviteButton}
-        {guideButton}
 
         <PlayersAndChat
           onlinePlayers={lobbyState?.onlinePlayers ?? []}

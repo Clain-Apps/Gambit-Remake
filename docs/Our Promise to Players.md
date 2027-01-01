@@ -121,7 +121,7 @@ Until all four are settled, the game is for invited adults only.
 - Stop the recording of how they play, with one switch.
 - Delete everything. A saved profile asks for its passkey, so that nobody else can.
 
-Both are behind the side icon, under "Your privacy". Backups of the database may hold deleted records
+Both are behind your name at the top of the screen, under "Your privacy". Backups of the database may hold deleted records
 until the backups are replaced. They are used only for repair.
 
 ## The stages

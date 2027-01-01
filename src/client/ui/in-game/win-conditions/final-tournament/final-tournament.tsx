@@ -1,5 +1,4 @@
 import { FightShow } from "@/client/ui/in-game/fight-arena/fight-show";
-import type { SoundChoice } from "@/client/ui/in-game/fight-arena/fight-sounds/sound-switch";
 import type { FinalTournamentView } from "@/shared-types/game/win-conditions";
 import { CinematicScreen } from "../cinematics/cinematic-screen";
 import {
@@ -12,12 +11,9 @@ import { describeRound, TournamentBracket } from "./tournament-bracket";
 export function FinalTournament({
   tournament,
   weekNumber,
-  soundChoice,
 }: {
   tournament: FinalTournamentView;
   weekNumber: number;
-  // Only on somebody's own phone.
-  soundChoice?: SoundChoice;
 }) {
   const { moment, millisecondsSinceMomentStarted, isPaused, matches, currentMatchIndex, fight } =
     tournament;
@@ -45,7 +41,6 @@ export function FinalTournament({
             weekNumber={weekNumber}
             identities={fighters}
             managers={tournament.managers}
-            soundChoice={soundChoice}
           />
         )
       );

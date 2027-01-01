@@ -6,7 +6,6 @@ import styles from "./fight-arena.module.scss";
 import { FightCall } from "./fight-call/fight-call";
 import { WinnerCall } from "./fight-call/winner-call";
 import { FightScene } from "./fight-scene";
-import { SoundSwitch, type SoundChoice } from "./fight-sounds/sound-switch";
 import { useFightSounds } from "./fight-sounds/use-fight-sounds";
 import { useSharedClock, type SharedPlayback } from "../use-shared-clock";
 import { chooseVenueForWeek } from "./venues/fight-venues";
@@ -21,7 +20,6 @@ export function FightShow({
   identities,
   managers,
   isDecided = false,
-  soundChoice,
 }: {
   label: string;
   fight: SharedPlayback & { recording: FightRecording };
@@ -31,12 +29,10 @@ export function FightShow({
   managers: ManagerIdentity[];
   // The result is known, so there is nothing left to play.
   isDecided?: boolean;
-  // Only on somebody's own phone. The game display always plays the sounds.
-  soundChoice?: SoundChoice;
 }) {
   const milliseconds = useSharedClock(fight);
   const { recording } = fight;
-  useFightSounds(recording, milliseconds, !isDecided && (soundChoice?.isSoundOn ?? true));
+  useFightSounds(recording, milliseconds, !isDecided);
   const venue = chooseVenueForWeek(weekNumber);
   const isOver = isDecided || milliseconds >= recording.durationMilliseconds;
   const shownMilliseconds = isOver ? recording.durationMilliseconds : milliseconds;
@@ -62,7 +58,6 @@ export function FightShow({
         {!isDecided && <FightCall milliseconds={milliseconds} />}
         {isOver && recording.fighters.length > 0 && <WinnerCall recording={recording} />}
       </div>
-      {soundChoice !== undefined && !isOver && <SoundSwitch {...soundChoice} />}
       {recording.fighters.length === 0 && (
         <p className={styles.nobodyLeft}>Nobody is left alive to fight.</p>
       )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { readMillisecondsSince } from "@/client/server-communications/server-clock";
+import { readIsPowerSaving } from "@/client/ui/power-saving";
 
 export type SharedPlayback = {
   // Null for something only this screen plays, before the server's clock is known.
@@ -19,9 +20,13 @@ export function useSharedClock(playback: SharedPlayback): number {
   useEffect(() => {
     if (playback.isPaused) return;
     const startedAt = performance.now() - playback.millisecondsSinceStart;
+    let isFrameSkipped = false;
     function showNextFrame(): void {
-      setMilliseconds(readElapsed(playback.startedAtServerTime) ?? performance.now() - startedAt);
       frame = requestAnimationFrame(showNextFrame);
+      // Every second one is enough to follow a fight, and half the work.
+      isFrameSkipped = readIsPowerSaving() && !isFrameSkipped;
+      if (isFrameSkipped) return;
+      setMilliseconds(readElapsed(playback.startedAtServerTime) ?? performance.now() - startedAt);
     }
 
     let frame = requestAnimationFrame(showNextFrame);

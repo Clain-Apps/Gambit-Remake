@@ -70,7 +70,6 @@ function removeGuide(markup: string): string {
 function drawHome({ gameState, alice }: TestGame): string {
   return renderToStaticMarkup(
     createElement(ManagerInterface, {
-      isSoundOn: false,
       gameView: createPlayerGameView(gameState, alice.id),
       onSetReady() {},
       onSendCommand: async () => ({ isAccepted: true }) as const,

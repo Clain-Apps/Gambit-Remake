@@ -318,7 +318,7 @@
 
 .table {
   // What is left of the screen, shared by the fighters.
-  --row-height: clamp(1.05rem, (100dvh - 20rem) / var(--rows), 2.2rem);
+  --row-height: clamp(1.05rem, (100dvh - var(--top-bar-height, 0px) - 20rem) / var(--rows), 2.2rem);
   --face-size: calc(var(--row-height) - 0.15rem);
 
   flex: none;

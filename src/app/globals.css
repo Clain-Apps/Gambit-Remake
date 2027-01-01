@@ -235,3 +235,11 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Power saving: nothing glows or blurs for its own sake, and nothing repeats for ever. */
+[data-power-saving] *,
+[data-power-saving] *::before,
+[data-power-saving] *::after {
+  animation-iteration-count: 1 !important;
+  backdrop-filter: none !important;
+}

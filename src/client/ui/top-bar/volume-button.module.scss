@@ -1,0 +1,34 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+.speaker {
+  fill: currentcolor;
+}
+
+// Hangs from the bar.
+.panel {
+  @include smoked-glass(0.96);
+
+  inset: calc(3rem + env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) auto auto;
+  width: 15rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1.5px solid #2ba9ea;
+  border-radius: 1rem;
+  color: white;
+
+  label {
+    margin: 0;
+  }
+
+  input {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    accent-color: var(--gambit-neon-pink);
+  }
+
+  button {
+    width: 100%;
+    border-radius: 999px;
+  }
+}

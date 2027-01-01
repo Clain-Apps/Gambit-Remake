@@ -5,14 +5,17 @@ import { readAllowsRecording, setAllowsRecording } from "@/client/player-journey
 import { forgetClient } from "@/client/server-communications/remembered-client";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
 import type { ProfileStatus } from "@/shared-types/player-accounts/account-messages";
-import styles from "./profile-offers.module.scss";
+import styles from "./profile-button.module.scss";
 
 // What a player can do about what is kept: say no to being recorded, or have it all deleted.
 export function PrivacyChoices({
+  canDelete,
   profileStatus,
   accountRequests,
   onAllowRecording,
 }: {
+  // Somebody who has not said who they are could be deleting another person on the device.
+  canDelete: boolean;
   profileStatus: ProfileStatus;
   accountRequests: AccountRequests;
   onAllowRecording(isAllowed: boolean): void;
@@ -59,7 +62,7 @@ export function PrivacyChoices({
         />
         Let Gambit note how I play
       </label>
-      {deletion === "no" || deletion === "failed" ? (
+      {!canDelete ? null : deletion === "no" || deletion === "failed" ? (
         <button type="button" className={styles.otherButton} onClick={() => setDeletion("asking")}>
           Delete everything about me
         </button>

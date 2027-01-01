@@ -11,7 +11,7 @@ const outOfTimeSound: GameSound = {
 const warningSeconds = 10;
 
 // Ticks once when the manager options are nearly over, and stops when they are.
-export function useOutOfTimeSound(secondsRemaining: number, isSoundOn: boolean): void {
+export function useOutOfTimeSound(secondsRemaining: number): void {
   const previousSeconds = useRef(secondsRemaining);
   const stopTicking = useRef<() => void>(undefined);
 
@@ -23,8 +23,8 @@ export function useOutOfTimeSound(secondsRemaining: number, isSoundOn: boolean):
   useEffect(() => {
     const hasJustRunLow = isRunningLow(secondsRemaining) && !isRunningLow(previousSeconds.current);
     previousSeconds.current = secondsRemaining;
-    if (hasJustRunLow && isSoundOn) stopTicking.current = playSound(outOfTimeSound);
-  }, [secondsRemaining, isSoundOn]);
+    if (hasJustRunLow) stopTicking.current = playSound(outOfTimeSound);
+  }, [secondsRemaining]);
 }
 
 function isRunningLow(secondsRemaining: number): boolean {

@@ -1,4 +1,4 @@
-import { openAudioContext } from "@/client/ui/play-sound";
+import { openAudioContext, openSoundOutput } from "@/client/ui/play-sound";
 
 // The quiet sounds of using the interface. They are made on the spot instead of downloaded, because
 // each is only a few hundredths of a second of a tone or of noise.
@@ -76,14 +76,7 @@ const sounds: Record<InterfaceSoundName, (Tone | Rustle)[]> = {
   })),
 };
 
-let areInterfaceSoundsOn = true;
-
-export function setInterfaceSoundsOn(isOn: boolean): void {
-  areInterfaceSoundsOn = isOn;
-}
-
 export function playInterfaceSound(name: InterfaceSoundName): void {
-  if (!areInterfaceSoundsOn) return;
   const audioContext = openAudioContext();
   // Played while asleep, it would be heard much too late.
   if (audioContext.state !== "running") return;
@@ -97,7 +90,7 @@ function playPart(audioContext: AudioContext, part: Tone | Rustle): void {
   output.gain.setValueAtTime(0, startsAt);
   output.gain.linearRampToValueAtTime(part.volume, startsAt + Math.min(0.012, part.seconds / 4));
   output.gain.exponentialRampToValueAtTime(0.0001, endsAt);
-  output.connect(audioContext.destination);
+  output.connect(openSoundOutput());
 
   const source = part.kind === "tone" ? createTone(part) : createNoise(part);
   source.start(startsAt);

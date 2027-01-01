@@ -5,13 +5,22 @@ import styles from "./how-the-game-works-button.module.scss";
 const guideId = "how-the-game-works";
 
 // The whole game, explained from the top. It starts at the top every time it is opened.
-export function HowTheGameWorksButton() {
+export function HowTheGameWorksButton({ className }: { className: string }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className={styles.howTheGameWorks}>
-      <button type="button" className={styles.openButton} popoverTarget={guideId}>
-        How the Game Works
+    <>
+      <button
+        type="button"
+        className={className}
+        aria-label="How the Game Works"
+        title="How the Game Works"
+        popoverTarget={guideId}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M9.3 9.5a2.8 2.8 0 1 1 4 2.5c-.9.4-1.3 1-1.3 2M12 17v.1" />
+        </svg>
       </button>
 
       {/* The browser closes it on Escape, or a press anywhere else. */}
@@ -34,6 +43,6 @@ export function HowTheGameWorksButton() {
           Close
         </button>
       </div>
-    </div>
+    </>
   );
 }

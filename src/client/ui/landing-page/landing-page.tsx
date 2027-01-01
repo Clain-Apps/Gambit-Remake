@@ -4,7 +4,7 @@ import type { AccountRequests } from "@/client/server-communications/use-server-
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { RestoreProfileButton } from "@/client/ui/player-accounts/restore-profile-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
-import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
+import { useBackStep } from "@/client/ui/top-bar/back-step";
 import type { PlayerProfile } from "@/shared-types/player-accounts/account-messages";
 import { hooks, type HookName } from "@/shared-types/player-journey/hooks";
 import { readCouldBeGameDisplay } from "./could-be-game-display";
@@ -44,7 +44,6 @@ export function LandingPage({
   onTryTheGame(): void;
   onKnowsTheGame(): void;
 }) {
-  const visibleScreenArea = useVisibleScreenArea();
   const [offersGameDisplay] = useState(readCouldBeGameDisplay);
   const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
   const isEntering = progress === "entering";
@@ -56,6 +55,11 @@ export function LandingPage({
   const showsGameFirst = isStranger && !hasSeenTheGame && !hasPlayedBefore;
   const isNewcomer = deviceProfiles.length === 0 && !hasSeenTheGame && !hasPlayedBefore;
 
+  useBackStep(hasPlayedBefore || isSomeoneElse, () => {
+    setHasPlayedBefore(false);
+    setIsSomeoneElse(false);
+  });
+
   // One try at a time. Once let in, this screen is replaced by the lobby.
   async function tryToEnter(playerName: string): Promise<void> {
     if (isEntering) return;
@@ -65,7 +69,7 @@ export function LandingPage({
   }
 
   return (
-    <div className={styles.landingPage} style={visibleScreenArea}>
+    <div className={styles.landingPage}>
       <PassageScene />
 
       <div className={styles.interface}>

@@ -1,26 +1,5 @@
 @use "../pre-game-look/pre-game-styles" as *;
 
-// Shares a row with the manager picker, at the other end.
-.howTheGameWorks {
-  grid-area: manager;
-  justify-self: end;
-  align-self: center;
-  margin: 0 4.25% scaled(8) 0;
-}
-
-.openButton {
-  @include smoked-glass(0.62);
-
-  min-height: scaled(44);
-  max-width: scaled(122);
-  padding: scaled(4) scaled(12);
-  border: scaled(1.25) solid rgb(255 255 255 / 0.36);
-  border-radius: scaled(12);
-  font-weight: 500;
-  font-size: scaled(13);
-  line-height: 1.15;
-}
-
 // The guide scrolls inside, and the way out stays in reach below it.
 .guidePanel {
   @include smoked-glass(0.96);

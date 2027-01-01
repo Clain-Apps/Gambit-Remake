@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { readIsPowerSaving } from "@/client/ui/power-saving";
 import styles from "../../fight-arena/fight-scene.module.scss";
 import { MissingArtAboveHead, standingHeight } from "../../fight-arena/fighter-figure";
 import { describeMissingMomentArt } from "../../fight-arena/describe-missing-moment-art";
@@ -43,7 +44,7 @@ export function ModelInArena({
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context || canvas.clientWidth === 0) return;
-    const sharpness = Math.min(2, window.devicePixelRatio);
+    const sharpness = readIsPowerSaving() ? 1 : Math.min(2, window.devicePixelRatio);
     const width = Math.min(mostPixelsAcross, Math.round(canvas.clientWidth * sharpness));
     const pixelsHigh = Math.round((width * area.height) / area.width);
     if (canvas.width !== width) canvas.width = width;

@@ -8,23 +8,26 @@ import type {
 import type { LinkNews, ProfileStatus } from "@/shared-types/player-accounts/account-messages";
 import { InstallGambit } from "./install-gambit";
 import { PrivacyChoices } from "./privacy-choices";
-import styles from "./profile-offers.module.scss";
+import styles from "./profile-button.module.scss";
 
 const dialogId = "profile-offers";
 
-// An icon at the side of a screen, for whenever a player has a moment. It never opens by itself. Behind
-// it is whichever comes first: another device asking to be theirs, an account that might already be
-// theirs, or keeping this one with a passkey, and below it the app and their privacy. A dot says there is
-// something to answer, and a glint now and then that there is something to keep.
-export function ProfileOffers({
-  place,
+// Who is playing, and how far Gambit knows them. It never opens by itself. Behind it is whichever comes
+// first: another device asking to be theirs, an account that might already be theirs, or keeping this one
+// with a passkey, and below it the app and their privacy. A dot says there is something to answer, and a
+// glint now and then that there is something to keep.
+export function ProfileButton({
+  playerName,
+  hasTimeToSpare,
   profileStatus,
   linkNews,
   accountRequests,
   sendToServer,
 }: {
-  // Each screen has its own free corner.
-  place: "lobby" | "game";
+  // Undefined until they have given one.
+  playerName: string | undefined;
+  // Only then may it try to catch their eye.
+  hasTimeToSpare: boolean;
   profileStatus: ProfileStatus;
   linkNews: LinkNews | null;
   accountRequests: AccountRequests;
@@ -37,7 +40,9 @@ export function ProfileOffers({
   const request = linkNews?.request ?? null;
   const suggestedName = linkNews?.suggestedName ?? null;
   const sentCode = linkNews?.sentCode ?? null;
-  const canSave = profileStatus === "unsaved" && browserSupportsWebAuthn();
+  const isNamed = playerName !== undefined;
+  const accessLevel = isNamed && profileStatus === "saved" ? "Standard" : "Anonymous";
+  const canSave = isNamed && profileStatus === "unsaved" && browserSupportsWebAuthn();
   const hasSomethingToAnswer = request !== null || suggestedName !== null;
 
   async function prepare(): Promise<void> {
@@ -94,7 +99,7 @@ export function ProfileOffers({
       return (
         <>
           <h2>Check your other device</h2>
-          <p>Open Gambit there, press this icon, and say yes to the code</p>
+          <p>Open Gambit there, press your name at the top, and say yes to the code</p>
           <p className={styles.code}>{sentCode}</p>
         </>
       );
@@ -136,20 +141,26 @@ export function ProfileOffers({
   }
 
   return (
-    <div className={styles.profileOffers} data-place={place}>
+    <>
       <button
         type="button"
-        className={styles.icon}
-        data-unsaved={canSave || undefined}
-        aria-label={hasSomethingToAnswer ? "Your profile: something to answer" : "Your profile"}
+        className={styles.profileButton}
+        data-catches-the-eye={(canSave && hasTimeToSpare) || undefined}
         popoverTarget={dialogId}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="8" r="4" />
           <path d="M4 20c1-4 4-6 8-6s7 2 8 6" />
-          {canSave && <path d="M19 3v6m-3-3h6" />}
         </svg>
-        {hasSomethingToAnswer && <span className={styles.dot} />}
+        <span className={styles.identity}>
+          <span className={styles.name}>{playerName ?? "New here"}</span>
+          <span className={styles.accessLevel}>{accessLevel}</span>
+        </span>
+        {hasSomethingToAnswer && (
+          <span className={styles.dot}>
+            <span className="visually-hidden">Something to answer</span>
+          </span>
+        )}
       </button>
 
       <div
@@ -161,16 +172,22 @@ export function ProfileOffers({
           if (event.newState === "open" && canSave) void prepare();
         }}
       >
+        <p className={styles.accessLevelMeaning}>
+          {accessLevel === "Standard"
+            ? "Standard: your profile is saved, and a passkey proves it is you."
+            : "Anonymous: only this device knows you."}
+        </p>
         {renderOffer()}
         <InstallGambit onAsk={() => sendToServer("recordStep", "install-asked", null)} />
         {profileStatus !== "unavailable" && (
           <PrivacyChoices
+            canDelete={isNamed}
             profileStatus={profileStatus}
             accountRequests={accountRequests}
             onAllowRecording={(isAllowed) => sendToServer("allowRecording", isAllowed)}
           />
         )}
       </div>
-    </div>
+    </>
   );
 }

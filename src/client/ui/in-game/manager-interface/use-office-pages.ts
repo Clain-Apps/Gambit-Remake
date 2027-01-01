@@ -94,7 +94,8 @@ export function useOfficePages(): OfficePages {
       for (const animation of dialog.getAnimations({ subtree: true })) animation.cancel();
       return;
     }
-    if (!dialog.open) dialog.showModal();
+    // Not a modal one, which would also take away the bar at the top. The office makes itself inert.
+    if (!dialog.open) dialog.show();
     // An album that was already open does not open again.
     dialog.toggleAttribute("data-returning", isReturning.current);
     if (currentPage && !isReturning.current) liftFromDesk(dialog, currentPage.page.name);

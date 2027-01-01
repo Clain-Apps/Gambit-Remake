@@ -1,17 +1,20 @@
 .disconnectedPlayerModal {
   width: min(100% - 1.5rem, 26rem);
   max-height: calc(100% - 1.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  height: fit-content;
   margin: auto;
   overflow-y: auto;
   padding: 1.25rem;
   border: 0;
   background: var(--gambit-paper);
   color: var(--gambit-ink);
-  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.6);
-
-  &::backdrop {
-    background: rgb(0 0 0 / 0.7);
-  }
+  // Darkens the whole game around it.
+  box-shadow:
+    0 1.5rem 3rem rgb(0 0 0 / 0.6),
+    0 0 0 200vmax rgb(0 0 0 / 0.7);
 
   h2 {
     margin-bottom: 0.5rem;

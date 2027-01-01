@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
-import { setInterfaceSoundsOn } from "@/client/ui/interface-sounds/interface-sounds";
+import { useEffect } from "react";
+import { leaveSoundToGameDisplay } from "@/client/ui/sound-volume";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { CourtCaseScreen } from "./court-case/court-case-screen";
 import { DisconnectedPlayerModal } from "./disconnected-player-modal/disconnected-player-modal";
 import { FightArena } from "./fight-arena/fight-arena";
-import type { SoundChoice } from "./fight-arena/fight-sounds/sound-switch";
 import styles from "./in-game.module.scss";
 import { ManagerInterface } from "./manager-interface/manager-interface";
 import { ManagersArriving } from "./managers-arriving";
@@ -33,19 +32,11 @@ export function InGame({
   onVoteToDropPlayer,
   onReturnToLobby,
 }: InGameProperties) {
-  // Undefined until this player has chosen. Until then a game display plays the fights for everybody.
-  const [chosenSoundOn, setChosenSoundOn] = useState<boolean>();
-  const soundChoice: SoundChoice = {
-    isSoundOn: chosenSoundOn ?? !gameView.isOnGameDisplay,
-    onSetSoundOn: setChosenSoundOn,
-  };
-
-  // Turning the sound off in a game turns off everything in it.
-  const isSilenced = chosenSoundOn === false;
+  const { isOnGameDisplay } = gameView;
   useEffect(() => {
-    setInterfaceSoundsOn(!isSilenced);
-    return () => setInterfaceSoundsOn(true);
-  }, [isSilenced]);
+    leaveSoundToGameDisplay(isOnGameDisplay);
+    return () => leaveSoundToGameDisplay(false);
+  }, [isOnGameDisplay]);
 
   return (
     <section className={styles.inGame}>
@@ -65,24 +56,25 @@ export function InGame({
           onVoteToDropPlayer={onVoteToDropPlayer}
         />
       )}
-      {gameView.results !== null ? (
-        <PostGameResults
-          victory={gameView.victory}
-          results={gameView.results}
-          weekNumber={gameView.weekNumber}
-          playerId={gameView.playerId}
-          onReturnToLobby={onReturnToLobby}
-        />
-      ) : (
-        <CurrentStage
-          gameView={gameView}
-          isConnected={isConnected}
-          soundChoice={soundChoice}
-          onArrive={onArrive}
-          onSetReady={onSetReady}
-          onSendCommand={onSendCommand}
-        />
-      )}
+      <div className={styles.stage} inert={gameView.pause !== null}>
+        {gameView.results !== null ? (
+          <PostGameResults
+            victory={gameView.victory}
+            results={gameView.results}
+            weekNumber={gameView.weekNumber}
+            playerId={gameView.playerId}
+            onReturnToLobby={onReturnToLobby}
+          />
+        ) : (
+          <CurrentStage
+            gameView={gameView}
+            isConnected={isConnected}
+            onArrive={onArrive}
+            onSetReady={onSetReady}
+            onSendCommand={onSendCommand}
+          />
+        )}
+      </div>
     </section>
   );
 }
@@ -90,14 +82,13 @@ export function InGame({
 function CurrentStage({
   gameView,
   isConnected,
-  soundChoice,
   onArrive,
   onSetReady,
   onSendCommand,
 }: Pick<
   InGameProperties,
   "gameView" | "isConnected" | "onArrive" | "onSetReady" | "onSendCommand"
-> & { soundChoice: SoundChoice }) {
+>) {
   switch (gameView.weekStage) {
     case "managers-arriving":
       return <ManagersArriving gameView={gameView} isConnected={isConnected} onArrive={onArrive} />;
@@ -105,7 +96,6 @@ function CurrentStage({
       return (
         <ManagerInterface
           gameView={gameView}
-          isSoundOn={soundChoice.isSoundOn}
           onSetReady={onSetReady}
           onSendCommand={onSendCommand}
         />
@@ -121,11 +111,7 @@ function CurrentStage({
     case "final-tournament":
       return (
         gameView.finalTournament && (
-          <FinalTournament
-            tournament={gameView.finalTournament}
-            weekNumber={gameView.weekNumber}
-            soundChoice={soundChoice}
-          />
+          <FinalTournament tournament={gameView.finalTournament} weekNumber={gameView.weekNumber} />
         )
       );
     case "pre-fight-news":
@@ -135,11 +121,7 @@ function CurrentStage({
         )
       );
     case "fight-day":
-      return (
-        gameView.fight && (
-          <FightArena fight={gameView.fight} gameView={gameView} soundChoice={soundChoice} />
-        )
-      );
+      return gameView.fight && <FightArena fight={gameView.fight} gameView={gameView} />;
     default:
       return null;
   }

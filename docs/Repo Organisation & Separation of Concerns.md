@@ -12,7 +12,9 @@
 | Has a name, not in a game | Matchmaking lobby |
 | No name yet               | Landing page      |
 
-The landing page has a way in for each kind of player. Somebody new bets on a fight before they are asked anything, somebody with an invite (`/join/<code>`) sees who is waiting for them and gives a name, and whoever has played on this device picks their name. After that, a player who has never been introduced gets the introduction first, and the lobby shows the others that they are learning. The introduction and the practice bets run in the browser alone. Installing Gambit is only ever offered, behind the side icon; `client/install-on-phone/choose-way-to-install.ts` decides how.
+The landing page has a way in for each kind of player. Somebody new bets on a fight before they are asked anything, somebody with an invite (`/join/<code>`) sees who is waiting for them and gives a name, and whoever has played on this device picks their name. After that, a player who has never been introduced gets the introduction first, and the lobby shows the others that they are learning. The introduction and the practice bets run in the browser alone. Installing Gambit is only ever offered, behind the player's name in the bar; `client/install-on-phone/choose-way-to-install.ts` decides how.
+
+Every player's screen has the same bar above it (`ui/top-bar/`): Back, the time of day, their name and level of access, power saving, the volume, and How the Game Works. Only what matters on every screen belongs there; anything about a lobby or a game belongs to its own screen. A screen is laid out in the space below the bar, so `position: fixed` inside it never covers the bar. Styles that keep clear of a phone's notch use `var(--space-above, env(safe-area-inset-top))`, because the bar has already done so. Back closes whatever is open within a screen first (`useBackStep`), then leaves the screen; leaving a running game asks first. A game display has no bar.
 
 What a player does is recorded as steps unless they say no. [Our Promise to Players](Our%20Promise%20to%20Players.md) says what may be kept and why, and [Player Journey](Player%20Journey.md) what it is for.
 
@@ -90,13 +92,18 @@ src/
 │       ├── gambit.tsx                        # Chooses the screen: game display, landing page, lobby or game
 │       ├── game-display/                     # The screen the whole room watches. game-on-display.tsx chooses what to show.
 │       │                                     # Only manager-options-board.tsx is a screen of its own
+│       ├── top-bar/                          # The bar above every screen of a player, and the space below it for the screen.
+│       │                                     # back-step.ts lets something open within a screen take over Back
 │       ├── scene-progression.tsx             # The way in, from the street to the lobby to the office: keeps the old
 │       │                                     # screen up while it plays its way out. Each screen styles its own exit
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
+│       ├── sound-volume.ts                   # How loud this device is. Every sound follows it
+│       ├── power-saving.ts                   # Whether this device saves power: still scenery, no blur, and fewer and
+│       │                                     # less sharp frames in a fight
 │       ├── game-focus.ts                     # Whether the player is looking at the game. All sound stops while they are not
 │       ├── interface-sounds/                 # The quiet sounds of pressing buttons and opening pages, made on the spot
-│       ├── game-guide/                       # How the game works, wherever it is explained: the lobby's button and the office's
+│       ├── game-guide/                       # How the game works, wherever it is explained: the bar's button and the office's
 │       │                                     # cards all show GameGuide, opened at their own topic. topics/ holds the words
 │       ├── pre-game-look/                    # What the landing page and the lobby share: the logo, the flickering lamp,
 │       │   │                                 # sizes and text boxes, and fitting above a phone's keyboard
@@ -104,7 +111,7 @@ src/
 │       │                                     # …-rain-scene.ts file
 │       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to the labs.
 │       │                                     # dev-page-header.tsx tops all of these pages, with the way back
-│       ├── back-button.tsx                   # The one Back button, in the lobby and on the dev pages
+│       ├── back-button.tsx                   # Back where there is no bar: on a game display and the dev pages
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
 │       ├── cinematic-lab/                    # /cinematic-lab, for developing the game: plays any end-game cinematic
@@ -211,7 +218,7 @@ src/
 │           │   │                             # near-fence.tsx, which fades in front of faces, wall-clock.tsx, and crowd/, the
 │           │   │                             # three spectators in front of the fence and the managers behind it
 │           │   ├── fight-call/               # "FIGHT!" exploding over the ring as the countdown ends, and who won
-│           │   ├── fight-sounds/             # Which sound each blow makes, playing them in time, and the switch on phones.
+│           │   ├── fight-sounds/             # Which sound each blow makes, and playing them in time.
 │           │   │                             # Phones start silent while a game display shows the game
 │           │   ├── fighter-figure.tsx        # One fighter: shadow, body and name
 │           │   ├── place-names.ts            # Keeps names from covering each other when fighters are close

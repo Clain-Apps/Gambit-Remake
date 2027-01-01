@@ -55,7 +55,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0;
+  padding: max(0.5rem, var(--space-above, env(safe-area-inset-top))) 1rem 0;
+
+  // Beside the heading, where there is no height to spare. A note about their seat needs its own row.
+  @media (max-height: 420px) {
+    &:not(:has(.seatNote)) {
+      z-index: 1;
+      height: 0;
+      align-items: flex-start;
+    }
+  }
 }
 
 .topBar .money {
@@ -401,7 +410,7 @@
 }
 
 // The fight takes the whole screen, with one line about the bet under it.
-.introduction[data-landscape-fight] {
+.introduction[data-fight] {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 
   > section {
@@ -413,7 +422,7 @@
   grid-area: 1 / 1;
   place-self: start center;
   z-index: 2;
-  margin-top: max(1rem, env(safe-area-inset-top));
+  margin-top: max(1rem, var(--space-above, env(safe-area-inset-top)));
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
   background: rgb(0 0 0 / 0.65);

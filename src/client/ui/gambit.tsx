@@ -19,13 +19,16 @@ import { useSoundAfterFirstTouch } from "@/client/ui/play-sound";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import { hookNames } from "@/shared-types/player-journey/hooks";
 import styles from "./gambit.module.scss";
+import { GuideGameMode } from "./game-guide/guide-game-mode";
 import { GameDisplay } from "./game-display/game-display";
 import { InGame } from "./in-game/in-game";
+import { LeaveGameDialog } from "./in-game/leave-game-dialog";
 import { Introduction } from "./introduction/introduction";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
-import { ProfileOffers } from "./player-accounts/profile-offers";
+import { ProfileButton } from "./player-accounts/profile-button";
 import { SceneProgression } from "./scene-progression";
+import { ScreenWithTopBar } from "./top-bar/screen-with-top-bar";
 import { useInvitation, type Invitation } from "./use-invitation";
 
 // The root of the interface. This tab is either somebody's own, or a screen that everybody watches.
@@ -67,6 +70,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     chooseManager,
     sendManagerCommand,
     closeGame,
+    leaveRunningGame,
   } = useServerConnection();
 
   const isNamed = player !== null && player !== undefined;
@@ -96,7 +100,10 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     }
   }, [needsIntroduction, firstLook, sendToServer]);
 
-  if (player === undefined) return <Connecting />;
+  const [isAskingToLeave, setIsAskingToLeave] = useState(false);
+  const joinedGame = lobbyState?.gamesBeingCreated.find((game) =>
+    game.players.some(({ id }) => id === player?.id),
+  );
 
   function endIntroduction(hasSkipped: boolean): void {
     sendToServer("recordStep", hasSkipped ? "introduction-skipped" : "introduction-finished", null);
@@ -104,128 +111,157 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     setFirstLook("done");
   }
 
-  function offerAccountChoices(place: "lobby" | "game") {
-    return (
-      <ProfileOffers
-        place={place}
-        profileStatus={profileStatus}
-        linkNews={linkNews}
-        accountRequests={accountRequests}
-        sendToServer={sendToServer}
-      />
-    );
+  function returnToLobby(): void {
+    // Nobody who has played a real game needs it explained any more.
+    if (experience?.isIntroduced === false) finishIntroduction();
+    closeGame();
   }
 
-  if (gameView !== null) {
-    // The stages where a player can be left waiting, and the screen has room.
-    const hasTimeToSpare =
-      gameView.results !== null ||
-      gameView.weekStage === "manager-options" ||
-      gameView.weekStage === "fight-day";
-    return (
-      <SceneProgression place="office">
-        <InGame
-          gameView={gameView}
-          isConnected={isConnected}
-          onArrive={() => sendToServer("arriveInGame")}
-          onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
-          onSendCommand={sendManagerCommand}
-          onVoteToDropPlayer={(playerId, isInFavour) =>
-            sendToServer("voteToDropPlayer", playerId, isInFavour)
-          }
-          onReturnToLobby={() => {
-            // Nobody who has played a real game needs it explained any more.
-            if (experience?.isIntroduced === false) finishIntroduction();
-            closeGame();
-          }}
-        />
-        {hasTimeToSpare && offerAccountChoices("game")}
-      </SceneProgression>
-    );
+  // One step out of the screen they are on, or nothing where there is no way further out.
+  function findWayBack(): (() => void) | undefined {
+    if (gameView !== null) {
+      return gameView.results === null ? () => setIsAskingToLeave(true) : returnToLobby;
+    }
+    if (!isNamed) return firstLook === "not-yet" ? undefined : () => setFirstLook("not-yet");
+    if (isLearning && !needsIntroduction) return () => setIsPractising(false);
+    return () => sendToServer("leaveLobby");
   }
 
-  if (player === null && firstLook === "playing") {
-    return (
-      <SceneProgression place="arena">
-        <Introduction
-          manager={ownManager}
-          onChangeManager={() => {
-            const manager = dealAnotherManager(ownManager);
-            rememberManager(manager);
-            setOwnManager(manager);
-          }}
-          wayOnLabel="Play against people"
-          onStep={(step, detail) => sendToServer("recordStep", step, detail ?? null)}
-          onFinish={endIntroduction}
-        />
-      </SceneProgression>
-    );
-  }
-
-  if (player === null) {
-    return (
-      <SceneProgression place="street">
-        <LandingPage
-          isConnected={isConnected}
-          onEnterLobby={enterLobby}
-          onBecomeGameDisplay={becomeGameDisplay}
-          deviceProfiles={deviceProfiles}
-          inviter={invitation?.inviter}
-          hook={readVisit().hook ?? hookNames[0]}
-          hasSeenTheGame={firstLook === "done"}
-          onTryTheGame={() => {
-            // The one they meet now is the one they keep.
-            rememberManager(ownManager);
-            setFirstLook("playing");
-          }}
-          onKnowsTheGame={finishIntroduction}
-          accountRequests={profileStatus === "unavailable" ? undefined : accountRequests}
-        />
-      </SceneProgression>
-    );
-  }
-
-  const joinedGame = lobbyState?.gamesBeingCreated.find((game) =>
-    game.players.some(({ id }) => id === player.id),
-  );
-
-  if (isLearning) {
-    return (
-      <SceneProgression place="arena">
-        <Introduction
-          key={isPractising ? "practice" : "introduction"}
-          isPractice={!needsIntroduction}
-          manager={player.chosenManager}
-          onChangeManager={() => chooseManager(null)}
-          seatNote={joinedGame && `You have a seat in ${joinedGame.creator.name}’s game`}
-          wayOnLabel={joinedGame ? "Take your seat" : "Go to the lobby"}
-          onStep={(step, detail) => sendToServer("recordStep", step, detail ?? null)}
-          onFinish={(hasSkipped) => {
-            if (needsIntroduction) endIntroduction(hasSkipped);
-            setIsPractising(false);
-          }}
-        />
-      </SceneProgression>
-    );
-  }
+  // Not while a fight or a film is on.
+  const hasTimeToSpare =
+    gameView === null || gameView.results !== null || gameView.weekStage === "manager-options";
 
   return (
-    <SceneProgression place="lobby">
-      <MatchmakingLobby
-        player={player}
-        lobbyState={lobbyState}
-        globalChat={globalChat}
-        gamesBeingPlayed={gamesBeingPlayed}
-        isConnected={isConnected}
-        sendToServer={sendToServer}
-        onChooseManager={chooseManager}
-        readInviteCode={readInviteCode}
-        onPractise={() => setIsPractising(true)}
-        awaitedInviter={inviteOutcome === "waiting" ? invitation?.inviter.name : undefined}
-      />
-      {offerAccountChoices("lobby")}
-    </SceneProgression>
+    <GuideGameMode value={gameView?.gameMode ?? joinedGame?.gameMode ?? "advanced"}>
+      <ScreenWithTopBar
+        onBack={findWayBack()}
+        // Empty until the server has said who this is.
+        profileButton={
+          player !== undefined && (
+            <ProfileButton
+              playerName={player?.name}
+              hasTimeToSpare={hasTimeToSpare}
+              profileStatus={profileStatus}
+              linkNews={linkNews}
+              accountRequests={accountRequests}
+              sendToServer={sendToServer}
+            />
+          )
+        }
+      >
+        {renderScreen()}
+        {isAskingToLeave && gameView !== null && gameView.results === null && (
+          <LeaveGameDialog
+            onStay={() => setIsAskingToLeave(false)}
+            onLeave={() => {
+              setIsAskingToLeave(false);
+              leaveRunningGame();
+            }}
+          />
+        )}
+      </ScreenWithTopBar>
+    </GuideGameMode>
   );
+
+  function renderScreen() {
+    if (player === undefined) return <Connecting />;
+
+    if (gameView !== null) {
+      return (
+        <SceneProgression place="office">
+          <InGame
+            gameView={gameView}
+            isConnected={isConnected}
+            onArrive={() => sendToServer("arriveInGame")}
+            onSetReady={(isReady) => sendToServer("setReady", isReady, gameView.weekNumber)}
+            onSendCommand={sendManagerCommand}
+            onVoteToDropPlayer={(playerId, isInFavour) =>
+              sendToServer("voteToDropPlayer", playerId, isInFavour)
+            }
+            onReturnToLobby={returnToLobby}
+          />
+        </SceneProgression>
+      );
+    }
+
+    if (player === null && firstLook === "playing") {
+      return (
+        <SceneProgression place="arena">
+          <Introduction
+            manager={ownManager}
+            onChangeManager={() => {
+              const manager = dealAnotherManager(ownManager);
+              rememberManager(manager);
+              setOwnManager(manager);
+            }}
+            wayOnLabel="Play against people"
+            onStep={(step, detail) => sendToServer("recordStep", step, detail ?? null)}
+            onFinish={endIntroduction}
+          />
+        </SceneProgression>
+      );
+    }
+
+    if (player === null) {
+      return (
+        <SceneProgression place="street">
+          <LandingPage
+            isConnected={isConnected}
+            onEnterLobby={enterLobby}
+            onBecomeGameDisplay={becomeGameDisplay}
+            deviceProfiles={deviceProfiles}
+            inviter={invitation?.inviter}
+            hook={readVisit().hook ?? hookNames[0]}
+            hasSeenTheGame={firstLook === "done"}
+            onTryTheGame={() => {
+              // The one they meet now is the one they keep.
+              rememberManager(ownManager);
+              setFirstLook("playing");
+            }}
+            onKnowsTheGame={finishIntroduction}
+            accountRequests={profileStatus === "unavailable" ? undefined : accountRequests}
+          />
+        </SceneProgression>
+      );
+    }
+
+    if (isLearning) {
+      return (
+        <SceneProgression place="arena">
+          <Introduction
+            key={isPractising ? "practice" : "introduction"}
+            isPractice={!needsIntroduction}
+            manager={player.chosenManager}
+            onChangeManager={() => chooseManager(null)}
+            seatNote={joinedGame && `You have a seat in ${joinedGame.creator.name}’s game`}
+            wayOnLabel={joinedGame ? "Take your seat" : "Go to the lobby"}
+            onStep={(step, detail) => sendToServer("recordStep", step, detail ?? null)}
+            onFinish={(hasSkipped) => {
+              if (needsIntroduction) endIntroduction(hasSkipped);
+              setIsPractising(false);
+            }}
+          />
+        </SceneProgression>
+      );
+    }
+
+    return (
+      <SceneProgression place="lobby">
+        <MatchmakingLobby
+          player={player}
+          lobbyState={lobbyState}
+          globalChat={globalChat}
+          gamesBeingPlayed={gamesBeingPlayed}
+          isConnected={isConnected}
+          sendToServer={sendToServer}
+          onChooseManager={chooseManager}
+          readInviteCode={readInviteCode}
+          onPractise={() => setIsPractising(true)}
+          awaitedInviter={inviteOutcome === "waiting" ? invitation?.inviter.name : undefined}
+        />
+      </SceneProgression>
+    );
+  }
 }
 
 // Who somebody without a name is, until they have one and the server takes over.

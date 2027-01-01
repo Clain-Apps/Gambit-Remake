@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import type { GamePause } from "@/shared-types/game/game-pause";
 import styles from "./disconnected-player-modal.module.scss";
 
@@ -13,20 +12,9 @@ export function DisconnectedPlayerModal({
   playerId?: string;
   onVoteToDropPlayer?(playerId: string, isInFavour: boolean): void;
 }) {
-  const dialogReference = useRef<HTMLDialogElement>(null);
-
-  // A modal dialog, because only that covers the office's own dialog.
-  useEffect(() => dialogReference.current?.showModal(), []);
-
   return (
-    <dialog
-      ref={dialogReference}
-      className={styles.disconnectedPlayerModal}
-      aria-labelledby="game-paused-title"
-      onCancel={(event) => event.preventDefault()}
-      // Some browsers let a second press of Escape through.
-      onClose={(event) => event.currentTarget.showModal()}
-    >
+    // Not a modal one, which would also take away the bar at the top.
+    <dialog open className={styles.disconnectedPlayerModal} aria-labelledby="game-paused-title">
       <h2 id="game-paused-title">Game Paused</h2>
       <p>
         The following player(s) have disconnected, wait for them to reconnect or vote to drop the
