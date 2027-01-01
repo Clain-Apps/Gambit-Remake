@@ -13,6 +13,7 @@ export function readAllFighterFacts(
     fitness: fighter.fitness,
     intelligence: fighter.intelligence,
     aggression: fighter.aggression,
+    skill: fighter.skill,
     numberOfFights: fighter.numberOfFights,
     numberOfWins: fighter.numberOfWins,
     managerName: findManager(gameState, fighter.managerId)?.name ?? null,

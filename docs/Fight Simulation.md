@@ -92,6 +92,20 @@ In a four-way fight, with everything else ordinary (measured before attackers fo
 | 8          | 10.0            | 2.9          | 1.1      | 1.68         |
 | 10         | 10.4            | 1.8          | 1.3      | 1.85         |
 
+## What skill does
+
+Any punch, kick, block or dodge can turn out **skillful**: 4% of them for every point, and never more than 60%. `skillfulMoves` in `fighter-capabilities.ts` holds the numbers. It changes no decisions.
+
+| Skillful      | What it gives                                                                                | How it looks                        |
+| ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Punch or kick | 50% more damage if it lands. It is no harder to stop                                         | They leap into it                   |
+| Block         | The attacker staggers for half a second before they can recover, so there is time for a kick | They shove the attacker's blow away |
+| Dodge         | The same                                                                                     | A backflip                          |
+
+All of it glows gold. `read-flourish.ts` moves the whole body, so it works for every generation of fighter and needs no art of its own. A skillful attack is decided as it starts, so that the wind-up glows too. Somebody taking a dive does nothing skillful.
+
+At the 1 to 5 points fighters start with that is about one skillful move in a fight. How skill grows is in [Prices and Chances](Prices%20and%20Chances.md).
+
 ## Blocking and dodging
 
 `weighAnswers` in `land-strikes.ts` decides it. The chance of being hit is `4 / (4 + dodge + block)`.
@@ -177,13 +191,13 @@ Press **Dev** on the landing page, then **Fight lab**, or open `/fight-lab`.
 - **Plain figures**, under a fight, swaps the painted fighters for the simple ones, to compare them.
 - **Strength and fitness**, among a fighter's stats, change the body above them straight away.
 - **Fighter art** shows a few looks in any pose, mood, spirit and condition. Nothing in it is simulated.
-- **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with eight fighters who are average (5) in everything but one stat, so each stat can be compared.
+- **Run 1,000 fights** to see win rates, attacks, counters, hits taken from behind or while resting, time spent flanked, looks behind, rampages and how each fighter spent their time. It starts with ten fighters who are average (5) in everything but one stat, so each stat can be compared.
 
 To change behaviour, change one number, run the lab before and after, then run `pnpm test`. `winning-chances.test.ts` fails if stats stop mattering, or start deciding everything, and `fighter-behaviour.test.ts` if they stop showing.
 
 ## Win rates
 
-Measured in the lab's simulation in December 2026, against ordinary fighters (strength 3, fitness 3, aggression 3, intelligence 5). They are accurate to about 4 points.
+Measured in the lab's simulation in December 2026, against ordinary fighters (strength 3, fitness 3, aggression 3, intelligence 5, skill 0). They are accurate to about 4 points.
 
 | Fighter         | Wins one on one | Wins against three |
 | --------------- | --------------- | ------------------ |
@@ -200,6 +214,9 @@ Measured in the lab's simulation in December 2026, against ordinary fighters (st
 | Intelligence 7  | 57%             | 34%                |
 | Intelligence 3  | 42%             | 16%                |
 | Intelligence 1  | 12%             | 3%                 |
+| Skill 3         | 54%             | 30%                |
+| Skill 5         | 56%             | 29%                |
+| Skill 10        | 64%             | 33%                |
 | 5 / 5 / 3 / 8   | 93%             | 69%                |
 | Exhausted       | 46%             | -                  |
 | Doped           | 80%             | -                  |

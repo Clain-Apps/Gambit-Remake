@@ -16,6 +16,7 @@ export type Strike = {
   milliseconds: number;
   arrivesAfter: number;
   lasts: number;
+  isSkillful?: boolean;
 };
 
 export type FighterAtTime = RecordedMoment & {
@@ -162,7 +163,7 @@ function findStrike(
   const kind = readStrikeKind(moments[poseStart]);
   if (kind !== null) {
     const arrivesAfter = poseEndsAt - poseStartsAt;
-    return createStrike(kind, poseStartsAt, arrivesAfter);
+    return createStrike(kind, poseStartsAt, arrivesAfter, moments[poseStart]);
   }
   const kindBefore = poseStart === 0 ? null : readStrikeKind(moments[poseStart - 1]);
   if (kindBefore === null || moments[poseStart].pose !== "standing") return null;
@@ -171,16 +172,22 @@ function findStrike(
     strikeStart -= 1;
   }
   const { at } = moments[strikeStart];
-  const strike = createStrike(kindBefore, at, poseStartsAt - at);
+  const strike = createStrike(kindBefore, at, poseStartsAt - at, moments[strikeStart]);
   return strike.milliseconds < strike.lasts ? strike : null;
 
-  function createStrike(strikeKind: Strike["kind"], startsAt: number, arrivesAfter: number) {
+  function createStrike(
+    strikeKind: Strike["kind"],
+    startsAt: number,
+    arrivesAfter: number,
+    { isSkillful }: RecordedMoment,
+  ) {
     return {
       kind: strikeKind,
       startsAt,
       milliseconds: milliseconds - startsAt,
       arrivesAfter,
       lasts: arrivesAfter * (1 + followThroughs[strikeKind]),
+      isSkillful,
     };
   }
 }

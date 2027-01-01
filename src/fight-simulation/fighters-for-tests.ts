@@ -6,6 +6,7 @@ export const ordinaryStats: FighterStats = {
   fitness: 3,
   aggression: 3,
   intelligence: 5,
+  skill: 0,
 };
 
 export function createEntrant(

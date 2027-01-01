@@ -134,13 +134,18 @@ function finishStages(state: FightState): void {
     ({ activity }) => activity.stages.length > 0 && activity.stageEndsAt <= now,
   );
   for (const fighter of finishingFighters) {
-    const { strike } = fighter.activity.stages[0];
+    const { strike, isSkillful } = fighter.activity.stages[0];
     if (strike === undefined) {
       const finishedActivity = finishStage(fighter, now);
       if (finishedActivity !== null) flinchIfInjured(fighter, finishedActivity, now, chance);
       roarIfRampaging(fighter, now);
     } else {
-      strikes.push({ attacker: fighter, kind: strike, targetId: fighter.activity.targetId });
+      strikes.push({
+        attacker: fighter,
+        kind: strike,
+        targetId: fighter.activity.targetId,
+        isSkillful,
+      });
     }
   }
   landStrikes(state, strikes);

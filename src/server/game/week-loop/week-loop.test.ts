@@ -88,6 +88,27 @@ describe("week loop", () => {
     expect(wins).toBeGreaterThan(14);
   });
 
+  it.each([
+    ["teaches everybody in it a point of skill when they are lucky", 0.09, 1],
+    ["usually teaches nobody anything", 0.11, 0],
+  ])("%s, and only tells their own manager", async (_, roll, pointsGained) => {
+    const gameState = createTestGame();
+    const [owned, free] = gameState.fighters;
+    const [manager, rival] = gameState.managers;
+    owned.managerId = manager.id;
+    gameState.weekFighters = [owned, free];
+    const before = [owned.skill, free.skill];
+    const random = vi.spyOn(Math, "random").mockReturnValue(roll);
+    await runFightDayStage(gameState, createTestStageTools());
+    random.mockRestore();
+
+    expect([owned.skill - before[0], free.skill - before[1]]).toEqual([pointsGained, pointsGained]);
+    function countLessons({ activity }: typeof manager): number {
+      return activity.filter(({ subject }) => subject === `${owned.name} more skilled`).length;
+    }
+    expect([countLessons(manager), countLessons(rival)]).toEqual([pointsGained, 0]);
+  });
+
   it("is a draw when every fighter has died", async () => {
     const gameState = createTestGame();
     gameState.weekFighters = gameState.fighters.slice(0, 2);

@@ -1,6 +1,6 @@
 // The numbers the guide tells players that have to be measured from the fight simulation.
 
-// What one more point of a stat does to an ordinary fighter (3 in everything, 5 intelligence), as a
+// What one more point of a stat does to an ordinary fighter (3 in everything, 5 intelligence, no skill), as a
 // percentage. measured-effects.test.ts checks them against the simulation.
 export const effectsOfOnePoint = {
   strength: { damage: 21, stamina: 12, speed: -4 },
@@ -17,6 +17,8 @@ export const winRates = {
   intelligence10: 61,
   aggression1: 19,
   aggression8: 66,
+  skill5: 56,
+  skill10: 64,
 };
 
 // The same, for an ordinary fighter in this shape. An ordinary fighter in good shape wins half.

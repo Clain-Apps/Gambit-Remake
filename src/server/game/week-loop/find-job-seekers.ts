@@ -99,8 +99,8 @@ function returnUnhiredProfessionals(gameState: GameState): void {
 }
 
 export function decideFighterTerms(fighter: Fighter): RequestedContract {
-  const { strength, fitness, intelligence, aggression } = fighter;
-  const halfOfStats = Math.round((strength + fitness + intelligence + aggression) / 2);
+  const { strength, fitness, intelligence, aggression, skill } = fighter;
+  const halfOfStats = Math.round((strength + fitness + intelligence + aggression + skill) / 2);
   return {
     weeklyPay: halfOfStats + pickWholeNumber(0, halfOfStats),
     numberOfWeeks: pickWholeNumber(7, 8),

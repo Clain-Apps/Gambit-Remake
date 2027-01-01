@@ -12,6 +12,7 @@ export type FighterStats = {
   fitness: number;
   intelligence: number;
   aggression: number;
+  skill: number;
 };
 
 // What managers did to a fighter before the fight.
@@ -94,6 +95,8 @@ export type ActivityStage = {
   strike?: AttackKind;
   // Not yet able to fight back after an attack or a hit.
   isExposed?: boolean;
+  // Done better than usual, which shows. See skillfulMoves in fighter-capabilities.ts.
+  isSkillful?: boolean;
 };
 
 // What a fighter's body is busy with, one stage after another.
@@ -138,6 +141,7 @@ export type FighterTally = {
   attacksAvoided: number;
   // Attacks landed on somebody who was still recovering from one this fighter had just stopped.
   counterattacks: number;
+  skillfulMoves: number;
   attacksFromBehind: number;
   hitsFromBehind: number;
   hitsWhileResting: number;

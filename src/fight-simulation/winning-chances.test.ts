@@ -15,6 +15,7 @@ describe("winning one on one", () => {
     ["strength", { strength: 5 }, {}],
     ["fitness", { fitness: 5 }, {}],
     ["intelligence", { intelligence: 10 }, {}],
+    ["skill", { skill: 10 }, {}],
     ["doping", {}, { isDoped: true }],
   ])("is helped by more %s, without being certain", (_, stats, condition) => {
     const { winRate } = measureAgainstOrdinary(stats, condition);

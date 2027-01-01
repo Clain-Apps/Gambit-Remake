@@ -22,6 +22,16 @@ const lowEnergy = 2.5;
 
 export const averageAggression = 3;
 
+// Any punch, kick, block or dodge can turn out skillful: the same move, done far better.
+export const skillfulMoves = {
+  chancePerPoint: 0.04,
+  highestChance: 0.6,
+  // How much more a skillful punch or kick does.
+  damageFactor: 1.5,
+  // How long a skillful block or dodge throws the attacker off balance.
+  staggerMilliseconds: 500,
+};
+
 export type Capabilities = FighterStats & {
   speed: number;
   // How much aggression pushes them to attack rather than do something else. It is never less than
@@ -41,6 +51,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
   const isRampaging = now < fighter.rampageEndsAt;
   const isHallucinating = now < fighter.hallucinationEndsAt;
 
+  const { skill } = stats;
   let { strength, fitness, intelligence, aggression } = stats;
   if (condition.isDoped) {
     strength = strength * 1.3 + 1;
@@ -61,6 +72,7 @@ export function readCapabilities(fighter: FightingFighter, now: number): Capabil
     fitness,
     intelligence,
     aggression,
+    skill,
     speed,
     eagerness: Math.max(averageAggression, aggression),
     passiveness: isRampaging ? 0 : limitToShare(1 - aggression / averageAggression),
@@ -123,6 +135,20 @@ const attackCosts: Record<AttackKind, number> = { punch: 3, kick: 4 };
 
 export function readAttackCost(kind: AttackKind): number {
   return attackCosts[kind];
+}
+
+export function calculateSkillfulMoveChance(skill: number): number {
+  const { chancePerPoint, highestChance } = skillfulMoves;
+  return limit(chancePerPoint * skill, 0, highestChance);
+}
+
+// Somebody paid to lose does not show off.
+export function happensSkillfully(fighter: FightingFighter, now: number, chance: Chance): boolean {
+  const { skill, isDiving: isLosingOnPurpose } = readCapabilities(fighter, now);
+  const probability = isLosingOnPurpose ? 0 : calculateSkillfulMoveChance(skill);
+  if (probability === 0 || !chance.happens(probability)) return false;
+  fighter.tally.skillfulMoves += 1;
+  return true;
 }
 
 // A fighter without the energy for an attack can still throw it, but with much less behind it.

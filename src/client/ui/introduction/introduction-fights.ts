@@ -18,6 +18,7 @@ export const factNames: FactName[] = [
   "fitness",
   "intelligence",
   "aggression",
+  "skill",
   "numberOfFights",
   "numberOfWins",
 ];
@@ -43,6 +44,7 @@ export function createOpeningPair(): FightPair {
     ...sameBuild,
     intelligence: 5,
     aggression: 5,
+    skill: 3,
     numberOfFights: 9,
     numberOfWins: 4,
   };
@@ -59,8 +61,22 @@ export function createOpeningFight(
     ...fighter,
     facts:
       fighter.id === pickedId
-        ? { ...sameBuild, intelligence: 2, aggression: 2, numberOfFights: 9, numberOfWins: 1 }
-        : { ...sameBuild, intelligence: 8, aggression: 7, numberOfFights: 9, numberOfWins: 8 },
+        ? {
+            ...sameBuild,
+            intelligence: 2,
+            aggression: 2,
+            skill: 1,
+            numberOfFights: 9,
+            numberOfWins: 1,
+          }
+        : {
+            ...sameBuild,
+            intelligence: 8,
+            aggression: 7,
+            skill: 5,
+            numberOfFights: 9,
+            numberOfWins: 8,
+          },
   }));
   const settledPair: FightPair = [first, second];
   return {
@@ -81,6 +97,7 @@ export function createResearchPair(): FightPair {
       fitness: 2,
       intelligence: 4,
       aggression: 3,
+      skill: 2,
       numberOfFights: 10,
       numberOfWins: 3,
     }),
@@ -89,6 +106,7 @@ export function createResearchPair(): FightPair {
       fitness: 4,
       intelligence: 7,
       aggression: 6,
+      skill: 4,
       numberOfFights: 10,
       numberOfWins: 8,
     }),
@@ -107,10 +125,10 @@ export function createPracticePair(readChance: () => number = Math.random): Figh
       fitness: pickWholeNumber(1, 4),
       intelligence: pickWholeNumber(1, 10),
       aggression: pickWholeNumber(2, 10),
+      skill: pickWholeNumber(1, 5),
     };
-    // From 0 for the worst to 1 for the best, weighed as a real game weighs them.
-    const quality =
-      (stats.strength + stats.fitness + stats.aggression / 2 + stats.intelligence - 4) / 19;
+    // From 0 for the worst to 1 for the best.
+    const quality = (rateFighter(stats) - 4.5) / 21;
     const numberOfFights = pickWholeNumber(4, 12);
     const numberOfWins = Array.from({ length: numberOfFights }, readChance).filter(
       (chance) => chance < quality,
@@ -121,6 +139,12 @@ export function createPracticePair(readChance: () => number = Math.random): Figh
   const first = pickWholeNumber(0, blenderFighters.length - 1);
   const second = (first + pickWholeNumber(1, blenderFighters.length - 1)) % blenderFighters.length;
   return [createAnybody(blenderFighters[first]), createAnybody(blenderFighters[second])];
+}
+
+// Weighed as a real game weighs them for their past fights.
+export function rateFighter(stats: FighterStats): number {
+  const { strength, fitness, aggression, intelligence, skill } = stats;
+  return strength + fitness + aggression / 2 + intelligence + skill / 2;
 }
 
 // Chosen only for being short, never for who wins it.
@@ -156,11 +180,11 @@ function findFight(
 }
 
 function createEntrant({ id, name, facts }: LearnersFighter): FightEntrant {
-  const { strength, fitness, intelligence, aggression } = facts;
+  const { strength, fitness, intelligence, aggression, skill } = facts;
   return {
     id,
     name,
-    stats: { strength, fitness, intelligence, aggression },
+    stats: { strength, fitness, intelligence, aggression, skill },
     exhaustion: 0,
     condition: {
       isInjured: false,

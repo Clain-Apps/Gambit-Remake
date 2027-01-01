@@ -8,7 +8,7 @@ export const actionsPerWeek = 3;
 export type Curiosity = "body" | "mind" | "record";
 const factsByCuriosity: Record<Curiosity, FactName[]> = {
   body: ["strength", "fitness"],
-  mind: ["intelligence", "aggression"],
+  mind: ["intelligence", "aggression", "skill"],
   record: ["numberOfFights", "numberOfWins"],
 };
 

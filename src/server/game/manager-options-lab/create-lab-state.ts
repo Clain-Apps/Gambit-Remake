@@ -52,6 +52,7 @@ export function createLabState(
       fitness: fighter.fitness,
       intelligence: fighter.intelligence,
       aggression: fighter.aggression,
+      skill: fighter.skill,
       publicity: fighter.publicity,
       exhaustion: fighter.exhaustion,
       weeksInjured: Math.max(0, fighter.injuredUntilWeek - weekNumber + 1),

@@ -24,6 +24,7 @@ import {
   createPracticePair,
   createResearchPair,
   factNames,
+  rateFighter,
   type FactName,
   type FightPair,
 } from "./introduction-fights";
@@ -461,7 +462,7 @@ export function Introduction({
     }
     const [first, second] = pair;
     const other = backed.id === first.id ? second : first;
-    const isBetterOne = rate(backed) >= rate(other);
+    const isBetterOne = rateFighter(backed.facts) >= rateFighter(other.facts);
     if (isWon) {
       return isBetterOne
         ? "You looked, you judged, and you were right."
@@ -470,10 +471,6 @@ export function Introduction({
     return isBetterOne
       ? "Good judgement, bad night. The better fighter usually wins, not always."
       : "The signs pointed the other way. What did you not look up?";
-  }
-
-  function rate({ facts }: FightPair[number]): number {
-    return facts.strength + facts.fitness + facts.aggression / 2 + facts.intelligence;
   }
 }
 

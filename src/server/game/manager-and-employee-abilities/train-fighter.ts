@@ -3,6 +3,7 @@ import {
   trainingProgressPerGain,
 } from "@/shared-game-rules/ability-outcomes";
 import { chooseBodyForStats } from "@/shared-game-rules/fighter-physique";
+import { skillGainChances } from "@/shared-game-rules/skill-rules";
 import {
   addTrainingExhaustion,
   calculateTrainingInjuryChance,
@@ -31,6 +32,10 @@ export function trainFighter(gameState: GameState, order: ManagerOrder): void {
     findPerformingEmployee(gameState, order)?.skill ?? null,
   );
   const gains = turnProgressIntoStats(fighter);
+  if (happensWithPercentage(skillGainChances.training)) {
+    fighter.skill += 1;
+    gains.push("skill went up by 1");
+  }
   // A changed body shows, to every player.
   fighter.portrait = { ...fighter.portrait, body: chooseBodyForStats(fighter) };
 

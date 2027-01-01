@@ -32,6 +32,7 @@ export const statNames: (keyof FighterStats)[] = [
   "fitness",
   "aggression",
   "intelligence",
+  "skill",
 ];
 
 export const conditionLabels: Record<keyof FightCondition, string> = {
@@ -52,7 +53,13 @@ const freshCondition: FightCondition = {
   isTakingADive: false,
 };
 
-const averageStats: FighterStats = { strength: 5, fitness: 5, aggression: 5, intelligence: 5 };
+const averageStats: FighterStats = {
+  strength: 5,
+  fitness: 5,
+  aggression: 5,
+  intelligence: 5,
+  skill: 5,
+};
 
 // Everybody is average except in one stat, so that a fight shows what each stat does.
 const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
@@ -64,6 +71,8 @@ const startingFighters: { name: string; stats: Partial<FighterStats> }[] = [
   { name: "Unfit", stats: { fitness: 0 } },
   { name: "Strong", stats: { strength: 10 } },
   { name: "Weak", stats: { strength: 0 } },
+  { name: "Skilled", stats: { skill: 10 } },
+  { name: "Clumsy", stats: { skill: 0 } },
 ];
 
 export function lookOfContender({ id, stats, model }: Contender): FighterLook {

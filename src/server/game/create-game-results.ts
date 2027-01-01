@@ -56,7 +56,7 @@ function describeManager(gameState: GameState, manager: Manager): ManagerResult 
 }
 
 function describeFighter(fighter: Fighter): FighterResult {
-  const { managerId, strength, fitness, intelligence, aggression, publicity } = fighter;
+  const { managerId, strength, fitness, intelligence, aggression, skill, publicity } = fighter;
   const { numberOfFights, numberOfWins, isDead } = fighter;
   return {
     ...identifyFighter(fighter),
@@ -65,6 +65,7 @@ function describeFighter(fighter: Fighter): FighterResult {
     fitness,
     intelligence,
     aggression,
+    skill,
     publicity,
     numberOfFights,
     numberOfWins,

@@ -14,6 +14,7 @@ export function createFighter(name: string): Fighter {
     fitness,
     intelligence: pickWholeNumber(1, 10),
     aggression: pickWholeNumber(1, 5),
+    skill: pickWholeNumber(1, 5),
     numberOfFights: 0,
     numberOfWins: 0,
     publicity: 0,

@@ -8,6 +8,7 @@ const numbers = [
   ["fitness", "Fitness"],
   ["intelligence", "Intelligence"],
   ["aggression", "Aggression"],
+  ["skill", "Skill"],
   ["publicity", "Publicity"],
   ["exhaustion", "Exhaustion"],
   ["weeksInjured", "Weeks injured"],

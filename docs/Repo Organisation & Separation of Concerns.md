@@ -69,6 +69,7 @@ src/
 │                                             # ability-outcomes.ts holds the chances and amounts of every ability
 │                                             # long-jobs.ts: what takes longer than a week, and what it costs to keep staff for it
 │                                             # training-rules.ts: how training exhausts and injures a fighter, and how they recover
+│                                             # skill-rules.ts: how seldom a fighter learns skill
 │                                             # cinematic-lengths.ts: how long the server waits while one plays
 │
 ├── fight-simulation/                         # Decides a whole fight from its fighters and a seed. Pure code, so the server runs
@@ -171,6 +172,7 @@ src/
 │           │   ├── lift-from-desk.ts         # Moves those from the desk into the hand and back
 │           │   ├── use-page-turns.ts         # A list on paper turns pages instead of scrolling
 │           │   ├── pictures/                 # The office's art, and the files that register it
+│           │   ├── learnable-stats.tsx       # The panel on a fighter's card: every stat that can be learned, each in the same tile
 │           │   ├── office-dialog.tsx         # Shows the open page; use-office-pages.ts remembers the way back
 │           │   ├── office-sheet.tsx          # What the page is printed on: a card for a person or an ability, or what opened it (phone, album, case file,
 │           │   │                             # clipboard, newspaper, sign)
@@ -202,6 +204,7 @@ src/
 │           │   │                             # describe-missing-moment-art.ts: stuns and hits that no generation has a picture for
 │           │   ├── fight-scene.tsx           # Draws a recorded fight at any one moment; the fight lab uses it too
 │           │   ├── read-fight-at.ts          # Where everybody was, and in what pose, at that moment
+│           │   ├── read-flourish.ts          # The leap, flip or shove that makes a skillful move look better than an ordinary one
 │           │   ├── follow-fight.ts           # Where the camera points
 │           │   ├── venues/                   # The rooms fights are held in, which take turns by week: their pictures, and
 │           │   │                             # place-on-painted-floor.ts, which fits the arena to each painted floor

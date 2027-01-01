@@ -61,11 +61,12 @@ export function startAction(
   now: number,
   // How quick this attack is compared with the fighter's usual ones.
   timing = 1,
+  isSkillful = false,
 ): void {
   switch (action) {
     case "punch":
     case "kick":
-      startAttack(fighter, action, fighter.plan.opponentId, now, timing);
+      startAttack(fighter, action, fighter.plan.opponentId, now, timing, isSkillful);
       return;
     case "swing-at-nothing":
       startAttack(fighter, "punch", null, now, timing);
@@ -116,6 +117,7 @@ function startAttack(
   targetId: string | null,
   now: number,
   timing: number,
+  isSkillful = false,
 ): void {
   const { windUp, strike } = attackTimes[kind];
   const haste = readAttackHaste(fighter, now) * timing;
@@ -124,11 +126,16 @@ function startAttack(
     "attack",
     now,
     [
-      { pose: `${kind}-wind-up`, milliseconds: scaleActionTime(fighter, windUp, now) * haste },
+      {
+        pose: `${kind}-wind-up`,
+        milliseconds: scaleActionTime(fighter, windUp, now) * haste,
+        isSkillful,
+      },
       {
         pose: kind === "punch" ? "punching" : "kicking",
         milliseconds: scaleActionTime(fighter, strike, now) * haste,
         strike: kind,
+        isSkillful,
       },
     ],
     true,

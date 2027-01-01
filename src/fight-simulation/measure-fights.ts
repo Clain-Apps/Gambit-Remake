@@ -13,6 +13,7 @@ export type FighterMeasurement = {
   looksBehindPerFight: number;
   rampagesPerFight: number;
   counterattacksPerFight: number;
+  skillfulMovesPerFight: number;
   attacksFromBehindPerFight: number;
   hitsFromBehindPerFight: number;
   hitsWhileRestingPerFight: number;
@@ -44,6 +45,7 @@ type FighterTotals = {
   looksBehind: number;
   rampages: number;
   counterattacks: number;
+  skillfulMoves: number;
   attacksFromBehind: number;
   hitsFromBehind: number;
   hitsWhileResting: number;
@@ -74,6 +76,7 @@ export function createFightMeasurer({ entrants, maximumSeconds, seed }: FightSet
         total.looksBehind += tally.looksBehind;
         total.rampages += tally.rampages;
         total.counterattacks += tally.counterattacks;
+        total.skillfulMoves += tally.skillfulMoves;
         total.attacksFromBehind += tally.attacksFromBehind;
         total.hitsFromBehind += tally.hitsFromBehind;
         total.hitsWhileResting += tally.hitsWhileResting;
@@ -125,6 +128,7 @@ function createEmptyTotals(): FighterTotals {
     looksBehind: 0,
     rampages: 0,
     counterattacks: 0,
+    skillfulMoves: 0,
     attacksFromBehind: 0,
     hitsFromBehind: 0,
     hitsWhileResting: 0,
@@ -154,6 +158,7 @@ function summariseFighter(
     looksBehindPerFight: totals.looksBehind * perFight,
     rampagesPerFight: totals.rampages * perFight,
     counterattacksPerFight: totals.counterattacks * perFight,
+    skillfulMovesPerFight: totals.skillfulMoves * perFight,
     attacksFromBehindPerFight: totals.attacksFromBehind * perFight,
     hitsFromBehindPerFight: totals.hitsFromBehind * perFight,
     hitsWhileRestingPerFight: totals.hitsWhileResting * perFight,

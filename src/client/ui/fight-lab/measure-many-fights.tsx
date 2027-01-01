@@ -47,6 +47,7 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
             <th>Landed</th>
             <th>Damage per hit</th>
             <th>Counters</th>
+            <th>Skillful moves</th>
             <th>Hits from behind</th>
             <th>Taken from behind</th>
             <th>Taken resting</th>
@@ -69,6 +70,7 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
               <td>{asPercentage(fighter.shareOfAttacksLanded)}</td>
               <td>{fighter.damagePerLandedAttack.toFixed(1)}</td>
               <td>{fighter.counterattacksPerFight.toFixed(1)}</td>
+              <td>{fighter.skillfulMovesPerFight.toFixed(1)}</td>
               <td>{fighter.attacksFromBehindPerFight.toFixed(1)}</td>
               <td>{fighter.hitsFromBehindPerFight.toFixed(1)}</td>
               <td>{fighter.hitsWhileRestingPerFight.toFixed(1)}</td>
@@ -83,8 +85,9 @@ export function MeasureManyFights({ setup }: { setup: FightSetup }) {
         </tbody>
       </table>
       <p>
-        Attacks, counters, hits, looks and rampages are per fight. A counter is an attack landed
-        just after a block or a dodge. Flanked, and the last columns, are shares of their time.
+        Attacks, counters, skillful moves, hits, looks and rampages are per fight. A counter is an
+        attack landed just after a block or a dodge. Flanked, and the last columns, are shares of
+        their time.
       </p>
     </div>
   );

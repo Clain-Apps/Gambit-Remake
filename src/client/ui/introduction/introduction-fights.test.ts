@@ -49,7 +49,7 @@ describe("research", () => {
 
   it("only teaches what is not known yet", () => {
     const everything = learnFacts(learnFacts([], null), null);
-    expect(new Set(everything).size).toBe(6);
-    expect(everything).toHaveLength(6);
+    expect(new Set(everything).size).toBe(7);
+    expect(everything).toHaveLength(7);
   });
 });

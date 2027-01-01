@@ -13,6 +13,6 @@ export function createFightingRecords(fighters: Fighter[], fightsPerFighter: num
 }
 
 function readFightingStrength(fighter: Fighter): number {
-  const { strength, fitness, aggression, intelligence } = fighter;
-  return Math.round(strength + fitness + aggression / 2 + intelligence);
+  const { strength, fitness, aggression, intelligence, skill } = fighter;
+  return Math.round(strength + fitness + aggression / 2 + intelligence + skill / 2);
 }

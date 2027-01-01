@@ -38,6 +38,10 @@ Unchanged: Research $5, Train $5, Guard $5, Promote $30, Dope $40, Take A Dive $
 
 An injured fighter wins only 11% of even fights and a poisoned one 19 to 26%, so an assault for $10 was by far the best deal in the game while poison was the worst.
 
+## Learning skill
+
+Every fighter starts with 1 to 5 skill. A training session that hurts nobody has a 5% chance to add 1 for good, whoever trains them, and a fight has a 10% chance for everybody in it, win or lose. The numbers are in `skill-rules.ts`. What skill does in a fight is in [Fight Simulation](Fight%20Simulation.md).
+
 ## Is a lawsuit worth it?
 
 Three weeks of surveillance and a trial cost about $400 with wages. Against a rival who commits a crime every week and has no lawyer, the fine pays that back when they have roughly $3,500 or more. Against a poorer rival it is a way to hurt them, not to earn: with a skill 2 agent and lawyer they go to jail about half of the time, and lose their Thugs, Hitmen and Drug Dealers.

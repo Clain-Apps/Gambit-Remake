@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FighterStats } from "./fight-state";
 import { placeFighters } from "./enter-arena";
 import type { FightingFighter, FightState } from "./fight-state";
+import { happensSkillfully, skillfulMoves } from "./fighter-capabilities";
 import { createEntrant } from "./fighters-for-tests";
 import { landStrikes, stunRules, weighAnswers } from "./land-strikes";
 import { startAction } from "./perform-action";
@@ -183,6 +184,45 @@ describe("being stunned", () => {
     middle.facing = "left";
     middle.activity.stages.shift();
     expect(weighAnswers(left, middle, "kick", 0)).toMatchObject({ block: 0, dodge: 0 });
+  });
+});
+
+describe("a skillful move", () => {
+  // Every chance of anything comes off, and the pick among answers is the one given.
+  function land(targetSkill: number, answerPick: number, isSkillful = false) {
+    const fight = createCloseFight();
+    fight.chance = { ...fight.chance, pickFraction: () => answerPick, happens: () => true };
+    const { left, middle } = fight;
+    middle.facing = "left";
+    middle.stats = { ...middle.stats, skill: targetSkill };
+    startAction(middle, "guard", 0, 0);
+    const before = middle.stamina;
+    landStrikes(fight, [{ attacker: left, kind: "kick", targetId: middle.id, isSkillful }]);
+    return { left, middle, damage: before - middle.stamina };
+  }
+
+  it("does more damage when it is an attack", () => {
+    expect(land(0, 0.999, true).damage).toBeCloseTo(
+      land(0, 0.999).damage * skillfulMoves.damageFactor,
+    );
+  });
+
+  it.each([
+    ["dodge", 0],
+    ["block", 0.7],
+  ])("staggers the attacker when it is a %s", (name, answerPick) => {
+    const { left, middle } = land(5, answerPick);
+    expect(middle.activity).toMatchObject({ name, stages: [{ isSkillful: true }, {}] });
+    expect(left.activity.stages[0].pose).toBe("stunned");
+  });
+
+  it("never comes from somebody without skill, or who is taking a dive", () => {
+    expect(land(0, 0).left.activity.stages[0].pose).toBe("standing");
+    const { middle } = createCloseFight();
+    middle.stats = { ...middle.stats, skill: 10 };
+    middle.condition = { ...middle.condition, isTakingADive: true };
+    const certain = { ...createSeededChance(1), happens: () => true };
+    expect(happensSkillfully(middle, 0, certain)).toBe(false);
   });
 });
 

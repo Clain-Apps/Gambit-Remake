@@ -23,6 +23,7 @@ export type FighterFactValues = {
   fitness: number;
   intelligence: number;
   aggression: number;
+  skill: number;
   numberOfFights: number;
   numberOfWins: number;
   // Null when the fighter was found to have no manager.
@@ -30,6 +31,10 @@ export type FighterFactValues = {
 };
 
 export type FighterFactName = keyof FighterFactValues;
+
+// The numbers that make up a fighter's record. Everybody sees publicity, and the rest has to be found
+// out.
+export type LearnableStatName = Exclude<FighterFactName, "managerName"> | "publicity";
 
 // A missing fact is unknown.
 export type FighterFacts = {

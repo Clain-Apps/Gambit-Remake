@@ -4,6 +4,7 @@ import { describeMissingMomentArt } from "../../fight-arena/describe-missing-mom
 import styles from "../../fight-arena/fight-scene.module.scss";
 import { MissingArtAboveHead, shadowId, standingHeight } from "../../fight-arena/fighter-figure";
 import type { FighterAtTime, Strike } from "../../fight-arena/read-fight-at";
+import { readFlourish, type Flourish } from "../../fight-arena/read-flourish";
 import { readVisibleCondition } from "../../fight-arena/read-visible-condition";
 import { readFighterSprite } from "../read-fighter-sprite";
 import { chooseFighterFrame } from "./choose-fighter-frame";
@@ -61,6 +62,7 @@ export function DrawnFighter({
   namesMissingArt?: boolean;
 }) {
   const { pose, facing, mood, x, y } = fighterAtTime;
+  const flourish = readFlourish(fighterAtTime);
   const isDown = pose === "knocked-out";
   const isLying = fallenFrames.includes(frame);
   const sprite =
@@ -74,6 +76,7 @@ export function DrawnFighter({
       transform={`translate(${x.toFixed(1)} ${(-y).toFixed(1)}) scale(${scale.toFixed(3)})`}
       data-mood={isDown ? undefined : mood}
       data-down={isLying || undefined}
+      data-skillful={flourish !== null || undefined}
       className={styles.fighter}
     >
       {/* A shadow under somebody lying down makes them look as if they hover. */}
@@ -88,23 +91,25 @@ export function DrawnFighter({
         className={styles.figure}
         transform={stepAcross === 0 ? undefined : `translate(${(stepAcross / scale).toFixed(1)} 0)`}
       >
-        {sprite === null ? (
-          <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
-            <StickFigure
-              fighterAtTime={fighterAtTime}
-              colour={look === null ? undefined : chooseStickColour(look)}
-            />
-          </g>
-        ) : (
-          <g transform={describeBodyMotion(fighterAtTime)}>
-            {/* The art faces right, and is turned round about the feet. */}
-            <g
-              transform={`scale(${facing === "left" ? -standingHeight : standingHeight} ${standingHeight})`}
-            >
-              {sprite.picture}
+        <g transform={flourish === null ? undefined : describeFlourish(flourish, facing)}>
+          {sprite === null ? (
+            <g transform={`scale(${(standingHeight / plainFigureHeight).toFixed(3)})`}>
+              <StickFigure
+                fighterAtTime={fighterAtTime}
+                colour={look === null ? undefined : chooseStickColour(look)}
+              />
             </g>
-          </g>
-        )}
+          ) : (
+            <g transform={describeBodyMotion(fighterAtTime)}>
+              {/* The art faces right, and is turned round about the feet. */}
+              <g
+                transform={`scale(${facing === "left" ? -standingHeight : standingHeight} ${standingHeight})`}
+              >
+                {sprite.picture}
+              </g>
+            </g>
+          )}
+        </g>
       </g>
       {sprite !== null && missingArt !== null && (
         <MissingArtAboveHead
@@ -115,6 +120,19 @@ export function DrawnFighter({
       )}
     </g>
   );
+}
+
+function describeFlourish(
+  { forwards, up, spin }: Flourish,
+  facing: FighterAtTime["facing"],
+): string {
+  const direction = facing === "right" ? 1 : -1;
+  const across = (forwards * standingHeight * direction).toFixed(2);
+  const middleOfBody = (-standingHeight / 2).toFixed(2);
+  return [
+    `translate(${across} ${(-up * standingHeight).toFixed(2)})`,
+    `rotate(${(spin * direction).toFixed(2)} 0 ${middleOfBody})`,
+  ].join(" ");
 }
 
 function describeBodyMotion(fighterAtTime: FighterAtTime): string {

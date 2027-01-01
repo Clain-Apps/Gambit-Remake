@@ -1,6 +1,8 @@
 import { simulateFight } from "@/fight-simulation/simulate-fight";
 import { calculateFightInjuryChance } from "@/shared-game-rules/injury-rules";
+import { skillGainChances } from "@/shared-game-rules/skill-rules";
 import { happensWithPercentage } from "../chance";
+import { findManager } from "../find-in-game";
 import { readGameTime } from "../game-clock";
 import { gameSettings } from "../game-settings";
 import type { Fighter, GameState } from "../game-state";
@@ -49,7 +51,25 @@ function recordResult(
   });
   settleBets(gameState, winner);
   updatePublicityAfterFight(gameState, livingFighters, winner);
-  for (const fighter of livingFighters) riskAnInjury(gameState, fighter);
+  for (const fighter of livingFighters) {
+    riskAnInjury(gameState, fighter);
+    learnFromFight(gameState, fighter);
+  }
+}
+
+// Win or lose, a fight can teach them something for good.
+function learnFromFight(gameState: GameState, fighter: Fighter): void {
+  if (!happensWithPercentage(skillGainChances.fight)) return;
+  fighter.skill += 1;
+  const manager = findManager(gameState, fighter.managerId);
+  if (manager === undefined) return;
+  recordActivity(gameState, manager, {
+    kind: "result",
+    topic: "fight",
+    subject: `${fighter.name} more skilled`,
+    message: `${fighter.name} learned something in the fight. Their skill went up by 1 for good, to ${fighter.skill}.`,
+    people: [referToFighter(fighter)],
+  });
 }
 
 function riskAnInjury(gameState: GameState, fighter: Fighter): void {

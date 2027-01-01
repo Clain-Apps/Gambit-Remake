@@ -20,6 +20,7 @@ const fighterMeasures: Measure<FighterResult>[] = [
   { heading: "Fit", explanation: "Fitness", read: ({ fitness }) => fitness },
   { heading: "Int", explanation: "Intelligence", read: ({ intelligence }) => intelligence },
   { heading: "Agg", explanation: "Aggression", read: ({ aggression }) => aggression },
+  { heading: "Ski", explanation: "Skill", read: ({ skill }) => skill },
   { heading: "Pub", explanation: "Publicity", read: ({ publicity }) => publicity },
   {
     heading: "Won",

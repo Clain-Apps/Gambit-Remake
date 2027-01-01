@@ -2,11 +2,13 @@ import { noticeOpponent } from "./fighter-awareness";
 import {
   calculateDamage,
   calculateMaximumStamina,
+  happensSkillfully,
   readCapabilities,
   readStaminaShare,
   readAttackHaste,
   scaleActionTime,
   isDiving,
+  skillfulMoves,
   varyTiming,
 } from "./fighter-capabilities";
 import { isFacing, isWithinReach } from "./fighter-reach";
@@ -19,7 +21,12 @@ import { startRampageIfProvoked } from "./rampage";
 // other at once, a fighter's last punch still counts as they are knocked out, and the order fighters
 // are listed in never matters. The last two standing can knock each other out, which is a draw.
 
-export type Strike = { attacker: FightingFighter; kind: AttackKind; targetId: string | null };
+export type Strike = {
+  attacker: FightingFighter;
+  kind: AttackKind;
+  targetId: string | null;
+  isSkillful?: boolean;
+};
 
 type Outcome = "hit" | "blocked" | "dodged" | "missed";
 
@@ -27,6 +34,8 @@ type JudgedStrike = Strike & {
   target: FightingFighter | undefined;
   outcome: Outcome;
   damage: number;
+  // The target blocked or dodged it so well that the attacker is thrown off balance.
+  isStoppedSkillfully: boolean;
 };
 
 // The chance of an attack getting past somebody who is ready for it.
@@ -64,11 +73,17 @@ function judgeStrike(state: FightState, strike: Strike): JudgedStrike {
   const { attacker, kind } = strike;
   const target = findFighter(state, strike.targetId);
   if (target === undefined || target.isKnockedOut || !isWithinReach(attacker, target)) {
-    return { ...strike, target, outcome: "missed", damage: 0 };
+    return { ...strike, target, outcome: "missed", damage: 0, isStoppedSkillfully: false };
   }
   const outcome = chooseAnswer(state, attacker, target, kind);
-  const damage = outcome === "hit" ? calculateDamage(attacker, target, kind, state.now) : 0;
-  return { ...strike, target, outcome, damage };
+  if (outcome !== "hit") {
+    const isStoppedSkillfully = happensSkillfully(target, state.now, state.chance);
+    return { ...strike, target, outcome, damage: 0, isStoppedSkillfully };
+  }
+  const damage =
+    calculateDamage(attacker, target, kind, state.now) *
+    (strike.isSkillful ? skillfulMoves.damageFactor : 1);
+  return { ...strike, target, outcome, damage, isStoppedSkillfully: false };
 }
 
 function chooseAnswer(
@@ -148,7 +163,8 @@ function readReadiness(
   }
 }
 
-function followThrough(state: FightState, { attacker, kind, target, outcome }: JudgedStrike): void {
+function followThrough(state: FightState, strike: JudgedStrike): void {
+  const { attacker, kind, target, outcome, isStoppedSkillfully } = strike;
   const { now } = state;
   const hasLanded = outcome === "hit";
   const { afterHit, afterMiss } = attackTimes[kind];
@@ -160,6 +176,15 @@ function followThrough(state: FightState, { attacker, kind, target, outcome }: J
   // Every exchange changes the picture, so nobody attacks again out of habit.
   attacker.plan.reconsiderAt = now;
   startStages(attacker, "attack", now, [
+    ...(isStoppedSkillfully
+      ? [
+          {
+            pose: "stunned" as const,
+            milliseconds: skillfulMoves.staggerMilliseconds * varyTiming(state.chance),
+            isExposed: true,
+          },
+        ]
+      : []),
     {
       pose: "standing",
       milliseconds: varyAttackTime((hasLanded ? afterHit : afterMiss) * 0.4),
@@ -215,9 +240,10 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     const [{ outcome }] = strikes;
     const isDodge = outcome === "dodged";
     const pose = isDodge ? "dodging" : "blocking";
+    const isSkillful = strikes.some(({ isStoppedSkillfully }) => isStoppedSkillfully);
     startStages(target, isDodge ? "dodge" : "block", now, [
-      { pose, milliseconds: takeTime(state, target, 500) },
-      { pose, milliseconds: takeTime(state, target, 200) },
+      { pose, milliseconds: takeTime(state, target, 500), isSkillful },
+      { pose, milliseconds: takeTime(state, target, 200), isSkillful },
     ]);
     changeSpirit(target, 1, now);
     target.lastAvoidedAttackAt = now;

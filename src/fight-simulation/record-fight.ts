@@ -90,6 +90,7 @@ function recordMoment({ recorded }: FighterTrack, fighter: FightingFighter, now:
     stamina: roundShare(readStaminaShare(fighter)),
     energy: roundShare(fighter.energy / maximumEnergy),
     spirit: Math.round(fighter.spirit),
+    ...(fighter.activity.stages[0]?.isSkillful ? { isSkillful: true } : {}),
   };
   if (previous === undefined || isWorthKeeping(previous, moment)) recorded.moments.push(moment);
 }
@@ -97,6 +98,7 @@ function recordMoment({ recorded }: FighterTrack, fighter: FightingFighter, now:
 function isWorthKeeping(previous: RecordedMoment, moment: RecordedMoment): boolean {
   return (
     previous.pose !== moment.pose ||
+    previous.isSkillful !== moment.isSkillful ||
     previous.facing !== moment.facing ||
     previous.mood !== moment.mood ||
     previous.stamina !== moment.stamina ||

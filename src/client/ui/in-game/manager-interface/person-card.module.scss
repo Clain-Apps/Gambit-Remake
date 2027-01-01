@@ -48,12 +48,6 @@
   gap: 0.3rem;
 }
 
-.symbol {
-  align-self: center;
-  width: 1.1em;
-  height: 1.1em;
-}
-
 // Wraps below the portrait when large text needs the whole width.
 .identity {
   display: flex;
@@ -84,7 +78,10 @@
   line-height: 1.25;
 }
 
-// Small, under the right-hand end of the table.
+.shape {
+  margin-top: 0.3rem;
+}
+
 .factLine {
   display: flex;
   flex-wrap: wrap;

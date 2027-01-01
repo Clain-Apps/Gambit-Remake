@@ -4,7 +4,7 @@ import { chooseIntention } from "./choose-intention";
 import type { LoggedDecision } from "./decision-log";
 import { listStandingFighters, type FightingFighter, type FightState } from "./fight-state";
 import { listRememberedOpponents } from "./fighter-awareness";
-import { readCapabilities, varyTiming } from "./fighter-capabilities";
+import { happensSkillfully, readCapabilities, varyTiming } from "./fighter-capabilities";
 import { measureGap } from "./fighter-reach";
 import { createIdleActivity, startAction } from "./perform-action";
 import { readSituation, type Situation } from "./read-situation";
@@ -27,12 +27,15 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
     const intentionChoice = reconsiderPlan(fighter, situation, now, chance);
     fighter.plan.opponentId = situation.opponent?.id ?? null;
     const actionChoice = chooseAction(fighter, situation, fighter.plan.intention, chance);
+    const action = actionChoice.chosen;
+    const isAttack = action === "punch" || action === "kick";
     startAction(
       fighter,
-      actionChoice.chosen,
-      chooseHeading(fighter, actionChoice.chosen, situation),
+      action,
+      chooseHeading(fighter, action, situation),
       now,
       varyTiming(chance),
+      isAttack && happensSkillfully(fighter, now, chance),
     );
     if (!keepsDecisions) return [];
     return [
@@ -41,7 +44,7 @@ export function decideWhatToDo(state: FightState, keepsDecisions: boolean): Logg
         fighterId: fighter.id,
         intention: fighter.plan.intention,
         intentionChoice,
-        action: actionChoice.chosen,
+        action,
         actionChoice,
         situation: describeSituation(situation, state),
       },

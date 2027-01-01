@@ -23,7 +23,7 @@ export function NewPersonPicker({
   onAdd(profession: Profession, skill: number): void;
 }) {
   const [profession, setProfession] = useState<Profession>("Lawyer");
-  const [skill, setSkill] = useState<number>(labLimits.skill[1]);
+  const [skill, setSkill] = useState<number>(labLimits.employeeSkill[1]);
 
   return (
     <div className={styles.buttons}>

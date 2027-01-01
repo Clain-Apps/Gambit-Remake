@@ -1,5 +1,10 @@
-import { overtrainedExhaustion } from "@/fight-simulation/fighter-capabilities";
+import {
+  calculateSkillfulMoveChance,
+  overtrainedExhaustion,
+  skillfulMoves,
+} from "@/fight-simulation/fighter-capabilities";
 import { injuryRules } from "@/shared-game-rules/injury-rules";
+import { skillGainChances } from "@/shared-game-rules/skill-rules";
 import { calculateTrainingInjuryChance, trainingRules } from "@/shared-game-rules/training-rules";
 import { trainingProgressPerGain } from "@/shared-game-rules/ability-outcomes";
 import { conditionWinRates, effectsOfOnePoint, winRates } from "../measured-effects";
@@ -11,18 +16,19 @@ const highestInjuryRisk = calculateTrainingInjuryChance(
 );
 
 // What makes a fighter, and what changes them before a fight. Percentages for one point are on an
-// ordinary fighter: 3 in everything, and 5 intelligence. Duels are against that same fighter.
+// ordinary fighter: 3 in everything, 5 intelligence and no skill. Duels are against that same fighter.
 export const fighterTopics = defineTopics({
   fighters: {
     title: "Fighters",
     summary:
-      "Four stats, mostly secret, make a fighter. Three things go up and down during a fight, and what managers do before it changes their shape.",
+      "Five stats, mostly secret, make a fighter. Three things go up and down during a fight, and what managers do before it changes their shape.",
     points: ["Their body shows something of their strength and fitness to everybody."],
     children: [
       "strength",
       "fitness",
       "intelligence",
       "aggression",
+      "skill",
       "stamina",
       "energy",
       "spirit",
@@ -72,6 +78,18 @@ export const fighterTopics = defineTopics({
     ],
     children: ["rampage"],
   },
+  skill: {
+    title: "Skill",
+    summary: "Now and then pulls off a skillful move. It glows gold.",
+    points: [
+      `Each point: ${calculateSkillfulMoveChance(1) * 100}% of their punches, kicks, blocks and dodges are skillful, up to ${skillfulMoves.highestChance * 100}%.`,
+      `A skillful punch or kick comes with a leap, and does ${Math.round((skillfulMoves.damageFactor - 1) * 100)}% more damage.`,
+      "A skillful block or dodge leaves the attacker staggering, wide open for a moment.",
+      `They start with 1 to 5, and seldom learn more: ${skillGainChances.training}% of training sessions and ${skillGainChances.fight}% of fights add 1 for good.`,
+      `With 5 they win ${winRates.skill5}% of duels against somebody without any, and with 10 ${winRates.skill10}%.`,
+    ],
+    children: ["training", "counterattack"],
+  },
   stamina: {
     title: "Stamina",
     summary: "How much more a fighter can take. At zero they are knocked out.",
@@ -104,6 +122,7 @@ export const fighterTopics = defineTopics({
     summary: "Builds a fighter up for good, but wears them out for now.",
     points: [
       `Every ${trainingProgressPerGain} points of training add 1 to strength or fitness, at random. Unused points carry over.`,
+      `A session that goes well also has a ${skillGainChances.training}% chance to add 1 to skill.`,
       `Each session adds ${trainingRules.exhaustionPerSession}% exhaustion, up to ${trainingRules.maximumExhaustion}%. ${trainingRules.recoveredEachWeek}% goes away each week.`,
       `Injury risk is ${trainingRules.injuryChance.whenFresh}% when fresh and up to ${highestInjuryRisk}% when nearly worn out.`,
       "Training an injured fighter is much riskier. Stop in time.",

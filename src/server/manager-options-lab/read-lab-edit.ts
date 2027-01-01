@@ -23,6 +23,7 @@ const fighterNumbers: LabFighterNumber[] = [
   "fitness",
   "intelligence",
   "aggression",
+  "skill",
   "publicity",
   "exhaustion",
   "weeksInjured",
@@ -120,7 +121,7 @@ export function readLabEdit(value: unknown): LabEdit | undefined {
     case "add-employee": {
       const managerId = readId("managerId");
       const profession = readChoice("profession", professions);
-      const skill = readNumber("skill", "skill");
+      const skill = readNumber("skill", "employeeSkill");
       if (managerId === undefined || profession === undefined || skill === undefined) {
         return undefined;
       }
@@ -139,14 +140,14 @@ export function readLabEdit(value: unknown): LabEdit | undefined {
       if (managerId === undefined || employeeId === undefined || field === undefined) {
         return undefined;
       }
-      const number = readNumber("value", field);
+      const number = readNumber("value", field === "skill" ? "employeeSkill" : field);
       return number === undefined
         ? undefined
         : { kind: sent.kind, managerId, employeeId, field, value: number };
     }
     case "add-job-seeker": {
       const profession = readChoice("profession", [...professions, "Fighter" as const]);
-      const skill = readNumber("skill", "skill");
+      const skill = readNumber("skill", "employeeSkill");
       if (profession === undefined || skill === undefined) return undefined;
       return { kind: sent.kind, profession, skill };
     }

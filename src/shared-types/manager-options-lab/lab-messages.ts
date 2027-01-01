@@ -16,12 +16,13 @@ export const labLimits = {
   fitness: [1, 10],
   intelligence: [1, 10],
   aggression: [1, 5],
+  skill: [1, 15],
   publicity: [0, 1000],
   exhaustion: [0, 100],
   weeksInjured: [0, 20],
   contractWeeks: [0, 20],
   weeklyPay: [0, 10_000],
-  skill: [1, 3],
+  employeeSkill: [1, 3],
   weeksUntilTrial: [0, 10],
 } as const satisfies Record<string, readonly [number, number]>;
 
@@ -33,6 +34,7 @@ export type LabFighterNumber =
   | "fitness"
   | "intelligence"
   | "aggression"
+  | "skill"
   | "publicity"
   | "exhaustion"
   | "weeksInjured"

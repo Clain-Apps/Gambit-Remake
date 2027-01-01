@@ -40,6 +40,8 @@ export type RecordedMoment = {
   energy: number;
   // From 0 to 5.
   spirit: number;
+  // The punch, kick, block or dodge they are in the middle of is done with far more skill than usual.
+  isSkillful?: boolean;
 };
 
 // [milliseconds, x, y], with y growing upwards. A fighter moves in a straight line between two.

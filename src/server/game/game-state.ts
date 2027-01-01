@@ -56,6 +56,7 @@ export type Fighter = {
   fitness: number;
   intelligence: number;
   aggression: number;
+  skill: number;
   numberOfFights: number;
   numberOfWins: number;
   publicity: number;

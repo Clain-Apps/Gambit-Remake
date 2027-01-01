@@ -185,7 +185,8 @@ describe("fighter record", () => {
     const markup = drawPage(game, createElement(FighterPage, { fighterId: seth.id }));
     expect(readText(markup)).toMatch(/Aggression 0 seen in wk 1/);
     expect(readText(markup)).toContain("Strength ? unknown");
-    expect(readText(markup)).toMatch(/Seth , fights this week .*publicity 0 of 5 .*Strength/);
+    expect(readText(markup)).toMatch(/Seth , fights this week .*Fights \? unknown/);
+    expect(readText(markup)).toContain("Publicity 0 seen in wk 3");
     expect(readText(markup)).not.toContain("Next fight");
   });
 });

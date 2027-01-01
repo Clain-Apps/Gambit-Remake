@@ -122,6 +122,25 @@ describe("training", () => {
     expect(readMessages(alice)).toContain("Seth trained, but needs more");
   });
 
+  it("seldom teaches a fighter skill, for good", () => {
+    const { gameState, alice } = createTestGame();
+    const seth = gameState.weekFighters[1];
+    signFighterForTest(alice, seth);
+    const { skill } = seth;
+    function trainOnce(roll: number): void {
+      rollEverything(roll);
+      seth.exhaustion = 0;
+      giveOrder(gameState, alice, "train-fighter", { targetId: "seth-id" });
+      resolveWaitingOrders(gameState, "before-fight");
+    }
+    // Too high for an injury when fresh, and too high for skill.
+    trainOnce(0.06);
+    expect(seth.skill).toBe(skill);
+    trainOnce(0.04);
+    expect(seth.skill).toBe(skill + 1);
+    expect(readMessages(alice)).toContain("skill went up by 1");
+  });
+
   it("can be repeated, and exhausts a fighter until they have rested for some weeks", () => {
     const { gameState, alice } = createTestGame();
     const seth = gameState.weekFighters[1];
