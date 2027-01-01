@@ -1,81 +1,85 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { formatClock } from "@/client/ui/in-game/format-clock";
-import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import { useOffice } from "./office-context";
 import styles from "./office-status.module.scss";
-import { officeIcons } from "./pictures/office-pictures";
+import { deskPictures } from "./pictures/office-pictures";
 
-const runningLowSeconds = 15;
-
-// Time, money, your own time and who is ready: one line along the top of the office, always in view.
 export function OfficeStatus({ onSetReady }: { onSetReady(isReady: boolean): void }) {
   const { gameView, openPage } = useOffice();
-  const { playerId, players, office, managerOptionsSecondsRemaining } = gameView;
+  const { playerId, players, office, managerOptionsSecondsRemaining, weekNumber } = gameView;
   const { remaining, capacity } = office.personalTime;
   const isReady = players.find(({ id }) => id === playerId)?.isReady ?? false;
 
+  function cashPicture(money: number) {
+    if (money >= 10000) return "safe";
+    if (money >= 5000) return "briefcase";
+    if (money >= 2000) return "pile";
+    if (money >= 500) return "bundles";
+    return money > 0 ? "notes" : "wallet";
+  }
+  const cash = cashPicture(office.money);
   return (
-    <section className={styles.officeStatus} aria-labelledby="office-status-title">
-      <h2 id="office-status-title" className="visually-hidden">
-        Manager options
-      </h2>
-
-      <p
-        className={styles.timer}
-        data-running-low={managerOptionsSecondsRemaining <= runningLowSeconds || undefined}
+    <section className={styles.controls} aria-label="Manager options" data-cash={cash}>
+      <div
+        className={styles.clock}
+        role="timer"
+        data-running-low={managerOptionsSecondsRemaining <= 15}
       >
-        <span className="visually-hidden">Time left: </span>
-        {formatClock(managerOptionsSecondsRemaining)}
-      </p>
-      <p>
-        <span className="visually-hidden">Cash: </span>${office.money}
-      </p>
+        <GamePicture image={deskPictures.clock} />
+        <span>
+          <span className="visually-hidden">Time left: </span>
+          {formatClock(managerOptionsSecondsRemaining)}
+        </span>
+      </div>
       <button
         type="button"
-        className={styles.manageButton}
+        className={styles.calendar}
+        onClick={() => openPage({ name: "schedule" })}
+        aria-label={`Schedule, week ${weekNumber}`}
+      >
+        <GamePicture image={deskPictures.calendar} />
+        <span>Week {weekNumber}</span>
+      </button>
+      <GamePicture image={deskPictures[cash]} className={styles.cash} />
+      <button
+        type="button"
+        className={styles.whiskey}
         aria-label={`Manage your options: ${remaining} of ${capacity} actions left`}
         onClick={() => openPage({ name: "my-actions" })}
       >
+        <GamePicture image={deskPictures.whiskey} />
         <span>
-          Manage {remaining}/{capacity} ›
+          Manage {remaining}/{capacity}
         </span>
       </button>
-      <RivalLamps rivals={players.filter(({ id }) => id !== playerId)} />
-      {!office.hasGivenUp && (
-        <button
-          type="button"
-          className={styles.readyButton}
-          aria-pressed={isReady}
-          onClick={() => onSetReady(!isReady)}
-        >
-          <span>
-            Ready?
-            {/* Always there, so that ticking it moves nothing in the strip. */}
-            <span className={styles.readyCheckbox} aria-hidden="true" />
-          </span>
-        </button>
-      )}
+      <button
+        type="button"
+        className={styles.ashtray}
+        disabled={office.hasGivenUp}
+        aria-pressed={isReady}
+        onClick={() => onSetReady(!isReady)}
+      >
+        <GamePicture image={deskPictures.ashtray} />
+        <span>{office.hasGivenUp ? "Gave up" : isReady ? "✓ Ready" : "Ready?"}</span>
+      </button>
+      <ul className={styles.rivals} aria-label="Other managers">
+        {players
+          .filter((player) => player.id !== playerId)
+          .map(({ id, name, isReady, hasGivenUp }) => {
+            const state = hasGivenUp ? "gave up" : isReady ? "ready" : "not ready";
+            return (
+              <li key={id} title={`${name}: ${state}`} aria-label={`${name}: ${state}`}>
+                {state === "ready" ? (
+                  <GamePicture image={deskPictures.smoker} alt={`${name}: ready`} />
+                ) : hasGivenUp ? (
+                  "×"
+                ) : (
+                  name.slice(0, 1)
+                )}
+              </li>
+            );
+          })}
+      </ul>
     </section>
-  );
-}
-
-// One lamp for each rival: lit when they are ready, dark while they think, faint when they gave up.
-function RivalLamps({ rivals }: { rivals: PlayerGameView["players"] }) {
-  if (rivals.length === 0) return null;
-  return (
-    <ul className={styles.rivalLamps} aria-label="Other managers">
-      {rivals.map(({ id, name, isReady, hasGivenUp }) => {
-        const state = hasGivenUp ? "gave up" : isReady ? "ready" : "not ready";
-        return (
-          <li key={id} title={`${name}: ${state}`} data-state={state}>
-            <GamePicture
-              image={state === "ready" ? officeIcons.lampOn : officeIcons.lampOff}
-              alt={`${name}: ${state}`}
-              className={styles.lamp}
-            />
-          </li>
-        );
-      })}
-    </ul>
   );
 }

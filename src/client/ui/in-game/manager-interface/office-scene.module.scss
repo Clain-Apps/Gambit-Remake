@@ -21,15 +21,6 @@
   pointer-events: none;
 }
 
-.statusDock {
-  z-index: 2;
-
-  // Hidden, not removed, so that the office behind an ability card does not move.
-  .office:has([data-look="ability"]) > & {
-    visibility: hidden;
-  }
-}
-
 .notices {
   display: grid;
 }
@@ -114,7 +105,7 @@
 }
 
 .howToWinPlaque {
-  @include frame.place(497, 265, 324, 108);
+  @include frame.place(497, 115, 324, 108);
 
   min-height: 0;
   padding: 0;
@@ -168,15 +159,17 @@
 
 // Where the browser on the monitor shows its page.
 .monitorPage {
-  @include frame.place(176, 535, 622, 314);
+  @include frame.place(186, 359, 610, 308);
 
   container: monitor / size;
+  transform-origin: top;
+  transform: scaleY(0.72);
 }
 
 // Over the keyboard, where there is nothing to press.
 .passingNotice {
   position: absolute;
-  top: calc(100cqh - var(--frame-bottom) + #{frame.on-art(925)});
+  top: calc(100cqh - var(--frame-bottom) + #{frame.on-art(598)});
   left: frame.on-art(426);
   z-index: 2;
   width: max-content;

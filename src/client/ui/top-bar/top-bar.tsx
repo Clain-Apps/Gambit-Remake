@@ -1,9 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import {
-  readIsPowerSaving,
-  setPowerSaving,
-  subscribeToPowerSaving,
-} from "@/client/ui/power-saving";
+import { useEffect, useState, type ReactNode } from "react";
 import { HowTheGameWorksButton } from "./how-the-game-works-button";
 import styles from "./top-bar.module.scss";
 import { VolumeButton } from "./volume-button";
@@ -33,11 +28,10 @@ export function TopBar({
           Back
         </span>
       </button>
-      <TimeOfDay />
       <div className={styles.profile}>{profileButton}</div>
-      <PowerSavingSwitch />
       <VolumeButton className={styles.iconButton} />
       <HowTheGameWorksButton className={styles.iconButton} />
+      <TimeOfDay />
     </header>
   );
 }
@@ -57,38 +51,5 @@ function TimeOfDay() {
       <span className="visually-hidden">Time of day: </span>
       {now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
     </time>
-  );
-}
-
-function PowerSavingSwitch() {
-  const isPowerSaving = useSyncExternalStore(
-    subscribeToPowerSaving,
-    readIsPowerSaving,
-    () => false,
-  );
-
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-power-saving", isPowerSaving);
-  }, [isPowerSaving]);
-
-  return (
-    <button
-      type="button"
-      className={styles.iconButton}
-      aria-label="Power saving"
-      aria-pressed={isPowerSaving}
-      title={isPowerSaving ? "Power saving is on" : "Full effects are on"}
-      onClick={() => setPowerSaving(!isPowerSaving)}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2.5" y="7" width="16" height="10" rx="2" />
-        <path d="M21.5 10.5v3" />
-        {isPowerSaving ? (
-          <path className={styles.filled} d="M5 9.5h3.5v5H5z" />
-        ) : (
-          <path className={styles.filled} d="M5 9.5h11v5H5z" />
-        )}
-      </svg>
-    </button>
   );
 }

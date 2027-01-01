@@ -1,3 +1,15 @@
+import telephone from "./desk/telephone.webp";
+import calendar from "./desk/calendar.webp";
+import clock from "./desk/clock.webp";
+import whiskey from "./desk/whiskey.webp";
+import ashtray from "./desk/ashtray.webp";
+import smoker from "./desk/smoker.webp";
+import notes from "./desk/notes.webp";
+import bundles from "./desk/bundles.webp";
+import pile from "./desk/pile.webp";
+import briefcase from "./desk/briefcase.webp";
+import safe from "./desk/safe.webp";
+import wallet from "./desk/wallet.webp";
 import type { StaticImageData } from "next/image";
 import { registerImage } from "@/client/asset-preloading/game-image";
 import albumCover from "./desk/album-cover.webp";
@@ -62,6 +74,18 @@ function registerLiftedObject(source: StaticImageData) {
 
 // Cut out, so that each one lies on the desk by itself.
 export const deskPictures = {
+  telephone: registerDeskObject(telephone),
+  calendar: registerDeskObject(calendar),
+  clock: registerDeskObject(clock),
+  whiskey: registerDeskObject(whiskey),
+  ashtray: registerDeskObject(ashtray),
+  smoker: registerDeskObject(smoker),
+  notes: registerDeskObject(notes),
+  bundles: registerDeskObject(bundles),
+  pile: registerDeskObject(pile),
+  briefcase: registerDeskObject(briefcase),
+  safe: registerDeskObject(safe),
+  wallet: registerDeskObject(wallet),
   newspaper: registerLiftedObject(newspaper),
   staffClipboard: registerLiftedObject(staffClipboard),
   phone: registerLiftedObject(phone),

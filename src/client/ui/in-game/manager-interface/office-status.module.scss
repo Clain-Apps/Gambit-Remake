@@ -1,119 +1,114 @@
-// One line along the top: your own time, money and choice, with everybody else's lamps among them.
-.officeStatus {
-  display: flex;
-  align-items: stretch;
-  padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-right));
-  background: linear-gradient(#0d1117, #07090d);
-  border-bottom: 1px solid rgb(255 255 255 / 0.14);
-  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.55);
-  font: 600 0.95rem/1 var(--font-body);
-
-  > p,
-  > button {
-    display: grid;
-    flex: 1 0 auto;
-    place-items: center;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0 0.4rem;
+@use "scene-frame" as frame;
+.controls {
+  position: absolute;
+  top: calc(0px - var(--desk-lift));
+  width: 100%;
+  color: #ffe1af;
+  font:
+    700 #{frame.on-art(26)}/ 1.15 var(--font-print),
+    Georgia,
+    serif;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 #{frame.on-art(9)} #{frame.on-art(7)} #000b);
+  }
+  button {
+    padding: 0;
+    min-height: 0;
     border: 0;
-    font-weight: 600;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  button > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 65%);
+    background: #1c100cef;
+    padding: 0.18em 0.38em;
     white-space: nowrap;
+    border: 1px solid #ab785a;
+    border-radius: 0.18em;
   }
-
-  > :not(h2) + :is(p, button, ul) {
-    border-left: 1px solid rgb(255 255 255 / 0.16);
-  }
-
-  &:has(> .rivalLamps > :nth-child(2)) {
-    flex-wrap: wrap;
+  button:is(:hover, :focus-visible, [aria-pressed="true"]) > span {
+    color: #80ffdf;
+    border-color: currentColor;
   }
 }
-
-.timer {
-  font-variant-numeric: tabular-nums;
-
-  &[data-running-low] {
-    color: var(--gambit-neon-pink-soft);
-  }
-}
-
-// The way to everything you can do yourself, so it is lit like nothing else in the strip.
-.officeStatus .manageButton {
-  padding: 0 0.3rem;
-
+.clock {
+  @include frame.place(337, 748, 251, 140);
   > span {
-    padding: 0.5rem 0.55rem;
-    background: var(--gambit-neon-pink);
-    box-shadow: 0 0 0.7rem rgb(255 74 148 / 0.65);
-    color: #16040c;
-    font-weight: 700;
+    position: absolute;
+    inset: 32% 8% 21%;
+    display: grid;
+    place-items: center;
+    font: bold #{frame.on-art(54)}/ 1 monospace;
+    color: #8affeb;
+    text-shadow: 0 0 0.22em #00ffd5aa;
   }
-
-  &:hover > span {
-    background: var(--gambit-neon-pink-soft);
-  }
-}
-
-.readyButton {
-  > span {
-    display: flex;
-    gap: 0.35rem;
-    align-items: center;
-  }
-
-  &[aria-pressed="true"] {
-    background: var(--gambit-mint);
-    color: var(--gambit-ink);
+  &[data-running-low="true"] > span {
+    color: #ff6a69;
+    text-shadow: 0 0 0.22em red;
   }
 }
-
-.readyCheckbox {
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 2px solid currentcolor;
-
-  [aria-pressed="true"] > span > &::after {
-    width: 0.3rem;
-    height: 0.6rem;
-    border: solid currentcolor;
-    border-width: 0 0.15rem 0.15rem 0;
-    transform: translateY(-0.08rem) rotate(45deg);
-    content: "";
-  }
+.calendar {
+  @include frame.place(613, 694, 218, 187);
+  transform: rotate(4deg);
 }
-
-// A single lamp stands in the strip. More would squash it, so they get a row of their own below it, and
-// another when that is full.
-.rivalLamps {
-  display: flex;
-  flex: 1 1 2rem;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0 0.25rem;
-  list-style: none;
-
-  &:has(> :nth-child(2)) {
-    flex-basis: 100%;
-    order: 1;
-    gap: 0.25rem 0.6rem;
-    padding-block: 0.25rem;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
-    border-left: 0;
-  }
-}
-
-.lamp {
-  display: block;
-  width: 1.6rem;
-  height: 1.6rem;
+.controls .cash {
+  @include frame.place(600, 995, 155, 166);
   object-fit: contain;
-
-  [data-state="gave up"] > & {
-    opacity: 0.35;
+  pointer-events: none;
+}
+.controls[data-cash="bundles"] .cash {
+  @include frame.place(576, 969, 200, 172);
+}
+.controls[data-cash="pile"] .cash {
+  @include frame.place(546, 956, 273, 196);
+}
+.controls:is([data-cash="briefcase"], [data-cash="safe"]) {
+  .cash {
+    @include frame.place(493, 942, 338, 253);
+  }
+  .whiskey {
+    left: frame.on-art(525);
+  }
+  .whiskey,
+  .ashtray {
+    translate: 0 #{frame.on-art(34)};
+  }
+}
+.whiskey {
+  @include frame.place(548, 1167, 117, 152);
+}
+.ashtray {
+  @include frame.place(692, 1173, 135, 147);
+}
+.rivals {
+  @include frame.place(536, 1395, 302, 63);
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: frame.on-art(6);
+  li {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    max-width: frame.on-art(60);
+    width: 100%;
+    border-radius: 50%;
+    background: #140e0be0;
+    border: 1px solid #ac8056;
+    overflow: hidden;
+  }
+  img {
+    height: 100%;
+    object-fit: contain;
   }
 }

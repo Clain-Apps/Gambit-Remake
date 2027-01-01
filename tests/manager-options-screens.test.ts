@@ -77,6 +77,26 @@ function drawHome({ gameState, alice }: TestGame): string {
   );
 }
 
+it.each([
+  [0, "wallet"],
+  [20, "notes"],
+  [500, "bundles"],
+  [2000, "pile"],
+  [5000, "briefcase"],
+  [10000, "safe"],
+] as const)("shows $%i on the phone with the matching desk cash", (money, cash) => {
+  const game = createTestGame();
+  game.alice.money = money;
+  const markup = drawHome(game);
+  expect(markup).toContain("Phone, cash $" + money + ", message history");
+  expect(markup).toContain(`data-cash="${cash}"`);
+});
+it("shows a smoking rival only after they are ready", () => {
+  const game = createTestGame();
+  expect(drawHome(game)).not.toContain('alt="Bob: ready"');
+  game.bob.isReady = true;
+  expect(drawHome(game)).toContain('alt="Bob: ready"');
+});
 // The tile's button, up to its caption.
 function findTile(markup: string, caption: string): string {
   const tiles = markup.match(/<button[^>]*aria-disabled[^>]*>.*?<\/button>/g) ?? [];

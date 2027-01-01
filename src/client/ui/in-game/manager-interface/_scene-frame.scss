@@ -7,11 +7,11 @@
 $art-width: 852;
 $art-height: 1846;
 // Just above the sign, and just above the monitor.
-$sign-top: 245;
-$monitor-top: 440;
+$sign-top: 98;
+$monitor-top: 243;
 // Just below the lowest thing on the desk, and the furthest the desk can move up.
-$desk-bottom: 1811;
-$highest-desk-lift: 151;
+$desk-bottom: 1780;
+$highest-desk-lift: 90;
 // How much of the albums' lower edges may be cut off.
 $album-overhang: 46;
 $highest-frame-bottom: $desk-bottom - $highest-desk-lift - $album-overhang;
@@ -45,7 +45,7 @@ $highest-frame-bottom: $desk-bottom - $highest-desk-lift - $album-overhang;
 }
 
 @mixin when-sign-is-cut-off {
-  @container scene-space (min-aspect-ratio: 852 / 1414) {
+  @container scene-space (min-aspect-ratio: 852 / 1546) {
     @content;
   }
 }

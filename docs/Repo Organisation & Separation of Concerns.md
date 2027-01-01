@@ -14,7 +14,7 @@
 
 The landing page has a way in for each kind of player. Somebody new bets on a fight before they are asked anything, somebody with an invite (`/join/<code>`) sees who is waiting for them and gives a name, and whoever has played on this device picks their name. After that, a player who has never been introduced gets the introduction first, and the lobby shows the others that they are learning. The introduction and the practice bets run in the browser alone. Installing Gambit is only ever offered, behind the player's name in the bar; `client/install-on-phone/choose-way-to-install.ts` decides how.
 
-Every player's screen has the same bar above it (`ui/top-bar/`): Back, the time of day, their name and level of access, power saving, the volume, and How the Game Works. Only what matters on every screen belongs there; anything about a lobby or a game belongs to its own screen. A screen is laid out in the space below the bar, so `position: fixed` inside it never covers the bar. Styles that keep clear of a phone's notch use `var(--space-above, env(safe-area-inset-top))`, because the bar has already done so. Back closes whatever is open within a screen first (`useBackStep`), then leaves the screen; leaving a running game asks first. A game display has no bar.
+Every player's screen has the same bar above it (`ui/top-bar/`): Back, their name and level of access, the volume, How the Game Works and the time of day. Only what matters on every screen belongs there; anything about a lobby or a game belongs to its own screen. A screen is laid out in the space below the bar, so `position: fixed` inside it never covers the bar. Styles that keep clear of a phone's notch use `var(--space-above, env(safe-area-inset-top))`, because the bar has already done so. Back closes whatever is open within a screen first (`useBackStep`), then leaves the screen; leaving a running game asks first. A game display has no bar.
 
 What a player does is recorded as steps unless they say no. [Our Promise to Players](Our%20Promise%20to%20Players.md) says what may be kept and why, and [Player Journey](Player%20Journey.md) what it is for.
 
@@ -99,7 +99,7 @@ src/
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
 │       ├── sound-volume.ts                   # How loud this device is. Every sound follows it
-│       ├── power-saving.ts                   # Whether this device saves power: still scenery, no blur, and fewer and
+│       ├── power-saving.ts                   # Device motion preference for still scenery, no blur, and fewer and
 │       │                                     # less sharp frames in a fight
 │       ├── game-focus.ts                     # Whether the player is looking at the game. All sound stops while they are not
 │       ├── interface-sounds/                 # The quiet sounds of pressing buttons and opening pages, made on the spot
@@ -164,12 +164,12 @@ src/
 │           ├── disconnected-player-modal/    # The game is paused: who is missing, and everybody's vote to drop them.
 │           │                                 # The game display shows it too, without a vote
 │           ├── manager-interface/            # The manager options stage
-│           │   ├── manager-interface.tsx     # The office scene, which is home: the status bar, the wall sign, the next
+│           │   ├── manager-interface.tsx     # The office scene, which is home: the wall sign, the next
 │           │   │                             # fight on the monitor and the desk, with one dialog over it
 │           │   ├── _scene-frame.scss         # The scene's measurements. Everything is placed in the pixels of
 │           │   │                             # office.webp; office-scene.module.scss places the room
 │           │   ├── how-to-win-plaque.tsx     # The sign on the wall, turned to lie against it
-│           │   ├── office-status.tsx         # Countdown, cash, your own actions, who is ready, and Ready
+│           │   ├── office-status.tsx         # Desk clock, cash, calendar, whiskey and readiness
 │           │   ├── next-fight.tsx            # The website on the monitor: the fighters and your bet. use-betting.ts sends it
 │           │   ├── desk/                     # The objects on the desk, one file each, placed by desk.module.scss.
 │           │   │                             # The newspaper, clipboard, phone and albums show the same contents on the desk and in

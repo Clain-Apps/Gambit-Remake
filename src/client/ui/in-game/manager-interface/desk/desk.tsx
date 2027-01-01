@@ -15,7 +15,7 @@ export function Desk() {
   const { evidence, lawsuits, loan } = gameView.office;
 
   return (
-    <nav aria-label="Desk">
+    <nav aria-label="Desk" className={styles.desk}>
       <Newspaper />
       <StaffClipboard />
       <Phone />

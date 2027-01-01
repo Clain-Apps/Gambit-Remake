@@ -21,6 +21,7 @@ export function PhoneHistoryPage() {
   return (
     <>
       <PageTitle isHidden>Phone</PageTitle>
+      <p className={styles.phoneBalance}>Cash ${gameView.office.money}</p>
       {history.length === 0 && <p className={styles.phoneLine}>No messages</p>}
       <ul className={styles.phoneLines} aria-label="Everything that happened to you, newest first">
         {history.map((entry) => (
