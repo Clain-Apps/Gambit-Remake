@@ -69,11 +69,14 @@ it("holds a retired model's shorter celebration on its last frame", () => {
   expect(clip.seconds).toBe(animations.victory.seconds);
 });
 
-it("roars only when the fight says the fighter is roaring", () => {
+it("acts nothing out as a rampage takes hold", () => {
   const animations = readModelVersion("jessy").animations;
-  const rampaging: ShownMoment = { ...injuredWalking, pose: "standing", mood: "rampaging" };
+  const roaring: ShownMoment = {
+    ...injuredWalking,
+    pose: "roaring",
+    previousPose: "roaring",
+    mood: "rampaging",
+  };
 
-  expect(chooseClips(rampaging, animations).at(-1)?.name).not.toBe("rampage-roar");
-  const roaring: ShownMoment = { ...rampaging, pose: "roaring", previousPose: "roaring" };
-  expect(chooseClips(roaring, animations).at(-1)?.name).toBe("rampage-roar");
+  expect(chooseClips(roaring, animations).at(-1)?.name).toBe("guard");
 });

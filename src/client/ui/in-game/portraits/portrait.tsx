@@ -1,6 +1,7 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import { FighterPortrait } from "@/client/ui/in-game/fighter-art/fighter-portrait";
 import type { AnyPortrait } from "@/shared-types/game/portrait";
+import { readBlenderCharacter } from "@/client/ui/in-game/fighter-generations/model-3d/model-files";
 import { fighterPortraitPictures, portraitPictures } from "./portrait-pictures";
 import styles from "./portrait.module.scss";
 
@@ -26,7 +27,7 @@ export function Portrait({
       >
         {isPosed ? (
           <GamePicture
-            image={fighterPortraitPictures[portrait.character]}
+            image={fighterPortraitPictures[readBlenderCharacter(portrait)]}
             className={styles.picture}
             fallback={drawnByTheGame}
           />

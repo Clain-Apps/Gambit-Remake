@@ -6,6 +6,7 @@ import {
   type FighterLook,
 } from "@/shared-types/game/fighter-look";
 import type { ClipLengths } from "./choose-clips";
+import { readModelPhysique } from "./model-physique";
 import version1Manifest from "../../../../../../public/fighter-model/version-1/fighter-manifest.json";
 import version2Manifest from "../../../../../../public/fighter-model/version-2/fighter-manifest.json";
 import version3Manifest from "../../../../../../public/fighter-model/version-3/fighter-manifest.json";
@@ -44,13 +45,23 @@ export function isModelGeneration(generation: FighterGeneration): generation is 
   return generation === "blender-model" || generation in retiredVersions;
 }
 
-// The model that draws this fighter, or nothing for one drawn in 2D.
-export function readModelName({
-  generation,
+// Which Blender fighter's model draws them. Anybody of fitness 5 and strength 1 or 3, in the models' three
+// steps, has Blaze's body and skeleton, whoever they are.
+export function readBlenderCharacter({
   character,
-}: Pick<FighterLook, "generation" | "character">): ModelName | null {
+  body,
+}: Pick<FighterLook, "character" | "body">): BlenderFighter {
+  const { strength, fitness } = readModelPhysique(body);
+  return strength !== 5 && fitness === 5 ? "blaze" : character;
+}
+
+// The model that draws this fighter, or nothing for one drawn in 2D.
+export function readModelName(
+  look: Pick<FighterLook, "generation" | "character" | "body">,
+): ModelName | null {
+  const { generation } = look;
   if (!isModelGeneration(generation)) return null;
-  return generation === "blender-model" ? character : generation;
+  return generation === "blender-model" ? readBlenderCharacter(look) : generation;
 }
 
 export function readModelVersion(name: ModelName) {

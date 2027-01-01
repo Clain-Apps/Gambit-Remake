@@ -114,19 +114,19 @@ biggest, for arms passing through the body.
 
 Times are for an ordinary fighter.
 
-| First batch, enough for a fight | Plays                                          |
-| ------------------------------- | ---------------------------------------------- |
-| Guard (standing)                | Loop                                           |
-| Walk, run                       | Loop                                           |
-| Back away with guard up         | Loop                                           |
-| Punch                           | 0.14 s wind-up, contact at 0.28 s, 0.6 s out   |
-| Kick                            | 0.28 s wind-up, contact at 0.62 s, 0.9 s out   |
-| Cover up (defending)            | Into the pose and hold                         |
-| Block                           | About 1 s                                      |
-| Dodge                           | About 1 s                                      |
-| Taking a hit                    | About 1.3 s                                    |
-| Knocked out                     | 0.35 s from hit to knees to falling, then lies |
-| Victory                         | A 1.4 s leap, then 2.8 s of cheering, repeated |
+| First batch, enough for a fight | Plays                                              |
+| ------------------------------- | -------------------------------------------------- |
+| Guard (standing)                | Loop                                               |
+| Walk, run                       | Loop                                               |
+| Back away with guard up         | Loop                                               |
+| Punch                           | 0.14 s wind-up, contact at 0.28 s, 0.6 s out       |
+| Kick                            | 0.28 s wind-up, contact at 0.62 s, 0.9 s out       |
+| Cover up (defending)            | Into the pose and hold                             |
+| Block                           | About 1 s                                          |
+| Dodge                           | About 1 s                                          |
+| Taking a hit                    | About 1.3 s                                        |
+| Knocked out                     | 0.35 s from hit to knees to falling, then lies     |
+| Victory                         | A 1.4 s stare and one fist up, then held, repeated |
 
 | Second batch, showing condition | Plays                  |
 | ------------------------------- | ---------------------- |
@@ -137,7 +137,6 @@ Times are for an ordinary fighter.
 | Feeling sick, hand to mouth     | 0.6 s                  |
 | Being sick                      | 2.5 s                  |
 | Hallucinating                   | Loop, holding the head |
-| Rampage roar                    | 0.4 s                  |
 | Flinch: driven back, side held  | 0.9 s                  |
 
 **Faces**, as shape keys: neutral, focus, exertion, pain, exhausted, stunned, victory.
@@ -274,9 +273,10 @@ applies wins:
 | hardly any energy, then stamina   | exhausted, then pain                                    |
 | anything else, defending included | by spirit: scared, worried, neutral, confident or amped |
 
-Sick turns the face green and rampage red, by the `_FACEFLUSH` attribute of the body's skin, which says how
-much of each place is face. Rampage and hallucinating also lay the `Eyes.Red` and `Eyes.Spiral` meshes over
-the eyes. A retired model has only the first six faces, and shows the nearest of them.
+Sick turns the face green, by the `_FACEFLUSH` attribute of the body's skin, which says how
+much of each place is face. Hallucinating also lays the `Eyes.Spiral` meshes over
+the eyes. A rampage colours nothing on the model: the arena gives the fighter a red glow. A winner wears
+the focus face, not the victory one. A retired model has only the first six faces, and shows the nearest of them.
 
 ### Animations
 
@@ -298,7 +298,7 @@ that it lasts as long as the recording says it did. The manifest gives each cont
 | `feeling-sick`                       | `feel-sick`, held on its last frame                                |
 | `being-sick`                         | `be-sick`, once, with vomit from the mouth on each retch           |
 | `stunned`                            | `hallucinate`                                                      |
-| `roaring`, as a rampage takes hold   | `rampage-roar`                                                     |
+| `roaring`, as a rampage takes hold   | `guard`                                                            |
 | `knocked-out`                        | `knocked-out`, held on its last frame                              |
 | `victorious`                         | `victory`, then repeated from 1.4 s while they are shown           |
 
@@ -498,9 +498,9 @@ out of the side of the chest. The weights are a compromise with the arms-overhea
 
 ### Blaze
 
-Blaze (31 December 2026) is not saved in the fighters file. They are a finished model the user made with
+Blaze (31 December 2026) is not built by the panel. They are a finished model the user made with
 Meshy, kept in `reference/blaze` of `Gambit-Blender`, and the user asked for them exactly as that model is,
-on a new skeleton of their own. `build_blaze.py` thins the mesh to about 49,000 triangles, fits a skeleton
+on a new skeleton of their own. `build_finished_model.py -- blaze` thins the mesh to about 49,000 triangles, fits a skeleton
 with the Mixamo bone names to their joints, poses the shared movements again for it, paints sweat, bruises
 and assault marks for their skin picture, and writes `Blaze.blend`, `fighters/blaze.glb` and
 `public/fighter-model/blaze`. `render_portraits.py` draws their portrait. Run the script again after a
@@ -508,6 +508,41 @@ change to `animate_fighter.py`, because `publish_fighter.py` does not touch Blaz
 
 Blaze is one mesh with one picture, so **they look the same in all nine physiques and have no facial
 expressions**. Their model is 3.4 MB and their skin picture 2048 px, both over what the others use.
+
+Blaze was tried on the shared skeleton the same day, then moved back to their own, which the user prefers.
+`put_finished_models_in.py`, run inside the fighters file after a build, adds their model, skeleton and
+animations to it, and the Gambit panel lists them with the others, to look at and animate but not to dress.
+
+The user also asked for the build of strength 3 and fitness 5 to be Blaze's body and skeleton. So anybody of that
+build, in the game and in the Gambit panel, is drawn as Blaze, with Blaze's face, hair and clothes, and their
+portrait in the game is Blaze's too. The rule is `readBlenderCharacter` in `model-files.ts` and `BLAZE_BUILD`
+in `gambit_panel.py`.
+
+On 1 January 2027 the user asked for the build of strength 1 and fitness 5 to have Blaze's body shape while
+keeping each fighter's own face, hair and clothes. `shape_like_blaze.py`, run inside the fighters file, scales
+that build's trunk, arms and shins to Blaze's measures and moves everything worn with them. It reaches the game
+only when the fighters are published again.
+
+Later that day the user asked for the build of strength 1 and fitness 5 to be all of Blaze, as strength 3 and
+fitness 5 is. That replaces the reshaping above for this build, and `BLAZE_BUILDS` in `gambit_panel.py` now
+holds both.
+
+### Moth at strength 1, fitness 3 and 5
+
+On 1 January 2027 the user gave a finished model of Moth for the build of strength 1 and fitness 3, kept in
+`reference/moth-meshy` of `Gambit-Blender`. `build_finished_model.py -- moth-meshy` gives it a skeleton of its
+own and the shared movements, and writes `Moth Meshy.blend`; `put_finished_models_in.py` adds it to the
+fighters file, where the Gambit panel shows it for Moth at that build. The same day they asked for it at
+strength 1, fitness 5 too, in place of Blaze, for Moth alone. Like Blaze it is one mesh with one
+picture, so it has no expressions and nothing on it can be changed.
+
+The user then judged the model as it came the right strength 1, fitness 3 body, and asked for the other eight
+to be made from it. `shape_finished_physiques.py`, run by the build, moves its skin by as far as the game
+fighter's moves between the same two bodies, furrows the fitness 5 ones and smooths the picture of the
+fitness 1 ones. The panel shows this model for Moth at all nine. The eight await the user's verdict.
+
+It is **not in the game**: that needs it
+added to `model-files.ts`, and its marks and sweat pictures painted.
 
 ### Known weak spots
 

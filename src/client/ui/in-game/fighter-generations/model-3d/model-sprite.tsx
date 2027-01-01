@@ -33,12 +33,11 @@ const frameClips: Partial<Record<FighterFrame, [name: string, seconds: number]>>
   disoriented: ["hallucinate", 1.4],
   "hold-ribs": ["hurt", 0.5],
   "hurt-ribs": ["hurt", 1.4],
-  rampage: ["rampage-roar", 0.2],
   "fall-to-knees": ["knocked-out", 0.35],
   "fall-back": ["knocked-out", 0.6],
   "lying-down": ["knocked-out", 1.8],
-  "cheer-one-arm": ["victory", 1.2],
-  "cheer-both-arms": ["victory", 1.2],
+  "cheer-one-arm": ["victory", 1.4],
+  "cheer-both-arms": ["victory", 1.4],
 };
 
 type Area = typeof wholeArea;

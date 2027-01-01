@@ -67,11 +67,11 @@ const squareToCamera = -Math.PI / 2;
 // eyes, by the name of its material.
 const faceTints: Partial<Record<FighterExpression, [number, number, number]>> = {
   sick: [0.8, 1.02, 0.62],
-  rampage: [1.3, 0.56, 0.5],
 };
-const eyeOverlays: Partial<Record<string, FighterExpression>> = {
+// "Eyes Red" is laid over nobody: a rampage shows as the red glow around the fighter, not on the face.
+const eyeOverlays: Partial<Record<string, FighterExpression | "never">> = {
   "Eyes Spiral": "hallucinating",
-  "Eyes Red": "rampage",
+  "Eyes Red": "never",
 };
 
 export async function createFighterModel(
@@ -97,7 +97,7 @@ export async function createFighterModel(
   camera.lookAt(0, 0, 0);
 
   const meshes: Mesh[] = [];
-  const laidOverEyes: { mesh: Mesh; expression: FighterExpression }[] = [];
+  const laidOverEyes: { mesh: Mesh; expression: FighterExpression | "never" }[] = [];
   let skin: MeshStandardMaterial | null = null;
   gltf.scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
@@ -145,7 +145,9 @@ export async function createFighterModel(
   function shape(body: FighterBody, expression: FighterExpression): void {
     const { strength, fitness } = readModelPhysique(body);
     // A retired model has only the painted faces, and shows the nearest of them.
-    const face = hasFace(expression) ? expression : choosePaintedFace(expression).expression;
+    // The victory face is a wide grin. A winner stares, hard and closed-mouthed, instead.
+    const worn = expression === "victory" ? "focus" : expression;
+    const face = hasFace(worn) ? worn : choosePaintedFace(worn).expression;
     const weights = new Map([
       [nameFaceShape(face), 1],
       [`physique_s${strength}_f${fitness}`, 1],

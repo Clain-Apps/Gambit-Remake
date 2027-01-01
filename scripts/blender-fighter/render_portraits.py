@@ -49,7 +49,7 @@ def render_portraits():
 
 
 def render_blaze(path):
-    """Blaze is not in the fighters file: build_blaze.py gives them a file of their own."""
+    """Blaze is not in the fighters file: build_finished_model.py gives them a file of their own."""
     bpy.ops.wm.open_mainfile(filepath=BLAZE, load_ui=False)
     rig = bpy.data.objects["FighterRig"]
     action = bpy.data.actions["fighter.guard"]

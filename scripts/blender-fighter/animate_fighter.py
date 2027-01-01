@@ -392,13 +392,6 @@ HOLDING_HEAD = make(
     hand_right=("head", (-0.125, 0.06, 0.07)), elbow_right=(1.0, 0.5, -0.5), fist_right=0.15,
     point_right=(0.2, -0.25, 1.0), palm_right=(-1.0, 0.0, 0.0),
 )
-ROAR = make(
-    hips=(0.0, 0.03, 0.84), turn=10.0, lean=4.0, spine=(-14.0, 0.0, 0.0), head=(-24.0, 6.0, 0.0), shrug=20.0,
-    foot_left=(0.24, 0.13, 0.075), foot_right=(-0.25, -0.17, 0.085),
-    hand_left=(0.52, 0.12, 1.02), elbow_left=(1.0, -0.6, 0.3), point_left=None, palm_left=(-0.4, 1.0, 0.0),
-    hand_right=(-0.52, 0.06, 1.02), elbow_right=(1.0, -0.6, 0.3), point_right=None, palm_right=(-0.4, 1.0, 0.0),
-    reach_left=-8.0, reach_right=-8.0,
-)
 FLINCH = make(
     hips=(-0.02, -0.07, 0.81), turn=36.0, lean=14.0, tilt=-7.0, spine=(24.0, 6.0, -14.0), head=(20.0, 20.0, -16.0),
     shrug=20.0,
@@ -1313,59 +1306,39 @@ def portrait(seconds):
 
 
 # ------------------------------------------------------------------ having won
-# A crouch, a leap with a fist to the sky, then everything from CELEBRATION_REPEATS_FROM goes round for as
-# long as they are shown: arms thrown wide, a flex, a roar and a pump of each fist. The elbows stay bent or
-# the arms well apart, because an arm raised straight overhead pinches the armpit to a thin strip.
-CELEBRATING = make(
-    STAND, hips=(0.0, 0.0, 0.90), turn=8.0, lean=-3.0, spine=(-8.0, 0.0, 0.0), head=(0.0, -10.0, 0.0), shrug=6.0,
-    foot_left=(0.23, 0.08, 0.072), foot_right=(-0.23, -0.08, 0.072), fist_left=1.0, fist_right=1.0,
-    palm_left=(-1.0, -0.3, 0.0), palm_right=(-1.0, -0.3, 0.0),
+# No leaping about: the winner plants their feet, stares out over a lowered chin, then drives one fist into
+# the air and leaves it there. Everything from CELEBRATION_REPEATS_FROM goes round for as long as they are
+# shown: heavy breathing, and now and then the fist pulled down a little and driven up again. The raised
+# elbow stays bent and out, because an arm straight overhead pinches the armpit to a thin strip.
+SQUARED_UP = make(
+    STAND, hips=(0.0, 0.0, 0.885), turn=8.0, lean=2.0, spine=(-3.0, 0.0, 0.0), head=(9.0, 6.0, 0.0), neck_back=4.0,
+    shrug=7.0, foot_left=(0.24, 0.07, 0.072), foot_turn_left=16.0, foot_right=(-0.24, -0.07, 0.072),
+    foot_turn_right=22.0, hand_left=(0.37, 0.08, 0.90), elbow_left=(0.9, -0.6, 0.1), fist_left=1.0,
+    hand_right=(-0.37, 0.08, 0.90), elbow_right=(0.9, -0.6, 0.1), fist_right=1.0,
+    palm_left=(-1.0, -0.2, 0.0), palm_right=(-1.0, -0.2, 0.0),
 )
-GATHERING = make(
-    GUARD, hips=(0.0, -0.01, 0.80), lean=14.0, spine=(16.0, 0.0, 0.0), head=(10.0, 4.0, 0.0),
-    hand_left=(0.24, 0.24, 1.00), hand_right=(-0.24, 0.20, 0.98), elbow_left=(0.8, -0.6, -0.4),
-    elbow_right=(0.8, -0.6, -0.4), point_left=None, point_right=None,
+COCKED = make(
+    SQUARED_UP, hips=(0.0, 0.0, 0.865), turn=14.0, spine=(2.0, 0.0, 0.0),
+    hand_right=(-0.34, 0.20, 1.30), elbow_right=(0.9, -0.2, -0.8),
 )
-THROWN_WIDE = make(
-    CELEBRATING, head=(0.0, -16.0, 0.0), shrug=8.0, hand_left=(0.56, 0.14, 1.86), elbow_left=(0.7, 0.1, -1.0),
-    hand_right=(-0.56, 0.14, 1.86), elbow_right=(0.7, 0.1, -1.0),
-)
-BELLOWING = make(
-    CELEBRATING, hips=(0.0, 0.02, 0.84), lean=6.0, spine=(-10.0, 0.0, 0.0), head=(0.0, -20.0, 0.0), shrug=14.0,
-    hand_left=(0.50, 0.24, 1.05), elbow_left=(1.0, -0.6, 0.2), hand_right=(-0.50, 0.24, 1.05),
-    elbow_right=(1.0, -0.6, 0.2), palm_left=(-0.3, 1.0, 0.0), palm_right=(-0.3, 1.0, 0.0),
-)
-FLEXING = make(
-    CELEBRATING, shrug=4.0, hand_left=(0.38, 0.10, 1.70), elbow_left=(1.0, 0.0, -0.5),
-    hand_right=(-0.38, 0.10, 1.70), elbow_right=(1.0, 0.0, -0.5),
-)
-PUMPING_RIGHT = make(
-    CELEBRATING, turn=20.0, shrug=10.0, hand_right=(-0.33, 0.24, 1.91), elbow_right=(1.0, 0.3, -0.4),
-    hand_left=(0.30, 0.20, 1.14), elbow_left=(1.0, -0.45, -0.5),
-)
-PUMPING_LEFT = make(
-    CELEBRATING, turn=-6.0, shrug=10.0, hand_left=(0.33, 0.24, 1.91), elbow_left=(1.0, 0.3, -0.4),
-    hand_right=(-0.30, 0.20, 1.14), elbow_right=(1.0, -0.45, -0.5),
+FIST_UP = make(
+    SQUARED_UP, turn=-4.0, spine=(-7.0, 0.0, 0.0), head=(-2.0, 2.0, 0.0), shrug=5.0,
+    hand_right=(-0.39, 0.10, 1.95), elbow_right=(1.0, 0.1, -0.5), palm_right=(-1.0, 0.0, 0.0),
+    lift_right=8.0, hand_left=(0.35, 0.12, 0.92),
 )
 CELEBRATION_REPEATS_FROM = 1.4
 
 
 def celebrating():
-    leaping = shifted(PUMPING_RIGHT, hips=(0.0, 0.0, 0.08), foot_left=(0.0, 0.0, 0.14), foot_right=(0.0, 0.0, 0.18))
-    landing = shifted(PUMPING_RIGHT, hips=(0.0, 0.0, -0.09), lean=8.0, hand_right=(0.0, 0.0, -0.32))
-
-    def dipped(pose, depth):
-        return shifted(pose, hips=(0.0, 0.0, -depth), shrug=-6.0)
+    breathed_in = shifted(FIST_UP, hips=(0.0, 0.0, 0.01), spine=(-3.0, 0.0, 0.0), shrug=3.0)
+    pulled = shifted(FIST_UP, hips=(0.0, 0.0, -0.02), hand_right=(-0.01, 0.06, -0.24), head=(6.0, 0.0, 0.0))
+    driven = shifted(FIST_UP, hand_right=(0.0, 0.0, 0.04), head=(-3.0, 0.0, 0.0), shrug=3.0)
 
     return keyframed([
-        (0.0, GUARD, "smooth"), (0.28, GATHERING, "smooth"), (0.55, leaping, "snap"), (0.8, landing, "drive"),
-        (1.15, THROWN_WIDE, "snap"), (CELEBRATION_REPEATS_FROM, THROWN_WIDE, "linear"),
-        (1.62, dipped(FLEXING, 0.07), "smooth"), (1.85, BELLOWING, "snap"),
-        (2.05, shifted(BELLOWING, head=(5.0, 0.0, 4.0)), "smooth"),
-        (2.25, shifted(BELLOWING, head=(-5.0, 0.0, -4.0)), "smooth"),
-        (2.55, FLEXING, "snap"), (2.72, dipped(FLEXING, 0.045), "smooth"), (2.9, FLEXING, "smooth"),
-        (3.15, PUMPING_RIGHT, "snap"), (3.35, dipped(FLEXING, 0.06), "smooth"), (3.55, PUMPING_LEFT, "snap"),
-        (3.8, dipped(FLEXING, 0.07), "smooth"), (4.1, THROWN_WIDE, "snap"), (4.2, THROWN_WIDE, "linear"),
+        (0.0, GUARD, "smooth"), (0.4, SQUARED_UP, "smooth"), (0.8, SQUARED_UP, "linear"),
+        (1.02, COCKED, "smooth"), (1.24, FIST_UP, "snap"), (CELEBRATION_REPEATS_FROM, FIST_UP, "linear"),
+        (2.0, breathed_in, "smooth"), (2.6, FIST_UP, "smooth"), (2.92, pulled, "smooth"),
+        (3.1, driven, "snap"), (3.4, FIST_UP, "smooth"), (3.8, breathed_in, "smooth"), (4.2, FIST_UP, "smooth"),
     ])
 
 
@@ -1397,10 +1370,6 @@ ANIMATIONS = {
     "feel-sick": (feeling_sick(), False, None),
     "be-sick": (being_sick(), False, None),
     "hallucinate": (breathing(HOLDING_HEAD, 0.014, 2.4, breaths=2, sway=0.075), True, None),
-    "rampage-roar": (keyframed([
-        (0.0, GUARD, "smooth"), (0.14, ROAR, "snap"), (0.30, shifted(ROAR, head=(-4, 0, 3), hips=(0, 0, -0.015)), "linear"),
-        (0.4, ROAR, "smooth"),
-    ]), False, None),
     "flinch": (flinching(), False, None),
 }
 

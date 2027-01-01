@@ -26,7 +26,7 @@ export function Model3dTab() {
   const [character, setCharacter] = useState<(typeof characters)[number]>(characters[0]);
   const [body, setBody] = useState<FighterBody>("strength-3-fitness-3");
   // Every one in the list is drawn from a model.
-  const modelName = readModelName(character)!;
+  const modelName = readModelName({ ...character, body })!;
   const model = useFighterModels([modelName])[modelName];
 
   return (

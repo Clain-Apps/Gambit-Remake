@@ -107,11 +107,6 @@
       "loops": true,
       "contactSeconds": null
     },
-    "rampage-roar": {
-      "seconds": 0.4,
-      "loops": false,
-      "contactSeconds": null
-    },
     "flinch": {
       "seconds": 0.9,
       "loops": false,

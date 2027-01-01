@@ -33,7 +33,6 @@ export const clipNames = [
   "feel-sick",
   "be-sick",
   "hallucinate",
-  "rampage-roar",
   "flinch",
 ] as const;
 type ClipName = (typeof clipNames)[number];
@@ -194,7 +193,8 @@ function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<Mode
     case "stunned":
       return loop("hallucinate");
     case "roaring":
-      return once("rampage-roar");
+      // A rampage shows as the red glow around them, with nothing acted out.
+      return loop("guard");
     case "flinching":
       return stretched("flinch");
     case "recovering":

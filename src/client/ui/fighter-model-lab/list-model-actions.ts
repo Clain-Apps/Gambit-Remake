@@ -46,12 +46,6 @@ export const modelActions: ModelAction[] = [
   continuous("Being sick", () => ({ pose: "being-sick" })),
   continuous("Exhausted", () => ({ pose: "standing", energy: 0.1 })),
   continuous("Hurt", () => ({ pose: "standing", stamina: 0.2 })),
-  {
-    name: "Rampage roar",
-    isContinuous: false,
-    playsMilliseconds: 420,
-    momentAt: () => ({ pose: "roaring", mood: "rampaging" }),
-  },
 ];
 
 // The whole moment at any time since the lab opened: the action, then the pause.
