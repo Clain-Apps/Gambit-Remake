@@ -19,6 +19,7 @@ import {
 } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 import { pickOne } from "./chance";
+import { womensNames } from "./game-setup/names";
 import type { GameState } from "./game-state";
 import { shuffle } from "./shuffle";
 
@@ -34,14 +35,30 @@ const suitablePortraits: Record<Profession, ProfessionalPortrait[]> = {
   Trainer: ["trainer", "coach"],
 };
 
+const portraitsOfWomen: readonly ProfessionalPortrait[] = [
+  "lawyer",
+  "medic",
+  "promoter",
+  "trainer",
+];
+
 // Professionals get a face the first time anyone sees them, and keep it for the whole game. Dealing
-// only to those who are seen means no face appears twice until its pool has run out.
+// only to those who are seen means no face appears twice until its pool has run out. Nobody has seen their
+// name before then either, so it can change to suit the face.
 export function dealProfessionalPortrait(gameState: GameState, professional: Professional): void {
-  professional.portrait ??= pickLeastUsedPortrait(
+  if (professional.portrait !== null) return;
+  const portrait = pickLeastUsedPortrait(
     professionalPortraits,
     listProfessionals(gameState),
     suitablePortraits[professional.profession],
   );
+  professional.portrait = portrait;
+  if (!portraitsOfWomen.includes(portrait)) return;
+  const usedNames = new Set(
+    [...listProfessionals(gameState), ...gameState.managers].map(({ name }) => name),
+  );
+  professional.name =
+    pickOne(womensNames.filter((name) => !usedNames.has(name))) ?? professional.name;
 }
 
 // A fighter keeps everything but their body for the whole game.

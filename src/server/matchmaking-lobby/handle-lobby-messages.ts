@@ -52,6 +52,8 @@ export function handleLobbyMessages(
     const manager = managerPortraits.find((portrait) => portrait === value);
     if (manager === undefined && value !== null) return;
     matchmakingLobby.chooseManager(clientId, manager);
+    // Their browser has to hear which one chance gave them, to remember it.
+    if (value === null) announcePlayer();
     announceLobbyState();
   });
 

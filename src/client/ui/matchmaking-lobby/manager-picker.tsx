@@ -4,7 +4,7 @@ import styles from "./manager-picker.module.scss";
 
 const choicesId = "manager-choices";
 
-// Lets a player choose who they are in the game. Without a choice, the game deals them somebody.
+// Shows a player who they are in the game, and lets them change.
 export function ManagerPicker({
   chosenManager,
   takenManagers,
@@ -51,7 +51,6 @@ export function ManagerPicker({
         <button
           type="button"
           className={styles.surpriseButton}
-          aria-pressed={chosenManager === undefined}
           disabled={!isConnected}
           popoverTarget={choicesId}
           popoverTargetAction="hide"

@@ -9,7 +9,8 @@ import { createFighter } from "./create-fighter";
 import { createFightingRecords } from "./create-fighting-records";
 import { createManager } from "./create-manager";
 import { createProfessionals } from "./create-professionals";
-import { names } from "./names";
+import { nameFightersForTheirLooks } from "./name-fighters";
+import { names, namesByFighterLook } from "./names";
 
 export function setUpGame(
   players: Player[],
@@ -17,11 +18,13 @@ export function setUpGame(
   gameMode: GameMode = "advanced",
 ): GameState {
   const { fighterCount, professionalCount, fightsOfHistoryPerFighter } = gameSettings;
-  const availableNames = shuffle(
-    names.filter((name) => !players.some((player) => player.name === name)),
-  );
+  const playerNames = players.map(({ name }) => name);
+  // Names that belong to a fighter's look are kept for the fighter who has it.
+  const unavailableNames = new Set([...playerNames, ...Object.values(namesByFighterLook).flat()]);
+  const availableNames = shuffle(names.filter((name) => !unavailableNames.has(name)));
   const fighters = availableNames.slice(0, fighterCount).map(createFighter);
   dealFighterGenerations(fighters, fighterModels);
+  nameFightersForTheirLooks(fighters, playerNames);
   createFightingRecords(fighters, fightsOfHistoryPerFighter);
   const portraits = dealManagerPortraits(players);
 

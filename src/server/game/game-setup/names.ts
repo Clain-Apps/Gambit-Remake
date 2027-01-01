@@ -1,4 +1,6 @@
-// The original game's names, without its one duplicate.
+import type { BlenderFighter } from "@/shared-types/game/fighter-look";
+
+// The original game's names, without its one duplicate. All are men's.
 export const names = [
   "Daniel",
   "Tom",
@@ -98,3 +100,68 @@ export const names = [
   "Jeff",
   "Matthew",
 ];
+
+// For staff whose face is a woman's.
+export const womensNames = [
+  "Mia",
+  "Rosa",
+  "Carmen",
+  "Nina",
+  "Tanya",
+  "Vera",
+  "Lola",
+  "Dina",
+  "Ivy",
+  "Roxanne",
+  "Gloria",
+  "Bianca",
+  "Marta",
+  "Jade",
+  "Tessa",
+  "Helen",
+  "Diane",
+  "Monica",
+  "Sofia",
+  "Nadia",
+  "Leah",
+  "Paula",
+  "Rita",
+  "Stella",
+  "Naomi",
+  "Elena",
+  "Kira",
+  "Lorraine",
+  "Yvonne",
+  "Renee",
+  "Camille",
+  "Ines",
+  "Petra",
+  "Sonia",
+  "Dahlia",
+  "Mei",
+  "Keisha",
+  "Priya",
+  "Greta",
+  "Wanda",
+];
+
+// What a fighter drawn as each saved Blender fighter is called. A game has more fighters than there
+// are looks, so the second name is for the next one to share a look.
+export const namesByFighterLook: Record<BlenderFighter, [string, string]> = {
+  jessy: ["Jessy", "Vic"],
+  bruce: ["Bruce", "Goldie"],
+  sunny: ["Sunny", "Marley"],
+  hyena: ["Hyena", "Cackle"],
+  moth: ["Moth", "Dusk"],
+  scum: ["Scum", "Grub"],
+  brawler: ["Brawler", "Rusty"],
+  feral: ["Feral", "Stray"],
+  jayshon: ["Jayshon", "Marcus"],
+  feng: ["Feng", "Jin"],
+  hwey: ["Hwey", "Kai"],
+  steve: ["Steve", "Curtis"],
+  centipede: ["Centipede", "Crawler"],
+  jace: ["Jace", "Crimson"],
+  andre: ["Andre", "Malik"],
+  blaze: ["Blaze", "Ember"],
+};

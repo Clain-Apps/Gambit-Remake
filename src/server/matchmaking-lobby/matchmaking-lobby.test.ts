@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createMatchmakingLobby } from "./matchmaking-lobby";
 
-const alice = { id: "alice-id", name: "Alice" };
-const bob = { id: "bob-id", name: "Bob" };
+const alice = { id: "alice-id", name: "Alice", chosenManager: "manager-07" as const };
+const bob = { id: "bob-id", name: "Bob", chosenManager: "manager-08" as const };
 
 function createMatchmakingLobbyWithAliceAndBob() {
   const matchmakingLobby = createMatchmakingLobby();
@@ -142,11 +142,23 @@ describe("matchmaking lobby", () => {
       const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
       return game.players.map(({ chosenManager }) => chosenManager);
     }
-    expect(readChoices()).toEqual(["manager-01", undefined]);
+    const [, dealtToBob] = readChoices();
+    expect(dealtToBob).toBeDefined();
+    expect(dealtToBob).not.toBe("manager-01");
     matchmakingLobby.chooseManager(bob.id, "manager-01");
-    expect(readChoices()).toEqual(["manager-01", undefined]);
+    expect(readChoices()).toEqual(["manager-01", dealtToBob]);
     matchmakingLobby.chooseManager(bob.id, "manager-02");
     expect(readChoices()).toEqual(["manager-01", "manager-02"]);
+  });
+
+  it("gives everybody who enters a manager of their own", () => {
+    const matchmakingLobby = createMatchmakingLobby();
+    for (const id of ["one", "two", "three", "four"]) matchmakingLobby.enter({ id, name: id });
+    const managers = matchmakingLobby
+      .readLobbyState()
+      .onlinePlayers.map(({ chosenManager }) => chosenManager);
+    expect(managers).not.toContain(undefined);
+    expect(new Set(managers).size).toBe(4);
   });
 
   it("keeps the chosen manager when a player reconnects", () => {

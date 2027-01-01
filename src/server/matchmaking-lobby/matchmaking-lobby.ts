@@ -1,14 +1,14 @@
 import type { GameBeingCreated, LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type { FighterModelChoice } from "@/shared-types/game/fighter-look";
 import type { GameMode } from "@/shared-types/game/game-mode";
-import type { ManagerPortrait } from "@/shared-types/game/portrait";
+import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 
 export type MatchmakingLobby = {
   enter(player: Player): void;
   leave(playerId: string): void;
   findPlayer(playerId: string): Player | undefined;
-  // Undefined takes the choice back. Nobody can choose a manager somebody else in their game has.
+  // Undefined asks for another at random. Nobody can choose a manager somebody else in their game has.
   chooseManager(playerId: string, manager: ManagerPortrait | undefined): void;
   createGame(playerId: string): void;
   joinGame(playerId: string, gameId: string): void;
@@ -34,9 +34,13 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     return gamesBeingCreated.find((game) => game.players.some((player) => player.id === playerId));
   }
 
+  // Everybody arrives as a manager, so that they can see who they will be.
   function enter(player: Player): void {
-    const chosenManager = findPlayer(player.id)?.chosenManager;
-    onlinePlayers.set(player.id, chosenManager ? { ...player, chosenManager } : player);
+    const chosenManager =
+      findPlayer(player.id)?.chosenManager ??
+      player.chosenManager ??
+      dealManager([...onlinePlayers.values()]);
+    onlinePlayers.set(player.id, { ...player, chosenManager });
   }
 
   function leave(playerId: string): void {
@@ -54,8 +58,9 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     const game = findGameWithPlayer(playerId);
     const others = game?.players.filter(({ id }) => id !== playerId) ?? [];
     if (manager !== undefined && isManagerTaken(manager, others)) return;
+    const chosenManager = manager ?? dealManager([...others, player]);
 
-    const updatedPlayer: Player = { ...player, chosenManager: manager };
+    const updatedPlayer: Player = { ...player, chosenManager };
     onlinePlayers.set(playerId, updatedPlayer);
     gamesBeingCreated = gamesBeingCreated.map((otherGame) => ({
       ...otherGame,
@@ -85,7 +90,8 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     // Whoever was in the game first keeps their manager.
     const chosenManager = findPlayer(playerId)?.chosenManager;
     if (chosenManager !== undefined && isManagerTaken(chosenManager, game.players)) {
-      chooseManager(playerId, undefined);
+      const freeManager = dealManager(game.players);
+      if (freeManager !== undefined) chooseManager(playerId, freeManager);
     }
     const player = findPlayer(playerId);
     if (player === undefined) return;
@@ -163,6 +169,12 @@ export function createMatchmakingLobby(): MatchmakingLobby {
     isGameOnDisplay,
     readLobbyState,
   };
+}
+
+// A random manager that none of these players has. Undefined when they have them all.
+function dealManager(players: Player[]): ManagerPortrait | undefined {
+  const freeManagers = managerPortraits.filter((manager) => !isManagerTaken(manager, players));
+  return freeManagers[Math.floor(Math.random() * freeManagers.length)];
 }
 
 function isManagerTaken(manager: ManagerPortrait, players: Player[]): boolean {

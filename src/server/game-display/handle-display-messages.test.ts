@@ -5,7 +5,7 @@ import { createTestAnnouncements } from "@/server/game/game-for-tests";
 import { createMatchmakingLobby } from "@/server/matchmaking-lobby/matchmaking-lobby";
 import { handleDisplayMessages } from "./handle-display-messages";
 
-const alice = { id: "alice-id", name: "Alice" };
+const alice = { id: "alice-id", name: "Alice", chosenManager: "manager-01" as const };
 
 function connectDisplay(watchedGameId?: string) {
   const matchmakingLobby = createMatchmakingLobby();

@@ -7,6 +7,7 @@ import {
 import type { Player } from "@/shared-types/player";
 import { createPlayerGameView } from "./create-player-game-view";
 import { dealManagerPortraits, dealProfessionalPortrait } from "./deal-portraits";
+import { namesByFighterLook, womensNames } from "./game-setup/names";
 import { setUpGame } from "./game-setup/set-up-game";
 import { setUpNewWeek } from "./week-loop/set-up-new-week";
 
@@ -70,4 +71,25 @@ it("gives players the managers they chose, and nobody else the same one", () => 
 it("still gives everybody a face when there are more players than managers", () => {
   const players = Array.from({ length: 11 }, (_, index) => ({ id: `${index}`, name: "Someone" }));
   expect(dealManagerPortraits(players).every((portrait) => portrait !== undefined)).toBe(true);
+});
+
+it("gives staff a name that suits their face", () => {
+  const gameState = createGame();
+  for (const professional of gameState.professionals) {
+    dealProfessionalPortrait(gameState, professional);
+  }
+  for (const { name, portrait } of gameState.professionals) {
+    const isWoman = ["lawyer", "medic", "promoter", "trainer"].includes(portrait!);
+    expect(womensNames.includes(name)).toBe(isWoman);
+  }
+  const allNames = gameState.professionals.map(({ name }) => name);
+  expect(new Set(allNames).size).toBe(allNames.length);
+});
+
+it("calls every Blender fighter after their look, and no two by one name", () => {
+  const { fighters } = createGame();
+  for (const { name, portrait } of fighters) {
+    expect(namesByFighterLook[portrait.character]).toContain(name);
+  }
+  expect(new Set(fighters.map(({ name }) => name)).size).toBe(fighters.length);
 });

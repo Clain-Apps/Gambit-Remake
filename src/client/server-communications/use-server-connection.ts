@@ -75,9 +75,11 @@ export function useServerConnection(): ServerConnection {
         return;
       }
       rememberPlayerName(updatedPlayer.name);
-      // They have just entered the lobby, which does not know who they were last time.
+      // The lobby does not know who they were last time. Without that, they keep the one it dealt.
       const rememberedManager = readRememberedManager();
-      if (updatedPlayer.chosenManager === undefined && rememberedManager !== undefined) {
+      if (rememberedManager === undefined) {
+        rememberManager(updatedPlayer.chosenManager ?? null);
+      } else if (rememberedManager !== updatedPlayer.chosenManager) {
         socket.emit("chooseManager", rememberedManager);
       }
     });
