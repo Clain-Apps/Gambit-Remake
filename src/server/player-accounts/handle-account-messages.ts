@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
 import { findLikelyMatch } from "./likely-match";
@@ -22,12 +23,16 @@ export function handleAccountMessages(
   account: PlayerAccount,
   playerRecords: PlayerRecords,
   onProfileSaved: () => void,
+  // Whether somebody is in a running game, which would lose them if their record went.
+  isPlaying: (playerId: string) => boolean,
 ): void {
   const { playerId, deviceFingerprint } = account;
   const site = readSite(socket.handshake.headers);
   // What the passkey has to sign. Each is good for one answer.
   let setupChallenge: string | undefined;
   let signInChallenge: string | undefined;
+  // They have shown this profile's own passkey on this connection.
+  let hasProvedThisProfile = false;
 
   function tellPlayerOfNews(otherPlayerId: string): void {
     clientSockets.to(otherPlayerId).emit("linkNewsChanged");
@@ -50,7 +55,12 @@ export function handleAccountMessages(
       await account.whenRemembered();
       const player = await playerRecords.findPlayer(playerId);
       if (site === undefined || player === undefined) return null;
-      const options = await createPasskeySetupOptions(site, playerId, player.name);
+      const options = await createPasskeySetupOptions(
+        site,
+        playerId,
+        player.name,
+        await playerRecords.listPasskeys(playerId),
+      );
       setupChallenge = options.challenge;
       return options;
     });
@@ -80,32 +90,63 @@ export function handleAccountMessages(
   });
 
   socket.on("finishPasskeySignIn", (response, onAnswer) => {
-    const challenge = signInChallenge;
-    signInChallenge = undefined;
+    const challenge = takeSignInChallenge();
     void answer(onAnswer, null, async () => {
-      if (site === undefined || challenge === undefined) return null;
-      const passkey = await playerRecords.findPasskey(String(response?.id));
-      if (passkey === undefined) return null;
-      const counter = await checkPasskeySignIn(site, challenge, passkey, response);
-      if (counter === undefined) return null;
-      await playerRecords.updatePasskeyCounter(passkey.credentialId, counter);
-      return await joinDevice(passkey.playerId);
+      const verifiedPlayerId = await readWhoSignedIn(challenge, response);
+      return verifiedPlayerId === undefined ? null : await joinDevice(verifiedPlayerId);
     });
   });
 
-  socket.on("deleteProfile", (response, onAnswer) => {
+  socket.on("proveProfile", (response, onAnswer) => {
+    const challenge = takeSignInChallenge();
+    void answer(onAnswer, "failed", async () => {
+      const otherPlayerId = await readWhoSignedIn(challenge, response);
+      if (otherPlayerId === undefined) return "failed";
+      if (otherPlayerId === playerId) {
+        hasProvedThisProfile = true;
+        return "proved";
+      }
+      if (!hasProvedThisProfile || isPlaying(otherPlayerId)) return "failed";
+      const player = await playerRecords.findPlayer(playerId);
+      const other = await playerRecords.findPlayer(otherPlayerId);
+      // Their other devices remember the name, and would not find themselves under a different one.
+      if (player === undefined || other === undefined) return "failed";
+      if (normalizePlayerName(player.name) !== normalizePlayerName(other.name)) return "failed";
+      await playerRecords.mergePlayers(otherPlayerId, playerId);
+      clientSockets.to(otherPlayerId).emit("playingElsewhere");
+      return "joined";
+    });
+  });
+
+  // Each is good for one answer.
+  function takeSignInChallenge(): string | undefined {
     const challenge = signInChallenge;
     signInChallenge = undefined;
+    return challenge;
+  }
+
+  // The player whose passkey it is, or undefined when it proves nothing.
+  async function readWhoSignedIn(
+    challenge: string | undefined,
+    response: AuthenticationResponseJSON,
+  ): Promise<string | undefined> {
+    if (site === undefined || challenge === undefined) return undefined;
+    const passkey = await playerRecords.findPasskey(String(response?.id));
+    if (passkey === undefined) return undefined;
+    const counter = await checkPasskeySignIn(site, challenge, passkey, response);
+    if (counter === undefined) return undefined;
+    await playerRecords.updatePasskeyCounter(passkey.credentialId, counter);
+    return passkey.playerId;
+  }
+
+  socket.on("deleteProfile", (response, onAnswer) => {
+    const challenge = takeSignInChallenge();
     void answer(onAnswer, false, async () => {
       await account.whenRemembered();
       const player = await playerRecords.findPlayer(playerId);
       if (player?.hasPasskey) {
-        if (site === undefined || challenge === undefined || response === null) return false;
-        const passkey = await playerRecords.findPasskey(String(response?.id));
-        if (passkey?.playerId !== playerId) return false;
-        if ((await checkPasskeySignIn(site, challenge, passkey, response)) === undefined) {
-          return false;
-        }
+        if (response === null) return false;
+        if ((await readWhoSignedIn(challenge, response)) !== playerId) return false;
       }
       // Nothing that is still on its way may bring them back.
       account.stopRemembering();
@@ -125,6 +166,7 @@ export function handleAccountMessages(
   // Adds this device to a player who has proved who they are. An unverified player of the same name who
   // was only ever on this device was them all along.
   async function joinDevice(verifiedPlayerId: string) {
+    await account.whenRemembered();
     const namesakes = await playerRecords.listDeviceProfiles(deviceFingerprint);
     await playerRecords.linkDevice(deviceFingerprint, verifiedPlayerId);
     const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
@@ -133,8 +175,11 @@ export function handleAccountMessages(
     for (const other of namesakes) {
       const isSameName = normalizePlayerName(other.name) === normalizePlayerName(verified.name);
       if (other.playerId === verifiedPlayerId || other.hasPasskey || !isSameName) continue;
+      if (isPlaying(other.playerId)) continue;
       const player = await playerRecords.findPlayer(other.playerId);
       if (player?.deviceFingerprints.every((device) => device === deviceFingerprint)) {
+        // This page is about to start again as the verified player.
+        if (other.playerId === playerId) account.stopRemembering();
         await playerRecords.mergePlayers(other.playerId, verifiedPlayerId);
       }
     }

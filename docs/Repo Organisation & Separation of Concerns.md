@@ -3,7 +3,7 @@
 ## What Happens When Someone Opens Gambit
 
 1. The server returns the same page to everyone, and the browser opens a websocket at once.
-2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name and the manager they last chose. The server turns the key into a public id, so refreshing the page brings back the same player. There is nothing to sign up for. Several people can share a browser, told apart by name, and one person can play on several devices. A player can save their profile with a passkey, and sign in with it on a phone that does not know them: see [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md). The server keeps player records in PostgreSQL; without `DATABASE_URL` the game runs and keeps none.
+2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name and the manager they last chose. The server turns the key into a public id, so refreshing the page brings back the same player. There is nothing to sign up for. Several people can share a browser, told apart by name, and one person can play on several devices. A player can save their profile with a passkey, and sign in with it on a device that does not know them. Each player is on one page at a time: opening another moves them there (`active-pages.ts`). See [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md). The server keeps player records in PostgreSQL; without `DATABASE_URL` the game runs and keeps none.
 3. What the player sees depends on their state on the server:
 
 | State                     | Screen            |
@@ -127,6 +127,7 @@ src/
 │       ├── journey-report/                   # /journey-report: how far new players get, in counts and averages
 │       ├── landing-page/                     # A way in for each kind of player, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
+│       ├── playing-elsewhere/                # What a page shows once its player has moved to another device or tab
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, co-located here
 │       │                                     # manager-picker.tsx: who a player wants to be. The faces are the game's own
@@ -244,6 +245,7 @@ src/
     ├── server.ts                             # Where the back end starts: creates the lobby and the active games,
     │                                         # and hands every new client to both
     ├── client-communications/                # What any client needs, whatever they are doing
+    │   ├── active-pages.ts                   # Keeps each player on one page at a time, the one opened last
     │   ├── client-socket.ts                  # The type of a client's connection
     │   ├── fingerprint-browser-key.ts        # Turns the secret key a browser keeps into what the server knows it by
     │   ├── read-text.ts                      # Checks any text a browser sends

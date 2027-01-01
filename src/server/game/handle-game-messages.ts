@@ -16,7 +16,9 @@ export function handleGameMessages(
   clientId: string,
   activeGames: ActiveGames,
   onAccepted: (accepted: ManagerDecision | { kind: "ready" }) => void = () => {},
-): void {
+  // They were in it on another page, and have moved to this one.
+  hasMovedFromGame = false,
+): { enterGame(): void } {
   const inGameRoom = nameInGameRoom(clientId);
 
   function enterGame(): void {
@@ -26,7 +28,7 @@ export function handleGameMessages(
   }
 
   socket.emit("gamesBeingPlayedUpdated", activeGames.listGames());
-  if (socket.handshake.auth.isInGame === true) enterGame();
+  if (hasMovedFromGame || socket.handshake.auth.isInGame === true) enterGame();
   else {
     socket.emit("gameViewUpdated", null);
     // Their game may have started while they were away, and then it has to wait for them.
@@ -61,6 +63,8 @@ export function handleGameMessages(
 
   // At once, so that nobody loses time or misses a fight, however soon they are back.
   whenClientHasGone(socket, clientSockets, inGameRoom, 0, () => activeGames.disconnect(clientId));
+
+  return { enterGame };
 }
 
 // The connections of one player that are in their game. Somebody who closed the app and came back is

@@ -13,9 +13,16 @@ export type ChatMessage = {
 // What came of following somebody's invite: a seat in their game, or one as soon as they open a game.
 export type InviteOutcome = "seated" | "waiting" | "not-found";
 
+// "is-this-you" when somebody has saved a profile under that name, and this device does not know them.
+export type EntryOutcome = "entered" | "is-this-you" | "refused";
+
 export type MessagesToLobby = {
-  // Answers whether the player was let in.
-  enterLobby: (playerName: string, onAnswer: (hasEntered: boolean) => void) => void;
+  // With isSomeoneElse they have already said that they are not the one known by that name.
+  enterLobby: (
+    playerName: string,
+    isSomeoneElse: boolean,
+    onAnswer: (outcome: EntryOutcome) => void,
+  ) => void;
   leaveLobby: () => void;
   // Null leaves it to the game.
   chooseManager: (manager: ManagerPortrait | null) => void;

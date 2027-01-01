@@ -1,3 +1,4 @@
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import Link from "next/link";
 import { useState } from "react";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
@@ -5,10 +6,12 @@ import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { RestoreProfileButton } from "@/client/ui/player-accounts/restore-profile-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useBackStep } from "@/client/ui/top-bar/back-step";
+import type { EntryOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { PlayerProfile } from "@/shared-types/player-accounts/account-messages";
 import { hooks, type HookName } from "@/shared-types/player-journey/hooks";
 import { readCouldBeGameDisplay } from "./could-be-game-display";
 import styles from "./landing-page.module.scss";
+import { IsThisYou } from "./is-this-you";
 import { NameForm } from "./name-form";
 import { PassageScene } from "./passage-scene";
 import { WhoIsPlaying } from "./who-is-playing";
@@ -29,7 +32,7 @@ export function LandingPage({
   onKnowsTheGame,
 }: {
   isConnected: boolean;
-  onEnterLobby(playerName: string): Promise<boolean>;
+  onEnterLobby(playerName: string, isSomeoneElse: boolean): Promise<EntryOutcome>;
   onBecomeGameDisplay(): void;
   // Missing while the server keeps no profiles.
   accountRequests?: AccountRequests;
@@ -55,17 +58,25 @@ export function LandingPage({
   const showsGameFirst = isStranger && !hasSeenTheGame && !hasPlayedBefore;
   const isNewcomer = deviceProfiles.length === 0 && !hasSeenTheGame && !hasPlayedBefore;
 
+  // The name they gave, when somebody has saved a profile under it.
+  const [savedName, setSavedName] = useState<string | null>(null);
+
   useBackStep(hasPlayedBefore || isSomeoneElse, () => {
     setHasPlayedBefore(false);
     setIsSomeoneElse(false);
   });
 
+  // Added last, so that it is the first to close.
+  useBackStep(savedName !== null, () => setSavedName(null));
+
   // One try at a time. Once let in, this screen is replaced by the lobby.
-  async function tryToEnter(playerName: string): Promise<void> {
+  async function tryToEnter(playerName: string, isNotThem = false): Promise<void> {
     if (isEntering) return;
     setProgress("entering");
-    const hasEntered = await onEnterLobby(playerName);
-    setProgress(hasEntered ? "waiting" : "failed");
+    // A browser without passkeys cannot answer the question, so it is not asked.
+    const outcome = await onEnterLobby(playerName, isNotThem || !browserSupportsWebAuthn());
+    if (outcome === "is-this-you") setSavedName(playerName);
+    setProgress(outcome === "refused" ? "failed" : "waiting");
   }
 
   return (
@@ -95,7 +106,15 @@ export function LandingPage({
           )}
 
           <div className={styles.wayIn}>
-            {showsGameFirst && (
+            {savedName !== null && accountRequests && (
+              <IsThisYou
+                playerName={savedName}
+                accountRequests={accountRequests}
+                isEntering={isEntering}
+                onSomeoneElse={() => void tryToEnter(savedName, true)}
+              />
+            )}
+            {savedName === null && showsGameFirst && (
               <>
                 <button
                   type="button"
@@ -116,7 +135,7 @@ export function LandingPage({
                 </button>
               </>
             )}
-            {!showsGameFirst && asksWhoIsPlaying && (
+            {savedName === null && !showsGameFirst && asksWhoIsPlaying && (
               <WhoIsPlaying
                 profiles={deviceProfiles}
                 isEntering={isEntering}
@@ -124,7 +143,7 @@ export function LandingPage({
                 onSomeoneElse={() => setIsSomeoneElse(true)}
               />
             )}
-            {!showsGameFirst && !asksWhoIsPlaying && (
+            {savedName === null && !showsGameFirst && !asksWhoIsPlaying && (
               <NameForm
                 label={hasSeenTheGame ? "What do they call you?" : "Your name"}
                 buttonText={inviter === undefined ? "Enter" : "Sit down"}
@@ -132,12 +151,15 @@ export function LandingPage({
                 onEnter={(playerName) => void tryToEnter(playerName)}
               />
             )}
-            {!showsGameFirst && !hasSeenTheGame && accountRequests && (
+            {savedName === null && !showsGameFirst && !hasSeenTheGame && accountRequests && (
               <RestoreProfileButton
                 accountRequests={accountRequests}
                 className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
                 problemClassName={styles.problem}
-              />
+                suggestsInNameBox
+              >
+                I saved my profile
+              </RestoreProfileButton>
             )}
           </div>
 

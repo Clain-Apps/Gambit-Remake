@@ -5,20 +5,25 @@ import {
   WebAuthnAbortService,
   type PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { restoreProfile } from "@/client/player-accounts/restore-profile";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
 
-// For a returning player on a phone that does not know them. Their phone also offers their passkey as
-// they tap the name box, and this button asks for it outright.
+// For a returning player on a device that does not know them. Any of their passkeys will do, and a
+// computer can use the one on their phone. With suggestsInNameBox, the device also offers it as they tap
+// the name box.
 export function RestoreProfileButton({
   accountRequests,
   className,
   problemClassName,
+  suggestsInNameBox = false,
+  children,
 }: {
   accountRequests: AccountRequests;
   className: string;
   problemClassName: string;
+  suggestsInNameBox?: boolean;
+  children: ReactNode;
 }) {
   const [options, setOptions] = useState<PublicKeyCredentialRequestOptionsJSON | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -47,20 +52,26 @@ export function RestoreProfileButton({
       const newOptions = await accountRequests.startPasskeySignIn();
       if (isGone || newOptions === null) return;
       setOptions(newOptions);
-      if (await browserSupportsWebAuthnAutofill()) await signIn(newOptions, true);
+      if (suggestsInNameBox && (await browserSupportsWebAuthnAutofill()))
+        await signIn(newOptions, true);
     })();
     return () => {
       isGone = true;
       WebAuthnAbortService.cancelCeremony();
     };
-  }, [accountRequests, canUsePasskeys, signIn]);
+  }, [accountRequests, canUsePasskeys, signIn, suggestsInNameBox]);
 
-  if (!canUsePasskeys || options === null) return null;
+  if (!canUsePasskeys) return null;
 
   return (
     <>
-      <button type="button" className={className} onClick={() => void signIn(options)}>
-        I saved my profile
+      <button
+        type="button"
+        className={className}
+        disabled={options === null}
+        onClick={() => void signIn(options!)}
+      >
+        {children}
       </button>
       <p role="alert" className={problemClassName}>
         {hasFailed && "That passkey did not match a profile."}

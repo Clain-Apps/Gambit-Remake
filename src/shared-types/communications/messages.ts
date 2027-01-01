@@ -27,4 +27,6 @@ type MessagesToConnection = {
 type MessagesFromConnection = {
   // Sent first on every connection. A different id than before means the server has restarted.
   serverIdentified: (serverStartId: string) => void;
+  // The player has gone on on another page, and this connection is about to be closed.
+  playingElsewhere: () => void;
 };

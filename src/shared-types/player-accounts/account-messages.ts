@@ -31,6 +31,9 @@ export type LinkNews = {
   isLinked: boolean;
 };
 
+// "proved" for this profile's own passkey, and "joined" once the other's has made the two one.
+export type ProofOutcome = "proved" | "joined" | "failed";
+
 // Each that takes an answer is given null, or false, when it could not be done.
 export type MessagesToAccounts = {
   startPasskeySetup: (
@@ -46,6 +49,11 @@ export type MessagesToAccounts = {
   finishPasskeySignIn: (
     response: AuthenticationResponseJSON,
     onAnswer: (profile: PlayerProfile | null) => void,
+  ) => void;
+  // For joining two saved profiles of one person: first this one's passkey, then the other's.
+  proveProfile: (
+    response: AuthenticationResponseJSON,
+    onAnswer: (outcome: ProofOutcome) => void,
   ) => void;
   readLinkNews: (onAnswer: (news: LinkNews) => void) => void;
   // Asks the player they might be. Answered with the code to look for on that device.

@@ -93,14 +93,36 @@ before playing.
 3. **A passkey** proves who somebody is on a device that does not know them. It cannot be checked
    without a touch, so it is offered, not tried first: by the "I saved my profile" button, and in the
    name box on phones that suggest passkeys there.
-4. **A likely match** is the same name seen on the same network, by somebody longer known. The newcomer
+4. **A name somebody has saved**, given on a device that does not know it, is asked about at once:
+   "Frank, is that you?" Yes is proved with a passkey. No makes them an anonymous player of the same
+   name with a record of their own, kept against this device's key and network. This device is not asked
+   about that name again, and they can still save their profile. Several people may share a name.
+5. **A likely match** is the same name seen on the same network, by somebody longer known. The newcomer
    is asked, behind their name in the bar, "Played as Frank before?". The other device then shows "Is this
    you?" with the same four-digit code. Only a yes there joins the two, and the newcomer's record is
    folded into the older one. A no is remembered, and they are not asked again.
 
+A name nobody saved with a passkey is not asked about at the front door, as there would be no way to
+prove a yes. The likely match covers it.
+
 A guess never hands over a profile by itself: friends in one room share a network, and may share a
 name. Rough location from the IP address, and the phone's own location, are not used: the first needs a
 lookup service, and the second a permission prompt.
+
+### One person, one place at a time
+
+A player plays on one page at a time, whichever device or tab it is in. Opening Gambit somewhere else
+moves them there, with their game, and the page before says "You’re playing somewhere else" and lets go.
+"Play here" moves them back. A page that was left never takes them back by itself, such as when a phone
+wakes up. A game display is not a player, so it is not affected.
+
+### One person, several passkeys
+
+A phone and a computer are two devices of one person, never two people. Any of their passkeys gets them
+in: the phone's own, the phone's used from a computer by scanning a code, Windows Hello, or a security
+key. Once signed in on a second device they can add a passkey there, for the same profile. Somebody who
+saved a profile on each before knowing this can join the two, by showing both passkeys, if the names
+are the same.
 
 A passkey belongs in its owner's password keeper, so the dialog says not to save one on a borrowed
 phone.

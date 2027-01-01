@@ -27,6 +27,7 @@ import { Introduction } from "./introduction/introduction";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 import { ProfileButton } from "./player-accounts/profile-button";
+import { PlayingElsewhere } from "./playing-elsewhere/playing-elsewhere";
 import { SceneProgression } from "./scene-progression";
 import { ScreenWithTopBar } from "./top-bar/screen-with-top-bar";
 import { useInvitation, type Invitation } from "./use-invitation";
@@ -52,6 +53,7 @@ export function Gambit({ invitation }: { invitation?: Invitation }) {
 function PlayerScreens({ invitation }: { invitation?: Invitation }) {
   const {
     isConnected,
+    isPlayingElsewhere,
     player,
     lobbyState,
     globalChat,
@@ -111,6 +113,14 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     setFirstLook("done");
   }
 
+  if (isPlayingElsewhere) {
+    return (
+      <ScreenWithTopBar profileButton={null}>
+        <PlayingElsewhere />
+      </ScreenWithTopBar>
+    );
+  }
+
   function returnToLobby(): void {
     // Nobody who has played a real game needs it explained any more.
     if (experience?.isIntroduced === false) finishIntroduction();
@@ -141,6 +151,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
             <ProfileButton
               playerName={player?.name}
               hasTimeToSpare={hasTimeToSpare}
+              canSwitchPlayer={gameView === null && joinedGame === undefined}
               profileStatus={profileStatus}
               linkNews={linkNews}
               accountRequests={accountRequests}

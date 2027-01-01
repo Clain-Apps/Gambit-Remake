@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getRealtimeServer, handleRealtimeConnections } from "@app-framework/realtime/server";
 import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
+import { createActivePages } from "./client-communications/active-pages";
 import { answerServerTime } from "./client-communications/answer-server-time";
 import type { ClientSockets } from "./client-communications/client-socket";
 import { fingerprintBrowserKey } from "./client-communications/fingerprint-browser-key";
@@ -9,6 +10,7 @@ import { createActiveGames } from "./game/active-games";
 import {
   bringPlayersIntoGame,
   handleGameMessages,
+  nameInGameRoom,
   sendGameView,
 } from "./game/handle-game-messages";
 import { readText } from "./client-communications/read-text";
@@ -33,6 +35,7 @@ import {
 export function startServer(): void {
   const serverStartId = randomUUID();
   const matchmakingLobby = createMatchmakingLobby();
+  const activePages = createActivePages();
   const playerRecords = createDatabasePlayerRecords();
   const journeyRecords = createDatabaseJourneyRecords();
   keepDeletingOldVisits(journeyRecords);
@@ -91,6 +94,24 @@ export function startServer(): void {
     }).then((identification) => {
       if (!socket.connected) return;
       const { playerId, profileStatus, deviceProfiles, canEnter, experience } = identification;
+      // Before anything else, so a tab left open across an update refreshes before it shows new state.
+      socket.emit("serverIdentified", serverStartId);
+
+      // Whether that moved them out of their game on another page.
+      function becomeActivePage(): "refused" | "in-game" | "ready" {
+        const wasInGame = clientSockets.sockets.adapter.rooms.has(nameInGameRoom(playerId));
+        const claim = activePages.claim(socket, clientSockets, playerId);
+        if (claim === "refused") return "refused";
+        return claim === "moved-here" && wasInGame ? "in-game" : "ready";
+      }
+
+      const arrival = canEnter ? becomeActivePage() : "ready";
+      if (arrival === "refused") {
+        socket.emit("playingElsewhere");
+        socket.disconnect();
+        return;
+      }
+
       const isNewcomer = !experience.isIntroduced && experience.gamesFinished === 0;
       const recorder = createStepRecorder(
         journeyRecords,
@@ -106,12 +127,6 @@ export function startServer(): void {
       if (socket.handshake.auth.isReconnecting !== true) recordStep("arrived");
       handleJourneyMessages(socket, recorder);
 
-      // All of a client's connections share a room named after them, so a message to that room
-      // reaches every tab they have open, and reaches them again after they reconnect.
-      void socket.join(playerId);
-
-      // Before anything else, so a tab left open across an update refreshes before it shows new state.
-      socket.emit("serverIdentified", serverStartId);
       socket.emit("profileStatusUpdated", profileStatus);
       socket.emit("experienceUpdated", experience);
       socket.emit(
@@ -126,14 +141,26 @@ export function startServer(): void {
         socket.handshake,
       );
       // The game goes first, so a client returning to their game is not shown the lobby on the way.
-      handleGameMessages(socket, clientSockets, playerId, activeGames, (accepted) => {
-        if (accepted.kind === "place-bet") recordStep("bet-placed", accepted.size);
-        if (accepted.kind === "give-order") recordStep("order-given", accepted.order.abilityName);
-        if (accepted.kind === "ready") recordStep("readied");
-      });
+      const { enterGame } = handleGameMessages(
+        socket,
+        clientSockets,
+        playerId,
+        activeGames,
+        (accepted) => {
+          if (accepted.kind === "place-bet") recordStep("bet-placed", accepted.size);
+          if (accepted.kind === "give-order") recordStep("order-given", accepted.order.abilityName);
+          if (accepted.kind === "ready") recordStep("readied");
+        },
+        arrival === "in-game",
+      );
       if (playerRecords !== undefined) {
-        handleAccountMessages(socket, clientSockets, account, playerRecords, () =>
-          recordStep("profile-saved"),
+        handleAccountMessages(
+          socket,
+          clientSockets,
+          account,
+          playerRecords,
+          () => recordStep("profile-saved"),
+          (otherPlayerId) => activeGames.findGameView(otherPlayerId) !== undefined,
         );
       }
       handleLobbyMessages(
@@ -144,8 +171,13 @@ export function startServer(): void {
         activeGames,
         account,
         canEnter,
+        () => {
+          if (becomeActivePage() === "in-game") enterGame();
+        },
         recordStep,
       );
+      // After the lobby has told this page that they left.
+      socket.on("leaveLobby", () => activePages.release(socket, clientSockets, playerId));
     });
     // Whatever the client sends before then waits, rather than finding nothing listening for it.
     socket.use((_message, next) => void isIdentified.then(() => next()));

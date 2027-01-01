@@ -35,6 +35,7 @@ async function play(playerRecords: PlayerRecords, device: string, name: string, 
     account,
     playerRecords,
     () => {},
+    () => false,
   );
   function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
     return new Promise((resolve) => handlers.get(message)!(...details, resolve));
@@ -238,5 +239,65 @@ describe("passkeys", () => {
       stranger.ask("finishPasskeySignIn", other.signIn(first.challenge)),
     ).resolves.toBeNull();
     await expect(listNames(records, "computer")).resolves.toEqual(["Sam"]);
+  });
+
+  it("asks about a name only where somebody has saved it, and not on a device that knows it", async () => {
+    const { records } = await createSavedFrank();
+    const onComputer = await play(records, "computer", "Sam", "198.51.100.4");
+    await expect(onComputer.account.isSavedElsewhere("frank ")).resolves.toBe(true);
+    await expect(onComputer.account.isSavedElsewhere("Sam")).resolves.toBe(false);
+    await expect(onComputer.account.isSavedElsewhere("Nobody")).resolves.toBe(false);
+
+    // Having said no, they are a Frank of their own, and are not asked again.
+    const otherFrank = await play(records, "computer", "Frank", "198.51.100.4");
+    expect(otherFrank.profileStatus).toBe("unsaved");
+    await expect(otherFrank.account.isSavedElsewhere("Frank")).resolves.toBe(false);
+  });
+
+  async function savePasskey(player: Awaited<ReturnType<typeof play>>) {
+    const passkey = createPasskeyDeviceForTests(site);
+    const { challenge } = await player.ask<{ challenge: string }>("startPasskeySetup");
+    await player.ask("finishPasskeySetup", passkey.register(challenge));
+    return passkey;
+  }
+
+  async function prove(
+    player: Awaited<ReturnType<typeof play>>,
+    passkey: ReturnType<typeof createPasskeyDeviceForTests>,
+  ) {
+    const { challenge } = await player.ask<{ challenge: string }>("startPasskeySignIn");
+    return await player.ask("proveProfile", passkey.signIn(challenge));
+  }
+
+  it("knows one player by the passkey of any of their devices", async () => {
+    const { records, onPhone, passkey } = await createSavedFrank();
+    const newcomer = await play(records, "computer", "Frank", "198.51.100.4");
+    const { challenge } = await newcomer.ask<{ challenge: string }>("startPasskeySignIn");
+    await newcomer.ask("finishPasskeySignIn", passkey.signIn(challenge));
+    const onComputer = await play(records, "computer", "Frank", "198.51.100.4");
+    const computerPasskey = await savePasskey(onComputer);
+
+    const onTablet = await play(records, "tablet", "Frank", "198.51.100.5");
+    const signIn = await onTablet.ask<{ challenge: string }>("startPasskeySignIn");
+    await onTablet.ask("finishPasskeySignIn", computerPasskey.signIn(signIn.challenge));
+    await expect(identifyPlayer(records, "tablet", { playerName: "Frank" })).resolves.toMatchObject(
+      { playerId: onPhone.playerId },
+    );
+  });
+
+  it("joins two saved profiles only when both passkeys are shown", async () => {
+    const { records, onPhone, passkey } = await createSavedFrank();
+    const onComputer = await play(records, "computer", "Frank", "198.51.100.4");
+    const computerPasskey = await savePasskey(onComputer);
+
+    await expect(prove(onComputer, passkey)).resolves.toBe("failed");
+    await expect(records.findPlayer(onPhone.playerId)).resolves.toBeDefined();
+
+    await expect(prove(onComputer, computerPasskey)).resolves.toBe("proved");
+    await expect(prove(onComputer, passkey)).resolves.toBe("joined");
+    await expect(identifyPlayer(records, "phone", { playerName: "Frank" })).resolves.toMatchObject({
+      playerId: onComputer.playerId,
+      profileStatus: "saved",
+    });
   });
 });

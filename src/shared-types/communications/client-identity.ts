@@ -4,6 +4,8 @@ import type { VisitDescription } from "../player-journey/journey-steps";
 export type ClientIdentity = {
   // Proves which client this is, so it is never sent to any other client.
   secretKey: string;
+  // Made anew each time the page is opened, so that a player has one page at a time.
+  pageId: string;
   // Missing until the client has set their name.
   playerName?: string;
   // The manager this browser last had, for a server that has no record of them.

@@ -11,13 +11,18 @@ import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
-import type { ChatMessage, InviteOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
+import type {
+  ChatMessage,
+  EntryOutcome,
+  InviteOutcome,
+} from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type {
   LinkNews,
   PlayerExperience,
   PlayerProfile,
   ProfileStatus,
+  ProofOutcome,
 } from "@/shared-types/player-accounts/account-messages";
 import type { Player } from "@/shared-types/player";
 import { addChatMessage } from "./add-chat-message";
@@ -44,6 +49,7 @@ export type AccountRequests = {
   finishPasskeySetup(response: RegistrationResponseJSON): Promise<boolean>;
   startPasskeySignIn(): Promise<PublicKeyCredentialRequestOptionsJSON | null>;
   finishPasskeySignIn(response: AuthenticationResponseJSON): Promise<PlayerProfile | null>;
+  proveProfile(response: AuthenticationResponseJSON): Promise<ProofOutcome>;
   askToLink(): Promise<string | null>;
   answerLinkRequest(requestId: string, isSame: boolean): void;
   // With the passkey's answer for a saved profile, and null for one without.
@@ -52,6 +58,8 @@ export type AccountRequests = {
 
 export type ServerConnection = {
   isConnected: boolean;
+  // The player has gone on on another device or in another tab, and this page has let go of them.
+  isPlayingElsewhere: boolean;
   // Undefined until the server has answered, then null when the client has not set their name.
   player: Player | null | undefined;
   lobbyState: LobbyState | undefined;
@@ -73,8 +81,8 @@ export type ServerConnection = {
   readInviteCode(): Promise<string | null>;
   acceptInvite(inviteCode: string): Promise<InviteOutcome>;
   sendToServer: SendToServer;
-  // Waits a while for a lost connection, and then answers false.
-  enterLobby(playerName: string): Promise<boolean>;
+  // Waits a while for a lost connection, and then answers that they were refused.
+  enterLobby(playerName: string, isSomeoneElse: boolean): Promise<EntryOutcome>;
   // Null leaves it to the game.
   chooseManager(manager: ManagerPortrait | null): void;
   sendManagerCommand(command: ManagerCommand): Promise<CommandAnswer>;
@@ -89,6 +97,7 @@ export function useServerConnection(): ServerConnection {
   // Only this page knows it, so a lost connection leads back into the game and a refresh does not.
   const isInGame = useRef(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [isPlayingElsewhere, setIsPlayingElsewhere] = useState(false);
   const [player, setPlayer] = useState<Player | null>();
   const [lobbyState, setLobbyState] = useState<LobbyState>();
   const [globalChat, setGlobalChat] = useState<ChatMessage[]>([]);
@@ -120,6 +129,11 @@ export function useServerConnection(): ServerConnection {
     socket.on("deviceProfilesUpdated", (updatedProfiles) => {
       profiles = updatedProfiles;
       setDeviceProfiles(updatedProfiles);
+    });
+    socket.on("playingElsewhere", () => {
+      setIsPlayingElsewhere(true);
+      // Connecting again by itself would take the player back.
+      socket.disconnect();
     });
     socket.on("linkNewsChanged", () => setLinkNewsVersion((version) => version + 1));
     // That name is somebody else on this device. Connecting again, with it, makes this page theirs.
@@ -193,13 +207,13 @@ export function useServerConnection(): ServerConnection {
     if (isReadyToJoin) window.location.reload();
   }, [isReadyToJoin]);
 
-  async function enterLobby(playerName: string): Promise<boolean> {
+  async function enterLobby(playerName: string, isSomeoneElse: boolean): Promise<EntryOutcome> {
     markNameChosen();
     try {
       const socket = socketReference.current?.timeout(answerTimeoutMilliseconds);
-      return (await socket?.emitWithAck("enterLobby", playerName)) ?? false;
+      return (await socket?.emitWithAck("enterLobby", playerName, isSomeoneElse)) ?? "refused";
     } catch {
-      return false;
+      return "refused";
     }
   }
 
@@ -268,6 +282,10 @@ export function useServerConnection(): ServerConnection {
         await readSocket()
           .emitWithAck("finishPasskeySignIn", response)
           .catch(() => null),
+      proveProfile: async (response) =>
+        await readSocket()
+          .emitWithAck("proveProfile", response)
+          .catch(() => "failed" as const),
       deleteProfile: async (response) => {
         // Nothing more is written down about them while it is being deleted.
         sendToServer("allowRecording", false);
@@ -307,6 +325,7 @@ export function useServerConnection(): ServerConnection {
 
   return {
     isConnected,
+    isPlayingElsewhere,
     player,
     lobbyState,
     globalChat,

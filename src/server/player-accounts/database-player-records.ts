@@ -91,6 +91,14 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
       return players.map(readKnownPlayer);
     },
 
+    async isNameSaved(normalizedName) {
+      const savedPlayer = await getDatabase().player.findFirst({
+        where: { normalizedName, passkeys: { some: {} } },
+        select: { id: true },
+      });
+      return savedPlayer !== null;
+    },
+
     async mergePlayers(fromPlayerId, intoPlayerId) {
       await getDatabase().$transaction(async (database) => {
         const uses = await database.devicePlayer.findMany({ where: { playerId: fromPlayerId } });
@@ -205,6 +213,13 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
     async addPasskey(passkey) {
       await getDatabase().passkey.create({
         data: { ...passkey, counter: BigInt(passkey.counter) },
+      });
+    },
+
+    async listPasskeys(playerId) {
+      return await getDatabase().passkey.findMany({
+        where: { playerId },
+        select: { credentialId: true, transports: true },
       });
     },
 

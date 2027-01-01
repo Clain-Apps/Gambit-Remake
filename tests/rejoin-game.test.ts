@@ -15,7 +15,7 @@ function createServer() {
   const rooms = new Map<string, Set<string>>();
   const clientSockets = { emit: vi.fn(), sockets: { adapter: { rooms } } };
 
-  function connect(clientId: string, isInGame: boolean) {
+  function connect(clientId: string, isInGame: boolean, hasMovedFromGame = false) {
     const handlers = new Map<string, (...details: unknown[]) => void>();
     const socketId = crypto.randomUUID();
     const socket = {
@@ -29,6 +29,8 @@ function createServer() {
       clientSockets as unknown as ClientSockets,
       clientId,
       activeGames,
+      () => {},
+      hasMovedFromGame,
     );
     function disconnect(): void {
       for (const [room, members] of rooms) {
@@ -101,4 +103,15 @@ it("takes a player out of their old game when they start another", () => {
   ]);
   void activeGames.startGame("last-game-id", alice.id, [alice], "latest");
   expect(activeGames.listGames().map(({ id }) => id)).toEqual(["other-game-id", "last-game-id"]);
+});
+
+it("keeps the game going for a player who moves to another device", () => {
+  const { connect, listMissingPlayers } = createServer();
+  connect(alice.id, true);
+  const phone = connect(bob.id, true);
+  const computer = connect(bob.id, false, true);
+  phone.disconnect();
+
+  expect(listMissingPlayers()).toEqual([]);
+  expect(computer.socket.emit).toHaveBeenCalledWith("gameViewUpdated", expect.anything());
 });

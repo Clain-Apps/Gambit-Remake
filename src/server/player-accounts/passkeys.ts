@@ -22,25 +22,29 @@ export function readSite(headers: Partial<Record<string, string | string[]>>): S
   return { origin: `${protocol}://${host}`, domain };
 }
 
-export function createPasskeySetupOptions(
+export async function createPasskeySetupOptions(
   site: Site,
   playerId: string,
   playerName: string,
+  // One player can have several: their phone's, their computer's, a security key.
+  existingPasskeys: Pick<SavedPasskey, "credentialId" | "transports">[],
 ): Promise<PublicKeyCredentialCreationOptionsJSON> {
-  return generateRegistrationOptions({
+  const options = await generateRegistrationOptions({
     rpName: "Gambit",
     rpID: site.domain,
     userName: playerName,
     userDisplayName: playerName,
     userID: new TextEncoder().encode(playerId),
     attestationType: "none",
-    authenticatorSelection: {
-      // The phone's own face or fingerprint check, with nothing to type.
-      authenticatorAttachment: "platform",
-      residentKey: "required",
-      userVerification: "required",
-    },
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
+    // So that a device that already has one says so, rather than making another.
+    excludeCredentials: existingPasskeys.map(({ credentialId, transports }) => ({
+      id: credentialId,
+      transports,
+    })),
   });
+  // This device's own face, fingerprint or Windows Hello first, and then anything else that can do it.
+  return { ...options, hints: ["client-device", "hybrid", "security-key"] };
 }
 
 // Undefined when the response does not prove anything.

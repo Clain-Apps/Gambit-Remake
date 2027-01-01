@@ -1,6 +1,7 @@
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
 import { choosePlayerId } from "./identify-player";
+import { normalizePlayerName } from "./player-name";
 import type { PlayerRecords } from "./player-records";
 
 // What came with the connection that says something about the device.
@@ -18,6 +19,8 @@ export type PlayerAccount = {
   savedManager(): ManagerPortrait | undefined;
   // False when that name means somebody else on this device.
   isThisPlayer(playerName: string): Promise<boolean>;
+  // Whether somebody on other devices has saved a profile under that name, which nobody here goes by.
+  isSavedElsewhere(playerName: string): Promise<boolean>;
   rememberPlayer(player: Player): void;
   // For when they have asked to be forgotten.
   stopRemembering(): void;
@@ -60,6 +63,19 @@ export function createPlayerAccount(
     }
   }
 
+  async function isSavedElsewhere(playerName: string): Promise<boolean> {
+    if (playerRecords === undefined) return false;
+    try {
+      const normalizedName = normalizePlayerName(playerName);
+      const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
+      const isKnownHere = profiles.some(({ name }) => normalizePlayerName(name) === normalizedName);
+      return !isKnownHere && (await playerRecords.isNameSaved(normalizedName));
+    } catch (error: unknown) {
+      console.error("Could not look for a saved profile.", error);
+      return false;
+    }
+  }
+
   function rememberPlayer({ name, chosenManager }: Player): void {
     latestManager = chosenManager ?? latestManager;
     if (playerRecords === undefined || isForgotten) return;
@@ -91,6 +107,7 @@ export function createPlayerAccount(
     userAgent,
     savedManager: () => latestManager,
     isThisPlayer,
+    isSavedElsewhere,
     rememberPlayer,
     stopRemembering: () => {
       isForgotten = true;

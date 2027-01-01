@@ -36,7 +36,9 @@ The whole model. A new way to arrive, or a new kind of player, gets a line here 
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | New, with or without an invite                 | Built                                                                                                          |
 | Back on the same device                        | Built                                                                                                          |
-| Back on another device                         | Built: a passkey, or a yes on the first device                                                                 |
+| Back on another device                         | Built: asked "is that you?" by name, then a passkey, or a yes on the first device                              |
+| Has the same name as somebody else             | Built: says no, and plays as an anonymous player of that name                                                  |
+| Moving between phone and computer              | Built: the last one opened has the player and their game, and the other lets go                                |
 | Sharing one device with others                 | Built: "Who's playing?"                                                                                        |
 | Dropped out of a running game                  | Built: straight back in                                                                                        |
 | Invited, and the host has no game open         | Built: told so, and seated as soon as there is one                                                             |

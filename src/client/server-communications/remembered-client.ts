@@ -8,10 +8,14 @@ const playerNameStorageKey = "gambit-player-name";
 const managerStorageKey = "gambit-manager";
 const nameChosenStorageKey = "gambit-name-chosen";
 
+// This page, until it is refreshed or closed.
+const pageId = createRandomId();
+
 // The browser remembers who this client is, so refreshing or coming back later needs no login.
 export function readRememberedClient(): Omit<ClientIdentity, "isInGame" | "isReconnecting"> {
   return {
     secretKey: localStorage.getItem(secretKeyStorageKey) ?? createSecretKey(),
+    pageId,
     playerName: localStorage.getItem(playerNameStorageKey) ?? undefined,
     manager: readRememberedManager(),
     hasChosenName: sessionStorage.getItem(nameChosenStorageKey) !== null,

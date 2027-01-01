@@ -5,7 +5,7 @@ import type { ActiveGames } from "@/server/game/active-games";
 import { fighterModelChoices } from "@/shared-types/game/fighter-look";
 import { gameModes } from "@/shared-types/game/game-mode";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
-import type { InviteOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
+import type { EntryOutcome, InviteOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import type { Player } from "@/shared-types/player";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
@@ -19,6 +19,8 @@ const secondsToReconnect = 5;
 export type LobbyAccount = {
   // False when that name means somebody else on this device.
   isThisPlayer(playerName: string): Promise<boolean>;
+  // Whether somebody on other devices has saved a profile under that name.
+  isSavedElsewhere(playerName: string): Promise<boolean>;
   savedManager(): ManagerPortrait | undefined;
   rememberPlayer(player: Player): void;
   readInviteCode(): Promise<string | undefined>;
@@ -35,6 +37,8 @@ export function handleLobbyMessages(
   account: LobbyAccount,
   // Whether the name their browser sent can be taken as who they are.
   canEnter: boolean,
+  // Brings the player here from whichever page they were on.
+  becomeActivePage: () => void,
   recordStep: (step: "named" | "invite-accepted" | "game-started", detail?: string) => void,
 ): void {
   function announceLobbyState(): void {
@@ -51,35 +55,47 @@ export function handleLobbyMessages(
     if (player !== undefined) account.rememberPlayer(player);
   }
 
-  function enterLobby(name: string | undefined): void {
-    if (name !== undefined) {
-      const claimedManager = managerPortraits.find(
-        (portrait) => portrait === socket.handshake.auth.manager,
-      );
-      const chosenManager = account.savedManager() ?? claimedManager;
-      matchmakingLobby.enter({ id: clientId, name, chosenManager });
-    }
+  function enterLobby(name: string): void {
+    becomeActivePage();
+    const claimedManager = managerPortraits.find(
+      (portrait) => portrait === socket.handshake.auth.manager,
+    );
+    const chosenManager = account.savedManager() ?? claimedManager;
+    matchmakingLobby.enter({ id: clientId, name, chosenManager });
     rememberCurrentPlayer();
     announcePlayer();
     announceLobbyState();
   }
 
+  async function answerEntry(name: string, isSomeoneElse: boolean): Promise<EntryOutcome> {
+    if (!isSomeoneElse && (await account.isSavedElsewhere(name))) return "is-this-you";
+    if (await account.isThisPlayer(name)) {
+      enterLobby(name);
+      recordStep("named");
+    } else socket.emit("playerSwitched", name);
+    return "entered";
+  }
+
   // A returning client already has a name, so they go straight into the lobby, unless more than one
   // person plays on their device and they have yet to say which they are.
-  enterLobby(
-    canEnter ? readText(socket.handshake.auth.playerName, textLengthLimits.playerName) : undefined,
-  );
+  const returningName = canEnter
+    ? readText(socket.handshake.auth.playerName, textLengthLimits.playerName)
+    : undefined;
+  if (returningName !== undefined) enterLobby(returningName);
+  else {
+    socket.emit("playerUpdated", null);
+    socket.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
+  }
 
-  socket.on("enterLobby", async (playerName: unknown, onAnswer?: unknown) => {
-    const name = readText(playerName, textLengthLimits.playerName);
-    if (name !== undefined && !(await account.isThisPlayer(name))) {
-      socket.emit("playerSwitched", name);
-    } else {
-      enterLobby(name);
-      if (name !== undefined) recordStep("named");
-    }
-    if (typeof onAnswer === "function") onAnswer(name !== undefined);
-  });
+  socket.on(
+    "enterLobby",
+    async (playerName: unknown, isSomeoneElse: unknown, onAnswer: unknown) => {
+      const name = readText(playerName, textLengthLimits.playerName);
+      const outcome =
+        name === undefined ? "refused" : await answerEntry(name, isSomeoneElse === true);
+      if (typeof onAnswer === "function") onAnswer(outcome);
+    },
+  );
 
   socket.on("leaveLobby", () => {
     matchmakingLobby.leave(clientId);

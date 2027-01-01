@@ -65,6 +65,8 @@ export type PlayerRecords = {
   findPlayer(playerId: string): Promise<KnownPlayer | undefined>;
   // The latest seen first.
   findPlayersNamed(normalizedName: string): Promise<KnownPlayer[]>;
+  // Whether anybody with that name has saved their profile.
+  isNameSaved(normalizedName: string): Promise<boolean>;
   // Moves one player's devices and passkeys to another, and forgets the first.
   mergePlayers(fromPlayerId: string, intoPlayerId: string): Promise<void>;
   // They have finished or skipped the introduction.
@@ -81,6 +83,7 @@ export type PlayerRecords = {
   findLinkRequestTo(playerId: string): Promise<LinkRequest | undefined>;
   answerLinkRequest(requestId: string, answer: "same" | "different"): Promise<void>;
   addPasskey(passkey: SavedPasskey): Promise<void>;
+  listPasskeys(playerId: string): Promise<Pick<SavedPasskey, "credentialId" | "transports">[]>;
   findPasskey(credentialId: string): Promise<SavedPasskey | undefined>;
   updatePasskeyCounter(credentialId: string, counter: number): Promise<void>;
 };

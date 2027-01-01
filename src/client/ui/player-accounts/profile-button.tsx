@@ -7,7 +7,9 @@ import type {
 } from "@/client/server-communications/use-server-connection";
 import type { LinkNews, ProfileStatus } from "@/shared-types/player-accounts/account-messages";
 import { InstallGambit } from "./install-gambit";
+import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
+import { RestoreProfileButton } from "./restore-profile-button";
 import styles from "./profile-button.module.scss";
 
 const dialogId = "profile-offers";
@@ -19,6 +21,7 @@ const dialogId = "profile-offers";
 export function ProfileButton({
   playerName,
   hasTimeToSpare,
+  canSwitchPlayer,
   profileStatus,
   linkNews,
   accountRequests,
@@ -28,6 +31,8 @@ export function ProfileButton({
   playerName: string | undefined;
   // Only then may it try to catch their eye.
   hasTimeToSpare: boolean;
+  // Not in the middle of a game, or with a seat in one, which would be lost.
+  canSwitchPlayer: boolean;
   profileStatus: ProfileStatus;
   linkNews: LinkNews | null;
   accountRequests: AccountRequests;
@@ -35,14 +40,18 @@ export function ProfileButton({
 }) {
   // Asked for as the dialog opens, so that the press itself can go straight to the phone's own prompt.
   const [options, setOptions] = useState<PublicKeyCredentialCreationOptionsJSON | null>(null);
-  const [progress, setProgress] = useState<"ready" | "saving" | "saved" | "failed">("ready");
+  const [progress, setProgress] = useState<"ready" | "saving" | "saved" | "already" | "failed">(
+    "ready",
+  );
+  const [isOpen, setIsOpen] = useState(false);
 
   const request = linkNews?.request ?? null;
   const suggestedName = linkNews?.suggestedName ?? null;
   const sentCode = linkNews?.sentCode ?? null;
   const isNamed = playerName !== undefined;
   const accessLevel = isNamed && profileStatus === "saved" ? "Standard" : "Anonymous";
-  const canSave = isNamed && profileStatus === "unsaved" && browserSupportsWebAuthn();
+  const canUsePasskeys = isNamed && profileStatus !== "unavailable" && browserSupportsWebAuthn();
+  const canSave = canUsePasskeys && profileStatus === "unsaved";
   const hasSomethingToAnswer = request !== null || suggestedName !== null;
 
   async function prepare(): Promise<void> {
@@ -61,9 +70,10 @@ export function ProfileButton({
       }
       setProgress("failed");
     } catch (error: unknown) {
-      // Closing the phone's prompt is not a failure.
-      const wasCancelled = error instanceof Error && error.name === "NotAllowedError";
-      setProgress(wasCancelled ? "ready" : "failed");
+      const reason = error instanceof Error ? error.name : "";
+      if (reason === "InvalidStateError") setProgress("already");
+      // Closing the device's prompt is not a failure.
+      else setProgress(reason === "NotAllowedError" ? "ready" : "failed");
     }
     await prepare();
   }
@@ -119,7 +129,29 @@ export function ProfileButton({
         </>
       );
     }
-    if (!canSave) return null;
+    if (!canUsePasskeys) return null;
+    if (!canSave) {
+      return (
+        <>
+          <button
+            type="button"
+            className={styles.otherButton}
+            disabled={options === null || progress === "saving"}
+            onClick={() => void saveProfile(options!)}
+          >
+            Add a passkey for this device
+          </button>
+          <p className={styles.note}>
+            Your face, fingerprint, Windows Hello or a security key. Each of your devices can have
+            one.
+          </p>
+          <p role="status">
+            {progress === "already" && "This device already has one."}
+            {progress === "failed" && "That did not work. Try again."}
+          </p>
+        </>
+      );
+    }
     return (
       <>
         <h2>Save your profile</h2>
@@ -136,6 +168,15 @@ export function ProfileButton({
         <p className={styles.note}>
           Do this on your own phone, not a borrowed one. Your face and fingerprint never leave it.
         </p>
+        {isOpen && canSwitchPlayer && (
+          <RestoreProfileButton
+            accountRequests={accountRequests}
+            className={styles.otherButton}
+            problemClassName={styles.note}
+          >
+            I already have a profile
+          </RestoreProfileButton>
+        )}
       </>
     );
   }
@@ -169,7 +210,8 @@ export function ProfileButton({
         className={styles.dialog}
         aria-label="Your profile"
         onToggle={(event) => {
-          if (event.newState === "open" && canSave) void prepare();
+          setIsOpen(event.newState === "open");
+          if (event.newState === "open" && canUsePasskeys) void prepare();
         }}
       >
         <p className={styles.accessLevelMeaning}>
@@ -178,6 +220,9 @@ export function ProfileButton({
             : "Anonymous: only this device knows you."}
         </p>
         {renderOffer()}
+        {isOpen && canUsePasskeys && !canSave && canSwitchPlayer && (
+          <JoinOwnProfiles accountRequests={accountRequests} />
+        )}
         <InstallGambit onAsk={() => sendToServer("recordStep", "install-asked", null)} />
         {profileStatus !== "unavailable" && (
           <PrivacyChoices

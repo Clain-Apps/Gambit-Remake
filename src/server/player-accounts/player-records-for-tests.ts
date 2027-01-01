@@ -80,7 +80,16 @@ export function createPlayerRecordsForTests(): PlayerRecords {
         .filter((id) => normalizePlayerName(players.get(id)!.name) === normalizedName)
         .map((id) => readKnownPlayer(id)!);
     },
+    async isNameSaved(normalizedName) {
+      return [...players].some(
+        ([id, { name }]) => normalizePlayerName(name) === normalizedName && hasPasskey(id),
+      );
+    },
     async mergePlayers(fromPlayerId, intoPlayerId) {
+      for (const passkey of passkeys.values()) {
+        if (passkey.playerId !== fromPlayerId) continue;
+        passkeys.set(passkey.credentialId, { ...passkey, playerId: intoPlayerId });
+      }
       for (const use of uses.filter((other) => other.playerId === fromPlayerId)) {
         addUse(use.deviceFingerprint, intoPlayerId, use.ipAddress);
       }
@@ -135,6 +144,9 @@ export function createPlayerRecordsForTests(): PlayerRecords {
     },
     async addPasskey(passkey) {
       passkeys.set(passkey.credentialId, passkey);
+    },
+    async listPasskeys(playerId) {
+      return [...passkeys.values()].filter((passkey) => passkey.playerId === playerId);
     },
     async findPasskey(credentialId) {
       return passkeys.get(credentialId);
