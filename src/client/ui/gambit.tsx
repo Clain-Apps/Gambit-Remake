@@ -15,6 +15,7 @@ import { GameDisplay } from "./game-display/game-display";
 import { InGame } from "./in-game/in-game";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
+import { SaveProfile } from "./player-accounts/save-profile";
 import { SceneProgression } from "./scene-progression";
 
 // The root of the interface. This tab is either somebody's own, or a screen that everybody watches.
@@ -43,6 +44,8 @@ function PlayerScreens() {
     globalChat,
     gamesBeingPlayed,
     gameView,
+    profileStatus,
+    accountRequests,
     sendToServer,
     enterLobby,
     chooseManager,
@@ -52,7 +55,18 @@ function PlayerScreens() {
 
   if (player === undefined) return <Connecting />;
 
+  function offerToSaveProfile(place: "lobby" | "game") {
+    return (
+      <SaveProfile place={place} profileStatus={profileStatus} accountRequests={accountRequests} />
+    );
+  }
+
   if (gameView !== null) {
+    // The stages where a player can be left waiting, and the screen has room.
+    const hasTimeToSpare =
+      gameView.results !== null ||
+      gameView.weekStage === "manager-options" ||
+      gameView.weekStage === "fight-day";
     return (
       <SceneProgression place="office">
         <InGame
@@ -66,6 +80,7 @@ function PlayerScreens() {
           }
           onReturnToLobby={closeGame}
         />
+        {hasTimeToSpare && offerToSaveProfile("game")}
       </SceneProgression>
     );
   }
@@ -77,6 +92,7 @@ function PlayerScreens() {
           isConnected={isConnected}
           onEnterLobby={enterLobby}
           onBecomeGameDisplay={becomeGameDisplay}
+          accountRequests={profileStatus === "unavailable" ? undefined : accountRequests}
         />
       </SceneProgression>
     );
@@ -93,6 +109,7 @@ function PlayerScreens() {
         sendToServer={sendToServer}
         onChooseManager={chooseManager}
       />
+      {offerToSaveProfile("lobby")}
     </SceneProgression>
   );
 }

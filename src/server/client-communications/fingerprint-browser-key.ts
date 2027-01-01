@@ -4,10 +4,9 @@ import { readText } from "./read-text";
 
 const secretKeyMaximumLength = 64;
 
-// The client's public id is a fingerprint of their secret key. Other players can see the id, but
-// cannot work out the key from it, so nobody can connect as someone else. The same key always gives
-// the same id, so the server recognises a returning client without storing anything.
-export function identifyClient(
+// A fingerprint of the key a browser keeps. Other players can see it, as a new player's id, but cannot
+// work out the key from it, so nobody can connect as someone else.
+export function fingerprintBrowserKey(
   handshake: Partial<Record<keyof ClientIdentity, unknown>>,
 ): string | undefined {
   const secretKey = readText(handshake.secretKey, secretKeyMaximumLength);

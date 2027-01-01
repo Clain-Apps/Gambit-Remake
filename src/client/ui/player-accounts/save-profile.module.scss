@@ -1,0 +1,82 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+.saveProfile {
+  position: fixed;
+  z-index: 5;
+
+  &[data-place="lobby"] {
+    top: calc(env(safe-area-inset-top) + 4.25rem);
+    right: 0.75rem;
+  }
+
+  &[data-place="game"] {
+    top: calc(env(safe-area-inset-top) + 4rem);
+    left: 0.75rem;
+  }
+}
+
+.icon {
+  @include smoked-glass(0.7);
+
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid #2ba9ea;
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 0 10px rgb(40 170 255 / 0.5);
+
+  svg {
+    width: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.dialog {
+  @include smoked-glass(0.94);
+
+  width: 20rem;
+  max-width: calc(100vw - 1.5rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 1.5px solid #2ba9ea;
+  border-radius: 1.1rem;
+  color: white;
+  text-align: center;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.6rem 0 0;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+}
+
+.saveButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.9rem;
+  border: 1.5px solid #62cbff;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.note {
+  color: rgb(255 255 255 / 0.65);
+  font-size: 0.75rem;
+}

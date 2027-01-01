@@ -6,6 +6,7 @@ import { fighterModelChoices } from "@/shared-types/game/fighter-look";
 import { gameModes } from "@/shared-types/game/game-mode";
 import { managerPortraits } from "@/shared-types/game/portrait";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
+import type { Player } from "@/shared-types/player";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
 
 const gameIdMaximumLength = 64;
@@ -19,6 +20,7 @@ export function handleLobbyMessages(
   clientId: string,
   matchmakingLobby: MatchmakingLobby,
   activeGames: ActiveGames,
+  rememberPlayer: (player: Player) => void,
 ): void {
   function announceLobbyState(): void {
     clientSockets.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
@@ -29,9 +31,15 @@ export function handleLobbyMessages(
     clientSockets.to(clientId).emit("playerUpdated", player);
   }
 
+  function rememberCurrentPlayer(): void {
+    const player = matchmakingLobby.findPlayer(clientId);
+    if (player !== undefined) rememberPlayer(player);
+  }
+
   function enterLobby(playerName: unknown, onAnswer?: unknown): void {
     const name = readText(playerName, textLengthLimits.playerName);
     if (name !== undefined) matchmakingLobby.enter({ id: clientId, name });
+    rememberCurrentPlayer();
     announcePlayer();
     announceLobbyState();
     if (typeof onAnswer === "function") onAnswer(name !== undefined);
@@ -54,6 +62,7 @@ export function handleLobbyMessages(
     matchmakingLobby.chooseManager(clientId, manager);
     // Their browser has to hear which one chance gave them, to remember it.
     if (value === null) announcePlayer();
+    rememberCurrentPlayer();
     announceLobbyState();
   });
 

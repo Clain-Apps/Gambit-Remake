@@ -2,14 +2,17 @@ import type { MessagesFromGame, MessagesToGame } from "../game/game-messages";
 import type { MessagesFromDisplay, MessagesToDisplay } from "../game-display/display-messages";
 import type { MessagesFromLab, MessagesToLab } from "../manager-options-lab/lab-messages";
 import type { MessagesFromLobby, MessagesToLobby } from "../matchmaking-lobby/lobby-messages";
+import type { MessagesFromAccounts, MessagesToAccounts } from "../player-accounts/account-messages";
 
 export type MessagesToServer = MessagesToConnection &
   MessagesToLobby &
+  MessagesToAccounts &
   MessagesToGame &
   MessagesFromDisplay &
   MessagesToLab;
 export type MessagesToClient = MessagesFromConnection &
   MessagesFromLobby &
+  MessagesFromAccounts &
   MessagesFromGame &
   MessagesToDisplay &
   MessagesFromLab;

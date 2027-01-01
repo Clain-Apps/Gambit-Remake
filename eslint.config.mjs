@@ -37,6 +37,10 @@ const moduleBoundaries = [
     message:
       "Client communications serve the whole app, so they may not know the lobby or the game.",
   }),
+  restrictImports(["src/server/player-accounts/**"], relativeImportAcrossModules, {
+    regex: "^@/(app|client|server/(matchmaking-lobby|game))/",
+    message: "Player accounts serve the whole app, so they may not know the lobby or the game.",
+  }),
   restrictImports(["src/server/matchmaking-lobby/**"], relativeImportAcrossModules, {
     regex: "^@/(app|client)/|^@/server/game/(?!active-games$)",
     message: "The lobby may only use games through @/server/game/active-games.",
@@ -58,7 +62,14 @@ const eslintConfig = defineConfig([
   ...nextTs,
   ...moduleBoundaries,
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "coverage/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "coverage/**",
+    "src/generated/**",
+  ]),
 ]);
 
 export default eslintConfig;

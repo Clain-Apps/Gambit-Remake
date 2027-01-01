@@ -36,7 +36,8 @@ export function NameForm({
           maxLength={textLengthLimits.playerName}
           // A value Chrome does not recognise, such as "nickname", leaves it guessing, and it guessed
           // that this was the name on a payment card.
-          autoComplete="given-name"
+          // The last word lets the phone offer a saved passkey here.
+          autoComplete="given-name webauthn"
           enterKeyHint="go"
           required
           readOnly={isEntering}

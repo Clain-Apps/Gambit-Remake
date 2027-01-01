@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
+import type { AccountRequests } from "@/client/server-communications/use-server-connection";
+import { RestoreProfileButton } from "@/client/ui/player-accounts/restore-profile-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import { readCouldBeGameDisplay } from "./could-be-game-display";
@@ -15,10 +17,13 @@ export function LandingPage({
   isConnected,
   onEnterLobby,
   onBecomeGameDisplay,
+  accountRequests,
 }: {
   isConnected: boolean;
   onEnterLobby(playerName: string): Promise<boolean>;
   onBecomeGameDisplay(): void;
+  // Missing while the server keeps no profiles.
+  accountRequests?: AccountRequests;
 }) {
   const visibleScreenArea = useVisibleScreenArea();
   const wayToPlay = useSyncExternalStore(
@@ -50,11 +55,20 @@ export function LandingPage({
 
           <div className={styles.wayIn}>
             {wayToPlay === "enter" || hasStartedTyping ? (
-              <NameForm
-                isEntering={isEntering}
-                onStartTyping={() => setHasStartedTyping(true)}
-                onEnter={(playerName) => void tryToEnter(playerName)}
-              />
+              <>
+                <NameForm
+                  isEntering={isEntering}
+                  onStartTyping={() => setHasStartedTyping(true)}
+                  onEnter={(playerName) => void tryToEnter(playerName)}
+                />
+                {accountRequests && (
+                  <RestoreProfileButton
+                    accountRequests={accountRequests}
+                    className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
+                    problemClassName={styles.problem}
+                  />
+                )}
+              </>
             ) : (
               <InstallGambit wayToPlay={wayToPlay} />
             )}

@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Somebody who has played. Their id is the fingerprint of the first browser key they arrived with, which
+// is also the id they have in the lobby and in games. They are verified once they have a passkey.
+model Player {
+  id               String       @id
+  name             String
+  manager          String?
+  lastBrowserKey   String
+  lastIpAddress    String?
+  lastDevice       String?
+  lastLanguage     String?
+  firstSeenAt      DateTime     @default(now())
+  lastSeenAt       DateTime     @default(now())
+  browserKeys      BrowserKey[]
+  passkeys         Passkey[]
+}
+
+// The fingerprint of a key that one browser keeps, and whose browser it is.
+model BrowserKey {
+  fingerprint String   @id
+  playerId    String
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  lastSeenAt  DateTime @default(now())
+}
+
+// The public half of a passkey. The private half never leaves the player's phone or password keeper.
+model Passkey {
+  credentialId String   @id
+  playerId     String
+  player       Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  publicKey    Bytes
+  counter      BigInt
+  transports   String[]
+  createdAt    DateTime @default(now())
+}

@@ -1,6 +1,7 @@
 # Onboarding & Player Identity
 
-**Nothing here is built yet.** It records what was asked for on 1 January 2027 and what is proposed.
+**Built:** player records, saving a profile with a passkey, and the save icon (1 January 2027).
+**Not built:** telling new from experienced players, the lobby redesign and likely matches.
 
 ## Goals
 
@@ -57,11 +58,9 @@ passkey.
 
 ## Where the offer appears
 
-A small card at the side, never a pop-up:
-
-- in the waiting room, while the host has not started;
-- in manager options, once the player is ready and others are not;
-- while watching a fight they have no bet on.
+A small icon at the side, never a pop-up: in the lobby and the waiting room, in manager options, on
+fight day and on the results. It opens only when pressed, and goes once the profile is saved. A later
+refinement is to hold it back during a fight the player has bet on.
 
 ## The lobby
 
@@ -78,15 +77,17 @@ guide and the chat behind small buttons.
 
 ## What is kept
 
-The database module of App-Framework (PostgreSQL through Prisma), which is turned off now. For each
-player: an id, their name, their manager, the fingerprint of their browser's key, their passkeys,
-when they were first and last seen, and games finished. For the likely matches: phone model, language,
-time zone, and a scrambled form of the IP address, not the address itself. This is personal data, so
-the game says what it keeps and can delete it on request.
+PostgreSQL through Prisma, from App-Framework's database module. For each player: their name and
+manager, the fingerprint of each browser that is theirs, the public half of their passkeys, when they
+were first and last seen, and the last IP address, device description and language. The IP address is
+kept as it is. This is personal data: the save dialog says what is kept, and a way to have it deleted
+is still to be built.
+
+A passkey works only on the web address it was made on (`gambit-remake.clain.au`). Moving the game to
+another address would lose them all.
 
 ## Order of building
 
-1. Keep player records. This alone tells unknown, new and experienced apart.
-2. Redesign the lobby, from pictures of the screens agreed first.
-3. Passkeys and the "Save my profile" card.
-4. Likely matches.
+1. Player records and passkeys. Built.
+2. Count finished games, and redesign the lobby, from pictures of the screens agreed first.
+3. Likely matches.
