@@ -20,6 +20,8 @@ Anybody can skip ahead. A mode is recommended, never forced. Advanced has no tut
 
 ## Tutorial (proposed)
 
+Who it is for and how a player arrives at it is in [Player Journey](Player%20Journey.md).
+
 It first shows how small the game loop is, then that skill matters in it. The screens look like the whole game, but only the next step can be taken. Every fight plays out the same way each time.
 
 1. Bet on one of two fighters about whom nothing is known. The pick loses, so it is clear that guessing is not a skill.

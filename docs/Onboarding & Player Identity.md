@@ -6,6 +6,8 @@ passkey, joining a second device, and the side icon (1 January 2027).
 
 ## Direction
 
+The path from an invite to understanding the game is in [Player Journey](Player%20Journey.md).
+
 Set by the owner on 1 January 2027. The player's experience comes first: getting to what they want to
 be doing should feel like a story or a ride, not a setup. Every player gets the first-class treatment.
 
