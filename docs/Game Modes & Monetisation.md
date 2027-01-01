@@ -18,7 +18,7 @@
 
 Anybody can skip ahead. A mode is recommended, never forced. Advanced has no tutorial: losing to somebody who understands it better is the reason to learn it.
 
-## Tutorial (proposed)
+## Tutorial (steps 1 and 2 built)
 
 Who it is for and how a player arrives at it is in [Player Journey](Player%20Journey.md).
 

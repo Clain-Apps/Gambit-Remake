@@ -1,5 +1,8 @@
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
-import type { ProfileStatus } from "@/shared-types/player-accounts/account-messages";
+import type {
+  PlayerExperience,
+  ProfileStatus,
+} from "@/shared-types/player-accounts/account-messages";
 import { derivePlayerId, normalizePlayerName } from "./player-name";
 import type { DeviceProfile, PlayerRecords } from "./player-records";
 
@@ -12,6 +15,7 @@ export type Identification = {
   // plays on this device and they have not said which they are.
   canEnter: boolean;
   savedManager?: ManagerPortrait;
+  experience: PlayerExperience;
 };
 
 // Works out who has connected. The device is known by the key its browser keeps, and the people on it
@@ -36,6 +40,8 @@ export async function identifyPlayer(
     profileStatus: "unavailable",
     deviceProfiles: [],
     canEnter: playerName !== undefined,
+    // Nobody can be told apart from a newcomer, so nobody is made to sit through the introduction.
+    experience: { isIntroduced: true, gamesFinished: 0 },
   };
   if (playerRecords === undefined) return withoutRecords;
 
@@ -52,6 +58,7 @@ export async function identifyPlayer(
         playerName !== undefined &&
         (hasChosenName || deviceProfiles.length <= 1 || isPlaying(playerId)),
       savedManager: profile?.manager,
+      experience: profile?.experience ?? { isIntroduced: false, gamesFinished: 0 },
     };
   } catch (error: unknown) {
     // The game goes on without the database.

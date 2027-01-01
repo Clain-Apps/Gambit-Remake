@@ -52,6 +52,24 @@ describe("matchmaking lobby", () => {
     ]);
   });
 
+  it("seats somebody invited as soon as their inviter has a game", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    expect(matchmakingLobby.followInviter(bob.id, alice.id)).toBe(false);
+    matchmakingLobby.createGame(alice.id);
+
+    const [game] = matchmakingLobby.readLobbyState().gamesBeingCreated;
+    expect(game.players.map(({ id }) => id)).toEqual([alice.id, bob.id]);
+    expect(matchmakingLobby.followInviter(bob.id, alice.id)).toBe(true);
+  });
+
+  it("shows the others in a game who is still learning", () => {
+    const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
+    matchmakingLobby.createGame(alice.id);
+    matchmakingLobby.followInviter(bob.id, alice.id);
+    matchmakingLobby.setLearning(bob.id, true);
+    expect(matchmakingLobby.readLobbyState().gamesBeingCreated[0].players[1].isLearning).toBe(true);
+  });
+
   it("cancels the game when its creator leaves", () => {
     const matchmakingLobby = createMatchmakingLobbyWithAliceAndBob();
     matchmakingLobby.createGame(alice.id);

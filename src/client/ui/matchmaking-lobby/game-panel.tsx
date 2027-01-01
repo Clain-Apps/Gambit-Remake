@@ -41,7 +41,7 @@ export function GamePanel({
       </h2>
       <h3 className={styles.rosterHeading}>{rosterHeading}</h3>
       <ul className={styles.roster}>
-        {players.map(({ id, name, chosenManager }) => (
+        {players.map(({ id, name, chosenManager, isLearning }) => (
           <li key={id}>
             {chosenManager && (
               <Portrait portrait={chosenManager} name={name} className={styles.managerFace} />
@@ -50,6 +50,7 @@ export function GamePanel({
               {name}
               {id === playerId && id !== creator.id && " (you)"}
             </span>
+            {isLearning && <span className={styles.learningBadge}>LEARNING</span>}
             {id === creator.id && <span className={styles.hostBadge}>HOST</span>}
           </li>
         ))}

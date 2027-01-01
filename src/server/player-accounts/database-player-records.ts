@@ -1,6 +1,7 @@
 import { connectDatabase } from "@app-framework/database";
 import { PrismaClient } from "@/generated/prisma/client";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
+import { createInviteCode } from "./invite-code";
 import { normalizePlayerName } from "./player-name";
 import type { KnownPlayer, LinkRequest, PlayerRecords } from "./player-records";
 
@@ -27,6 +28,10 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
         name: player.name,
         manager: readManager(player.manager),
         hasPasskey: player.passkeys.length > 0,
+        experience: {
+          isIntroduced: player.introducedAt !== null,
+          gamesFinished: player.gamesFinished,
+        },
       }));
     },
 
@@ -106,10 +111,72 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
           where: { playerId: fromPlayerId },
           data: { playerId: intoPlayerId },
         });
+        await database.invite.updateMany({
+          where: { playerId: fromPlayerId },
+          data: { playerId: intoPlayerId },
+        });
+        await database.visit.updateMany({
+          where: { playerId: fromPlayerId },
+          data: { playerId: intoPlayerId },
+        });
+        const from = await database.player.findUnique({ where: { id: fromPlayerId } });
+        await database.player.update({
+          where: { id: intoPlayerId },
+          data: {
+            gamesFinished: { increment: from?.gamesFinished ?? 0 },
+            gamesWon: { increment: from?.gamesWon ?? 0 },
+            ...(from?.introducedAt && { introducedAt: from.introducedAt }),
+          },
+        });
         await database.linkRequest.deleteMany({ where: { toPlayerId: fromPlayerId } });
         // Takes their devices and their own request with them.
         await database.player.deleteMany({ where: { id: fromPlayerId } });
       });
+    },
+
+    async markIntroduced(playerId) {
+      await getDatabase().player.updateMany({
+        where: { id: playerId, introducedAt: null },
+        data: { introducedAt: new Date() },
+      });
+    },
+
+    async addFinishedGame(playerId, hasWon) {
+      await getDatabase().player.updateMany({
+        where: { id: playerId },
+        data: { gamesFinished: { increment: 1 }, ...(hasWon && { gamesWon: { increment: 1 } }) },
+      });
+    },
+
+    async readInviteCode(playerId) {
+      const invite = await getDatabase().invite.findFirst({
+        where: { playerId },
+        orderBy: { createdAt: "asc" },
+      });
+      if (invite !== null) return invite.code;
+      const code = createInviteCode();
+      await getDatabase().invite.create({ data: { code, playerId } });
+      return code;
+    },
+
+    async findInviter(inviteCode) {
+      const invite = await getDatabase().invite.findUnique({
+        where: { code: inviteCode },
+        include: { player: true },
+      });
+      if (invite === null) return undefined;
+      const { id, name, manager } = invite.player;
+      return { playerId: id, name, manager: readManager(manager) };
+    },
+
+    async deletePlayer(playerId) {
+      const database = getDatabase();
+      await database.$transaction([
+        database.visit.deleteMany({ where: { playerId } }),
+        database.linkRequest.deleteMany({ where: { toPlayerId: playerId } }),
+        // Takes their devices, passkeys, invites and own request with them.
+        database.player.deleteMany({ where: { id: playerId } }),
+      ]);
     },
 
     async addLinkRequest(request) {

@@ -1,0 +1,445 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+// One thing at a time, over the empty arena. Upright it fills a phone; on a computer the two fighters
+// get the width.
+.introduction {
+  --screen-unit: clamp(0.85px, 100cqw / 390, 1.1px);
+
+  position: fixed;
+  isolation: isolate;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  background: var(--gambit-night);
+  color: white;
+  font-family: var(--font-lobby), sans-serif;
+
+  h1 {
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
+    font-weight: 700;
+    text-wrap: balance;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: rgb(255 255 255 / 0.82);
+    text-wrap: pretty;
+  }
+
+  strong {
+    color: white;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0;
+}
+
+.topBar .money {
+  min-width: 4.5rem;
+  color: var(--gambit-neon-green);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.seatNote {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.skip,
+.skipFight {
+  min-width: 4.5rem;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 0.8);
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+// Scrolls only when a phone is too short for it.
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.6rem, 1.8dvh, 1.25rem);
+  width: min(100%, 60rem);
+  margin-inline: auto;
+  padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  text-align: center;
+  animation: step-in 320ms ease-out;
+
+  // In the middle when there is room to spare, and from the top when there is not.
+  &::before,
+  &::after {
+    content: "";
+    flex: 1 0 0;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+// Larger than a portrait's usual size.
+.stage .managerFace {
+  width: min(62vw, 34dvh, 18rem);
+  border: 1.5px solid #2ba9ea;
+  border-radius: 1.2rem;
+  box-shadow: 0 0 1.5rem rgb(40 170 255 / 0.4);
+  overflow: hidden;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 40rem);
+
+  button {
+    flex: 1 1 15rem;
+    max-width: 22rem;
+    min-height: 3rem;
+  }
+}
+
+.quietButton {
+  min-height: 2.75rem;
+  border: 1.25px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  background: rgb(12 13 20 / 0.6);
+  color: white;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 2vw, 2rem);
+  width: 100%;
+}
+
+.fighter {
+  @include smoked-glass(0.7);
+
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border: 1.5px solid rgb(255 255 255 / 0.2);
+  border-radius: 1rem;
+
+  &[data-backed] {
+    border-color: var(--gambit-neon-pink);
+    box-shadow: 0 0 1rem rgb(255 74 148 / 0.4);
+  }
+
+  @media (min-width: 760px) and (min-height: 521px) {
+    grid-template: auto 1fr auto / minmax(0, 11rem) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    padding: 1rem;
+
+    > h2 {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    > dl {
+      grid-column: 2;
+    }
+
+    > div {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.fighter .fighterPicture {
+  width: min(100%, 17dvh);
+  border-radius: 0.7rem;
+  overflow: hidden;
+
+  @media (min-width: 760px) and (min-height: 521px) {
+    grid-row: 1 / 3;
+    width: 100%;
+  }
+}
+
+.facts {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+
+  > div {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.3rem;
+    background: rgb(255 255 255 / 0.06);
+    overflow: hidden;
+  }
+
+  dt,
+  dd {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+  }
+
+  dt {
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  dd {
+    font-weight: 700;
+  }
+}
+
+// How much of a stat there is, behind its number.
+.bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgb(40 160 255 / 0.4);
+  transition: inline-size 500ms ease-out;
+}
+
+.fighterActions {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.3rem;
+
+  button {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  [aria-pressed="true"] {
+    background: rgb(255 47 134 / 0.45);
+  }
+}
+
+.stakes {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(100%, 36rem);
+}
+
+.stake {
+  @include smoked-glass(0.8);
+
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  max-width: 9rem;
+  min-height: 4rem;
+  padding: 0.35rem;
+  border: 1.25px solid rgb(255 255 255 / 0.4);
+  border-radius: 0.8rem;
+  color: white;
+  font-size: 0.8rem;
+
+  strong {
+    font-size: 1.05rem;
+  }
+
+  span {
+    color: var(--gambit-neon-green);
+    font-size: 0.72rem;
+  }
+
+  &:hover {
+    border-color: var(--gambit-neon-pink);
+  }
+}
+
+.summary {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 30rem);
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+  text-align: left;
+
+  li {
+    @include smoked-glass(0.7);
+
+    padding: 0.8rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 0.8rem;
+  }
+}
+
+// A short phone: everything closer together, so that the bet stays on the screen with the fighters.
+@media (max-height: 700px) {
+  .stage {
+    gap: 0.45rem;
+    padding-block: 0 max(0.5rem, env(safe-area-inset-bottom));
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    p {
+      font-size: 0.85rem;
+    }
+  }
+
+  .fighter {
+    gap: 0.2rem;
+    padding: 0.4rem;
+
+    h2 {
+      font-size: 1rem;
+    }
+
+    .fighterPicture {
+      width: 3.25rem;
+    }
+  }
+
+  .facts {
+    gap: 0.1rem;
+    font-size: 0.8rem;
+
+    > div {
+      padding-block: 0;
+    }
+  }
+
+  .fighterActions {
+    gap: 0.35rem;
+  }
+
+  .stake {
+    min-height: 3.25rem;
+    padding-block: 0.1rem;
+  }
+}
+
+// A phone on its side: the facts in two columns, and the buttons beside each other.
+@media (max-height: 520px) and (min-width: 560px) {
+  .fighter {
+    grid-template: auto auto / auto minmax(0, 1fr);
+    column-gap: 0.6rem;
+
+    > h2 {
+      align-self: start;
+    }
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fighterActions {
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .fighter > h2 {
+    grid-area: 1 / 1;
+    margin-top: 3.4rem;
+  }
+
+  .fighter .fighterPicture {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .fighter > dl {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+}
+
+// The fight takes the whole screen, with one line about the bet under it.
+.introduction[data-landscape-fight] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+  > section {
+    grid-area: 1 / 1;
+  }
+}
+
+.introduction .fightNote {
+  grid-area: 1 / 1;
+  place-self: start center;
+  z-index: 2;
+  margin-top: max(1rem, env(safe-area-inset-top));
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: white;
+  font-weight: 700;
+}
+
+.skipFight {
+  grid-area: 1 / 1;
+  place-self: end center;
+  z-index: 2;
+  margin-bottom: max(1rem, env(safe-area-inset-bottom));
+
+  // Out of the way of the fighters' names, which reach the bottom of a wide screen.
+  @media (min-aspect-ratio: 1) {
+    justify-self: end;
+    margin-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    animation: none;
+  }
+
+  .bar {
+    transition: none;
+  }
+}

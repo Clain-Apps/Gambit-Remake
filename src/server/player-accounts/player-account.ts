@@ -19,6 +19,11 @@ export type PlayerAccount = {
   // False when that name means somebody else on this device.
   isThisPlayer(playerName: string): Promise<boolean>;
   rememberPlayer(player: Player): void;
+  // For when they have asked to be forgotten.
+  stopRemembering(): void;
+  // Undefined when there is nothing to keep it in.
+  readInviteCode(): Promise<string | undefined>;
+  findInviterId(inviteCode: string): Promise<string | undefined>;
   // Resolves once what has been remembered is written.
   whenRemembered(): Promise<void>;
 };
@@ -32,6 +37,7 @@ export function createPlayerAccount(
   // One write after another, so that two in a row cannot both try to create the record.
   let writing = Promise.resolve();
   let latestManager = savedManager;
+  let isForgotten = false;
 
   function readHeader(name: string): string | undefined {
     const value = headers[name];
@@ -56,7 +62,7 @@ export function createPlayerAccount(
 
   function rememberPlayer({ name, chosenManager }: Player): void {
     latestManager = chosenManager ?? latestManager;
-    if (playerRecords === undefined) return;
+    if (playerRecords === undefined || isForgotten) return;
     const details = {
       name,
       manager: chosenManager,
@@ -69,6 +75,15 @@ export function createPlayerAccount(
       .catch((error: unknown) => console.error("Could not keep a player's record.", error));
   }
 
+  async function readInviteCode(): Promise<string | undefined> {
+    await writing;
+    return await playerRecords?.readInviteCode(playerId);
+  }
+
+  async function findInviterId(inviteCode: string): Promise<string | undefined> {
+    return (await playerRecords?.findInviter(inviteCode))?.playerId;
+  }
+
   return {
     playerId,
     deviceFingerprint,
@@ -77,6 +92,11 @@ export function createPlayerAccount(
     savedManager: () => latestManager,
     isThisPlayer,
     rememberPlayer,
+    stopRemembering: () => {
+      isForgotten = true;
+    },
+    readInviteCode,
+    findInviterId,
     whenRemembered: () => writing,
   };
 }

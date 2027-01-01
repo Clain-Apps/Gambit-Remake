@@ -67,6 +67,17 @@
   text-shadow: 0 1px 5px black;
 }
 
+// Something to do while nobody else is here.
+.games [data-practise] {
+  align-self: center;
+  flex: none;
+  order: 1;
+  min-height: scaled(36);
+  padding-inline: scaled(20);
+  background: rgb(18 18 23 / 0.7);
+  font-size: scaled(13);
+}
+
 // A phone on its side: the games on the left, and the players and chat on the right.
 @media #{$sideways-phone} {
   .interface {

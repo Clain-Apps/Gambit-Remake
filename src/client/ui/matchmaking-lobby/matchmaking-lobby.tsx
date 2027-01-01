@@ -11,7 +11,8 @@ import { GameModePicker } from "./game-mode-picker";
 import { GamePanel } from "./game-panel";
 import { createGameSignPicture } from "./lobby-pictures";
 import { HowTheGameWorksButton } from "./how-the-game-works-button";
-import { LobbyScreen } from "./lobby-screen";
+import { InviteFriends } from "@/client/ui/invitations/invite-friends";
+import { LobbyMessage, LobbyScreen } from "./lobby-screen";
 import { ManagerPicker } from "./manager-picker";
 import { NeonButton } from "./neon-button";
 import { NeonSignButton } from "./neon-sign-button";
@@ -26,6 +27,9 @@ export function MatchmakingLobby({
   isConnected,
   sendToServer,
   onChooseManager,
+  readInviteCode,
+  onPractise,
+  awaitedInviter,
 }: {
   player: Player;
   lobbyState: LobbyState | undefined;
@@ -34,6 +38,11 @@ export function MatchmakingLobby({
   isConnected: boolean;
   sendToServer: SendToServer;
   onChooseManager(manager: ManagerPortrait | null): void;
+  // Null when there can be no invites.
+  readInviteCode(): Promise<string | null>;
+  onPractise(): void;
+  // Whoever invited them, while that player has no game to sit down in.
+  awaitedInviter?: string;
 }) {
   const gamesBeingCreated = lobbyState?.gamesBeingCreated ?? [];
   const joinedGame = gamesBeingCreated.find((game) =>
@@ -64,6 +73,18 @@ export function MatchmakingLobby({
           onChooseManager={onChooseManager}
         />
       }
+      inviteButton={
+        <InviteFriends
+          isConnected={isConnected}
+          readInviteCode={readInviteCode}
+          onOpen={() => {
+            // So that whoever follows the link has somewhere to sit.
+            if (!isInGame) sendToServer("createGame");
+            sendToServer("recordStep", "invite-opened", null);
+          }}
+          onSent={(way) => sendToServer("recordStep", "invite-sent", way)}
+        />
+      }
       // The guide explains the game they have joined.
       guideButton={
         <GuideGameMode value={joinedGame?.gameMode ?? "advanced"}>
@@ -83,6 +104,16 @@ export function MatchmakingLobby({
         )
       }
     >
+      {awaitedInviter !== undefined && !isInGame && (
+        <LobbyMessage>
+          {awaitedInviter} isn’t setting up a game right now. You get a seat as soon as they do.
+        </LobbyMessage>
+      )}
+      {(!isInGame || joinedGame.creator.id !== player.id) && (
+        <OutlineButton data-practise="" onClick={onPractise}>
+          Practise betting
+        </OutlineButton>
+      )}
       {gameToRejoin !== undefined && !isInGame && (
         <GamePanel game={gameToRejoin} playerId={player.id} rosterHeading="Playing now">
           <NeonButton

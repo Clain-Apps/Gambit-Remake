@@ -1,4 +1,4 @@
-import { chooseWayToPlay, type WayToPlay } from "./choose-way-to-play";
+import { chooseWayToInstall, type WayToInstall } from "./choose-way-to-install";
 
 // Installing Gambit as an app. Android browsers offer it through an event, which can arrive before
 // any screen is ready for it, so it is kept here. iPhones have no such event: their owners add the
@@ -26,13 +26,13 @@ if (typeof window !== "undefined") {
   });
 }
 
-export function subscribeToWayToPlay(listener: () => void): () => void {
+export function subscribeToWayToInstall(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function readWayToPlay(): WayToPlay {
-  return chooseWayToPlay({
+export function readWayToInstall(): WayToInstall {
+  return chooseWayToInstall({
     isOpenAsApp:
       window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ||
       ("standalone" in navigator && navigator.standalone === true),

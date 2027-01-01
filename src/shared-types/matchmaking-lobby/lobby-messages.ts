@@ -10,6 +10,9 @@ export type ChatMessage = {
   message: string;
 };
 
+// What came of following somebody's invite: a seat in their game, or one as soon as they open a game.
+export type InviteOutcome = "seated" | "waiting" | "not-found";
+
 export type MessagesToLobby = {
   // Answers whether the player was let in.
   enterLobby: (playerName: string, onAnswer: (hasEntered: boolean) => void) => void;
@@ -19,6 +22,10 @@ export type MessagesToLobby = {
   createGame: () => void;
   joinGame: (gameId: string) => void;
   leaveGame: () => void;
+  // Answers with the code at the end of their own link, or null when the server keeps no records.
+  readInviteCode: (onAnswer: (inviteCode: string | null) => void) => void;
+  acceptInvite: (inviteCode: string, onAnswer: (outcome: InviteOutcome) => void) => void;
+  setLearning: (isLearning: boolean) => void;
   // Only the host's choice counts.
   chooseFighterModels: (fighterModels: FighterModelChoice) => void;
   chooseGameMode: (gameMode: GameMode) => void;

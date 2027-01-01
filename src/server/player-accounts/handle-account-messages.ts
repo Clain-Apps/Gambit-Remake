@@ -21,6 +21,7 @@ export function handleAccountMessages(
   clientSockets: ClientSockets,
   account: PlayerAccount,
   playerRecords: PlayerRecords,
+  onProfileSaved: () => void,
 ): void {
   const { playerId, deviceFingerprint } = account;
   const site = readSite(socket.handshake.headers);
@@ -64,6 +65,7 @@ export function handleAccountMessages(
       if (passkey === undefined) return false;
       await playerRecords.addPasskey(passkey);
       clientSockets.to(playerId).emit("profileStatusUpdated", "saved");
+      onProfileSaved();
       return true;
     });
   });
@@ -89,6 +91,35 @@ export function handleAccountMessages(
       await playerRecords.updatePasskeyCounter(passkey.credentialId, counter);
       return await joinDevice(passkey.playerId);
     });
+  });
+
+  socket.on("deleteProfile", (response, onAnswer) => {
+    const challenge = signInChallenge;
+    signInChallenge = undefined;
+    void answer(onAnswer, false, async () => {
+      await account.whenRemembered();
+      const player = await playerRecords.findPlayer(playerId);
+      if (player?.hasPasskey) {
+        if (site === undefined || challenge === undefined || response === null) return false;
+        const passkey = await playerRecords.findPasskey(String(response?.id));
+        if (passkey?.playerId !== playerId) return false;
+        if ((await checkPasskeySignIn(site, challenge, passkey, response)) === undefined) {
+          return false;
+        }
+      }
+      // Nothing that is still on its way may bring them back.
+      account.stopRemembering();
+      await account.whenRemembered();
+      await playerRecords.deletePlayer(playerId);
+      return true;
+    });
+  });
+
+  socket.on("finishIntroduction", () => {
+    account
+      .whenRemembered()
+      .then(() => playerRecords.markIntroduced(playerId))
+      .catch((error: unknown) => console.error("Could not note an introduction.", error));
   });
 
   // Adds this device to a player who has proved who they are. An unverified player of the same name who

@@ -27,6 +27,11 @@ export function readMillisecondsSince(serverTime: number): number | null {
   return performance.now() + serverAheadMilliseconds - serverTime;
 }
 
+// The time by the server's clock, or null when it has not been measured yet.
+export function readServerTime(): number | null {
+  return serverAheadMilliseconds === null ? null : performance.now() + serverAheadMilliseconds;
+}
+
 // Measures on every connection, now and then afterwards, and when a phone is picked up again, because
 // its clock may have stood still while it slept. Returns what stops it.
 export function keepServerClock(socket: ServerSocket): () => void {

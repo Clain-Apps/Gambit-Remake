@@ -15,6 +15,7 @@ export function LobbyScreen({
   isConnected,
   createGameButton,
   managerPicker,
+  inviteButton,
   guideButton,
   onLeave,
   onSendMessage,
@@ -27,6 +28,7 @@ export function LobbyScreen({
   createGameButton?: ReactNode;
   // Only for players.
   managerPicker?: ReactNode;
+  inviteButton?: ReactNode;
   guideButton?: ReactNode;
   onLeave(): void;
   // Without it, the chat can only be read.
@@ -63,6 +65,7 @@ export function LobbyScreen({
         </section>
 
         {managerPicker}
+        {inviteButton}
         {guideButton}
 
         <PlayersAndChat

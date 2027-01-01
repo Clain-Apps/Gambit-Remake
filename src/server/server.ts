@@ -20,6 +20,13 @@ import { createDatabasePlayerRecords } from "./player-accounts/database-player-r
 import { handleAccountMessages } from "./player-accounts/handle-account-messages";
 import { identifyPlayer } from "./player-accounts/identify-player";
 import { createPlayerAccount } from "./player-accounts/player-account";
+import { createDatabaseJourneyRecords } from "./player-journey/database-journey-records";
+import {
+  createStepRecorder,
+  handleJourneyMessages,
+  keepDeletingOldVisits,
+  type RecordStep,
+} from "./player-journey/record-journey";
 
 // The starting point of the back end. It creates the two parts of the app, the matchmaking lobby and
 // the games, and connects each client to both.
@@ -27,6 +34,10 @@ export function startServer(): void {
   const serverStartId = randomUUID();
   const matchmakingLobby = createMatchmakingLobby();
   const playerRecords = createDatabasePlayerRecords();
+  const journeyRecords = createDatabaseJourneyRecords();
+  keepDeletingOldVisits(journeyRecords);
+  // How to note a step for somebody who is connected, for what a whole game does.
+  const recordStepsByPlayer = new Map<string, RecordStep>();
   const activeGames = createActiveGames({
     bringPlayersIntoGame: (players) => bringPlayersIntoGame(readClientSockets(), players),
     sendGameView: (playerId, gameView) => sendGameView(readClientSockets(), playerId, gameView),
@@ -36,6 +47,17 @@ export function startServer(): void {
       readClientSockets().emit("gamesBeingPlayedUpdated", games);
     },
     readIsOnGameDisplay: matchmakingLobby.isGameOnDisplay,
+    gameFinished: ({ winnerId, playerIds }) => {
+      for (const playerId of playerIds) {
+        recordStepsByPlayer.get(playerId)?.(
+          "game-finished",
+          playerId === winnerId ? "won" : "lost",
+        );
+        playerRecords
+          ?.addFinishedGame(playerId, playerId === winnerId)
+          .catch((error: unknown) => console.error("Could not count a game.", error));
+      }
+    },
   });
 
   handleRealtimeConnections<MessagesToServer, MessagesToClient>((socket, clientSockets) => {
@@ -68,7 +90,21 @@ export function startServer(): void {
       isPlaying: (playerId) => activeGames.findGameView(playerId) !== undefined,
     }).then((identification) => {
       if (!socket.connected) return;
-      const { playerId, profileStatus, deviceProfiles, canEnter } = identification;
+      const { playerId, profileStatus, deviceProfiles, canEnter, experience } = identification;
+      const isNewcomer = !experience.isIntroduced && experience.gamesFinished === 0;
+      const recorder = createStepRecorder(
+        journeyRecords,
+        { playerId, isNewcomer },
+        socket.handshake.auth,
+      );
+      const { recordStep } = recorder;
+      recordStepsByPlayer.set(playerId, recordStep);
+      socket.on("disconnect", () => {
+        if (recordStepsByPlayer.get(playerId) === recordStep) recordStepsByPlayer.delete(playerId);
+      });
+      // A browser that reconnects says so, and has not arrived again.
+      if (socket.handshake.auth.isReconnecting !== true) recordStep("arrived");
+      handleJourneyMessages(socket, recorder);
 
       // All of a client's connections share a room named after them, so a message to that room
       // reaches every tab they have open, and reaches them again after they reconnect.
@@ -77,6 +113,7 @@ export function startServer(): void {
       // Before anything else, so a tab left open across an update refreshes before it shows new state.
       socket.emit("serverIdentified", serverStartId);
       socket.emit("profileStatusUpdated", profileStatus);
+      socket.emit("experienceUpdated", experience);
       socket.emit(
         "deviceProfilesUpdated",
         deviceProfiles.map(({ name, manager }) => ({ name, manager })),
@@ -89,9 +126,15 @@ export function startServer(): void {
         socket.handshake,
       );
       // The game goes first, so a client returning to their game is not shown the lobby on the way.
-      handleGameMessages(socket, clientSockets, playerId, activeGames);
+      handleGameMessages(socket, clientSockets, playerId, activeGames, (accepted) => {
+        if (accepted.kind === "place-bet") recordStep("bet-placed", accepted.size);
+        if (accepted.kind === "give-order") recordStep("order-given", accepted.order.abilityName);
+        if (accepted.kind === "ready") recordStep("readied");
+      });
       if (playerRecords !== undefined) {
-        handleAccountMessages(socket, clientSockets, account, playerRecords);
+        handleAccountMessages(socket, clientSockets, account, playerRecords, () =>
+          recordStep("profile-saved"),
+        );
       }
       handleLobbyMessages(
         socket,
@@ -101,6 +144,7 @@ export function startServer(): void {
         activeGames,
         account,
         canEnter,
+        recordStep,
       );
     });
     // Whatever the client sends before then waits, rather than finding nothing listening for it.

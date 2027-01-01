@@ -16,7 +16,11 @@ export type GameAnnouncements = {
   // Whenever a game starts or ends, or a player leaves one for good.
   announceGamesBeingPlayed(games: GameBeingPlayed[]): void;
   readIsOnGameDisplay(gameId: string): boolean;
+  // Played to the end, rather than abandoned.
+  gameFinished(outcome: GameOutcome): void;
 };
+
+export type GameOutcome = { winnerId: string | undefined; playerIds: string[] };
 
 export type ActiveGames = {
   startGame(
@@ -47,6 +51,7 @@ export function createActiveGames({
   sendGameDisplayView,
   announceGamesBeingPlayed,
   readIsOnGameDisplay,
+  gameFinished,
 }: GameAnnouncements): ActiveGames {
   const activeGames = new Map<string, Game>();
 
@@ -87,6 +92,9 @@ export function createActiveGames({
     await game.runUntilGameOver();
     activeGames.delete(gameId);
     announceGamesBeingPlayed(listGames());
+    const playerIds = game.readRoster().players.map(({ id }) => id);
+    const ending = playerIds.length === 0 ? undefined : game.readGameView(playerIds[0]);
+    if (ending?.results) gameFinished({ winnerId: ending.victory?.playerId, playerIds });
   }
 
   function listGames(): GameBeingPlayed[] {

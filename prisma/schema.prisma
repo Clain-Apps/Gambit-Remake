@@ -17,9 +17,14 @@ model Player {
   manager        String?
   firstSeenAt    DateTime       @default(now())
   lastSeenAt     DateTime       @default(now())
+  // When they finished or skipped the introduction, which is shown until then.
+  introducedAt   DateTime?
+  gamesFinished  Int            @default(0)
+  gamesWon       Int            @default(0)
   devices        DevicePlayer[]
   passkeys       Passkey[]
   linkRequests   LinkRequest[]
+  invites        Invite[]
 
   @@index([normalizedName])
 }
@@ -61,4 +66,42 @@ model LinkRequest {
   code         String
   answer       String?
   createdAt    DateTime @default(now())
+}
+
+// The end of the link somebody sends their friends. It leads to them, whichever game they are in.
+model Invite {
+  code      String   @id
+  playerId  String
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([playerId])
+}
+
+// One sitting in one tab, for learning what works. Kept for a limited time: see "Our Promise to Players.md".
+model Visit {
+  id             String        @id
+  // Somebody who never gave a name has no Player.
+  playerId       String
+  isNewcomer     Boolean
+  screen         String
+  arrival        String
+  hook           String?
+  isInstalledApp Boolean
+  startedAt      DateTime      @default(now())
+  steps          JourneyStep[]
+
+  @@index([playerId])
+  @@index([startedAt])
+}
+
+model JourneyStep {
+  id      Int      @id @default(autoincrement())
+  visitId String
+  visit   Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  step    String
+  detail  String?
+  takenAt DateTime @default(now())
+
+  @@index([visitId])
 }

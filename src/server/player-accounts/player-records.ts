@@ -1,4 +1,8 @@
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
+import type {
+  PlayerExperience,
+  PlayerProfile,
+} from "@/shared-types/player-accounts/account-messages";
 
 // What is kept about somebody, and the device they are on, each time they are seen.
 export type PlayerDetails = {
@@ -15,6 +19,7 @@ export type DeviceProfile = {
   name: string;
   manager?: ManagerPortrait;
   hasPasskey: boolean;
+  experience: PlayerExperience;
 };
 
 // A player, and where they have been seen, to compare a newcomer with.
@@ -62,6 +67,14 @@ export type PlayerRecords = {
   findPlayersNamed(normalizedName: string): Promise<KnownPlayer[]>;
   // Moves one player's devices and passkeys to another, and forgets the first.
   mergePlayers(fromPlayerId: string, intoPlayerId: string): Promise<void>;
+  // They have finished or skipped the introduction.
+  markIntroduced(playerId: string): Promise<void>;
+  addFinishedGame(playerId: string, hasWon: boolean): Promise<void>;
+  // The code in the link they send to friends, made the first time it is asked for.
+  readInviteCode(playerId: string): Promise<string>;
+  findInviter(inviteCode: string): Promise<(PlayerProfile & { playerId: string }) | undefined>;
+  // Everything kept about them, and everything recorded of how they played.
+  deletePlayer(playerId: string): Promise<void>;
   addLinkRequest(request: Omit<LinkRequest, "id" | "answer">): Promise<void>;
   findLinkRequestFrom(playerId: string): Promise<LinkRequest | undefined>;
   // One that is still waiting for this player's answer.

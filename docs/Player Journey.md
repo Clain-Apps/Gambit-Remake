@@ -1,13 +1,65 @@
 # Player Journey
 
 How somebody goes from receiving a link to understanding the game. The direction is the owner's, set on
-1 January 2027. **None of it is built yet.** Who a player is, and what is asked of them and when, is in
+1 January 2027, and the first version is built. What may be recorded is in
+[Our Promise to Players](Our%20Promise%20to%20Players.md). Who a player is, and what is asked of them and when, is in
 [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md).
 
 ## The aim
 
 The shortest, most fluid path from an invite arriving on a phone to playing. It feels like a game from
 the first moment, not like setting something up: a story, a mission, going down the rabbit hole.
+
+## As built
+
+| Arriving as                   | What happens                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| New, with no invite           | An opening line and "Place your first bet". The introduction, then a name, then the lobby |
+| New, with an invite           | Who saved them a seat and a name box. They are seated, and learn while the host waits     |
+| Played before, on this device | One tap on their name                                                                     |
+| Played before, elsewhere      | "I've played before": a name, or their passkey                                            |
+| Regular                       | The lobby at once, with practice bets while they wait                                     |
+
+- **Inviting:** the lobby's Invite button shows a code to scan, and sends the link by the phone's share
+  menu or, on a computer, copies it. It opens a game if there is none.
+- **Introduction:** meet your manager, a blind bet that loses, a question about what would have helped,
+  a bet after research with three actions, and what it was worth. The answer decides what research finds
+  first. Skip is always there.
+- **Phone and computer:** the same steps. A phone stacks each fighter's picture over their facts with
+  the buttons in reach of a thumb; a computer puts them side by side.
+
+### Every journey
+
+The whole model. A new way to arrive, or a new kind of player, gets a line here before it is built.
+
+| Journey                                        | State                                                     |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| New, with or without an invite                 | Built                                                     |
+| Back on the same device                        | Built                                                     |
+| Back on another device                         | Built: a passkey, or a yes on the first device            |
+| Sharing one device with others                 | Built: "Who's playing?"                                   |
+| Dropped out of a running game                  | Built: straight back in                                   |
+| Invited, and the host has no game open         | Built: told so, and seated as soon as there is one        |
+| Inviting somebody                              | Built                                                     |
+| Waiting for others                             | Built: practice bets, and the quiet offers                |
+| Watching on a shared screen                    | Built: the game display                                   |
+| Says no to being recorded, or wants to be gone | Built                                                     |
+| Opens the link inside a chat app               | Built: plays there, and is told how to install elsewhere  |
+| A regular after a challenge                    | In part: no introduction, but no ranking or hard mode yet |
+| Blind, or sees poorly                          | In part: everything is labelled, but a fight is only seen |
+| Deaf, or hears poorly                          | To check: nothing found yet that is only heard            |
+| Sensitive to motion or flicker                 | In part: the new screens hold still when the device asks  |
+| Cannot use a mouse or a touch screen           | To check: buttons work with a keyboard                    |
+| Reads another language                         | Not built                                                 |
+| A child, and their parent                      | Proposed in Our Promise to Players                        |
+| An adult proving it                            | Proposed in Our Promise to Players                        |
+| Paying                                         | Not built                                                 |
+
+For somebody who cannot see a fight, the next step is a spoken account of it: the recorded fight already
+holds every blow, so it can be told in words, as a ringside commentator would.
+
+Not built yet: signing and training a fighter in the introduction, different difficulty for different
+players, and public recognition of the best.
 
 ## The invite
 
@@ -81,11 +133,12 @@ not to the accounts module.
 
 ## Learning what works
 
-- **Measure each step** from the link: opened, named, joined, first bet, first research, first fight
-  watched, played again.
-- **Then try different hooks against each other** (A/B testing), each an informed guess, and keep what
-  does better.
+- **Each step is measured** from the link on. `/journey-report`, on the Dev dashboard, shows how far
+  newcomers get and how soon, never who they are.
+- **Three hooks are tried against each other** (A/B testing), each an informed guess:
+  `shared-types/player-journey/hooks.ts`. Keep what does better. Their preview pictures come from
+  `scripts/prepare-invite-previews.mjs`.
 - **Numbers come first.** Telling a step that half pass from one that 6 in 10 pass takes about 400
   players for each version. Until then, watching people play teaches more.
 - **Children may be handed a phone.** What may be recorded about a child, and how they may be
-  persuaded, is limited by law, so it needs deciding before analytics are built.
+  persuaded, is limited by law. The test is for invited adults until that is settled.

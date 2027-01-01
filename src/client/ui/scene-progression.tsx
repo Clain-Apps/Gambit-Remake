@@ -1,11 +1,12 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./scene-progression.module.scss";
 
-export type Place = "street" | "lobby" | "office";
+export type Place = "street" | "arena" | "lobby" | "office";
 
 const leavingMilliseconds = 900;
 
-// The way in: from the street, to the lobby outside the club, to the office. When the player moves
+// The way in: from the street, by way of the arena for somebody new, to the lobby outside the club, to the
+// office. When the player moves
 // on, the place they are leaving stays up while it plays its way out, and darkness covers the change.
 //
 // This only says what is happening, through data-leaving-for. Each screen's own styles decide how it

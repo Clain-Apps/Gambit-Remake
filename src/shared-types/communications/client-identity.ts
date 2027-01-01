@@ -1,3 +1,5 @@
+import type { VisitDescription } from "../player-journey/journey-steps";
+
 // What a player's browser tells the server about itself each time it connects.
 export type ClientIdentity = {
   // Proves which client this is, so it is never sent to any other client.
@@ -11,6 +13,11 @@ export type ClientIdentity = {
   // This page was showing their game when it lost its connection, so it goes straight back to it. False
   // when the page has just been opened or refreshed: then they choose to rejoin in the lobby.
   isInGame: boolean;
+  // They have not asked for how they play to go unrecorded.
+  allowsRecording: boolean;
+  visit: VisitDescription;
+  // This page has been connected before, so its player has not just arrived.
+  isReconnecting: boolean;
 };
 
 // What a game display says instead. It is nobody, so it has no key and no name.

@@ -2,7 +2,9 @@
 
 **Built:** player records, many devices to a person and many people to a device, saving a profile with a
 passkey, joining a second device, and the side icon (1 January 2027).
-**Not built:** telling new from experienced players, and the lobby redesign.
+**Also built:** telling new from experienced players, the ways in, and deleting a profile. See
+[Player Journey](Player%20Journey.md).
+**Not built:** the lobby redesign.
 
 ## Direction
 
@@ -15,13 +17,13 @@ be doing should feel like a story or a ride, not a setup. Every player gets the 
 would like to have it. It asks at the moment the player wants the thing that needs it, and everything
 works without it until then.
 
-| The player wants to          | The game needs                  | Asked                                |
-| ---------------------------- | ------------------------------- | ------------------------------------ |
-| Play, or rejoin after a drop | A name and the key in a browser | The name only                        |
-| Keep who they are            | A passkey                       | Offered while they wait              |
-| Have it a tap away           | The installed app               | Offered while they wait (not yet so) |
-| Use voice or video           | Microphone or camera            | When they first use it               |
-| Find friends                 | A friends list                  | When they first add somebody         |
+| The player wants to          | The game needs                  | Asked                        |
+| ---------------------------- | ------------------------------- | ---------------------------- |
+| Play, or rejoin after a drop | A name and the key in a browser | The name only                |
+| Keep who they are            | A passkey                       | Offered while they wait      |
+| Have it a tap away           | The installed app               | Offered while they wait      |
+| Use voice or video           | Microphone or camera            | When they first use it       |
+| Find friends                 | A friends list                  | When they first add somebody |
 
 No feature that needs a date of birth or a second sign-in factor exists yet; each is asked for only by
 the feature that needs it.
@@ -35,9 +37,6 @@ the feature that needs it.
 | A returning player           | To get back to it      | Straight in, their game or their lobby |
 | Several people on one device | To be themselves       | "Who's playing?"                       |
 | Somebody with no invitation  | To find out what it is | A look at the game before any question |
-
-A phone browser that can install the game currently shows only "Install Gambit", which goes against
-this and is to change.
 
 ### Accounts as a Framework module
 
@@ -59,11 +58,11 @@ Other applications need accounts too, so they belong in App-Framework as their o
 
 ## Who the player is to the game
 
-| Kind        | Meaning                                   | What they see                          |
-| ----------- | ----------------------------------------- | -------------------------------------- |
-| Unknown     | No record matches them                    | The name box, then the steps           |
-| New         | Has a record, but has not finished a game | The steps, starting where they stopped |
-| Experienced | Has finished a game, or skipped the steps | Everything, straight away              |
+| Kind        | Meaning                                  | What they see                       |
+| ----------- | ---------------------------------------- | ----------------------------------- |
+| Unknown     | No record matches them                   | The introduction, then the name box |
+| New         | Has a name, but was never introduced     | The introduction, then the lobby    |
+| Experienced | Has finished a game, or the introduction | Everything, straight away           |
 
 ## What a web app can and cannot learn
 
@@ -110,7 +109,8 @@ phone.
 
 A small icon at the side, never a pop-up: in the lobby and the waiting room, in manager options, on
 fight day and on the results. It opens only when pressed, shows a dot when there is something to
-answer, and goes once there is nothing left to offer. A later
+answer, and glints now and then while a profile is not saved. The app and the player's privacy choices
+are behind it too. A later
 refinement is to hold it back during a fight the player has bet on.
 
 ## The lobby
@@ -132,8 +132,8 @@ PostgreSQL through Prisma, from App-Framework's database module. For each player
 manager, the public half of their passkeys, and when they were first and last seen. For each device
 they have used: the fingerprint of its browser's key, and its last IP address, description and
 language. The IP address is
-kept as it is. This is personal data: the save dialog says what is kept, and a way to have it deleted
-is still to be built.
+kept as it is. How they play is kept for 180 days. All of it is personal data: see
+[Our Promise to Players](Our%20Promise%20to%20Players.md). They can delete it themselves.
 
 A passkey works only on the web address it was made on (`gambit-remake.clain.au`). Moving the game to
 another address would lose them all.
@@ -142,4 +142,5 @@ another address would lose them all.
 
 1. Player records and passkeys. Built.
 2. Devices and likely matches. Built.
-3. Count finished games, and redesign the lobby, from pictures of the screens agreed first.
+3. Count finished games, and introduce new players. Built.
+4. Redesign the lobby, from pictures of the screens agreed first.

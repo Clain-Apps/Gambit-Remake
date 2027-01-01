@@ -8,27 +8,28 @@ It is a Next.js application started from App-Template. Do not rebuild the shared
 
 ## How the code is organised
 
-| Path                               | Holds                                                      |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `src/app`                          | Thin Next.js pages and layouts                             |
-| `src/client/ui`                    | Screens: landing page, matchmaking lobby, in game          |
-| `src/client/asset-preloading`      | Downloading pictures before they are needed                |
-| `src/client/install-on-phone`      | Installing Gambit as an app                                |
-| `src/client/server-communications` | The browser's connection to the server                     |
-| `src/fight-simulation`             | How a fight is decided, for the game and the fight lab     |
-| `src/server/server.ts`             | Where the back end starts: puts the parts below together   |
-| `src/server/client-communications` | What any client needs: who they are, and whether they left |
-| `src/server/player-accounts`       | Player records and passkeys                                |
-| `src/server/matchmaking-lobby`     | Players online, games being created                        |
-| `src/server/game`                  | Running games and the game rules                           |
-| `src/shared-types`                 | Types used by both the client and the server               |
-| `src/shared-game-rules`            | Rules the client explains and the server enforces          |
+| Path                               | Holds                                                         |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `src/app`                          | Thin Next.js pages and layouts                                |
+| `src/client/ui`                    | Screens: landing page, matchmaking lobby, in game             |
+| `src/client/asset-preloading`      | Downloading pictures before they are needed                   |
+| `src/client/install-on-phone`      | Installing Gambit as an app                                   |
+| `src/client/server-communications` | The browser's connection to the server                        |
+| `src/fight-simulation`             | How a fight is decided, for the game and the fight lab        |
+| `src/server/server.ts`             | Where the back end starts: puts the parts below together      |
+| `src/server/client-communications` | What any client needs: who they are, and whether they left    |
+| `src/server/player-accounts`       | Player records and passkeys                                   |
+| `src/server/player-journey`        | Recording how players get on, within `Our Promise to Players` |
+| `src/server/matchmaking-lobby`     | Players online, games being created                           |
+| `src/server/game`                  | Running games and the game rules                              |
+| `src/shared-types`                 | Types used by both the client and the server                  |
+| `src/shared-game-rules`            | Rules the client explains and the server enforces             |
 
 Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%20Separation%20of%20Concerns.md) before adding a module. ESLint enforces the import boundaries it describes.
 
 ## Made for phones first
 
-Gambit is played on a phone, and can be installed as an app with the neon fist as its icon.
+Gambit is played on a phone or a computer, and can be installed as an app with the neon fist as its icon.
 
 - The screen itself never scrolls, in either direction, at any size. `src/app/globals.css` fixes the frame, and every screen has to fit it. Only a list that can grow without limit, such as the chat, scrolls inside itself.
 - Check new screens from 320 x 568 up, upright and on their side.

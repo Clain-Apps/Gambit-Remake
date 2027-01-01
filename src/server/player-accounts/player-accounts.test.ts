@@ -34,6 +34,7 @@ async function play(playerRecords: PlayerRecords, device: string, name: string, 
     { to: () => ({ emit }) } as unknown as ClientSockets,
     account,
     playerRecords,
+    () => {},
   );
   function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
     return new Promise((resolve) => handlers.get(message)!(...details, resolve));
@@ -66,6 +67,24 @@ describe("people and devices", () => {
     expect(again.playerId).toBe(first.playerId);
     await expect(first.account.isThisPlayer("FRANK")).resolves.toBe(true);
     await expect(first.account.isThisPlayer("Sam")).resolves.toBe(false);
+  });
+
+  it("forgets a player who asks for it, and nobody else on the device", async () => {
+    const records = createPlayerRecordsForTests();
+    await play(records, "phone", "Frank");
+    const sam = await play(records, "phone", "Sam");
+
+    await expect(sam.ask("deleteProfile", null)).resolves.toBe(true);
+    await expect(listNames(records, "phone")).resolves.toEqual(["Frank"]);
+  });
+
+  it("finds who sent an invite by its code", async () => {
+    const records = createPlayerRecordsForTests();
+    const frank = await play(records, "phone", "Frank");
+    const inviteCode = await frank.account.readInviteCode();
+
+    await expect(records.findInviter(inviteCode!)).resolves.toMatchObject({ name: "Frank" });
+    await expect(records.findInviter("nobody")).resolves.toBeUndefined();
   });
 
   it("asks who is playing before letting anybody in on a shared device", async () => {

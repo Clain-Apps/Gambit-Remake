@@ -6,13 +6,15 @@
 2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name and the manager they last chose. The server turns the key into a public id, so refreshing the page brings back the same player. There is nothing to sign up for. Several people can share a browser, told apart by name, and one person can play on several devices. A player can save their profile with a passkey, and sign in with it on a phone that does not know them: see [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md). The server keeps player records in PostgreSQL; without `DATABASE_URL` the game runs and keeps none.
 3. What the player sees depends on their state on the server:
 
-| State                     | Screen                           |
-| ------------------------- | -------------------------------- |
-| In a game                 | The game                         |
-| Has a name, not in a game | Matchmaking lobby                |
-| No name yet               | Landing page, which asks for one |
+| State                     | Screen            |
+| ------------------------- | ----------------- |
+| In a game                 | The game          |
+| Has a name, not in a game | Matchmaking lobby |
+| No name yet               | Landing page      |
 
-The landing page asks for a name only when Gambit is open as an installed app, or in a browser that cannot install it. Anywhere else it offers to install Gambit instead. `client/install-on-phone/choose-way-to-play.ts` decides.
+The landing page has a way in for each kind of player. Somebody new bets on a fight before they are asked anything, somebody with an invite (`/join/<code>`) sees who is waiting for them and gives a name, and whoever has played on this device picks their name. After that, a player who has never been introduced gets the introduction first, and the lobby shows the others that they are learning. The introduction and the practice bets run in the browser alone. Installing Gambit is only ever offered, behind the side icon; `client/install-on-phone/choose-way-to-install.ts` decides how.
+
+What a player does is recorded as steps unless they say no. [Our Promise to Players](Our%20Promise%20to%20Players.md) says what may be kept and why, and [Player Journey](Player%20Journey.md) what it is for.
 
 The landing page's “This is a game display” button turns the browser tab into a screen for the whole room, such as a television. It shows the same lobby as the phones, where somebody joins the game it should show. Everybody in the lobby then sees that a display has joined that game. It remembers the answer through a refresh. Every stage looks the same as on the phones but is laid out for a wide screen; only the manager options have a screen of their own. Those layouts sit in each feature's own styles, under `[data-landscape]`, which `game-display.tsx` sets. A display is not a player: it takes no seat, the server listens to nothing from it but that choice, and it is only sent what everybody in the lobby sees and a `GameDisplayView`, which holds nobody's secrets. Once a game is over nothing in it is secret: `server/game/create-game-results.ts` then tells every player and display the same `GameResults`. Phones do not show the button; `landing-page/could-be-game-display.ts` decides.
 
@@ -57,6 +59,7 @@ src/
 │   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   ├── player-accounts/                      # What saving a profile and getting it back send
+│   ├── player-journey/                       # The opening lines, the steps that are recorded, and the report on them
 │   └── communications/                       # How a client identifies itself; the full list of messages
 │
 ├── shared-game-rules/                        # Pure rules the browser explains and the server enforces: ability costs and
@@ -76,6 +79,7 @@ src/
 │   ├── asset-preloading/                     # Downloads art before it is needed. asset-preloader.ts knows nothing about
 │   │                                         # pictures; game-image.ts registers one, game-sound.ts a sound, and gambit-assets.ts is
 │   │                                         # the list
+│   ├── player-journey/                       # Describes this visit, and notices when the player looks away
 │   ├── install-on-phone/                     # Installing Gambit as an app: whether to ask for it, the browser's offer, the
 │   │                                         # service worker
 │   ├── server-communications/                # Remembering who this browser is, connection/reconnection, sending player actions,
@@ -109,7 +113,11 @@ src/
 │       │                                     # change anything about a throwaway game
 │       ├── news-lab/                         # /news-lab, for developing the game: prints any news about any fighter
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
-│       ├── landing-page/                     # Install Gambit or set your name, outside
+│       ├── introduction/                     # Learning the game in two bets, and practice bets after that. Without the server
+│       ├── invitations/                      # The code to scan and the link to send
+│       ├── our-promise/                      # /our-promise, for players: what is kept about them and why
+│       ├── journey-report/                   # /journey-report: how far new players get, in counts and averages
+│       ├── landing-page/                     # A way in for each kind of player, outside
 │       │                                     # the open passage into the club; its art and rain scene are here
 │       ├── matchmaking-lobby/                # Create/join game, joined game roster, player list, lobby chat, change
 │       │                                     # name; alley, bouncer and sign art, co-located here
@@ -239,6 +247,7 @@ src/
     │   ├── handle-account-messages.ts        # Saving a profile, getting it back, and joining devices
     │   ├── player-records.ts                 # What is kept. database-player-records.ts keeps it
     │   └── …-for-tests.ts                    # Records in memory, and a stand-in for a phone's passkey
+    ├── player-journey/                       # Writes down the steps players take, deletes old ones, and adds them up into a report
     ├── matchmaking-lobby/
     │   ├── matchmaking-lobby.ts              # Online players, games being created
     │   └── handle-lobby-messages.ts          # Connects lobby messages to the lobby

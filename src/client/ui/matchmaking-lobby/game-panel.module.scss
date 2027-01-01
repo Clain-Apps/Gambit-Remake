@@ -119,6 +119,7 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
 }
 
 .hostBadge,
+.learningBadge,
 .displayBadge {
   flex: none;
   padding: scaled(2) scaled(8);
@@ -133,6 +134,11 @@ $separator: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.24) 12% 88%,
 .displayBadge {
   border-color: #3fd67a;
   color: #5fe895;
+}
+
+.learningBadge {
+  border-color: var(--gambit-neon-pink);
+  color: var(--gambit-neon-pink-soft);
 }
 
 .actions {

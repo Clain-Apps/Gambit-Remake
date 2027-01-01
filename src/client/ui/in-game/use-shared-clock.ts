@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { readMillisecondsSince } from "@/client/server-communications/server-clock";
 
 export type SharedPlayback = {
-  startedAtServerTime: number;
+  // Null for something only this screen plays, before the server's clock is known.
+  startedAtServerTime: number | null;
   millisecondsSinceStart: number;
   isPaused: boolean;
 };
@@ -12,16 +13,14 @@ export type SharedPlayback = {
 // from when the server's message arrived.
 export function useSharedClock(playback: SharedPlayback): number {
   const [milliseconds, setMilliseconds] = useState(
-    () => readMillisecondsSince(playback.startedAtServerTime) ?? playback.millisecondsSinceStart,
+    () => readElapsed(playback.startedAtServerTime) ?? playback.millisecondsSinceStart,
   );
 
   useEffect(() => {
     if (playback.isPaused) return;
     const startedAt = performance.now() - playback.millisecondsSinceStart;
     function showNextFrame(): void {
-      setMilliseconds(
-        readMillisecondsSince(playback.startedAtServerTime) ?? performance.now() - startedAt,
-      );
+      setMilliseconds(readElapsed(playback.startedAtServerTime) ?? performance.now() - startedAt);
       frame = requestAnimationFrame(showNextFrame);
     }
 
@@ -30,4 +29,8 @@ export function useSharedClock(playback: SharedPlayback): number {
   }, [playback]);
 
   return playback.isPaused ? playback.millisecondsSinceStart : milliseconds;
+}
+
+function readElapsed(startedAtServerTime: number | null): number | null {
+  return startedAtServerTime === null ? null : readMillisecondsSince(startedAtServerTime);
 }

@@ -5,15 +5,17 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { readAllowsRecording } from "@/client/player-journey/visit";
 import type { MessagesToServer } from "@/shared-types/communications/messages";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-command";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
-import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
+import type { ChatMessage, InviteOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type {
   LinkNews,
+  PlayerExperience,
   PlayerProfile,
   ProfileStatus,
 } from "@/shared-types/player-accounts/account-messages";
@@ -44,6 +46,8 @@ export type AccountRequests = {
   finishPasskeySignIn(response: AuthenticationResponseJSON): Promise<PlayerProfile | null>;
   askToLink(): Promise<string | null>;
   answerLinkRequest(requestId: string, isSame: boolean): void;
+  // With the passkey's answer for a saved profile, and null for one without.
+  deleteProfile(response: AuthenticationResponseJSON | null): Promise<boolean>;
 };
 
 export type ServerConnection = {
@@ -61,6 +65,13 @@ export type ServerConnection = {
   deviceProfiles: PlayerProfile[];
   // Null until the server has answered.
   linkNews: LinkNews | null;
+  // Undefined until the server has answered.
+  experience: PlayerExperience | undefined;
+  // Before they have a name too: then it is noted as soon as they do.
+  finishIntroduction(): void;
+  // Null when there can be no invites.
+  readInviteCode(): Promise<string | null>;
+  acceptInvite(inviteCode: string): Promise<InviteOutcome>;
   sendToServer: SendToServer;
   // Waits a while for a lost connection, and then answers false.
   enterLobby(playerName: string): Promise<boolean>;
@@ -86,17 +97,23 @@ export function useServerConnection(): ServerConnection {
 
   const [deviceProfiles, setDeviceProfiles] = useState<PlayerProfile[]>([]);
   const [linkNews, setLinkNews] = useState<LinkNews | null>(null);
+  const [experience, setExperience] = useState<PlayerExperience>();
+  // They were introduced before they had a name to note it under.
+  const wasIntroducedNameless = useRef(false);
   // Changes whenever the server says there is something new to read.
   const [linkNewsVersion, setLinkNewsVersion] = useState(0);
 
   useEffect(() => {
-    const socket = connectToServer(
-      () => ({ ...readRememberedClient(), isInGame: isInGame.current }),
-      setIsConnected,
-    );
+    let hasConnectedBefore = false;
+    const socket = connectToServer(() => {
+      const isReconnecting = hasConnectedBefore;
+      hasConnectedBefore = true;
+      return { ...readRememberedClient(), isInGame: isInGame.current, isReconnecting };
+    }, setIsConnected);
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("profileStatusUpdated", setProfileStatus);
+    socket.on("experienceUpdated", setExperience);
     let profiles: PlayerProfile[] = [];
     socket.on("deviceProfilesUpdated", (updatedProfiles) => {
       profiles = updatedProfiles;
@@ -129,7 +146,16 @@ export function useServerConnection(): ServerConnection {
       }
       rememberPlayerName(updatedPlayer.name);
       rememberManager(updatedPlayer.chosenManager ?? null);
+      if (wasIntroducedNameless.current) {
+        wasIntroducedNameless.current = false;
+        noteIntroduction();
+      }
     });
+
+    function noteIntroduction(): void {
+      socket.emit("finishIntroduction");
+      setExperience((known) => ({ gamesFinished: 0, ...known, isIntroduced: true }));
+    }
 
     return () => {
       socket.disconnect();
@@ -174,6 +200,25 @@ export function useServerConnection(): ServerConnection {
       return false;
     }
   }
+
+  function finishIntroduction(): void {
+    if (!isNamed) {
+      wasIntroducedNameless.current = true;
+      return;
+    }
+    sendToServer("finishIntroduction");
+    setExperience((known) => ({ gamesFinished: 0, ...known, isIntroduced: true }));
+  }
+
+  const readInviteCode = useCallback(async (): Promise<string | null> => {
+    const socket = socketReference.current?.timeout(answerTimeoutMilliseconds);
+    return (await socket?.emitWithAck("readInviteCode").catch(() => null)) ?? null;
+  }, []);
+
+  const acceptInvite = useCallback(async (inviteCode: string): Promise<InviteOutcome> => {
+    const socket = socketReference.current?.timeout(answerTimeoutMilliseconds);
+    return (await socket?.emitWithAck("acceptInvite", inviteCode).catch(() => null)) ?? "not-found";
+  }, []);
 
   function chooseManager(manager: ManagerPortrait | null): void {
     rememberManager(manager);
@@ -221,6 +266,19 @@ export function useServerConnection(): ServerConnection {
         await readSocket()
           .emitWithAck("finishPasskeySignIn", response)
           .catch(() => null),
+      deleteProfile: async (response) => {
+        // Nothing more is written down about them while it is being deleted.
+        sendToServer("allowRecording", false);
+        const isDeleted = await readSocket()
+          .emitWithAck("deleteProfile", response)
+          .catch(() => false);
+        if (isDeleted) {
+          // Otherwise the lobby still knows them by this device, and lets them back in.
+          sendToServer("leaveLobby");
+          socketReference.current?.disconnect();
+        } else sendToServer("allowRecording", readAllowsRecording());
+        return isDeleted;
+      },
       askToLink: async () => {
         const code = await readSocket()
           .emitWithAck("askToLink")
@@ -232,7 +290,7 @@ export function useServerConnection(): ServerConnection {
         socketReference.current?.emit("answerLinkRequest", requestId, isSame);
       },
     };
-  }, []);
+  }, [sendToServer]);
 
   function closeGame(): void {
     isInGame.current = false;
@@ -250,6 +308,10 @@ export function useServerConnection(): ServerConnection {
     accountRequests,
     deviceProfiles,
     linkNews,
+    experience,
+    finishIntroduction,
+    readInviteCode,
+    acceptInvite,
     sendToServer,
     enterLobby,
     chooseManager,

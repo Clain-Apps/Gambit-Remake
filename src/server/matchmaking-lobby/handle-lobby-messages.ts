@@ -5,11 +5,13 @@ import type { ActiveGames } from "@/server/game/active-games";
 import { fighterModelChoices } from "@/shared-types/game/fighter-look";
 import { gameModes } from "@/shared-types/game/game-mode";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
+import type { InviteOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import type { Player } from "@/shared-types/player";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
 
 const gameIdMaximumLength = 64;
+const inviteCodeMaximumLength = 16;
 // Enough to refresh the page without losing a seat.
 const secondsToReconnect = 5;
 
@@ -19,6 +21,8 @@ export type LobbyAccount = {
   isThisPlayer(playerName: string): Promise<boolean>;
   savedManager(): ManagerPortrait | undefined;
   rememberPlayer(player: Player): void;
+  readInviteCode(): Promise<string | undefined>;
+  findInviterId(inviteCode: string): Promise<string | undefined>;
 };
 
 // Passes one client's messages to the lobby, and tells every client when the lobby changes.
@@ -31,6 +35,7 @@ export function handleLobbyMessages(
   account: LobbyAccount,
   // Whether the name their browser sent can be taken as who they are.
   canEnter: boolean,
+  recordStep: (step: "named" | "invite-accepted" | "game-started", detail?: string) => void,
 ): void {
   function announceLobbyState(): void {
     clientSockets.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
@@ -71,6 +76,7 @@ export function handleLobbyMessages(
       socket.emit("playerSwitched", name);
     } else {
       enterLobby(name);
+      if (name !== undefined) recordStep("named");
     }
     if (typeof onAnswer === "function") onAnswer(name !== undefined);
   });
@@ -108,6 +114,43 @@ export function handleLobbyMessages(
     announceLobbyState();
   });
 
+  socket.on("readInviteCode", (onAnswer: unknown) => {
+    if (typeof onAnswer !== "function") return;
+    account.readInviteCode().then(
+      (inviteCode) => onAnswer(inviteCode ?? null),
+      (error: unknown) => {
+        console.error("Could not read an invite.", error);
+        onAnswer(null);
+      },
+    );
+  });
+
+  socket.on("acceptInvite", async (value: unknown, onAnswer: unknown) => {
+    const inviteCode = readText(value, inviteCodeMaximumLength);
+    const outcome = inviteCode === undefined ? "not-found" : await followInvite(inviteCode);
+    if (typeof onAnswer === "function") onAnswer(outcome);
+  });
+
+  async function followInvite(inviteCode: string): Promise<InviteOutcome> {
+    try {
+      const inviterId = await account.findInviterId(inviteCode);
+      if (inviterId === undefined || inviterId === clientId) return "not-found";
+      const isSeated = matchmakingLobby.followInviter(clientId, inviterId);
+      recordStep("invite-accepted", isSeated ? "seated" : "waiting");
+      announceLobbyState();
+      return isSeated ? "seated" : "waiting";
+    } catch (error: unknown) {
+      console.error("Could not follow an invite.", error);
+      return "not-found";
+    }
+  }
+
+  socket.on("setLearning", (isLearning: unknown) => {
+    if (typeof isLearning !== "boolean") return;
+    matchmakingLobby.setLearning(clientId, isLearning);
+    announceLobbyState();
+  });
+
   socket.on("chooseFighterModels", (value: unknown) => {
     const fighterModels = fighterModelChoices.find((choice) => choice === value);
     if (fighterModels === undefined) return;
@@ -125,6 +168,7 @@ export function handleLobbyMessages(
   socket.on("startGame", () => {
     const game = matchmakingLobby.startGame(clientId);
     if (game === undefined) return;
+    recordStep("game-started", `${game.players.length} players, ${game.gameMode}`);
     // The players hear about their game first, so they never see a lobby that has lost it.
     void activeGames.startGame(
       game.id,

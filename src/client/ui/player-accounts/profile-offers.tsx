@@ -1,26 +1,34 @@
 import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { useState } from "react";
-import type { AccountRequests } from "@/client/server-communications/use-server-connection";
+import type {
+  AccountRequests,
+  SendToServer,
+} from "@/client/server-communications/use-server-connection";
 import type { LinkNews, ProfileStatus } from "@/shared-types/player-accounts/account-messages";
+import { InstallGambit } from "./install-gambit";
+import { PrivacyChoices } from "./privacy-choices";
 import styles from "./profile-offers.module.scss";
 
 const dialogId = "profile-offers";
 
 // An icon at the side of a screen, for whenever a player has a moment. It never opens by itself. Behind
 // it is whichever comes first: another device asking to be theirs, an account that might already be
-// theirs, or keeping this one with a passkey. A dot says there is something to answer.
+// theirs, or keeping this one with a passkey, and below it the app and their privacy. A dot says there is
+// something to answer, and a glint now and then that there is something to keep.
 export function ProfileOffers({
   place,
   profileStatus,
   linkNews,
   accountRequests,
+  sendToServer,
 }: {
   // Each screen has its own free corner.
   place: "lobby" | "game";
   profileStatus: ProfileStatus;
   linkNews: LinkNews | null;
   accountRequests: AccountRequests;
+  sendToServer: SendToServer;
 }) {
   // Asked for as the dialog opens, so that the press itself can go straight to the phone's own prompt.
   const [options, setOptions] = useState<PublicKeyCredentialCreationOptionsJSON | null>(null);
@@ -31,8 +39,6 @@ export function ProfileOffers({
   const sentCode = linkNews?.sentCode ?? null;
   const canSave = profileStatus === "unsaved" && browserSupportsWebAuthn();
   const hasSomethingToAnswer = request !== null || suggestedName !== null;
-  // Stays up after saving, to say that it worked.
-  if (!canSave && !hasSomethingToAnswer && sentCode === null && progress !== "saved") return null;
 
   async function prepare(): Promise<void> {
     setOptions(await accountRequests.startPasskeySetup());
@@ -108,6 +114,7 @@ export function ProfileOffers({
         </>
       );
     }
+    if (!canSave) return null;
     return (
       <>
         <h2>Save your profile</h2>
@@ -122,8 +129,7 @@ export function ProfileOffers({
         </button>
         <p role="status">{progress === "failed" && "That did not work. Try again."}</p>
         <p className={styles.note}>
-          Do this on your own phone, not a borrowed one. Gambit keeps your name, manager, device
-          type and IP address. Your face and fingerprint never leave your phone.
+          Do this on your own phone, not a borrowed one. Your face and fingerprint never leave it.
         </p>
       </>
     );
@@ -134,6 +140,7 @@ export function ProfileOffers({
       <button
         type="button"
         className={styles.icon}
+        data-unsaved={canSave || undefined}
         aria-label={hasSomethingToAnswer ? "Your profile: something to answer" : "Your profile"}
         popoverTarget={dialogId}
       >
@@ -155,6 +162,14 @@ export function ProfileOffers({
         }}
       >
         {renderOffer()}
+        <InstallGambit onAsk={() => sendToServer("recordStep", "install-asked", null)} />
+        {profileStatus !== "unavailable" && (
+          <PrivacyChoices
+            profileStatus={profileStatus}
+            accountRequests={accountRequests}
+            onAllowRecording={(isAllowed) => sendToServer("allowRecording", isAllowed)}
+          />
+        )}
       </div>
     </div>
   );

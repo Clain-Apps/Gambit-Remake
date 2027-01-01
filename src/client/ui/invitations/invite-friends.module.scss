@@ -1,0 +1,90 @@
+@use "../pre-game-look/pre-game-styles" as *;
+
+// In the lobby, between the manager and the guide.
+.inviteFriends {
+  grid-area: manager;
+  justify-self: center;
+  align-self: center;
+  margin-bottom: scaled(8);
+}
+
+.openButton {
+  @include smoked-glass(0.62);
+
+  min-height: scaled(44);
+  margin-inline: scaled(16) 0;
+  padding: scaled(4) scaled(11);
+  border: scaled(1.5) solid var(--gambit-neon-pink);
+  border-radius: scaled(12);
+  color: white;
+  font-weight: 700;
+  font-size: scaled(13);
+  box-shadow: 0 0 scaled(10) rgb(255 74 148 / 0.45);
+}
+
+.dialog {
+  @include smoked-glass(0.96);
+
+  width: 21rem;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 1.5px solid #2ba9ea;
+  border-radius: 1.1rem;
+  color: white;
+  text-align: center;
+  overflow-y: auto;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+  }
+}
+
+.code {
+  display: block;
+  width: min(15rem, 45dvh);
+  margin: 1rem auto 0;
+  border-radius: 0.8rem;
+}
+
+.sendButton,
+.closeButton {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.9rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.sendButton {
+  border: 0;
+  background: var(--gambit-neon-pink);
+  color: #180c14;
+}
+
+.closeButton {
+  border: 1.25px solid rgb(255 255 255 / 0.5);
+  background: transparent;
+  color: white;
+}
+
+.dialog .note,
+.dialog .link {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  user-select: all;
+}

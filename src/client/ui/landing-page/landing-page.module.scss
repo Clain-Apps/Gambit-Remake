@@ -98,6 +98,12 @@
     opacity: 0;
   }
 
+  // On a short phone the controls reach down to it.
+  @container (max-height: 600px) {
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+  }
+
   // An open keyboard, or a phone on its side, leaves no room below the controls.
   @container (max-height: 440px) {
     display: none;
@@ -213,17 +219,95 @@
   }
 }
 
-.installTitle {
-  margin-bottom: drawn(8);
-  font-size: drawn(18);
+// Who is waiting for them inside.
+.inviter {
+  display: flex;
+  align-items: center;
+  gap: drawn(12);
+  margin-top: drawn(16);
+
+  p {
+    margin: 0;
+    font-size: drawn(19);
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 1px 5px black;
+  }
 }
 
-.installSteps {
-  margin: 0;
-  color: rgb(255 255 255 / 0.85);
-  font-size: drawn(14);
+.inviter .inviterFace {
+  flex: none;
+  width: drawn(64);
+  border: 1.5px solid var(--gambit-neon-pink);
+  border-radius: drawn(12);
+  overflow: hidden;
+}
 
-  strong {
+// What draws somebody new in.
+.hook {
+  margin-top: drawn(16);
+  text-shadow: 0 1px 6px black;
+  text-wrap: balance;
+
+  p {
+    margin: 0 0 drawn(6);
+    color: rgb(255 255 255 / 0.85);
+    font-size: drawn(15);
+  }
+
+  p:first-child {
     color: white;
+    font-size: drawn(21);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.recordingNote {
+  max-width: drawn(215);
+  margin: drawn(18) 0 0;
+  color: rgb(255 255 255 / 0.65);
+  font-size: drawn(12);
+
+  a {
+    color: inherit;
+  }
+}
+
+// A phone on its side has no room for more than one line to draw them in, and what is recorded has to be
+// seen without scrolling.
+@media #{$sideways-phone} {
+  .interface {
+    --setup-top: 10px;
+    --setup-width: 300px;
+  }
+
+  .setup {
+    --logo-width: 55%;
+  }
+
+  .hook {
+    margin-top: drawn(8);
+
+    p:last-child {
+      display: none;
+    }
+  }
+
+  .inviter {
+    margin-top: drawn(8);
+
+    + .hook {
+      display: none;
+    }
+  }
+
+  .inviter .inviterFace {
+    width: drawn(48);
+  }
+
+  .recordingNote {
+    max-width: none;
+    margin-top: drawn(8);
   }
 }

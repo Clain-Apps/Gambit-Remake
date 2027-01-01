@@ -106,3 +106,81 @@
   border-radius: 50%;
   background: #ff4d94;
 }
+
+// Catches the eye of somebody with nothing to do, and is easy to ignore for everybody else.
+.icon[data-unsaved] {
+  animation: glint 9s ease-in-out 12s infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes glint {
+  0%,
+  88%,
+  100% {
+    box-shadow: 0 0 10px rgb(40 170 255 / 0.5);
+    transform: none;
+  }
+
+  93% {
+    box-shadow: 0 0 22px rgb(255 74 148 / 0.95);
+    transform: rotate(-9deg) scale(1.08);
+  }
+
+  96% {
+    transform: rotate(7deg) scale(1.08);
+  }
+}
+
+.install,
+.privacy {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+
+  &:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.privacy {
+  font-size: 0.9rem;
+
+  summary {
+    min-height: 2rem;
+    cursor: pointer;
+  }
+
+  a {
+    color: #62cbff;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 44px;
+  }
+
+  input {
+    width: 1.25rem;
+    min-height: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.deleteButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gambit-stamp-red);
+  color: white;
+  font-weight: 700;
+}

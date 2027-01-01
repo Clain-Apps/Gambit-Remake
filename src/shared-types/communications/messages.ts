@@ -2,11 +2,13 @@ import type { MessagesFromGame, MessagesToGame } from "../game/game-messages";
 import type { MessagesFromDisplay, MessagesToDisplay } from "../game-display/display-messages";
 import type { MessagesFromLab, MessagesToLab } from "../manager-options-lab/lab-messages";
 import type { MessagesFromLobby, MessagesToLobby } from "../matchmaking-lobby/lobby-messages";
+import type { MessagesToJourney } from "../player-journey/journey-steps";
 import type { MessagesFromAccounts, MessagesToAccounts } from "../player-accounts/account-messages";
 
 export type MessagesToServer = MessagesToConnection &
   MessagesToLobby &
   MessagesToAccounts &
+  MessagesToJourney &
   MessagesToGame &
   MessagesFromDisplay &
   MessagesToLab;

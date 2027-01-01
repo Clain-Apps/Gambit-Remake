@@ -3,12 +3,14 @@ import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-l
 import styles from "./landing-page.module.scss";
 
 export function NameForm({
+  label,
+  buttonText,
   isEntering,
-  onStartTyping,
   onEnter,
 }: {
+  label: string;
+  buttonText: string;
   isEntering: boolean;
-  onStartTyping(): void;
   onEnter(playerName: string): void;
 }) {
   const nameBoxReference = useRef<HTMLInputElement>(null);
@@ -25,7 +27,7 @@ export function NameForm({
   return (
     <form noValidate onSubmit={submitName}>
       <label htmlFor="player-name" className={styles.nameLabel}>
-        Name
+        {label}
       </label>
       <div className={styles.nameRow}>
         <input
@@ -43,13 +45,10 @@ export function NameForm({
           readOnly={isEntering}
           aria-invalid={isNameMissing}
           aria-describedby="name-problem"
-          onChange={() => {
-            setIsNameMissing(false);
-            onStartTyping();
-          }}
+          onChange={() => setIsNameMissing(false)}
         />
         <button type="submit" className={styles.mainButton} aria-disabled={isEntering}>
-          Enter
+          {buttonText}
         </button>
       </div>
       <p id="name-problem" role="alert" className={styles.problem}>

@@ -1,6 +1,6 @@
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
-import type { FightPlayback } from "@/shared-types/game/player-game-view";
+import type { FightRecording } from "@/shared-types/game/fight-recording";
 import type { ManagerIdentity } from "@/shared-types/game/win-conditions";
 import styles from "./fight-arena.module.scss";
 import { FightCall } from "./fight-call/fight-call";
@@ -8,7 +8,7 @@ import { WinnerCall } from "./fight-call/winner-call";
 import { FightScene } from "./fight-scene";
 import { SoundSwitch, type SoundChoice } from "./fight-sounds/sound-switch";
 import { useFightSounds } from "./fight-sounds/use-fight-sounds";
-import { useSharedClock } from "../use-shared-clock";
+import { useSharedClock, type SharedPlayback } from "../use-shared-clock";
 import { chooseVenueForWeek } from "./venues/fight-venues";
 import { venuePictures } from "./venues/venue-pictures";
 
@@ -24,7 +24,7 @@ export function FightShow({
   soundChoice,
 }: {
   label: string;
-  fight: FightPlayback;
+  fight: SharedPlayback & { recording: FightRecording };
   // Decides which room it is in, and what the crowd does.
   weekNumber: number;
   identities: FighterIdentity[];

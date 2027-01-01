@@ -1,26 +1,32 @@
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-import { readWayToPlay, subscribeToWayToPlay } from "@/client/install-on-phone/install-prompt";
+import { useState } from "react";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
+import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { RestoreProfileButton } from "@/client/ui/player-accounts/restore-profile-button";
 import { GambitLogo } from "@/client/ui/pre-game-look/gambit-logo";
 import { useVisibleScreenArea } from "@/client/ui/pre-game-look/use-visible-screen-area";
 import type { PlayerProfile } from "@/shared-types/player-accounts/account-messages";
+import { hooks, type HookName } from "@/shared-types/player-journey/hooks";
 import { readCouldBeGameDisplay } from "./could-be-game-display";
-import { InstallGambit } from "./install-gambit";
 import styles from "./landing-page.module.scss";
 import { NameForm } from "./name-form";
 import { PassageScene } from "./passage-scene";
 import { WhoIsPlaying } from "./who-is-playing";
 
-// Outside the club. The player gives a name, and is let in to the lobby. In a browser that can
-// install Gambit, they are asked to do that instead.
+// Outside the club. Each kind of player gets their own way in: somebody new is shown the game before
+// they are asked anything, somebody invited is shown who is waiting, and everybody who has played on
+// this device is one press away from the lobby.
 export function LandingPage({
   isConnected,
   onEnterLobby,
   onBecomeGameDisplay,
   accountRequests,
   deviceProfiles,
+  inviter,
+  hook,
+  hasSeenTheGame,
+  onTryTheGame,
+  onKnowsTheGame,
 }: {
   isConnected: boolean;
   onEnterLobby(playerName: string): Promise<boolean>;
@@ -29,21 +35,26 @@ export function LandingPage({
   accountRequests?: AccountRequests;
   // Everybody who has played on this device.
   deviceProfiles: PlayerProfile[];
+  // Whoever sent them the link they followed.
+  inviter?: PlayerProfile;
+  // What draws in somebody new.
+  hook: HookName;
+  // Just now, so all that is missing is their name.
+  hasSeenTheGame: boolean;
+  onTryTheGame(): void;
+  onKnowsTheGame(): void;
 }) {
   const visibleScreenArea = useVisibleScreenArea();
-  const wayToPlay = useSyncExternalStore(
-    subscribeToWayToPlay,
-    readWayToPlay,
-    () => "enter" as const,
-  );
-  // A browser's offer to install can come late, and must not take the form from somebody using it.
-  const [hasStartedTyping, setHasStartedTyping] = useState(false);
   const [offersGameDisplay] = useState(readCouldBeGameDisplay);
   const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
   const isEntering = progress === "entering";
   // Whoever is not among those who have played here types their name.
   const [isSomeoneElse, setIsSomeoneElse] = useState(false);
   const asksWhoIsPlaying = deviceProfiles.length > 0 && !isSomeoneElse;
+  const [hasPlayedBefore, setHasPlayedBefore] = useState(false);
+  const isStranger = deviceProfiles.length === 0 && inviter === undefined;
+  const showsGameFirst = isStranger && !hasSeenTheGame && !hasPlayedBefore;
+  const isNewcomer = deviceProfiles.length === 0 && !hasSeenTheGame && !hasPlayedBefore;
 
   // One try at a time. Once let in, this screen is replaced by the lobby.
   async function tryToEnter(playerName: string): Promise<void> {
@@ -61,37 +72,72 @@ export function LandingPage({
         <div className={styles.setup}>
           <GambitLogo />
 
+          {inviter !== undefined && (
+            <div className={styles.inviter}>
+              <Portrait
+                portrait={inviter.manager ?? null}
+                name={inviter.name}
+                className={styles.inviterFace}
+              />
+              <p>{inviter.name} saved you a seat.</p>
+            </div>
+          )}
+
+          {isNewcomer && (
+            <div className={styles.hook}>
+              <p>{hooks[hook].headline}</p>
+              <p>{hooks[hook].promise}</p>
+            </div>
+          )}
+
           <div className={styles.wayIn}>
-            {wayToPlay === "enter" || hasStartedTyping ? (
+            {showsGameFirst && (
               <>
-                {asksWhoIsPlaying ? (
-                  <WhoIsPlaying
-                    profiles={deviceProfiles}
-                    isEntering={isEntering}
-                    onPick={(playerName) => void tryToEnter(playerName)}
-                    onSomeoneElse={() => setIsSomeoneElse(true)}
-                  />
-                ) : (
-                  <NameForm
-                    isEntering={isEntering}
-                    onStartTyping={() => setHasStartedTyping(true)}
-                    onEnter={(playerName) => void tryToEnter(playerName)}
-                  />
-                )}
-                {accountRequests && (
-                  <RestoreProfileButton
-                    accountRequests={accountRequests}
-                    className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
-                    problemClassName={styles.problem}
-                  />
-                )}
+                <button
+                  type="button"
+                  className={`${styles.mainButton} ${styles.wideButton}`}
+                  onClick={onTryTheGame}
+                >
+                  Place your first bet
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
+                  onClick={() => {
+                    setHasPlayedBefore(true);
+                    onKnowsTheGame();
+                  }}
+                >
+                  I’ve played before
+                </button>
               </>
-            ) : (
-              <InstallGambit wayToPlay={wayToPlay} />
+            )}
+            {!showsGameFirst && asksWhoIsPlaying && (
+              <WhoIsPlaying
+                profiles={deviceProfiles}
+                isEntering={isEntering}
+                onPick={(playerName) => void tryToEnter(playerName)}
+                onSomeoneElse={() => setIsSomeoneElse(true)}
+              />
+            )}
+            {!showsGameFirst && !asksWhoIsPlaying && (
+              <NameForm
+                label={hasSeenTheGame ? "What do they call you?" : "Your name"}
+                buttonText={inviter === undefined ? "Enter" : "Sit down"}
+                isEntering={isEntering}
+                onEnter={(playerName) => void tryToEnter(playerName)}
+              />
+            )}
+            {!showsGameFirst && !hasSeenTheGame && accountRequests && (
+              <RestoreProfileButton
+                accountRequests={accountRequests}
+                className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
+                problemClassName={styles.problem}
+              />
             )}
           </div>
 
-          {offersGameDisplay && (
+          {offersGameDisplay && inviter === undefined && !hasSeenTheGame && (
             <>
               <p className={styles.or}>or</p>
 
@@ -109,6 +155,10 @@ export function LandingPage({
             {progress === "failed" && "Gambit did not answer. Try again."}
             {progress !== "failed" && !isConnected && "Reconnecting…"}
             {isEntering && isConnected && "Entering…"}
+          </p>
+
+          <p className={styles.recordingNote}>
+            Gambit notes how you play, to get better. <Link href="/our-promise">Our promise</Link>
           </p>
         </div>
       </div>

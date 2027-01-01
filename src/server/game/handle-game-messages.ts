@@ -1,6 +1,7 @@
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import { readText } from "@/server/client-communications/read-text";
 import { whenClientHasGone } from "@/server/client-communications/when-client-has-gone";
+import type { ManagerDecision } from "@/shared-types/game/manager-command";
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { Player } from "@/shared-types/player";
 import type { ActiveGames } from "./active-games";
@@ -14,6 +15,7 @@ export function handleGameMessages(
   clientSockets: ClientSockets,
   clientId: string,
   activeGames: ActiveGames,
+  onAccepted: (accepted: ManagerDecision | { kind: "ready" }) => void = () => {},
 ): void {
   const inGameRoom = nameInGameRoom(clientId);
 
@@ -38,6 +40,7 @@ export function handleGameMessages(
   socket.on("setReady", (isReady: unknown, weekNumber: unknown) => {
     if (typeof isReady !== "boolean" || typeof weekNumber !== "number") return;
     activeGames.setReady(clientId, isReady, weekNumber);
+    if (isReady) onAccepted({ kind: "ready" });
   });
 
   socket.on("sendManagerCommand", (value: unknown, onAnswer: unknown) => {
@@ -46,6 +49,7 @@ export function handleGameMessages(
       command === undefined
         ? { isAccepted: false, reason: "The server did not understand that." }
         : activeGames.carryOutCommand(clientId, command);
+    if (command !== undefined && answer.isAccepted) onAccepted(command.decision);
     if (typeof onAnswer === "function") onAnswer(answer);
   });
 

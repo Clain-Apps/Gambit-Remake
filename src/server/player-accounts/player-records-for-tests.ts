@@ -1,3 +1,4 @@
+import type { PlayerExperience } from "@/shared-types/player-accounts/account-messages";
 import { normalizePlayerName } from "./player-name";
 import type {
   KnownPlayer,
@@ -17,6 +18,12 @@ export function createPlayerRecordsForTests(): PlayerRecords {
   // Counts up, so that two players are never first seen at the same moment.
   let moment = 0;
   let linkRequests: LinkRequest[] = [];
+  const experiences = new Map<string, PlayerExperience>();
+  const invites = new Map<string, string>();
+
+  function readExperience(playerId: string): PlayerExperience {
+    return experiences.get(playerId) ?? { isIntroduced: false, gamesFinished: 0 };
+  }
 
   function hasPasskey(playerId: string): boolean {
     return [...passkeys.values()].some((passkey) => passkey.playerId === playerId);
@@ -54,6 +61,7 @@ export function createPlayerRecordsForTests(): PlayerRecords {
           name: players.get(playerId)!.name,
           manager: players.get(playerId)!.manager,
           hasPasskey: hasPasskey(playerId),
+          experience: readExperience(playerId),
         }));
     },
     async rememberPlayer(playerId, deviceFingerprint, details) {
@@ -81,6 +89,33 @@ export function createPlayerRecordsForTests(): PlayerRecords {
       linkRequests = linkRequests.filter(
         (request) => request.fromPlayerId !== fromPlayerId && request.toPlayerId !== fromPlayerId,
       );
+    },
+    async markIntroduced(playerId) {
+      experiences.set(playerId, { ...readExperience(playerId), isIntroduced: true });
+    },
+    async addFinishedGame(playerId) {
+      const experience = readExperience(playerId);
+      experiences.set(playerId, { ...experience, gamesFinished: experience.gamesFinished + 1 });
+    },
+    async readInviteCode(playerId) {
+      const existing = [...invites].find(([, inviterId]) => inviterId === playerId);
+      const code = existing?.[0] ?? `invite-${invites.size}`;
+      invites.set(code, playerId);
+      return code;
+    },
+    async findInviter(inviteCode) {
+      const playerId = invites.get(inviteCode);
+      const player = playerId === undefined ? undefined : players.get(playerId);
+      if (playerId === undefined || player === undefined) return undefined;
+      return { playerId, name: player.name, manager: player.manager };
+    },
+    async deletePlayer(playerId) {
+      players.delete(playerId);
+      uses = uses.filter((use) => use.playerId !== playerId);
+      for (const passkey of passkeys.values()) {
+        if (passkey.playerId === playerId) passkeys.delete(passkey.credentialId);
+      }
+      for (const [code, inviterId] of invites) if (inviterId === playerId) invites.delete(code);
     },
     async addLinkRequest(request) {
       linkRequests.push({ ...request, id: `request-${linkRequests.length}` });

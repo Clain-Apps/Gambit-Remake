@@ -13,6 +13,12 @@ export type ProfileStatus = "saved" | "unsaved" | "unavailable";
 // Somebody who has played on this device, or who has just signed in on it.
 export type PlayerProfile = { name: string; manager?: ManagerPortrait };
 
+// How far they have come, which decides whether the game is explained to them first.
+export type PlayerExperience = {
+  isIntroduced: boolean;
+  gamesFinished: number;
+};
+
 // What there is to know about joining devices to this player.
 export type LinkNews = {
   // Somebody already known who might be them, on another device.
@@ -45,10 +51,19 @@ export type MessagesToAccounts = {
   // Asks the player they might be. Answered with the code to look for on that device.
   askToLink: (onAnswer: (code: string | null) => void) => void;
   answerLinkRequest: (requestId: string, isSame: boolean) => void;
+  // They have finished or skipped the introduction.
+  finishIntroduction: () => void;
+  // Deletes everything kept about them. A saved profile asks for its passkey, started as for signing in,
+  // so that whoever borrows the device cannot do it.
+  deleteProfile: (
+    response: AuthenticationResponseJSON | null,
+    onAnswer: (isDeleted: boolean) => void,
+  ) => void;
 };
 
 export type MessagesFromAccounts = {
   profileStatusUpdated: (profileStatus: ProfileStatus) => void;
+  experienceUpdated: (experience: PlayerExperience) => void;
   deviceProfilesUpdated: (profiles: PlayerProfile[]) => void;
   // The name they gave means somebody else on this device, so they connect again as that player.
   playerSwitched: (playerName: string) => void;

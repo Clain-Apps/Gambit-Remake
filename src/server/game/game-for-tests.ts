@@ -125,5 +125,6 @@ export function createTestAnnouncements() {
     sendGameDisplayView: vi.fn(),
     announceGamesBeingPlayed: vi.fn(),
     readIsOnGameDisplay: () => false,
+    gameFinished: vi.fn(),
   };
 }
