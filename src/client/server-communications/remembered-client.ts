@@ -5,12 +5,15 @@ import { createRandomId } from "./create-random-id";
 const secretKeyStorageKey = "gambit-secret-key";
 const playerNameStorageKey = "gambit-player-name";
 const managerStorageKey = "gambit-manager";
+const nameChosenStorageKey = "gambit-name-chosen";
 
 // The browser remembers who this client is, so refreshing or coming back later needs no login.
 export function readRememberedClient(): Omit<ClientIdentity, "isInGame"> {
   return {
     secretKey: localStorage.getItem(secretKeyStorageKey) ?? createSecretKey(),
     playerName: localStorage.getItem(playerNameStorageKey) ?? undefined,
+    manager: readRememberedManager(),
+    hasChosenName: sessionStorage.getItem(nameChosenStorageKey) !== null,
   };
 }
 
@@ -18,11 +21,16 @@ export function rememberPlayerName(playerName: string): void {
   localStorage.setItem(playerNameStorageKey, playerName);
 }
 
+// Lasts as long as the tab, so that closing the app asks again who is playing on a shared device.
+export function markNameChosen(): void {
+  sessionStorage.setItem(nameChosenStorageKey, "yes");
+}
+
 export function forgetPlayerName(): void {
   localStorage.removeItem(playerNameStorageKey);
 }
 
-export function readRememberedManager(): ManagerPortrait | undefined {
+function readRememberedManager(): ManagerPortrait | undefined {
   const rememberedManager = localStorage.getItem(managerStorageKey);
   return managerPortraits.find((manager) => manager === rememberedManager);
 }

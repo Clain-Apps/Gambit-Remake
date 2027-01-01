@@ -150,6 +150,30 @@
   margin-top: drawn(12);
 }
 
+// Everybody who has played on this device, one button each.
+.profiles {
+  display: grid;
+  gap: drawn(9);
+  max-height: 32cqh;
+  margin: 0 0 drawn(9);
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: drawn(12);
+    text-align: left;
+  }
+}
+
+.profileFace {
+  width: drawn(36);
+  border-radius: drawn(8);
+  overflow: hidden;
+}
+
 .setup .displayButton {
   font-size: drawn(15);
 }

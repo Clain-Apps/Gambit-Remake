@@ -13,16 +13,17 @@ import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { LobbyState } from "@/shared-types/matchmaking-lobby/lobby-state";
 import type {
+  LinkNews,
+  PlayerProfile,
   ProfileStatus,
-  RestoredProfile,
 } from "@/shared-types/player-accounts/account-messages";
 import type { Player } from "@/shared-types/player";
 import { addChatMessage } from "./add-chat-message";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
 import {
   forgetPlayerName,
+  markNameChosen,
   readRememberedClient,
-  readRememberedManager,
   rememberManager,
   rememberPlayerName,
 } from "./remembered-client";
@@ -40,7 +41,9 @@ export type AccountRequests = {
   startPasskeySetup(): Promise<PublicKeyCredentialCreationOptionsJSON | null>;
   finishPasskeySetup(response: RegistrationResponseJSON): Promise<boolean>;
   startPasskeySignIn(): Promise<PublicKeyCredentialRequestOptionsJSON | null>;
-  finishPasskeySignIn(response: AuthenticationResponseJSON): Promise<RestoredProfile | null>;
+  finishPasskeySignIn(response: AuthenticationResponseJSON): Promise<PlayerProfile | null>;
+  askToLink(): Promise<string | null>;
+  answerLinkRequest(requestId: string, isSame: boolean): void;
 };
 
 export type ServerConnection = {
@@ -54,6 +57,10 @@ export type ServerConnection = {
   // Unavailable until the server says otherwise.
   profileStatus: ProfileStatus;
   accountRequests: AccountRequests;
+  // Everybody who has played on this device.
+  deviceProfiles: PlayerProfile[];
+  // Null until the server has answered.
+  linkNews: LinkNews | null;
   sendToServer: SendToServer;
   // Waits a while for a lost connection, and then answers false.
   enterLobby(playerName: string): Promise<boolean>;
@@ -77,6 +84,11 @@ export function useServerConnection(): ServerConnection {
 
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("unavailable");
 
+  const [deviceProfiles, setDeviceProfiles] = useState<PlayerProfile[]>([]);
+  const [linkNews, setLinkNews] = useState<LinkNews | null>(null);
+  // Changes whenever the server says there is something new to read.
+  const [linkNewsVersion, setLinkNewsVersion] = useState(0);
+
   useEffect(() => {
     const socket = connectToServer(
       () => ({ ...readRememberedClient(), isInGame: isInGame.current }),
@@ -85,6 +97,22 @@ export function useServerConnection(): ServerConnection {
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("profileStatusUpdated", setProfileStatus);
+    let profiles: PlayerProfile[] = [];
+    socket.on("deviceProfilesUpdated", (updatedProfiles) => {
+      profiles = updatedProfiles;
+      setDeviceProfiles(updatedProfiles);
+    });
+    socket.on("linkNewsChanged", () => setLinkNewsVersion((version) => version + 1));
+    // That name is somebody else on this device. Connecting again, with it, makes this page theirs.
+    socket.on("playerSwitched", (playerName) => {
+      const profile = profiles.find(({ name }) => name === playerName);
+      rememberPlayerName(playerName);
+      rememberManager(profile?.manager ?? null);
+      markNameChosen();
+      setLinkNews(null);
+      // Dropping the transport, rather than disconnecting, makes it reconnect by itself.
+      socket.io.engine.close();
+    });
     socket.on("globalChatMessageSent", (chatMessage) => {
       setGlobalChat((messages) => addChatMessage(messages, chatMessage));
     });
@@ -100,13 +128,7 @@ export function useServerConnection(): ServerConnection {
         return;
       }
       rememberPlayerName(updatedPlayer.name);
-      // The lobby does not know who they were last time. Without that, they keep the one it dealt.
-      const rememberedManager = readRememberedManager();
-      if (rememberedManager === undefined) {
-        rememberManager(updatedPlayer.chosenManager ?? null);
-      } else if (rememberedManager !== updatedPlayer.chosenManager) {
-        socket.emit("chooseManager", rememberedManager);
-      }
+      rememberManager(updatedPlayer.chosenManager ?? null);
     });
 
     return () => {
@@ -119,7 +141,32 @@ export function useServerConnection(): ServerConnection {
     socketReference.current?.emit(messageName, ...details);
   }, []);
 
+  // What there is to know about their other devices, once they are somebody.
+  const isNamed = player !== null && player !== undefined;
+  useEffect(() => {
+    const socket = socketReference.current;
+    if (!isNamed || socket === null || profileStatus === "unavailable") return;
+    let isOutOfDate = false;
+    socket
+      .timeout(answerTimeoutMilliseconds)
+      .emitWithAck("readLinkNews")
+      .then((news) => {
+        if (!isOutOfDate) setLinkNews(news);
+      })
+      .catch(() => {});
+    return () => {
+      isOutOfDate = true;
+    };
+  }, [isNamed, profileStatus, linkNewsVersion]);
+
+  // Joining the two is done as they connect, so start again, but never out of a game.
+  const isReadyToJoin = linkNews?.isLinked === true && gameView === null;
+  useEffect(() => {
+    if (isReadyToJoin) window.location.reload();
+  }, [isReadyToJoin]);
+
   async function enterLobby(playerName: string): Promise<boolean> {
+    markNameChosen();
     try {
       const socket = socketReference.current?.timeout(answerTimeoutMilliseconds);
       return (await socket?.emitWithAck("enterLobby", playerName)) ?? false;
@@ -174,6 +221,16 @@ export function useServerConnection(): ServerConnection {
         await readSocket()
           .emitWithAck("finishPasskeySignIn", response)
           .catch(() => null),
+      askToLink: async () => {
+        const code = await readSocket()
+          .emitWithAck("askToLink")
+          .catch(() => null);
+        setLinkNewsVersion((version) => version + 1);
+        return code;
+      },
+      answerLinkRequest: (requestId, isSame) => {
+        socketReference.current?.emit("answerLinkRequest", requestId, isSame);
+      },
     };
   }, []);
 
@@ -191,6 +248,8 @@ export function useServerConnection(): ServerConnection {
     gameView,
     profileStatus,
     accountRequests,
+    deviceProfiles,
+    linkNews,
     sendToServer,
     enterLobby,
     chooseManager,

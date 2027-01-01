@@ -3,7 +3,7 @@
 ## What Happens When Someone Opens Gambit
 
 1. The server returns the same page to everyone, and the browser opens a websocket at once.
-2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name and the manager they last chose. The server turns the key into a public id, so refreshing the page brings back the same player. There is nothing to sign up for. A player can save their profile with a passkey, and sign in with it on a phone that does not know them: see [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md). The server keeps player records in PostgreSQL; without `DATABASE_URL` the game runs and keeps none.
+2. The browser says who it is. It makes a random secret key on the first visit and keeps it in local storage, along with the player's name and the manager they last chose. The server turns the key into a public id, so refreshing the page brings back the same player. There is nothing to sign up for. Several people can share a browser, told apart by name, and one person can play on several devices. A player can save their profile with a passkey, and sign in with it on a phone that does not know them: see [Onboarding & Player Identity](Onboarding%20&%20Player%20Identity.md). The server keeps player records in PostgreSQL; without `DATABASE_URL` the game runs and keeps none.
 3. What the player sees depends on their state on the server:
 
 | State                     | Screen                           |
@@ -232,9 +232,11 @@ src/
     │   └── when-client-has-gone.ts           # Tells a refresh apart from leaving
     ├── player-accounts/                      # Who somebody is from one visit to the next. Knows nothing of the
     │   │                                     # lobby or a game
-    │   ├── identify-player.ts                # Browser key to player, and keeping their record up to date
+    │   ├── identify-player.ts                # Device and name to player, joining devices once confirmed
+    │   ├── player-account.ts                 # One connection's player: keeping their record up to date
+    │   ├── likely-match.ts                   # Who a newcomer might be. player-name.ts compares names
     │   ├── passkeys.ts                       # Making and checking passkeys
-    │   ├── handle-account-messages.ts        # Saving a profile, and getting it back
+    │   ├── handle-account-messages.ts        # Saving a profile, getting it back, and joining devices
     │   ├── player-records.ts                 # What is kept. database-player-records.ts keeps it
     │   └── …-for-tests.ts                    # Records in memory, and a stand-in for a phone's passkey
     ├── matchmaking-lobby/

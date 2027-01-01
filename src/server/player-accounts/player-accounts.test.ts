@@ -1,96 +1,223 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
+import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
 import { handleAccountMessages } from "./handle-account-messages";
-import { createPlayerRemembering, identifyPlayer } from "./identify-player";
+import { identifyPlayer } from "./identify-player";
 import { createPasskeyDeviceForTests } from "./passkey-device-for-tests";
+import { createPlayerAccount } from "./player-account";
 import { createPlayerRecordsForTests } from "./player-records-for-tests";
 import type { PlayerRecords } from "./player-records";
 
 const site = { origin: "https://gambit.example", domain: "gambit.example" };
-const headers = { host: "gambit.example", "user-agent": "A phone" };
+const home = "203.0.113.7";
 
-function connect(playerRecords: PlayerRecords, playerId: string, keyFingerprint = playerId) {
+// A person playing on a device: identified as they would be, and written down as they enter the lobby.
+async function play(playerRecords: PlayerRecords, device: string, name: string, address = home) {
+  const identification = await identifyPlayer(playerRecords, device, {
+    playerName: name,
+    hasChosenName: true,
+  });
+  const headers = { host: "gambit.example", "user-agent": "Mozilla (Windows NT 10.0)" };
+  const account = createPlayerAccount(playerRecords, identification, device, { headers, address });
+  account.rememberPlayer({ id: identification.playerId, name, chosenManager: "manager-02" });
+  await account.whenRemembered();
+
   const handlers = new Map<string, (...details: unknown[]) => void>();
   const emit = vi.fn();
   const socket = {
     handshake: { headers },
-    on: (name: string, handler: (...details: unknown[]) => void) => handlers.set(name, handler),
+    on: (message: string, handler: (...details: unknown[]) => void) =>
+      handlers.set(message, handler),
   };
   handleAccountMessages(
     socket as unknown as ClientSocket,
     { to: () => ({ emit }) } as unknown as ClientSockets,
-    playerId,
-    keyFingerprint,
+    account,
     playerRecords,
   );
-  function ask<Answer>(name: string, ...details: unknown[]): Promise<Answer> {
-    return new Promise((resolve) => handlers.get(name)!(...details, resolve));
+  function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
+    return new Promise((resolve) => handlers.get(message)!(...details, resolve));
   }
-  return { ask, emit };
+  function tell(message: string, ...details: unknown[]): void {
+    handlers.get(message)!(...details);
+  }
+  return { ...identification, account, ask, tell, emit };
 }
 
-async function createSavedPlayer() {
-  const playerRecords = createPlayerRecordsForTests();
-  const remember = createPlayerRemembering(playerRecords, "old-key", { headers, address: "::1" });
-  remember({ id: "old-key", name: "Alice", chosenManager: "manager-02" });
-  await vi.waitFor(async () => expect(await playerRecords.findProfile("old-key")).toBeDefined());
-
-  const device = createPasskeyDeviceForTests(site);
-  const { ask, emit } = connect(playerRecords, "old-key");
-  const { challenge } = await ask<{ challenge: string }>("startPasskeySetup");
-  const isSaved = await ask("finishPasskeySetup", device.register(challenge));
-  return { playerRecords, device, isSaved, emit };
+async function listNames(playerRecords: PlayerRecords, device: string): Promise<string[]> {
+  return (await playerRecords.listDeviceProfiles(device)).map(({ name }) => name);
 }
 
-describe("player accounts", () => {
-  it("treats an unknown browser as a new player with nothing saved", async () => {
-    await expect(identifyPlayer(createPlayerRecordsForTests(), "new-key")).resolves.toEqual({
-      playerId: "new-key",
-      profileStatus: "unsaved",
-    });
+describe("people and devices", () => {
+  it("tells two people on one device apart by name", async () => {
+    const records = createPlayerRecordsForTests();
+    const frank = await play(records, "franks-phone", "Frank");
+    const sam = await play(records, "franks-phone", "Sam");
+
+    expect(sam.playerId).not.toBe(frank.playerId);
+    await expect(listNames(records, "franks-phone")).resolves.toEqual(["Sam", "Frank"]);
   });
 
-  it("offers no saved profile without a database, but still identifies the browser", async () => {
-    await expect(identifyPlayer(undefined, "new-key")).resolves.toEqual({
-      playerId: "new-key",
+  it("knows a name again however it is written", async () => {
+    const records = createPlayerRecordsForTests();
+    const first = await play(records, "phone", "Frank");
+    const again = await play(records, "phone", " fránk 😀 ");
+
+    expect(again.playerId).toBe(first.playerId);
+    await expect(first.account.isThisPlayer("FRANK")).resolves.toBe(true);
+    await expect(first.account.isThisPlayer("Sam")).resolves.toBe(false);
+  });
+
+  it("asks who is playing before letting anybody in on a shared device", async () => {
+    const records = createPlayerRecordsForTests();
+    await play(records, "phone", "Frank");
+    const alone = await identifyPlayer(records, "phone", { playerName: "Frank" });
+    expect(alone.canEnter).toBe(true);
+
+    await play(records, "phone", "Sam");
+    const shared = await identifyPlayer(records, "phone", { playerName: "Frank" });
+    expect(shared.canEnter).toBe(false);
+    const midGame = await identifyPlayer(records, "phone", {
+      playerName: "Frank",
+      isPlaying: () => true,
+    });
+    expect(midGame.canEnter).toBe(true);
+  });
+
+  it("works without a database, by the device alone", async () => {
+    await expect(identifyPlayer(undefined, "phone", { playerName: "Sam" })).resolves.toMatchObject({
+      playerId: "phone",
       profileStatus: "unavailable",
+      canEnter: true,
     });
   });
+});
+
+describe("joining a second device", () => {
+  async function createFrankOnTwoDevices() {
+    const records = createPlayerRecordsForTests();
+    const onPhone = await play(records, "phone", "Frank");
+    const onComputer = await play(records, "computer", "frank", "203.0.113.90");
+    return { records, onPhone, onComputer };
+  }
+
+  it("suggests the player of the same name seen on the same network", async () => {
+    const { onComputer } = await createFrankOnTwoDevices();
+    await expect(onComputer.ask<LinkNews>("readLinkNews")).resolves.toMatchObject({
+      suggestedName: "Frank",
+      isLinked: false,
+    });
+  });
+
+  it("never asks the longer known player whether they are the newer one", async () => {
+    const { onPhone } = await createFrankOnTwoDevices();
+    await expect(onPhone.ask<LinkNews>("readLinkNews")).resolves.toMatchObject({
+      suggestedName: null,
+    });
+  });
+
+  it("suggests nobody from another network, or for another name", async () => {
+    const records = createPlayerRecordsForTests();
+    await play(records, "phone", "Frank");
+    const elsewhere = await play(records, "computer", "Frank", "198.51.100.4");
+    const otherName = await play(records, "tablet", "Sam");
+
+    for (const newcomer of [elsewhere, otherName]) {
+      await expect(newcomer.ask<LinkNews>("readLinkNews")).resolves.toMatchObject({
+        suggestedName: null,
+      });
+      await expect(newcomer.ask("askToLink")).resolves.toBeNull();
+    }
+  });
+
+  it("makes the two one player once the other device says so", async () => {
+    const { records, onPhone, onComputer } = await createFrankOnTwoDevices();
+    const code = await onComputer.ask<string>("askToLink");
+    const { request } = await onPhone.ask<LinkNews>("readLinkNews");
+    expect(request).toMatchObject({ code, deviceKind: "a Windows computer" });
+
+    onPhone.tell("answerLinkRequest", request!.id, true);
+    await vi.waitFor(async () =>
+      expect(await onComputer.ask<LinkNews>("readLinkNews")).toMatchObject({ isLinked: true }),
+    );
+    // Not while the newcomer is in a game.
+    const midGame = await identifyPlayer(records, "computer", {
+      playerName: "frank",
+      isPlaying: () => true,
+    });
+    expect(midGame.playerId).toBe(onComputer.playerId);
+
+    const joined = await identifyPlayer(records, "computer", { playerName: "frank" });
+    expect(joined.playerId).toBe(onPhone.playerId);
+    await expect(records.findPlayer(onPhone.playerId)).resolves.toMatchObject({
+      deviceFingerprints: ["phone", "computer"],
+    });
+    await expect(records.findPlayer(onComputer.playerId)).resolves.toBeUndefined();
+  });
+
+  it("keeps them apart when the other device says no, and does not ask again", async () => {
+    const { records, onPhone, onComputer } = await createFrankOnTwoDevices();
+    await onComputer.ask("askToLink");
+    const { request } = await onPhone.ask<LinkNews>("readLinkNews");
+    // Nobody else can answer for them.
+    onComputer.tell("answerLinkRequest", request!.id, true);
+    onPhone.tell("answerLinkRequest", request!.id, false);
+    await vi.waitFor(async () =>
+      expect(await onPhone.ask<LinkNews>("readLinkNews")).toMatchObject({ request: null }),
+    );
+
+    const after = await identifyPlayer(records, "computer", { playerName: "frank" });
+    expect(after.playerId).toBe(onComputer.playerId);
+    await expect(onComputer.ask<LinkNews>("readLinkNews")).resolves.toMatchObject({
+      suggestedName: null,
+    });
+  });
+});
+
+describe("passkeys", () => {
+  async function createSavedFrank() {
+    const records = createPlayerRecordsForTests();
+    const onPhone = await play(records, "phone", "Frank");
+    const passkey = createPasskeyDeviceForTests(site);
+    const { challenge } = await onPhone.ask<{ challenge: string }>("startPasskeySetup");
+    const isSaved = await onPhone.ask("finishPasskeySetup", passkey.register(challenge));
+    return { records, onPhone, passkey, isSaved };
+  }
 
   it("saves a profile with a passkey", async () => {
-    const { playerRecords, isSaved, emit } = await createSavedPlayer();
+    const { records, onPhone, isSaved } = await createSavedFrank();
     expect(isSaved).toBe(true);
-    expect(emit).toHaveBeenCalledWith("profileStatusUpdated", "saved");
-    await expect(identifyPlayer(playerRecords, "old-key")).resolves.toEqual({
-      playerId: "old-key",
+    expect(onPhone.emit).toHaveBeenCalledWith("profileStatusUpdated", "saved");
+    await expect(identifyPlayer(records, "phone", { playerName: "Frank" })).resolves.toMatchObject({
       profileStatus: "saved",
     });
   });
 
-  it("gives a new browser the saved profile once its passkey signs in", async () => {
-    const { playerRecords, device } = await createSavedPlayer();
-    const { ask } = connect(playerRecords, "new-key");
-    const { challenge } = await ask<{ challenge: string }>("startPasskeySignIn");
+  it("adds a device whose passkey signs in, taking in who they were there before", async () => {
+    const { records, onPhone, passkey } = await createSavedFrank();
+    await play(records, "computer", "Sam", "198.51.100.4");
+    const unverified = await play(records, "computer", "Frank", "198.51.100.4");
 
-    await expect(ask("finishPasskeySignIn", device.signIn(challenge))).resolves.toEqual({
-      name: "Alice",
-      manager: "manager-02",
-    });
-    await expect(identifyPlayer(playerRecords, "new-key")).resolves.toEqual({
-      playerId: "old-key",
-      profileStatus: "saved",
-    });
+    const { challenge } = await unverified.ask<{ challenge: string }>("startPasskeySignIn");
+    await expect(unverified.ask("finishPasskeySignIn", passkey.signIn(challenge))).resolves.toEqual(
+      { name: "Frank", manager: "manager-02" },
+    );
+
+    await expect(listNames(records, "computer")).resolves.toEqual(["Frank", "Sam"]);
+    await expect(
+      identifyPlayer(records, "computer", { playerName: "Frank", hasChosenName: true }),
+    ).resolves.toMatchObject({ playerId: onPhone.playerId, profileStatus: "saved" });
   });
 
   it("gives nobody a profile for a passkey that was not saved with it", async () => {
-    const { playerRecords, device } = await createSavedPlayer();
-    const stranger = createPasskeyDeviceForTests(site);
-    const { ask } = connect(playerRecords, "new-key");
-    const first = await ask<{ challenge: string }>("startPasskeySignIn");
-    await expect(ask("finishPasskeySignIn", stranger.signIn(first.challenge))).resolves.toBeNull();
-    // An answer to an earlier challenge is no good either.
-    await ask("startPasskeySignIn");
-    await expect(ask("finishPasskeySignIn", device.signIn(first.challenge))).resolves.toBeNull();
-    await expect(playerRecords.findPlayerByBrowserKey("new-key")).resolves.toBeUndefined();
+    const { records } = await createSavedFrank();
+    const stranger = await play(records, "computer", "Sam", "198.51.100.4");
+    const first = await stranger.ask<{ challenge: string }>("startPasskeySignIn");
+    const other = createPasskeyDeviceForTests(site);
+
+    await expect(
+      stranger.ask("finishPasskeySignIn", other.signIn(first.challenge)),
+    ).resolves.toBeNull();
+    await expect(listNames(records, "computer")).resolves.toEqual(["Sam"]);
   });
 });

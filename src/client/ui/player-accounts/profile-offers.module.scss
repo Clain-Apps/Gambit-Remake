@@ -1,6 +1,6 @@
 @use "../pre-game-look/pre-game-styles" as *;
 
-.saveProfile {
+.profileOffers {
   position: fixed;
   z-index: 5;
 
@@ -16,6 +16,8 @@
 }
 
 .icon {
+  position: relative;
+
   @include smoked-glass(0.7);
 
   display: grid;
@@ -67,7 +69,7 @@
   }
 }
 
-.saveButton {
+.mainButton {
   width: 100%;
   min-height: 44px;
   margin-top: 0.9rem;
@@ -79,4 +81,28 @@
 .note {
   color: rgb(255 255 255 / 0.65);
   font-size: 0.75rem;
+}
+
+.otherButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  border-radius: 999px;
+}
+
+.code {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #ff4d94;
 }

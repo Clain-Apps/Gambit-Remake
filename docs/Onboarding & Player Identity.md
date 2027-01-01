@@ -1,7 +1,8 @@
 # Onboarding & Player Identity
 
-**Built:** player records, saving a profile with a passkey, and the save icon (1 January 2027).
-**Not built:** telling new from experienced players, the lobby redesign and likely matches.
+**Built:** player records, many devices to a person and many people to a device, saving a profile with a
+passkey, joining a second device, and the side icon (1 January 2027).
+**Not built:** telling new from experienced players, and the lobby redesign.
 
 ## Goals
 
@@ -38,28 +39,33 @@ Safari's.
 
 ## Recognising a player
 
-A **passkey** is the proposed way to save a profile. It is the one permission prompt that does the
-job: the phone asks the player to confirm with their face or finger, and the passkey then follows
-them to their other devices through Apple's or Google's password keeping. Google, Apple, Facebook or
-Microsoft sign-in can be added later for anybody a passkey does not suit. Each of those needs setting
-up with the company and hands the game personal details it then has to look after.
+One person has one profile, on any number of devices. One device can hold any number of people, told
+apart by name, ignoring capitals, spaces, accents and emoji. Nobody has to sign up or answer anything
+before playing.
 
-In order of trust:
+1. **The device** is known by a key its browser keeps. With one person on it, they go straight in. With
+   more, the front door asks "Who's playing?". Reconnecting to a running game asks nothing.
+2. **A new name** on a device is a new person. So somebody who types a different name starts afresh.
+3. **A passkey** proves who somebody is on a device that does not know them. It cannot be checked
+   without a touch, so it is offered, not tried first: by the "I saved my profile" button, and in the
+   name box on phones that suggest passkeys there.
+4. **A likely match** is the same name seen on the same network, by somebody longer known. The newcomer
+   is asked, behind the side icon, "Played as Frank before?". The other device then shows "Is this
+   you?" with the same four-digit code. Only a yes there joins the two, and the newcomer's record is
+   folded into the older one. A no is remembered, and they are not asked again.
 
-1. The key the browser keeps. Certain.
-2. A passkey. Certain.
-3. A likely match: a similar name (ignoring capitals, spaces and emoji) together with the same
-   phone model, language, time zone or address. **A hint only.**
+A guess never hands over a profile by itself: friends in one room share a network, and may share a
+name. Rough location from the IP address, and the phone's own location, are not used: the first needs a
+lookup service, and the second a permission prompt.
 
-A likely match must never hand over a profile by itself. Friends playing in one room share an address,
-and often own the same phone, so typing a friend's name would take their profile. A likely match is
-only used to suggest "Played before? Bring your profile back", which the player then proves with their
-passkey.
+A passkey belongs in its owner's password keeper, so the dialog says not to save one on a borrowed
+phone.
 
 ## Where the offer appears
 
 A small icon at the side, never a pop-up: in the lobby and the waiting room, in manager options, on
-fight day and on the results. It opens only when pressed, and goes once the profile is saved. A later
+fight day and on the results. It opens only when pressed, shows a dot when there is something to
+answer, and goes once there is nothing left to offer. A later
 refinement is to hold it back during a fight the player has bet on.
 
 ## The lobby
@@ -78,8 +84,9 @@ guide and the chat behind small buttons.
 ## What is kept
 
 PostgreSQL through Prisma, from App-Framework's database module. For each player: their name and
-manager, the fingerprint of each browser that is theirs, the public half of their passkeys, when they
-were first and last seen, and the last IP address, device description and language. The IP address is
+manager, the public half of their passkeys, and when they were first and last seen. For each device
+they have used: the fingerprint of its browser's key, and its last IP address, description and
+language. The IP address is
 kept as it is. This is personal data: the save dialog says what is kept, and a way to have it deleted
 is still to be built.
 
@@ -89,5 +96,5 @@ another address would lose them all.
 ## Order of building
 
 1. Player records and passkeys. Built.
-2. Count finished games, and redesign the lobby, from pictures of the screens agreed first.
-3. Likely matches.
+2. Devices and likely matches. Built.
+3. Count finished games, and redesign the lobby, from pictures of the screens agreed first.

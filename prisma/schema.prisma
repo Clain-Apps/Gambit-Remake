@@ -7,28 +7,35 @@ datasource db {
   provider = "postgresql"
 }
 
-// Somebody who has played. Their id is the fingerprint of the first browser key they arrived with, which
-// is also the id they have in the lobby and in games. They are verified once they have a passkey.
+// One person. One who plays on a phone and a computer is still one Player, and two people who share a
+// phone are two. They are verified once they have a passkey.
 model Player {
-  id               String       @id
-  name             String
-  manager          String?
-  lastBrowserKey   String
-  lastIpAddress    String?
-  lastDevice       String?
-  lastLanguage     String?
-  firstSeenAt      DateTime     @default(now())
-  lastSeenAt       DateTime     @default(now())
-  browserKeys      BrowserKey[]
-  passkeys         Passkey[]
+  id             String         @id
+  name           String
+  // The name without capitals, spaces or symbols, which is how people on one device are told apart.
+  normalizedName String
+  manager        String?
+  firstSeenAt    DateTime       @default(now())
+  lastSeenAt     DateTime       @default(now())
+  devices        DevicePlayer[]
+  passkeys       Passkey[]
+  linkRequests   LinkRequest[]
+
+  @@index([normalizedName])
 }
 
-// The fingerprint of a key that one browser keeps, and whose browser it is.
-model BrowserKey {
-  fingerprint String   @id
-  playerId    String
-  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  lastSeenAt  DateTime @default(now())
+// Somebody having played on a device. A device is known by the fingerprint of the key its browser keeps.
+model DevicePlayer {
+  deviceFingerprint String
+  playerId          String
+  player            Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  firstUsedAt       DateTime @default(now())
+  lastUsedAt        DateTime @default(now())
+  lastIpAddress     String?
+  lastDevice        String?
+  lastLanguage      String?
+
+  @@id([deviceFingerprint, playerId])
 }
 
 // The public half of a passkey. The private half never leaves the player's phone or password keeper.
@@ -39,5 +46,19 @@ model Passkey {
   publicKey    Bytes
   counter      BigInt
   transports   String[]
+  createdAt    DateTime @default(now())
+}
+
+// Somebody on a new device saying they are a player who is already known, for that player to confirm.
+model LinkRequest {
+  id           String   @id @default(uuid())
+  // One for each newcomer.
+  fromPlayerId String   @unique
+  fromPlayer   Player   @relation(fields: [fromPlayerId], references: [id], onDelete: Cascade)
+  toPlayerId   String
+  deviceKind   String
+  // Shown on both devices, so that nobody approves a stranger by mistake.
+  code         String
+  answer       String?
   createdAt    DateTime @default(now())
 }

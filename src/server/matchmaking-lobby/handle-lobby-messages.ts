@@ -4,7 +4,7 @@ import { whenClientHasGone } from "@/server/client-communications/when-client-ha
 import type { ActiveGames } from "@/server/game/active-games";
 import { fighterModelChoices } from "@/shared-types/game/fighter-look";
 import { gameModes } from "@/shared-types/game/game-mode";
-import { managerPortraits } from "@/shared-types/game/portrait";
+import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import { textLengthLimits } from "@/shared-types/matchmaking-lobby/text-length-limits";
 import type { Player } from "@/shared-types/player";
 import type { MatchmakingLobby } from "./matchmaking-lobby";
@@ -13,6 +13,14 @@ const gameIdMaximumLength = 64;
 // Enough to refresh the page without losing a seat.
 const secondsToReconnect = 5;
 
+// Who the lobby's player is from one visit to the next.
+export type LobbyAccount = {
+  // False when that name means somebody else on this device.
+  isThisPlayer(playerName: string): Promise<boolean>;
+  savedManager(): ManagerPortrait | undefined;
+  rememberPlayer(player: Player): void;
+};
+
 // Passes one client's messages to the lobby, and tells every client when the lobby changes.
 export function handleLobbyMessages(
   socket: ClientSocket,
@@ -20,7 +28,9 @@ export function handleLobbyMessages(
   clientId: string,
   matchmakingLobby: MatchmakingLobby,
   activeGames: ActiveGames,
-  rememberPlayer: (player: Player) => void,
+  account: LobbyAccount,
+  // Whether the name their browser sent can be taken as who they are.
+  canEnter: boolean,
 ): void {
   function announceLobbyState(): void {
     clientSockets.emit("lobbyStateUpdated", matchmakingLobby.readLobbyState());
@@ -33,22 +43,37 @@ export function handleLobbyMessages(
 
   function rememberCurrentPlayer(): void {
     const player = matchmakingLobby.findPlayer(clientId);
-    if (player !== undefined) rememberPlayer(player);
+    if (player !== undefined) account.rememberPlayer(player);
   }
 
-  function enterLobby(playerName: unknown, onAnswer?: unknown): void {
-    const name = readText(playerName, textLengthLimits.playerName);
-    if (name !== undefined) matchmakingLobby.enter({ id: clientId, name });
+  function enterLobby(name: string | undefined): void {
+    if (name !== undefined) {
+      const claimedManager = managerPortraits.find(
+        (portrait) => portrait === socket.handshake.auth.manager,
+      );
+      const chosenManager = account.savedManager() ?? claimedManager;
+      matchmakingLobby.enter({ id: clientId, name, chosenManager });
+    }
     rememberCurrentPlayer();
     announcePlayer();
     announceLobbyState();
-    if (typeof onAnswer === "function") onAnswer(name !== undefined);
   }
 
-  // A returning client already has a name, so they go straight into the lobby.
-  enterLobby(socket.handshake.auth.playerName);
+  // A returning client already has a name, so they go straight into the lobby, unless more than one
+  // person plays on their device and they have yet to say which they are.
+  enterLobby(
+    canEnter ? readText(socket.handshake.auth.playerName, textLengthLimits.playerName) : undefined,
+  );
 
-  socket.on("enterLobby", enterLobby);
+  socket.on("enterLobby", async (playerName: unknown, onAnswer?: unknown) => {
+    const name = readText(playerName, textLengthLimits.playerName);
+    if (name !== undefined && !(await account.isThisPlayer(name))) {
+      socket.emit("playerSwitched", name);
+    } else {
+      enterLobby(name);
+    }
+    if (typeof onAnswer === "function") onAnswer(name !== undefined);
+  });
 
   socket.on("leaveLobby", () => {
     matchmakingLobby.leave(clientId);

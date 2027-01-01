@@ -4,6 +4,10 @@ export type ClientIdentity = {
   secretKey: string;
   // Missing until the client has set their name.
   playerName?: string;
+  // The manager this browser last had, for a server that has no record of them.
+  manager?: string;
+  // They typed or picked that name since this tab was opened, so there is no need to ask who they are.
+  hasChosenName: boolean;
   // This page was showing their game when it lost its connection, so it goes straight back to it. False
   // when the page has just been opened or refreshed: then they choose to rejoin in the lobby.
   isInGame: boolean;

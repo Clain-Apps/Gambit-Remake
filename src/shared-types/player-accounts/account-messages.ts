@@ -10,10 +10,22 @@ import type { ManagerPortrait } from "../game/portrait";
 // keep profiles at the moment, so there is nothing to offer.
 export type ProfileStatus = "saved" | "unsaved" | "unavailable";
 
-// What a player gets back by signing in with their passkey.
-export type RestoredProfile = { name: string; manager?: ManagerPortrait };
+// Somebody who has played on this device, or who has just signed in on it.
+export type PlayerProfile = { name: string; manager?: ManagerPortrait };
 
-// Each is answered with null, or false, when it could not be done.
+// What there is to know about joining devices to this player.
+export type LinkNews = {
+  // Somebody already known who might be them, on another device.
+  suggestedName: string | null;
+  // The code of their own question, while it waits for an answer.
+  sentCode: string | null;
+  // Another device asking to be theirs.
+  request: { id: string; code: string; deviceKind: string } | null;
+  // Their other device has said yes, and starting again makes the two one.
+  isLinked: boolean;
+};
+
+// Each that takes an answer is given null, or false, when it could not be done.
 export type MessagesToAccounts = {
   startPasskeySetup: (
     onAnswer: (options: PublicKeyCredentialCreationOptionsJSON | null) => void,
@@ -27,10 +39,18 @@ export type MessagesToAccounts = {
   ) => void;
   finishPasskeySignIn: (
     response: AuthenticationResponseJSON,
-    onAnswer: (profile: RestoredProfile | null) => void,
+    onAnswer: (profile: PlayerProfile | null) => void,
   ) => void;
+  readLinkNews: (onAnswer: (news: LinkNews) => void) => void;
+  // Asks the player they might be. Answered with the code to look for on that device.
+  askToLink: (onAnswer: (code: string | null) => void) => void;
+  answerLinkRequest: (requestId: string, isSame: boolean) => void;
 };
 
 export type MessagesFromAccounts = {
   profileStatusUpdated: (profileStatus: ProfileStatus) => void;
+  deviceProfilesUpdated: (profiles: PlayerProfile[]) => void;
+  // The name they gave means somebody else on this device, so they connect again as that player.
+  playerSwitched: (playerName: string) => void;
+  linkNewsChanged: () => void;
 };

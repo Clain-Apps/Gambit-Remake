@@ -1,0 +1,82 @@
+import type { ManagerPortrait } from "@/shared-types/game/portrait";
+import type { Player } from "@/shared-types/player";
+import { choosePlayerId } from "./identify-player";
+import type { PlayerRecords } from "./player-records";
+
+// What came with the connection that says something about the device.
+export type ConnectionDetails = {
+  headers: Partial<Record<string, string | string[]>>;
+  address: string;
+};
+
+// The player on one connection: who they are, and keeping their record up to date.
+export type PlayerAccount = {
+  playerId: string;
+  deviceFingerprint: string;
+  ipAddress: string;
+  userAgent?: string;
+  savedManager(): ManagerPortrait | undefined;
+  // False when that name means somebody else on this device.
+  isThisPlayer(playerName: string): Promise<boolean>;
+  rememberPlayer(player: Player): void;
+  // Resolves once what has been remembered is written.
+  whenRemembered(): Promise<void>;
+};
+
+export function createPlayerAccount(
+  playerRecords: PlayerRecords | undefined,
+  { playerId, savedManager }: { playerId: string; savedManager?: ManagerPortrait },
+  deviceFingerprint: string,
+  { headers, address }: ConnectionDetails,
+): PlayerAccount {
+  // One write after another, so that two in a row cannot both try to create the record.
+  let writing = Promise.resolve();
+  let latestManager = savedManager;
+
+  function readHeader(name: string): string | undefined {
+    const value = headers[name];
+    return (Array.isArray(value) ? value.join(",") : value)?.slice(0, 300);
+  }
+
+  // The web server in front of the application adds the address it heard from at the end.
+  const ipAddress = readHeader("x-forwarded-for")?.split(",").at(-1)?.trim() ?? address;
+  const userAgent = readHeader("user-agent");
+
+  async function isThisPlayer(playerName: string): Promise<boolean> {
+    if (playerRecords === undefined) return true;
+    try {
+      await writing;
+      const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
+      return choosePlayerId(profiles, deviceFingerprint, playerName) === playerId;
+    } catch (error: unknown) {
+      console.error("Could not check a player's name.", error);
+      return true;
+    }
+  }
+
+  function rememberPlayer({ name, chosenManager }: Player): void {
+    latestManager = chosenManager ?? latestManager;
+    if (playerRecords === undefined) return;
+    const details = {
+      name,
+      manager: chosenManager,
+      ipAddress,
+      device: userAgent,
+      language: readHeader("accept-language"),
+    };
+    writing = writing
+      .then(() => playerRecords.rememberPlayer(playerId, deviceFingerprint, details))
+      .catch((error: unknown) => console.error("Could not keep a player's record.", error));
+  }
+
+  return {
+    playerId,
+    deviceFingerprint,
+    ipAddress,
+    userAgent,
+    savedManager: () => latestManager,
+    isThisPlayer,
+    rememberPlayer,
+    whenRemembered: () => writing,
+  };
+}

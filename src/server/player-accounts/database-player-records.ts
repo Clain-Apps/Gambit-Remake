@@ -1,7 +1,8 @@
 import { connectDatabase } from "@app-framework/database";
 import { PrismaClient } from "@/generated/prisma/client";
-import { managerPortraits } from "@/shared-types/game/portrait";
-import type { PlayerRecords } from "./player-records";
+import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
+import { normalizePlayerName } from "./player-name";
+import type { KnownPlayer, LinkRequest, PlayerRecords } from "./player-records";
 
 const getDatabase = connectDatabase((adapter) => new PrismaClient({ adapter }));
 
@@ -12,33 +13,37 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
     console.warn("DATABASE_URL is not set, so no player records are kept.");
     return undefined;
   }
+  const withWhereabouts = { devices: true, passkeys: { take: 1 } } as const;
 
   return {
-    async findPlayerByBrowserKey(keyFingerprint) {
-      const browserKey = await getDatabase().browserKey.findUnique({
-        where: { fingerprint: keyFingerprint },
+    async listDeviceProfiles(deviceFingerprint) {
+      const uses = await getDatabase().devicePlayer.findMany({
+        where: { deviceFingerprint },
+        orderBy: { lastUsedAt: "desc" },
         include: { player: { include: { passkeys: { take: 1 } } } },
       });
-      if (browserKey === null) return undefined;
-      return { playerId: browserKey.playerId, hasPasskey: browserKey.player.passkeys.length > 0 };
+      return uses.map(({ playerId, player }) => ({
+        playerId,
+        name: player.name,
+        manager: readManager(player.manager),
+        hasPasskey: player.passkeys.length > 0,
+      }));
     },
 
-    async findProfile(playerId) {
-      const player = await getDatabase().player.findUnique({ where: { id: playerId } });
-      if (player === null) return undefined;
-      const manager = managerPortraits.find((portrait) => portrait === player.manager);
-      return { name: player.name, manager };
-    },
-
-    async rememberPlayer(playerId, keyFingerprint, { name, manager, ipAddress, device, language }) {
+    async rememberPlayer(playerId, deviceFingerprint, details) {
+      const { name, manager, ipAddress, device, language } = details;
+      const now = new Date();
       const seenNow = {
         name,
+        normalizedName: normalizePlayerName(name),
         manager,
-        lastBrowserKey: keyFingerprint,
+        lastSeenAt: now,
+      };
+      const usedNow = {
+        lastUsedAt: now,
         lastIpAddress: ipAddress,
         lastDevice: device,
         lastLanguage: language,
-        lastSeenAt: new Date(),
       };
       const database = getDatabase();
       await database.$transaction([
@@ -47,20 +52,87 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
           create: { id: playerId, ...seenNow },
           update: seenNow,
         }),
-        database.browserKey.upsert({
-          where: { fingerprint: keyFingerprint },
-          create: { fingerprint: keyFingerprint, playerId },
-          update: { playerId, lastSeenAt: seenNow.lastSeenAt },
+        database.devicePlayer.upsert({
+          where: { deviceFingerprint_playerId: { deviceFingerprint, playerId } },
+          create: { deviceFingerprint, playerId, ...usedNow },
+          update: usedNow,
         }),
       ]);
     },
 
-    async linkBrowserKey(keyFingerprint, playerId) {
-      await getDatabase().browserKey.upsert({
-        where: { fingerprint: keyFingerprint },
-        create: { fingerprint: keyFingerprint, playerId },
-        update: { playerId, lastSeenAt: new Date() },
+    async linkDevice(deviceFingerprint, playerId) {
+      await getDatabase().devicePlayer.upsert({
+        where: { deviceFingerprint_playerId: { deviceFingerprint, playerId } },
+        create: { deviceFingerprint, playerId },
+        update: { lastUsedAt: new Date() },
       });
+    },
+
+    async findPlayer(playerId) {
+      const player = await getDatabase().player.findUnique({
+        where: { id: playerId },
+        include: withWhereabouts,
+      });
+      return player === null ? undefined : readKnownPlayer(player);
+    },
+
+    async findPlayersNamed(normalizedName) {
+      const players = await getDatabase().player.findMany({
+        where: { normalizedName },
+        orderBy: { lastSeenAt: "desc" },
+        include: withWhereabouts,
+        take: 20,
+      });
+      return players.map(readKnownPlayer);
+    },
+
+    async mergePlayers(fromPlayerId, intoPlayerId) {
+      await getDatabase().$transaction(async (database) => {
+        const uses = await database.devicePlayer.findMany({ where: { playerId: fromPlayerId } });
+        for (const use of uses) {
+          const moved = { ...use, playerId: intoPlayerId };
+          await database.devicePlayer.upsert({
+            where: {
+              deviceFingerprint_playerId: {
+                deviceFingerprint: use.deviceFingerprint,
+                playerId: intoPlayerId,
+              },
+            },
+            create: moved,
+            update: moved,
+          });
+        }
+        await database.passkey.updateMany({
+          where: { playerId: fromPlayerId },
+          data: { playerId: intoPlayerId },
+        });
+        await database.linkRequest.deleteMany({ where: { toPlayerId: fromPlayerId } });
+        // Takes their devices and their own request with them.
+        await database.player.deleteMany({ where: { id: fromPlayerId } });
+      });
+    },
+
+    async addLinkRequest(request) {
+      await getDatabase().linkRequest.create({ data: request });
+    },
+
+    async findLinkRequestFrom(playerId) {
+      const request = await getDatabase().linkRequest.findUnique({
+        where: { fromPlayerId: playerId },
+      });
+      return request === null ? undefined : readLinkRequest(request);
+    },
+
+    async findLinkRequestTo(playerId) {
+      const request = await getDatabase().linkRequest.findFirst({
+        where: { toPlayerId: playerId, answer: null },
+        orderBy: { createdAt: "desc" },
+      });
+      return request === null ? undefined : readLinkRequest(request);
+    },
+
+    async answerLinkRequest(requestId, answer) {
+      await getDatabase().linkRequest.update({ where: { id: requestId }, data: { answer } });
     },
 
     async addPasskey(passkey) {
@@ -88,4 +160,33 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
       });
     },
   };
+}
+
+function readManager(manager: string | null): ManagerPortrait | undefined {
+  return managerPortraits.find((portrait) => portrait === manager);
+}
+
+function readKnownPlayer(player: {
+  id: string;
+  name: string;
+  firstSeenAt: Date;
+  passkeys: unknown[];
+  devices: { deviceFingerprint: string; lastIpAddress: string | null }[];
+}): KnownPlayer {
+  return {
+    playerId: player.id,
+    name: player.name,
+    hasPasskey: player.passkeys.length > 0,
+    firstSeenAt: player.firstSeenAt,
+    deviceFingerprints: player.devices.map(({ deviceFingerprint }) => deviceFingerprint),
+    ipAddresses: player.devices.flatMap(({ lastIpAddress }) => lastIpAddress ?? []),
+  };
+}
+
+function readLinkRequest(
+  request: Omit<LinkRequest, "answer"> & { answer: string | null },
+): LinkRequest {
+  const { id, fromPlayerId, toPlayerId, deviceKind, code, answer } = request;
+  const knownAnswer = answer === "same" || answer === "different" ? answer : undefined;
+  return { id, fromPlayerId, toPlayerId, deviceKind, code, answer: knownAnswer };
 }

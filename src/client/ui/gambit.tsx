@@ -15,7 +15,7 @@ import { GameDisplay } from "./game-display/game-display";
 import { InGame } from "./in-game/in-game";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
-import { SaveProfile } from "./player-accounts/save-profile";
+import { ProfileOffers } from "./player-accounts/profile-offers";
 import { SceneProgression } from "./scene-progression";
 
 // The root of the interface. This tab is either somebody's own, or a screen that everybody watches.
@@ -46,6 +46,8 @@ function PlayerScreens() {
     gameView,
     profileStatus,
     accountRequests,
+    deviceProfiles,
+    linkNews,
     sendToServer,
     enterLobby,
     chooseManager,
@@ -55,9 +57,14 @@ function PlayerScreens() {
 
   if (player === undefined) return <Connecting />;
 
-  function offerToSaveProfile(place: "lobby" | "game") {
+  function offerAccountChoices(place: "lobby" | "game") {
     return (
-      <SaveProfile place={place} profileStatus={profileStatus} accountRequests={accountRequests} />
+      <ProfileOffers
+        place={place}
+        profileStatus={profileStatus}
+        linkNews={linkNews}
+        accountRequests={accountRequests}
+      />
     );
   }
 
@@ -80,7 +87,7 @@ function PlayerScreens() {
           }
           onReturnToLobby={closeGame}
         />
-        {hasTimeToSpare && offerToSaveProfile("game")}
+        {hasTimeToSpare && offerAccountChoices("game")}
       </SceneProgression>
     );
   }
@@ -92,6 +99,7 @@ function PlayerScreens() {
           isConnected={isConnected}
           onEnterLobby={enterLobby}
           onBecomeGameDisplay={becomeGameDisplay}
+          deviceProfiles={deviceProfiles}
           accountRequests={profileStatus === "unavailable" ? undefined : accountRequests}
         />
       </SceneProgression>
@@ -109,7 +117,7 @@ function PlayerScreens() {
         sendToServer={sendToServer}
         onChooseManager={chooseManager}
       />
-      {offerToSaveProfile("lobby")}
+      {offerAccountChoices("lobby")}
     </SceneProgression>
   );
 }
