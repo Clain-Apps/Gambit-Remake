@@ -118,7 +118,8 @@ Under the name is the player's level of access:
 | Anonymous | Has not saved a profile. Only this device knows them |
 | Standard  | Has saved a profile with a passkey                   |
 
-Child and premium levels are planned and do not exist yet. Neither is shown until it does something.
+A premium level does not exist yet, and is not shown until it does something. There is no child level:
+Gambit is not a children's game. [Kids mode](Game%20Modes%20&%20Monetisation.md#kids-mode-a-future-idea) is an idea for later.
 
 ## The lobby
 

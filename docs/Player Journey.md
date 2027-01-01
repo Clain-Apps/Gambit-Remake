@@ -32,28 +32,27 @@ the first moment, not like setting something up: a story, a mission, going down 
 
 The whole model. A new way to arrive, or a new kind of player, gets a line here before it is built.
 
-| Journey                                        | State                                                     |
-| ---------------------------------------------- | --------------------------------------------------------- |
-| New, with or without an invite                 | Built                                                     |
-| Back on the same device                        | Built                                                     |
-| Back on another device                         | Built: a passkey, or a yes on the first device            |
-| Sharing one device with others                 | Built: "Who's playing?"                                   |
-| Dropped out of a running game                  | Built: straight back in                                   |
-| Invited, and the host has no game open         | Built: told so, and seated as soon as there is one        |
-| Inviting somebody                              | Built                                                     |
-| Waiting for others                             | Built: practice bets, and the quiet offers                |
-| Watching on a shared screen                    | Built: the game display                                   |
-| Says no to being recorded, or wants to be gone | Built                                                     |
-| Opens the link inside a chat app               | Built: plays there, and is told how to install elsewhere  |
-| A regular after a challenge                    | In part: no introduction, but no ranking or hard mode yet |
-| Blind, or sees poorly                          | In part: everything is labelled, but a fight is only seen |
-| Deaf, or hears poorly                          | To check: nothing found yet that is only heard            |
-| Sensitive to motion or flicker                 | In part: the new screens hold still when the device asks  |
-| Cannot use a mouse or a touch screen           | To check: buttons work with a keyboard                    |
-| Reads another language                         | Not built                                                 |
-| A child, and their parent                      | Proposed in Our Promise to Players                        |
-| An adult proving it                            | Proposed in Our Promise to Players                        |
-| Paying                                         | Not built                                                 |
+| Journey                                        | State                                                                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| New, with or without an invite                 | Built                                                                                                          |
+| Back on the same device                        | Built                                                                                                          |
+| Back on another device                         | Built: a passkey, or a yes on the first device                                                                 |
+| Sharing one device with others                 | Built: "Who's playing?"                                                                                        |
+| Dropped out of a running game                  | Built: straight back in                                                                                        |
+| Invited, and the host has no game open         | Built: told so, and seated as soon as there is one                                                             |
+| Inviting somebody                              | Built                                                                                                          |
+| Waiting for others                             | Built: practice bets, and the quiet offers                                                                     |
+| Watching on a shared screen                    | Built: the game display                                                                                        |
+| Says no to being recorded, or wants to be gone | Built                                                                                                          |
+| Opens the link inside a chat app               | Built: plays there, and is told how to install elsewhere                                                       |
+| A regular after a challenge                    | In part: no introduction, but no ranking or hard mode yet                                                      |
+| Blind, or sees poorly                          | In part: everything is labelled, but a fight is only seen                                                      |
+| Deaf, or hears poorly                          | To check: nothing found yet that is only heard                                                                 |
+| Sensitive to motion or flicker                 | In part: the new screens hold still when the device asks                                                       |
+| Cannot use a mouse or a touch screen           | To check: buttons work with a keyboard                                                                         |
+| Reads another language                         | Not built                                                                                                      |
+| A child, and their parent                      | Not for children. [Kids mode](Game%20Modes%20&%20Monetisation.md#kids-mode-a-future-idea) is an idea for later |
+| Paying                                         | Not built                                                                                                      |
 
 For somebody who cannot see a fight, the next step is a spoken account of it: the recorded fight already
 holds every blow, so it can be told in words, as a ringside commentator would.

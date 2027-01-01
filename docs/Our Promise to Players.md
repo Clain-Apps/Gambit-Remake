@@ -74,46 +74,18 @@ gets a line here.
 | Installed app                       | Medium: a tap away                        | A few taps                       | Offered while they wait              | Offered   |
 | Notifications                       | Medium: "your game is starting"           | One permission                   | When they wait for a friend's game   | Not asked |
 | Seeing, hearing and motion settings | High for those who need them              | None: the device says some of it | Followed on arrival, and in settings | In part   |
-| Proof of being an adult             | High: opens the whole game                | A check with a provider          | When they turn adult content on      | Not asked |
+| Proof of being an adult             | Only if a law or a shop requires it       | A check with a provider          | Not decided                          | Not asked |
 | Email address                       | Low while passkeys work                   | Typing, and worry about spam     | Only to recover a profile, if ever   | Not asked |
 | Microphone, camera                  | Only for talking to each other            | High                             | When they start talking              | Not asked |
 | Date of birth, real name, place     | Low: the proof above answers it better    | High                             | Never                                | Not asked |
 
-## The version for everybody, and the version for adults (proposed)
+## Who it is for
 
-The direction: whoever arrives gets a version that is right for a child, so that nobody is asked their
-age at the door. The full game is one setting away, and turning that on is the only time age comes up:
-"This is for adults. Show that you are one."
+Gambit is a game for adults: gambling, crime and violence are what it is about, and no
+mode leaves them all out. During the private test only adults are invited. How an age limit is set and applied
+has to be settled before anybody with the link can play. **Legal check**
 
-|                        | For everybody                                                                      | For adults                          |
-| ---------------------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
-| **The point**          | Pick the better fighter, train them, win the tournament                            | The same, and the money behind it   |
-| **Betting**            | None. Points for a right call, which buy nothing                                   | As now, with made-up money          |
-| **Crime**              | None: no drugs, poison, murder, threats or bribes                                  | As now                              |
-| **Fights**             | No blood, bruises or wounds. A fighter gives up rather than being knocked out cold | As now                              |
-| **Pictures and words** | A sports hall and a sports page                                                    | The alley, the cellar and the crime |
-| **Paying**             | No way to pay                                                                      | Possible later                      |
-| **Talking**            | Set phrases only                                                                   | Free chat                           |
-| **Recording**          | Only what running the game needs                                                   | As described above                  |
-
-- **The proof** comes from a registered provider, which answers only "adult" or "not". The game keeps
-  that answer and the date, never a document, a face or a date of birth. A passkey keeps it with the
-  player, so it is done once.
-- **Mixed tables** play the version for everybody, and the host sees why before the game starts.
-- **It is never a trick.** A player who is not an adult loses nothing they had, and is not nagged.
-
-### Why it is not switched on yet
-
-1. Without a provider there would be no way into the full game, including for everybody testing it now.
-   Which provider, and what each check costs, is the owner's choice. **Legal check**
-2. Betting is what the game teaches first, so this needs its own introduction, not one with words left
-   out. Whether calling fights for points is still simulated gambling differs by country. **Legal check**
-3. The alley, the invites and most of the pictures belong to the version for adults. This one needs art
-   that does not exist.
-4. Once children may arrive, the recording of how somebody plays has to be off until they are known to
-   be an adult, or a parent agrees.
-
-Until all four are settled, the game is for invited adults only.
+A version for children is an idea for later, not part of the plan: see [Kids mode](Game%20Modes%20&%20Monetisation.md#kids-mode-a-future-idea).
 
 ## What a player can do, by themselves
 
@@ -146,7 +118,8 @@ can ask for a copy, and there is no address to write to.
 
 - **Gambling.** Gambit has made-up money and no way to cash it in, but betting is what it is about.
   Countries rate simulated gambling differently, and some only allow it for adults. **Legal check**
-- **Children.** What may be recorded about a child, and how they may be persuaded, is limited by law.
+- **Children.** The game is not for them, but a phone gets handed around. What may be recorded about a
+  child, and how they may be persuaded, is limited by law. **Legal check**
 - **Which laws apply** follows where the players are, not where the server is.
 
 ## Comparing ways of doing things

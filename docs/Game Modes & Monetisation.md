@@ -75,3 +75,32 @@ Simple was built first. Still to build:
 1. Tutorial
 2. Saved players
 3. Payment
+
+## Kids mode, a future idea
+
+Decided by the owner on 1 January 2027: Gambit is not a children's game, and kids mode is left out for
+now. Nothing in the game is built for it or waits for it. This keeps the thinking for if it is ever wanted.
+
+### What it would have to solve
+
+| The problem            | In the game now                                         | In kids mode                                             |
+| ---------------------- | ------------------------------------------------------- | -------------------------------------------------------- |
+| **Gambling**           | Bets with made-up money, and the first thing it teaches | No betting. Points for a right call, which buy nothing   |
+| **Crime**              | Drugs, poison, murder, threats and bribes               | None                                                     |
+| **Violence**           | Blood, bruises, wounds and knockouts                    | None of those: a fighter gives up                        |
+| **Pictures and words** | The alley, the cellar and the crime                     | A sports hall and a sports page                          |
+| **Paying**             | Nothing to pay for yet                                  | No way to pay                                            |
+| **Talking**            | Free chat with anybody                                  | Set phrases only                                         |
+| **Recording**          | How they play, unless they say no                       | Only what running the game needs, unless a parent agrees |
+
+What is left is the point of it: pick the better fighter, train them, and win the tournament.
+
+### What it would need first
+
+1. **Its own introduction**, because betting is what the present one teaches.
+2. **Art that does not exist**, for nearly every screen.
+3. **Legal advice.** Whether calling fights for points is still simulated gambling differs by country,
+   and so does what may be recorded about a child.
+4. **A way to tell who is who.** A registered provider could confirm that somebody is an adult, and the
+   game would keep only that answer and its date. What tables with both adults and children play has to
+   be decided too.
