@@ -1,7 +1,9 @@
-# Puts the finished models into the fighters file beside the others, each with its own mesh, skeleton and
-# animations, from the .blend that build_finished_model.py writes for it. Run it inside the fighters file,
-# again after a build, then save. It replaces any copy already there.
+# Puts the finished models into the fighters file beside the others, each with its own meshes, skeleton and
+# animations, from the .blend that build_finished_model.py (or build_biker.py) writes for it. Run it inside the
+# fighters file, again after a build, then save. It replaces any copy already there. In a background Blender,
+# names after "--" put in only those.
 import os
+import sys
 
 import bpy
 
@@ -10,6 +12,7 @@ import bpy
 FINISHED_MODELS = (
     ("Blaze", "BlazeRig", "blaze.", "Blaze.blend"),
     ("Moth Meshy", "Moth Meshy Rig", "moth-meshy.", "Moth Meshy.blend"),
+    ("Biker", "Biker Rig", "biker.", "Biker.blend"),
 )
 
 
@@ -41,13 +44,15 @@ def put_model_in(name, rig_name, prefix, file):
     source = os.path.join(bpy.path.abspath("//"), file)
     with bpy.data.libraries.load(source) as (there, here):
         clips = [clip for clip in there.actions if clip.startswith("fighter.")]
-        here.objects = ["FighterRig", "Body"]
+        here.collections = ["Game fighter"]
         here.actions = list(clips)
-    rig, body = here.objects
-    collection = bpy.data.collections.new(name)
+    collection = here.collections[0]
+    collection.name = name
     bpy.context.scene.collection.children.link(collection)
-    for obj in (rig, body):
-        collection.objects.link(obj)
+    rig = next(obj for obj in collection.objects if obj.type == "ARMATURE")
+    # a model in one piece has only a body; the other pieces of one that is not have names of their own
+    pieces = [obj for obj in collection.objects if obj.type == "MESH"]
+    body = next(obj for obj in pieces if obj.name.split(".")[0] == "Body")
     # everything gets a name of its own, since the game fighter's parts have these ones already
     rig.name, rig.data.name = rig_name, name + ".rig"
     body.name = body.data.name = name
@@ -56,10 +61,12 @@ def put_model_in(name, rig_name, prefix, file):
     for clip, action in zip(clips, here.actions):
         action.name = prefix + clip.removeprefix("fighter.")
         action.use_fake_user = True
-    for obj in (rig, body):
+    for obj in (rig, *pieces):
         obj.hide_set(True)
-        obj.hide_render = True
+    collection.hide_render = True
 
 
+chosen = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [model[0] for model in FINISHED_MODELS]
 for model in FINISHED_MODELS:
-    put_model_in(*model)
+    if model[0] in chosen:
+        put_model_in(*model)

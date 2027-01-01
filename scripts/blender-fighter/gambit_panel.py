@@ -497,7 +497,11 @@ def paint_skin(scene):
 
 
 # The name of each one's skeleton and the start of its animations' names.
-FINISHED_MODELS = {"Blaze": ("BlazeRig", "blaze."), "Moth Meshy": ("Moth Meshy Rig", "moth-meshy.")}
+FINISHED_MODELS = {
+    "Blaze": ("BlazeRig", "blaze."), "Moth Meshy": ("Moth Meshy Rig", "moth-meshy."), "Biker": ("Biker Rig", "biker."),
+}
+# The finished models that are fighters themselves. They have one build, and no saved look to put on.
+MODEL_FIGHTERS = ("Blaze", "Biker")
 # Anybody of one of these strength and fitness builds has Blaze's body and skeleton, as they do in the game.
 BLAZE_BUILDS = ((1, 5), (3, 5))
 # A saved fighter's own model, for every strength and fitness build. It comes before Blaze's builds.
@@ -507,9 +511,10 @@ OWN_MODELS = {"Moth": "Moth Meshy"}
 def finished_model(scene):
     """The finished model that stands for the fighter and build chosen, or None for the game fighter."""
     build = (scene.gambit_strength, scene.gambit_fitness)
-    name = OWN_MODELS.get(scene.gambit_fighter)
-    if name is None and (scene.gambit_fighter == "Blaze" or build in BLAZE_BUILDS):
-        name = "Blaze"
+    if scene.gambit_fighter in MODEL_FIGHTERS:
+        name = scene.gambit_fighter
+    else:
+        name = OWN_MODELS.get(scene.gambit_fighter) or ("Blaze" if build in BLAZE_BUILDS else None)
     return name if name and FINISHED_MODELS[name][0] in bpy.data.objects else None
 
 
@@ -526,7 +531,11 @@ def show_model(wanted):
     for name, (rig_name, _prefix) in FINISHED_MODELS.items():
         rig, body = bpy.data.objects.get(rig_name), bpy.data.objects.get(name)
         if rig and body:
-            show(body, name == wanted)
+            for piece in rig.children:
+                piece.hide_set(name != wanted)
+            # the body by itself too, for a model that was put in with it hidden from renders
+            body.hide_render = name != wanted
+            bpy.data.collections[name].hide_render = name != wanted
             rig.hide_set(True)
     if wanted:
         looks = bpy.data.collections.get(LOOKS)
@@ -557,8 +566,7 @@ def dress(scene):
         return
     was_model = model_on_screen()
     show_model(None)
-    # Blaze themself wears what they were modelled in, and has no saved look to put on.
-    if scene.gambit_fighter != "Blaze":
+    if scene.gambit_fighter not in MODEL_FIGHTERS:
         put_on_look(scene)
     model = finished_model(scene)
     if model:
@@ -721,7 +729,7 @@ class GAMBIT_OT_fighter(bpy.types.Operator):
 
     def execute(self, context):
         scene = context.scene
-        if self.name == "Blaze":
+        if self.name in MODEL_FIGHTERS:
             scene.gambit_fighter = scene.gambit_name = self.name
             dress(scene)
             return {"FINISHED"}
@@ -879,14 +887,18 @@ class GAMBIT_PT_fighters(GambitPanel, bpy.types.Panel):
     def draw(self, context):
         column = self.layout.column(align=True)
         names = [fighter["name"] for fighter in read_fighters()]
-        if "BlazeRig" in bpy.data.objects:
-            names.append("Blaze")
+        names += [name for name in MODEL_FIGHTERS if FINISHED_MODELS[name][0] in bpy.data.objects]
         for name in names:
             column.operator("gambit.fighter", text=name, depress=name == context.scene.gambit_fighter).name = name
         self.layout.operator_menu_enum("gambit.new_fighter", "face", text="New fighter", icon="ADD")
         self.layout.separator()
-        if context.scene.gambit_fighter == "Blaze":
-            self.layout.label(text="A finished model: nothing to change")
+        if context.scene.gambit_fighter in MODEL_FIGHTERS:
+            rig = rig_on_screen(context.scene)
+            pieces = [name for name, value in rig.items() if isinstance(value, bool)]
+            self.layout.label(text="A finished model: " + ("pieces to wear" if pieces else "nothing to change"))
+            grid = self.layout.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+            for name in pieces:
+                grid.prop(rig, f'["{name}"]', text=name, toggle=True)
             return
         self.layout.prop(context.scene, "gambit_name", text="Name")
         self.layout.operator("gambit.save", icon="FILE_TICK")
@@ -927,7 +939,7 @@ class GAMBIT_PT_body(GambitPanel, bpy.types.Panel):
     @classmethod
     def poll(cls, context):
         # stays for a build that is a finished model, to change the build back
-        return fighter_objects() is not None and context.scene.gambit_fighter != "Blaze"
+        return fighter_objects() is not None and context.scene.gambit_fighter not in MODEL_FIGHTERS
 
     def draw(self, context):
         scene = context.scene

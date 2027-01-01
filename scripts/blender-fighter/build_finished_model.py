@@ -505,4 +505,5 @@ def write_game_files(body, rig, name, model):
     export(body, rig, os.path.join(OUTPUT, "fighters", name + ".glb"))
 
 
-build_finished_model(sys.argv[sys.argv.index("--") + 1])
+if __name__ == "__main__":
+    build_finished_model(sys.argv[sys.argv.index("--") + 1])
