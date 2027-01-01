@@ -4,6 +4,49 @@
 passkey, joining a second device, and the side icon (1 January 2027).
 **Not built:** telling new from experienced players, and the lobby redesign.
 
+## Direction
+
+Set by the owner on 1 January 2027. The player's experience comes first: getting to what they want to
+be doing should feel like a story or a ride, not a setup. Every player gets the first-class treatment.
+
+**What we give and what we need are kept apart.** The game never asks for something because the system
+would like to have it. It asks at the moment the player wants the thing that needs it, and everything
+works without it until then.
+
+| The player wants to          | The game needs                  | Asked                                |
+| ---------------------------- | ------------------------------- | ------------------------------------ |
+| Play, or rejoin after a drop | A name and the key in a browser | The name only                        |
+| Keep who they are            | A passkey                       | Offered while they wait              |
+| Have it a tap away           | The installed app               | Offered while they wait (not yet so) |
+| Use voice or video           | Microphone or camera            | When they first use it               |
+| Find friends                 | A friends list                  | When they first add somebody         |
+
+No feature that needs a date of birth or a second sign-in factor exists yet; each is asked for only by
+the feature that needs it.
+
+### Who arrives
+
+| Arriving as                  | What they are after    | What they get first                    |
+| ---------------------------- | ---------------------- | -------------------------------------- |
+| A friend standing beside you | To join in, now        | Your lobby, after a name               |
+| A friend sent a link         | To see what this is    | Who invited them, then the same        |
+| A returning player           | To get back to it      | Straight in, their game or their lobby |
+| Several people on one device | To be themselves       | "Who's playing?"                       |
+| Somebody with no invitation  | To find out what it is | A look at the game before any question |
+
+A phone browser that can install the game currently shows only "Install Gambit", which goes against
+this and is to change.
+
+### Accounts as a Framework module
+
+Other applications need accounts too, so they belong in App-Framework as their own module beside
+`database`, which it uses. An application can have a database without accounts.
+
+- **Accounts module:** who somebody is, their devices and passkeys, joining devices, what they have
+  agreed to, and deleting it all.
+- **Gambit:** what it knows of them as a player: games played, skill, reaction time, being away from
+  the game, trust, what they have unlocked.
+
 ## Goals
 
 - A new player sees one clear step at a time, with everything else put aside.
