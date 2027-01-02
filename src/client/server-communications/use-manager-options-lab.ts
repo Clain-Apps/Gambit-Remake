@@ -3,6 +3,7 @@ import type { CommandAnswer, ManagerCommand } from "@/shared-types/game/manager-
 import type { PlayerGameView } from "@/shared-types/game/player-game-view";
 import type { LabEdit, LabState } from "@/shared-types/manager-options-lab/lab-messages";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
+import { readBrowserKey } from "./remembered-client";
 
 const answerTimeoutMilliseconds = 5000;
 
@@ -25,7 +26,10 @@ export function useManagerOptionsLab(): ManagerOptionsLabConnection {
   const [lab, setLab] = useState<ManagerOptionsLabConnection["lab"]>();
 
   useEffect(() => {
-    const socket = connectToServer(() => ({ isManagerOptionsLab: true }), setIsConnected);
+    const socket = connectToServer(
+      () => ({ isManagerOptionsLab: true, secretKey: readBrowserKey() }),
+      setIsConnected,
+    );
     socketReference.current = socket;
     // The game ends with the connection, so every connection starts one.
     socket.on("connect", () => socket.emit("restartLab", opponentCount.current));

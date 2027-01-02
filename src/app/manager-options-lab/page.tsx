@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BehindLabDoor } from "@/app/behind-lab-door";
 import { ManagerOptionsLab } from "@/client/ui/manager-options-lab/manager-options-lab";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function ManagerOptionsLabPage() {
   return (
     <main id="main">
-      <ManagerOptionsLab />
+      <BehindLabDoor>
+        <ManagerOptionsLab />
+      </BehindLabDoor>
     </main>
   );
 }

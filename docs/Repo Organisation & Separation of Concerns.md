@@ -46,7 +46,8 @@ This is the target. Parts that do not exist yet show where that work belongs whe
 
 ```text
 src/
-├── app/                                      # Thin Next.js route entrypoints only (pages, layouts, API routes)
+├── app/                                      # Thin Next.js route entrypoints only (pages, layouts, API routes).
+│                                             # behind-lab-door.tsx wraps each lab page, so strangers are not sent it
 │
 ├── shared-types/                             # Common types shared by both client and server
 │   ├── player.ts                             # A person playing: used by the lobby and the game
@@ -61,6 +62,7 @@ src/
 │   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   ├── player-accounts/                      # What saving a profile and getting it back send
+│   ├── developer-labs/                       # How a browser asks to be let into the labs
 │   ├── player-connections-lab/               # What the connections lab and the server tell each other
 │   ├── player-journey/                       # The opening lines, the steps that are recorded, and the report on them
 │   └── communications/                       # How a client identifies itself; the full list of messages
@@ -113,7 +115,8 @@ src/
 │       │   └── rain/                         # Falling rain on a canvas. Each screen describes its own lamps in its
 │       │                                     # …-rain-scene.ts file
 │       ├── dev-dashboard/                    # /dashboard, behind the landing page's Dev button: links to the labs.
-│       │                                     # dev-page-header.tsx tops all of these pages, with the way back
+│       │                                     # dev-page-header.tsx tops all of these pages, with the way back.
+│       │                                     # lab-door.tsx stands in for a lab until the server lets them in
 │       ├── back-button.tsx                   # Back where there is no bar: on a game display and the dev pages
 │       ├── fight-lab/                        # /fight-lab, for developing the game: set up any fight, watch it, read each
 │       │                                     # fighter's reasons, or run it 1,000 times
@@ -265,12 +268,14 @@ src/
     │   ├── likely-match.ts                   # Who a newcomer might be. player-name.ts compares names
     │   ├── passkeys.ts                       # Making and checking passkeys
     │   ├── read-passkey-owner.ts             # Whose passkey signed in
+    │   ├── recent-passkeys.ts                # Who showed a passkey lately, so the next page need not ask again
     │   ├── admin-players.ts                  # Who has admin access
     │   ├── describe-device.ts, describe-passkey.ts, summarize-profile.ts # Records in words people read
     │   ├── find-merge-candidates.ts          # Which two records might be one person, for the lab
     │   ├── handle-account-messages.ts        # Saving a profile, getting it back, and joining devices
     │   ├── player-records.ts                 # What is kept. database-player-records.ts keeps it
     │   └── …-for-tests.ts                    # Records in memory, and a stand-in for a phone's passkey
+    ├── developer-labs/                       # Passes that open the lab pages to known players
     ├── player-connections-lab/               # Who is connected (in memory), and the lab's report, for admins only
     ├── player-journey/                       # Writes down the steps players take, deletes old ones, and adds them up into a report
     ├── matchmaking-lobby/

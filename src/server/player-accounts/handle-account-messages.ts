@@ -19,6 +19,7 @@ import type { PlayerAccount } from "./player-account";
 import { normalizePlayerName } from "./player-name";
 import type { PlayerRecords } from "./player-records";
 import { readPasskeyOwner } from "./read-passkey-owner";
+import type { RecentPasskeys } from "./recent-passkeys";
 import { summarizeProfile } from "./summarize-profile";
 
 const pendingUnlocks = new Map<string, { device: string; player: string; credential: string }>();
@@ -34,6 +35,7 @@ export function handleAccountMessages(
   // Whether somebody is in a running game, which would lose them if their record went.
   isPlaying: (playerId: string) => boolean,
   isAdmin: (playerId: string) => boolean,
+  recentPasskeys: RecentPasskeys,
 ): void {
   const { playerId, deviceFingerprint } = account;
   const site = readSite(socket.handshake.headers);
@@ -195,6 +197,7 @@ export function handleAccountMessages(
         createdOnDevice: account.userAgent,
       });
       verifiedKey = passkey.credentialId;
+      recentPasskeys.note(deviceFingerprint, playerId, passkey.credentialId);
       clientSockets.to(playerId).emit("profileStatusUpdated", "saved");
       onProfileSaved();
       return true;
@@ -263,7 +266,9 @@ export function handleAccountMessages(
   ): Promise<string | undefined> {
     if (site === undefined || challenge === undefined) return undefined;
     const usedFrom = { deviceFingerprint, device: account.userAgent };
-    return await readPasskeyOwner(playerRecords, site, challenge, response, usedFrom);
+    const ownerId = await readPasskeyOwner(playerRecords, site, challenge, response, usedFrom);
+    if (ownerId !== undefined) recentPasskeys.note(deviceFingerprint, ownerId, response.id);
+    return ownerId;
   }
 
   // Whoever borrows a trusted device must not be able to add a way in of their own, so a profile that

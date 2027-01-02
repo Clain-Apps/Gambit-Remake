@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BehindLabDoor } from "@/app/behind-lab-door";
 import { CinematicLab } from "@/client/ui/cinematic-lab/cinematic-lab";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function CinematicLabPage() {
   return (
     <main id="main">
-      <CinematicLab />
+      <BehindLabDoor>
+        <CinematicLab />
+      </BehindLabDoor>
     </main>
   );
 }

@@ -159,6 +159,13 @@ player's phone number. A passkey can be deleted as long as another is left.
 An admin profile (`player-accounts/admin-players.ts`) has two extra locks: another passkey can be added
 only after showing one it has, and no newcomer is asked whether they are that admin.
 
+A passkey shown anywhere counts for the connections lab too, for 30 minutes, so an admin is not asked
+twice. It counts only on the browser it was shown on, and stops at once if somebody else plays there, the
+browser is forgotten, or that passkey is deleted. Being on a remembered browser is never enough.
+
+The other labs, behind the Dev button, open to any player known on the browser. The server does not send
+them to anybody else.
+
 The owner's lab, `/player-connections-lab`, which only an admin's passkey opens, lists every player in a table to sort and filter, and
 scores pairs of records that might be one person (`player-accounts/find-merge-candidates.ts`, which
 holds the numbers the lab shows). The score only points them out. It never joins anything.

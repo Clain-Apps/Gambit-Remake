@@ -24,6 +24,11 @@ export function readRememberedClient(): Omit<ClientIdentity, "isInGame" | "isRec
   };
 }
 
+// Undefined on a browser nobody has played on.
+export function readBrowserKey(): string | undefined {
+  return identityStorage().getItem(secretKeyStorageKey) ?? undefined;
+}
+
 export function rememberPlayerName(playerName: string): void {
   identityStorage().setItem(playerNameStorageKey, playerName);
 }

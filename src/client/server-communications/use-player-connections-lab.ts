@@ -6,6 +6,7 @@ import type {
   LabSignInOutcome,
 } from "@/shared-types/player-connections-lab/lab-messages";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
+import { readBrowserKey } from "./remembered-client";
 
 const refreshMilliseconds = 3000;
 
@@ -30,7 +31,10 @@ export function usePlayerConnectionsLab(): {
   const [outcome, setOutcome] = useState<LabSignInOutcome>();
 
   useEffect(() => {
-    const socket = connectToServer(() => ({ isPlayerConnectionsLab: true }), setIsConnected);
+    const socket = connectToServer(
+      () => ({ isPlayerConnectionsLab: true, secretKey: readBrowserKey() }),
+      setIsConnected,
+    );
     socketReference.current = socket;
     return () => {
       socket.disconnect();

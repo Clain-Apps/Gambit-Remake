@@ -8,6 +8,7 @@ import { createPasskeyDeviceForTests } from "./passkey-device-for-tests";
 import { createPlayerAccount } from "./player-account";
 import { createPlayerRecordsForTests } from "./player-records-for-tests";
 import type { PlayerRecords } from "./player-records";
+import { createRecentPasskeys } from "./recent-passkeys";
 
 const site = { origin: "https://gambit.example", domain: "gambit.example" };
 const home = "203.0.113.7";
@@ -41,6 +42,7 @@ async function play(playerRecords: PlayerRecords, device: string, name: string, 
     () => {},
     () => false,
     (playerId) => admins.has(playerId),
+    createRecentPasskeys(playerRecords),
   );
   function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
     return new Promise((resolve) => handlers.get(message)!(...details, resolve));

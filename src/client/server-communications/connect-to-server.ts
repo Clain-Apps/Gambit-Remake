@@ -2,6 +2,7 @@ import { connectRealtime, type RealtimeClientSocket } from "@app-framework/realt
 import type {
   ClientIdentity,
   GameDisplayIdentity,
+  LabDoorIdentity,
   ManagerOptionsLabIdentity,
   PlayerConnectionsLabIdentity,
 } from "@/shared-types/communications/client-identity";
@@ -14,7 +15,11 @@ export type ServerSocket = RealtimeClientSocket<MessagesToClient, MessagesToServ
 // The connection that players and game displays both need. It reconnects by itself.
 export function connectToServer(
   readIdentity: () =>
-    ClientIdentity | GameDisplayIdentity | ManagerOptionsLabIdentity | PlayerConnectionsLabIdentity,
+    | ClientIdentity
+    | GameDisplayIdentity
+    | LabDoorIdentity
+    | ManagerOptionsLabIdentity
+    | PlayerConnectionsLabIdentity,
   onConnectionChange: (isConnected: boolean) => void,
 ): ServerSocket {
   const socket = connectRealtime<MessagesToClient, MessagesToServer>({

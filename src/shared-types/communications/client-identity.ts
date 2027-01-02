@@ -32,12 +32,20 @@ export type GameDisplayIdentity = {
   secretKey?: string;
 };
 
-// What the manager options lab says instead. Its game is its own, so it needs no name either.
+// What the developer labs say instead. They are nobody in the game, and only say whose browser it is.
+// The key is missing on a device nobody has played on.
 export type ManagerOptionsLabIdentity = {
   isManagerOptionsLab: true;
+  secretKey?: string;
 };
 
-// What the player connections lab says instead. It is nobody: its password comes with each request.
 export type PlayerConnectionsLabIdentity = {
   isPlayerConnectionsLab: true;
+  secretKey?: string;
+};
+
+// What stands in for a lab until the server lets this browser in.
+export type LabDoorIdentity = {
+  isLabDoor: true;
+  secretKey?: string;
 };

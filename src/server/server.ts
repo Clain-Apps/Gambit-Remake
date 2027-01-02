@@ -21,7 +21,9 @@ import { createMatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 import { isAdminPlayer } from "./player-accounts/admin-players";
 import { createDatabasePlayerRecords } from "./player-accounts/database-player-records";
 import { handleAccountMessages } from "./player-accounts/handle-account-messages";
+import { areLabsOpenToAll, issueLabPass } from "./developer-labs/lab-passes";
 import { identifyPlayer } from "./player-accounts/identify-player";
+import { createRecentPasskeys } from "./player-accounts/recent-passkeys";
 import { createPlayerAccount } from "./player-accounts/player-account";
 import { createConnectedPlayers } from "./player-connections-lab/connected-players";
 import { handleConnectionsLabMessages } from "./player-connections-lab/handle-connections-lab-messages";
@@ -41,8 +43,7 @@ export function startServer(): void {
   const activePages = createActivePages();
   const playerRecords = createDatabasePlayerRecords();
   const connectedPlayers = createConnectedPlayers();
-  // While developing there is no saved profile to sign in with.
-  const isLabOpenToAll = process.env.NODE_ENV !== "production";
+  const recentPasskeys = createRecentPasskeys(playerRecords);
   // Shut to new players until their age can be checked: "docs/Public Release Design.md".
   const isOpenToNewPlayers = process.env.NODE_ENV !== "production";
   const journeyRecords = createDatabaseJourneyRecords();
@@ -76,37 +77,53 @@ export function startServer(): void {
 
     // A display is not a client: it never gets as far as the messages that players can send.
     if (socket.handshake.auth.isGameDisplay === true) {
-      // A display shows fights and bets, so it too needs somebody already known on the device.
-      const isAllowed = mayShowGames(fingerprintBrowserKey(socket.handshake.auth)).then(
-        (mayShow) => {
-          if (!socket.connected) return;
-          if (!mayShow) {
-            socket.disconnect(true);
-            return;
-          }
-          socket.emit("serverIdentified", serverStartId);
-          handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames);
-        },
+      openToKnownBrowser(() =>
+        handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames),
       );
-      socket.use((_message, next) => void isAllowed.then(() => next()));
       return;
     }
 
     // Nor is the lab, which only ever plays with itself.
     if (socket.handshake.auth.isManagerOptionsLab === true) {
-      socket.emit("serverIdentified", serverStartId);
-      handleLabMessages(socket);
+      openToKnownBrowser(() => handleLabMessages(socket));
       return;
+    }
+
+    if (socket.handshake.auth.isLabDoor === true) {
+      socket.on("askForLabPass", (onAnswer: unknown) => {
+        if (typeof onAnswer !== "function") return;
+        void isKnownBrowser(fingerprintBrowserKey(socket.handshake.auth)).then((isKnown) =>
+          onAnswer(isKnown ? issueLabPass() : null),
+        );
+      });
+      return;
+    }
+
+    // These show fights and bets, so they need somebody already known on the device.
+    function openToKnownBrowser(open: () => void): void {
+      const isAnswered = isKnownBrowser(fingerprintBrowserKey(socket.handshake.auth)).then(
+        (isKnown) => {
+          if (!socket.connected) return;
+          if (!isKnown) {
+            socket.disconnect(true);
+            return;
+          }
+          socket.emit("serverIdentified", serverStartId);
+          open();
+        },
+      );
+      socket.use((_message, next) => void isAnswered.then(() => next()));
     }
 
     if (socket.handshake.auth.isPlayerConnectionsLab === true) {
       socket.emit("serverIdentified", serverStartId);
       handleConnectionsLabMessages(
         socket,
-        { isOpenToAll: isLabOpenToAll, isAdmin: isAdminPlayer },
+        { isOpenToAll: areLabsOpenToAll(), isAdmin: isAdminPlayer },
         playerRecords,
         connectedPlayers,
         (playerId) => activeGames.findGameView(playerId) !== undefined,
+        recentPasskeys,
       );
       return;
     }
@@ -128,6 +145,7 @@ export function startServer(): void {
     }).then((identification) => {
       if (!socket.connected) return;
       const { playerId, profileStatus, deviceProfiles, canEnter, experience } = identification;
+      recentPasskeys.keepOnlyFor(deviceFingerprint, playerId);
       // Before anything else, so a tab left open across an update refreshes before it shows new state.
       socket.emit("serverIdentified", serverStartId);
 
@@ -214,6 +232,7 @@ export function startServer(): void {
           () => recordStep("profile-saved"),
           (otherPlayerId) => activeGames.findGameView(otherPlayerId) !== undefined,
           isAdminPlayer,
+          recentPasskeys,
         );
       }
       handleLobbyMessages(
@@ -236,13 +255,13 @@ export function startServer(): void {
     socket.use((_message, next) => void isIdentified.then(() => next()));
   });
 
-  async function mayShowGames(deviceFingerprint: string | undefined): Promise<boolean> {
+  async function isKnownBrowser(deviceFingerprint: string | undefined): Promise<boolean> {
     if (isOpenToNewPlayers) return true;
     if (deviceFingerprint === undefined || playerRecords === undefined) return false;
     try {
       return (await playerRecords.listDeviceProfiles(deviceFingerprint)).length > 0;
     } catch (error: unknown) {
-      console.error("Could not check a game display.", error);
+      console.error("Could not check who uses a browser.", error);
       return false;
     }
   }

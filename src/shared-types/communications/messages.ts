@@ -1,3 +1,4 @@
+import type { MessagesToLabDoor } from "../developer-labs/lab-door";
 import type { MessagesFromGame, MessagesToGame } from "../game/game-messages";
 import type { MessagesFromDisplay, MessagesToDisplay } from "../game-display/display-messages";
 import type { MessagesFromLab, MessagesToLab } from "../manager-options-lab/lab-messages";
@@ -13,7 +14,8 @@ export type MessagesToServer = MessagesToConnection &
   MessagesToGame &
   MessagesFromDisplay &
   MessagesToLab &
-  MessagesToConnectionsLab;
+  MessagesToConnectionsLab &
+  MessagesToLabDoor;
 export type MessagesToClient = MessagesFromConnection &
   MessagesFromLobby &
   MessagesFromAccounts &

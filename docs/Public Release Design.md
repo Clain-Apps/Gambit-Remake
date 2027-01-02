@@ -5,8 +5,8 @@ and hard to tamper with. **Proposed on 2 January 2027. Nothing here is built unl
 
 **Built on 2 January 2027:** online, the game is shut to new players, by `isOpenToNewPlayers` in
 `src/server/server.ts`. Only somebody already known on the device, or with a passkey, gets in or may use
-it as a game display. When the server cannot tell, nobody gets in. The developer labs' own addresses are
-still open to anybody.
+it as a game display. When the server cannot tell, nobody gets in. The developer labs are kept to the
+same people.
 
 No design can promise that nothing unlawful ever happens. This one aims for two things: every rule has
 a named check, and anything that cannot be checked **fails closed**, so the game stays shut.
@@ -95,7 +95,7 @@ mode. European and British law stay out of reach only while the game is not offe
 | `main` is unprotected, and any push goes live without waiting for tests       | Protect `main`; deploy only after checks pass and the owner agrees | This, and App-Framework |
 | The deploy logs in to the server as `root`, with a key a moving workflow uses | A user per app with only what it needs; pin the workflow version   | App-Framework           |
 | The public repository shows how everything works                              | Fine if no secret is in it: add secret scanning to keep it so      | GitHub                  |
-| Developer labs are open to anybody, and show fights and betting               | Admin only in production                                           | This                    |
+| Developer labs are open to anybody, and show fights and betting               | Done: known players only in production                             | This                    |
 | Fights and draws use `Math.random`, which is guessable in principle           | The system's secure random source                                  | This                    |
 | No tested restore of backups, no written plan for a leak                      | Restore one; write and rehearse the plan                           | App-Framework           |
 | No limit on how fast one connection may send                                  | Limits on names, phrases, games and sign-in tries                  | This                    |

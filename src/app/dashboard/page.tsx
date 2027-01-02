@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BehindLabDoor } from "@/app/behind-lab-door";
 import { DevDashboard } from "@/client/ui/dev-dashboard/dev-dashboard";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   return (
     <main id="main">
-      <DevDashboard />
+      <BehindLabDoor>
+        <DevDashboard />
+      </BehindLabDoor>
     </main>
   );
 }

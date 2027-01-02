@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BehindLabDoor } from "@/app/behind-lab-door";
 import { NewsLab } from "@/client/ui/news-lab/news-lab";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function NewsLabPage() {
   return (
     <main id="main">
-      <NewsLab />
+      <BehindLabDoor>
+        <NewsLab />
+      </BehindLabDoor>
     </main>
   );
 }
