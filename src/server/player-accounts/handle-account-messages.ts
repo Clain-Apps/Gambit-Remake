@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
+import { describeDeviceKind } from "./describe-device";
 import { findLikelyMatch } from "./likely-match";
 import {
   checkNewPasskey,
@@ -13,6 +14,7 @@ import {
 import type { PlayerAccount } from "./player-account";
 import { normalizePlayerName } from "./player-name";
 import type { PlayerRecords } from "./player-records";
+import { summarizeProfile } from "./summarize-profile";
 
 const noNews: LinkNews = { suggestedName: null, sentCode: null, request: null, isLinked: false };
 
@@ -50,6 +52,14 @@ export function handleAccountMessages(
     })().catch((error: unknown) => console.error("Could not list who plays here.", error));
   });
 
+  socket.on("readProfileSummary", (onAnswer) => {
+    void answer(onAnswer, null, async () => {
+      await account.whenRemembered();
+      const record = await playerRecords.readPlayerRecord(playerId);
+      return record === undefined ? null : summarizeProfile(record, deviceFingerprint);
+    });
+  });
+
   socket.on("startPasskeySetup", (onAnswer) => {
     void answer(onAnswer, null, async () => {
       await account.whenRemembered();
@@ -73,7 +83,11 @@ export function handleAccountMessages(
       if (site === undefined || challenge === undefined) return false;
       const passkey = await checkNewPasskey(site, challenge, playerId, response);
       if (passkey === undefined) return false;
-      await playerRecords.addPasskey(passkey);
+      await playerRecords.addPasskey({
+        ...passkey,
+        createdOnFingerprint: deviceFingerprint,
+        createdOnDevice: account.userAgent,
+      });
       clientSockets.to(playerId).emit("profileStatusUpdated", "saved");
       onProfileSaved();
       return true;
@@ -133,9 +147,13 @@ export function handleAccountMessages(
     if (site === undefined || challenge === undefined) return undefined;
     const passkey = await playerRecords.findPasskey(String(response?.id));
     if (passkey === undefined) return undefined;
-    const counter = await checkPasskeySignIn(site, challenge, passkey, response);
-    if (counter === undefined) return undefined;
-    await playerRecords.updatePasskeyCounter(passkey.credentialId, counter);
+    const use = await checkPasskeySignIn(site, challenge, passkey, response);
+    if (use === undefined) return undefined;
+    await playerRecords.recordPasskeyUse(passkey.credentialId, {
+      ...use,
+      deviceFingerprint,
+      device: account.userAgent,
+    });
     return passkey.playerId;
   }
 
@@ -219,7 +237,7 @@ export function handleAccountMessages(
       await playerRecords.addLinkRequest({
         fromPlayerId: playerId,
         toPlayerId: match.playerId,
-        deviceKind: describeDevice(account.userAgent),
+        deviceKind: describeDeviceKind(account.userAgent),
         code,
       });
       tellPlayerOfNews(match.playerId);
@@ -237,15 +255,6 @@ export function handleAccountMessages(
       tellPlayerOfNews(playerId);
     })().catch((error: unknown) => console.error("Could not answer a link request.", error));
   });
-}
-
-function describeDevice(userAgent = ""): string {
-  if (/iPhone/.test(userAgent)) return "an iPhone";
-  if (/iPad/.test(userAgent)) return "an iPad";
-  if (/Android/.test(userAgent)) return "an Android device";
-  if (/Windows/.test(userAgent)) return "a Windows computer";
-  if (/Macintosh/.test(userAgent)) return "a Mac";
-  return "another device";
 }
 
 // A client can send anything, so whatever goes wrong is answered as a failure.

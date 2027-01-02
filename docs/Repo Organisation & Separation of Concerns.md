@@ -61,6 +61,7 @@ src/
 │   ├── game-display/                         # What a game display and the server tell each other
 │   ├── matchmaking-lobby/                    # Lobby state, lobby messages, text length limits
 │   ├── player-accounts/                      # What saving a profile and getting it back send
+│   ├── player-connections-lab/               # What the connections lab and the server tell each other
 │   ├── player-journey/                       # The opening lines, the steps that are recorded, and the report on them
 │   └── communications/                       # How a client identifies itself; the full list of messages
 │
@@ -119,6 +120,7 @@ src/
 │       ├── art-placeholder.tsx               # Holds the place of a picture that has not been made yet
 │       ├── manager-options-lab/              # /manager-options-lab: the game's own manager screens beside controls that
 │       │                                     # change anything about a throwaway game
+│       ├── player-connections-lab/           # /player-connections-lab: players in a table with filters and presets
 │       ├── news-lab/                         # /news-lab, for developing the game: prints any news about any fighter
 │       ├── gambit-fonts.ts                   # Gambit's typefaces; colours and base styles are in app/globals.css
 │       ├── introduction/                     # Learning the game in two bets, and practice bets after that. Without the server
@@ -260,9 +262,12 @@ src/
     │   ├── player-account.ts                 # One connection's player: keeping their record up to date
     │   ├── likely-match.ts                   # Who a newcomer might be. player-name.ts compares names
     │   ├── passkeys.ts                       # Making and checking passkeys
+    │   ├── describe-device.ts, describe-passkey.ts, summarize-profile.ts # Records in words people read
+    │   ├── find-merge-candidates.ts          # Which two records might be one person, for the lab
     │   ├── handle-account-messages.ts        # Saving a profile, getting it back, and joining devices
     │   ├── player-records.ts                 # What is kept. database-player-records.ts keeps it
     │   └── …-for-tests.ts                    # Records in memory, and a stand-in for a phone's passkey
+    ├── player-connections-lab/               # Who is connected (in memory), and the lab's password-protected report
     ├── player-journey/                       # Writes down the steps players take, deletes old ones, and adds them up into a report
     ├── matchmaking-lobby/
     │   ├── matchmaking-lobby.ts              # Online players, games being created

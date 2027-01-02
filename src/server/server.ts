@@ -22,6 +22,9 @@ import { createDatabasePlayerRecords } from "./player-accounts/database-player-r
 import { handleAccountMessages } from "./player-accounts/handle-account-messages";
 import { identifyPlayer } from "./player-accounts/identify-player";
 import { createPlayerAccount } from "./player-accounts/player-account";
+import { createLabPasswordCheck } from "./player-connections-lab/check-lab-password";
+import { createConnectedPlayers } from "./player-connections-lab/connected-players";
+import { handleConnectionsLabMessages } from "./player-connections-lab/handle-connections-lab-messages";
 import { createDatabaseJourneyRecords } from "./player-journey/database-journey-records";
 import {
   createStepRecorder,
@@ -37,6 +40,11 @@ export function startServer(): void {
   const matchmakingLobby = createMatchmakingLobby();
   const activePages = createActivePages();
   const playerRecords = createDatabasePlayerRecords();
+  const connectedPlayers = createConnectedPlayers();
+  const checkLabPassword = createLabPasswordCheck(
+    process.env.PLAYER_LAB_PASSWORD,
+    process.env.NODE_ENV === "production",
+  );
   const journeyRecords = createDatabaseJourneyRecords();
   keepDeletingOldVisits(journeyRecords);
   // How to note a step for somebody who is connected, for what a whole game does.
@@ -77,6 +85,18 @@ export function startServer(): void {
     if (socket.handshake.auth.isManagerOptionsLab === true) {
       socket.emit("serverIdentified", serverStartId);
       handleLabMessages(socket);
+      return;
+    }
+
+    if (socket.handshake.auth.isPlayerConnectionsLab === true) {
+      socket.emit("serverIdentified", serverStartId);
+      handleConnectionsLabMessages(
+        socket,
+        checkLabPassword,
+        playerRecords,
+        connectedPlayers,
+        (playerId) => activeGames.findGameView(playerId) !== undefined,
+      );
       return;
     }
 
@@ -140,6 +160,15 @@ export function startServer(): void {
         deviceFingerprint,
         socket.handshake,
       );
+      const stopListing = connectedPlayers.add({
+        playerId,
+        name: readText(playerName, textLengthLimits.playerName),
+        deviceFingerprint,
+        userAgent: account.userAgent,
+        ipAddress: account.ipAddress,
+        connectedAt: new Date(),
+      });
+      socket.on("disconnect", stopListing);
       // The game goes first, so a client returning to their game is not shown the lobby on the way.
       const { enterGame } = handleGameMessages(
         socket,

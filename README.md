@@ -2,28 +2,29 @@
 
 A multiplayer game about managing fighters, placing bets, and outwitting rival managers. This is a remake; the original game is described in [docs/original-game](docs/original-game/README.md). The host picks Advanced, the full game, or Simple, which has less in it. Simple mode, and ideas for a Tutorial and for payment, are in [Game Modes & Monetisation](docs/Game%20Modes%20&%20Monetisation.md). Plans for a step-by-step lobby and for recognising returning players are in [Onboarding & Player Identity](docs/Onboarding%20&%20Player%20Identity.md).
 
-The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. Fights are simulated from the fighters' stats and condition, and everybody watches the same fight; every fighter is put together from separate pictures: a body that follows from strength and fitness, and a face, haircut, shorts and hand wraps that they keep for the whole game. Sweat, bruises and the marks of an assault go on top. So far only standing shows all of that. Where a pose or a piece has not been painted yet, another picture stands in for it and a small amber diamond marks it. Any fight can be tried out at `/fight-lab`. See [Fight Simulation](docs/Fight%20Simulation.md). The first week starts once every player's browser has the pictures it needs, or after 20 seconds. A match goes on for as many weeks as it takes somebody to win. The victories open in week 12. A lawsuit is heard in front of everybody after the fight, three weeks after it is filed, and ties up both sides' lawyers until then. An attempt is announced to everybody, and decided three weeks later when the manager options stage ends. The outcome is shown before the pre-fight news: a cinematic for a Wealth or Sinister Victory, and a knockout tournament for a Domination Victory. A win ends the game, and after a failure the week goes on. Any cinematic can be watched in the cinematic lab, along with the final tournament board, any fight in the fight lab, and any news in the news lab: press **Dev** on the landing page.
+The game is at an early stage. Players can meet in the lobby, start a game, and play through the week loop, making private decisions in the manager options stage: bets, orders, contract offers and loans. Fights are simulated from the fighters' stats and condition, and everybody watches the same fight; every fighter is put together from separate pictures: a body that follows from strength and fitness, and a face, haircut, shorts and hand wraps that they keep for the whole game. Sweat, bruises and the marks of an assault go on top. So far only standing shows all of that. Where a pose or a piece has not been painted yet, another picture stands in for it and a small amber diamond marks it. Any fight can be tried out at `/fight-lab`. See [Fight Simulation](docs/Fight%20Simulation.md). The first week starts once every player's browser has the pictures it needs, or after 20 seconds. A match goes on for as many weeks as it takes somebody to win. The victories open in week 12. A lawsuit is heard in front of everybody after the fight, three weeks after it is filed, and ties up both sides' lawyers until then. An attempt is announced to everybody, and decided three weeks later when the manager options stage ends. The outcome is shown before the pre-fight news: a cinematic for a Wealth or Sinister Victory, and a knockout tournament for a Domination Victory. A win ends the game, and after a failure the week goes on. Any cinematic can be watched in the cinematic lab, along with the final tournament board, any fight in the fight lab, and any news in the news lab: press **Dev** on the landing page. Who is connected, their accounts and possible duplicates are at `/player-connections-lab`, which online needs `PLAYER_LAB_PASSWORD`.
 
 It is a Next.js application started from App-Template. Do not rebuild the shared framework or the deploy pipeline.
 
 ## How the code is organised
 
-| Path                               | Holds                                                         |
-| ---------------------------------- | ------------------------------------------------------------- |
-| `src/app`                          | Thin Next.js pages and layouts                                |
-| `src/client/ui`                    | Screens: landing page, matchmaking lobby, in game             |
-| `src/client/asset-preloading`      | Downloading pictures before they are needed                   |
-| `src/client/install-on-phone`      | Installing Gambit as an app                                   |
-| `src/client/server-communications` | The browser's connection to the server                        |
-| `src/fight-simulation`             | How a fight is decided, for the game and the fight lab        |
-| `src/server/server.ts`             | Where the back end starts: puts the parts below together      |
-| `src/server/client-communications` | What any client needs: who they are, and whether they left    |
-| `src/server/player-accounts`       | Player records and passkeys                                   |
-| `src/server/player-journey`        | Recording how players get on, within `Our Promise to Players` |
-| `src/server/matchmaking-lobby`     | Players online, games being created                           |
-| `src/server/game`                  | Running games and the game rules                              |
-| `src/shared-types`                 | Types used by both the client and the server                  |
-| `src/shared-game-rules`            | Rules the client explains and the server enforces             |
+| Path                                | Holds                                                         |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `src/app`                           | Thin Next.js pages and layouts                                |
+| `src/client/ui`                     | Screens: landing page, matchmaking lobby, in game             |
+| `src/client/asset-preloading`       | Downloading pictures before they are needed                   |
+| `src/client/install-on-phone`       | Installing Gambit as an app                                   |
+| `src/client/server-communications`  | The browser's connection to the server                        |
+| `src/fight-simulation`              | How a fight is decided, for the game and the fight lab        |
+| `src/server/server.ts`              | Where the back end starts: puts the parts below together      |
+| `src/server/client-communications`  | What any client needs: who they are, and whether they left    |
+| `src/server/player-accounts`        | Player records and passkeys                                   |
+| `src/server/player-connections-lab` | Who is connected, for the owner's lab                         |
+| `src/server/player-journey`         | Recording how players get on, within `Our Promise to Players` |
+| `src/server/matchmaking-lobby`      | Players online, games being created                           |
+| `src/server/game`                   | Running games and the game rules                              |
+| `src/shared-types`                  | Types used by both the client and the server                  |
+| `src/shared-game-rules`             | Rules the client explains and the server enforces             |
 
 Read [Repo Organisation & Separation of Concerns](docs/Repo%20Organisation%20&%20Separation%20of%20Concerns.md) before adding a module. ESLint enforces the import boundaries it describes.
 

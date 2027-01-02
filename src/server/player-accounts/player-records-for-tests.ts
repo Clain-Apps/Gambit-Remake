@@ -1,11 +1,12 @@
 import type { PlayerExperience } from "@/shared-types/player-accounts/account-messages";
 import { normalizePlayerName } from "./player-name";
 import type {
+  KeptPasskey,
   KnownPlayer,
   LinkRequest,
   PlayerDetails,
+  PlayerRecord,
   PlayerRecords,
-  SavedPasskey,
 } from "./player-records";
 
 // Records kept in memory, which behave as the database does.
@@ -13,7 +14,7 @@ export function createPlayerRecordsForTests(): PlayerRecords {
   const players = new Map<string, PlayerDetails>();
   // The latest used is last.
   let uses: { deviceFingerprint: string; playerId: string; ipAddress?: string }[] = [];
-  const passkeys = new Map<string, SavedPasskey>();
+  const passkeys = new Map<string, KeptPasskey>();
   const firstSeen = new Map<string, Date>();
   // Counts up, so that two players are never first seen at the same moment.
   let moment = 0;
@@ -48,6 +49,32 @@ export function createPlayerRecordsForTests(): PlayerRecords {
       firstSeenAt: firstSeen.get(playerId)!,
       deviceFingerprints: theirUses.map(({ deviceFingerprint }) => deviceFingerprint),
       ipAddresses: theirUses.flatMap(({ ipAddress }) => ipAddress ?? []),
+    };
+  }
+
+  function readRecord(playerId: string): PlayerRecord | undefined {
+    const player = players.get(playerId);
+    if (player === undefined) return undefined;
+    const seenAt = firstSeen.get(playerId)!;
+    const request = linkRequests.find((other) => other.fromPlayerId === playerId);
+    return {
+      playerId,
+      name: player.name,
+      manager: player.manager,
+      firstSeenAt: seenAt,
+      lastSeenAt: seenAt,
+      gamesFinished: readExperience(playerId).gamesFinished,
+      gamesWon: 0,
+      devices: uses
+        .filter((use) => use.playerId === playerId)
+        .map(({ deviceFingerprint, ipAddress }) => ({
+          deviceFingerprint,
+          firstUsedAt: seenAt,
+          lastUsedAt: seenAt,
+          ipAddress,
+        })),
+      passkeys: [...passkeys.values()].filter((passkey) => passkey.playerId === playerId),
+      linkRequest: request && { toPlayerId: request.toPlayerId, answer: request.answer },
     };
   }
 
@@ -143,7 +170,7 @@ export function createPlayerRecordsForTests(): PlayerRecords {
       );
     },
     async addPasskey(passkey) {
-      passkeys.set(passkey.credentialId, passkey);
+      passkeys.set(passkey.credentialId, { ...passkey, createdAt: new Date((moment += 1)) });
     },
     async listPasskeys(playerId) {
       return [...passkeys.values()].filter((passkey) => passkey.playerId === playerId);
@@ -151,9 +178,23 @@ export function createPlayerRecordsForTests(): PlayerRecords {
     async findPasskey(credentialId) {
       return passkeys.get(credentialId);
     },
-    async updatePasskeyCounter(credentialId, counter) {
+    async recordPasskeyUse(credentialId, { counter, isBackedUp, deviceFingerprint, device }) {
       const passkey = passkeys.get(credentialId);
-      if (passkey !== undefined) passkeys.set(credentialId, { ...passkey, counter });
+      if (passkey === undefined) return;
+      passkeys.set(credentialId, {
+        ...passkey,
+        counter,
+        isBackedUp,
+        lastUsedAt: new Date((moment += 1)),
+        lastUsedFingerprint: deviceFingerprint,
+        lastUsedDevice: device,
+      });
+    },
+    async readPlayerRecord(playerId) {
+      return readRecord(playerId);
+    },
+    async listPlayerRecords(limit) {
+      return [...players.keys()].slice(0, limit).map((playerId) => readRecord(playerId)!);
     },
   };
 }

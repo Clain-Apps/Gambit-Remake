@@ -48,6 +48,51 @@ export type SavedPasskey = {
   publicKey: Uint8Array<ArrayBuffer>;
   counter: number;
   transports: string[];
+  aaguid?: string;
+  attachment?: string;
+  isSyncable?: boolean;
+  isBackedUp?: boolean;
+  createdOnFingerprint?: string;
+  createdOnDevice?: string;
+};
+
+// A passkey as it is read back, with when it was made and last used.
+export type KeptPasskey = SavedPasskey & {
+  createdAt: Date;
+  lastUsedAt?: Date;
+  lastUsedFingerprint?: string;
+  lastUsedDevice?: string;
+};
+
+// What changes each time a passkey is used.
+export type PasskeyUse = {
+  counter: number;
+  isBackedUp: boolean;
+  deviceFingerprint: string;
+  device?: string;
+};
+
+// Everything kept about one player.
+export type PlayerRecord = {
+  playerId: string;
+  name: string;
+  manager?: ManagerPortrait;
+  firstSeenAt: Date;
+  lastSeenAt: Date;
+  introducedAt?: Date;
+  gamesFinished: number;
+  gamesWon: number;
+  devices: {
+    deviceFingerprint: string;
+    firstUsedAt: Date;
+    lastUsedAt: Date;
+    ipAddress?: string;
+    device?: string;
+    language?: string;
+  }[];
+  passkeys: KeptPasskey[];
+  // Their own question of whether they are somebody else, if they have asked it.
+  linkRequest?: Pick<LinkRequest, "toPlayerId" | "answer">;
 };
 
 // Everything the application keeps about its players.
@@ -83,7 +128,10 @@ export type PlayerRecords = {
   findLinkRequestTo(playerId: string): Promise<LinkRequest | undefined>;
   answerLinkRequest(requestId: string, answer: "same" | "different"): Promise<void>;
   addPasskey(passkey: SavedPasskey): Promise<void>;
-  listPasskeys(playerId: string): Promise<Pick<SavedPasskey, "credentialId" | "transports">[]>;
-  findPasskey(credentialId: string): Promise<SavedPasskey | undefined>;
-  updatePasskeyCounter(credentialId: string, counter: number): Promise<void>;
+  listPasskeys(playerId: string): Promise<KeptPasskey[]>;
+  findPasskey(credentialId: string): Promise<KeptPasskey | undefined>;
+  recordPasskeyUse(credentialId: string, use: PasskeyUse): Promise<void>;
+  readPlayerRecord(playerId: string): Promise<PlayerRecord | undefined>;
+  // The latest seen first.
+  listPlayerRecords(limit: number): Promise<PlayerRecord[]>;
 };

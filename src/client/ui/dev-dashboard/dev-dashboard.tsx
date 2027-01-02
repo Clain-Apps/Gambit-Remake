@@ -12,6 +12,7 @@ export function DevDashboard() {
       <Link href="/journey-report">Player journey</Link>
       <Link href="/manager-options-lab">Manager options lab</Link>
       <Link href="/news-lab">News lab</Link>
+      <Link href="/player-connections-lab">Player connections</Link>
     </div>
   );
 }

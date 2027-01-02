@@ -29,6 +29,11 @@ export function OurPromise() {
           What kind of phone or computer, its language and its last IP address. They let us know you
           again without a password.
         </dd>
+        <dt>Your passkeys</dt>
+        <dd>
+          The public half of each, what kind of thing made it, and when and on what it was last
+          used.
+        </dd>
         <dt>How you play</dt>
         <dd>
           Which screens you reach, the bets and orders you make, how long things take, and when you
@@ -40,6 +45,10 @@ export function OurPromise() {
       <p>
         To know you when you come back, and to see where the game is confusing or dull so that we
         can fix it. Reports are about groups of players, and name nobody.
+      </p>
+      <p>
+        The person who runs Gambit can also see who is connected and each player’s profile, behind a
+        password, to check that players are recognised correctly.
       </p>
 
       <h2>Your choices</h2>

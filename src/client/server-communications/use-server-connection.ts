@@ -22,6 +22,7 @@ import type {
   PlayerExperience,
   PlayerProfile,
   ProfileStatus,
+  ProfileSummary,
   ProofOutcome,
 } from "@/shared-types/player-accounts/account-messages";
 import type { Player } from "@/shared-types/player";
@@ -45,6 +46,7 @@ export type SendToServer = <MessageName extends keyof MessagesToServer>(
 // The steps of saving a profile with a passkey, and of getting it back. Each answers null, or false,
 // when the server did not manage it.
 export type AccountRequests = {
+  readProfileSummary(): Promise<ProfileSummary | null>;
   startPasskeySetup(): Promise<PublicKeyCredentialCreationOptionsJSON | null>;
   finishPasskeySetup(response: RegistrationResponseJSON): Promise<boolean>;
   startPasskeySignIn(): Promise<PublicKeyCredentialRequestOptionsJSON | null>;
@@ -266,6 +268,10 @@ export function useServerConnection(): ServerConnection {
       return socket.timeout(answerTimeoutMilliseconds);
     }
     return {
+      readProfileSummary: async () =>
+        await readSocket()
+          .emitWithAck("readProfileSummary")
+          .catch(() => null),
       startPasskeySetup: async () =>
         await readSocket()
           .emitWithAck("startPasskeySetup")

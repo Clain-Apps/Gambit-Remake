@@ -116,6 +116,17 @@ moves them there, with their game, and the page before says "You’re playing so
 "Play here" moves them back. A page that was left never takes them back by itself, such as when a phone
 wakes up. A game display is not a player, so it is not affected.
 
+### Seeing who is who
+
+Behind their name, a player sees their own passkeys and devices, and adds passkeys: on this device, on
+a phone by scanning a code, or on a security key. Two phones signed in to one password keeper share one
+passkey. A text message is not a passkey and is not offered: it needs a paid sending service and the
+player's phone number. Nobody can remove a single passkey yet.
+
+The owner's lab, `/player-connections-lab`, lists every player in a table to sort and filter, and
+scores pairs of records that might be one person (`player-accounts/find-merge-candidates.ts`, which
+holds the numbers the lab shows). The score only points them out. It never joins anything.
+
 ### One person, several passkeys
 
 A phone and a computer are two devices of one person, never two people. Any of their passkeys gets them

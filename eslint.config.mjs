@@ -45,6 +45,10 @@ const moduleBoundaries = [
     regex: "^@/(app|client|server/(matchmaking-lobby|game|player-accounts))/",
     message: "The player journey is recorded for the whole app, so it may not know its parts.",
   }),
+  restrictImports(["src/server/player-connections-lab/**"], relativeImportAcrossModules, {
+    regex: "^@/(app|client|server/(matchmaking-lobby|game))/",
+    message: "The connections lab reads player accounts, and may not know the lobby or the game.",
+  }),
   restrictImports(["src/server/matchmaking-lobby/**"], relativeImportAcrossModules, {
     regex: "^@/(app|client)/|^@/server/game/(?!active-games$)",
     message: "The lobby may only use games through @/server/game/active-games.",

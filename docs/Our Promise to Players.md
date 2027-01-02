@@ -39,6 +39,7 @@ are, and so that averages show what works. That is a great deal, and it all happ
 | -------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
 | Name, manager, games finished and won                                | To know a player again and meet their level | Until they delete it |
 | Device description, language, last IP address, key fingerprint       | To know them without a password             | Until they delete it |
+| Passkeys: public half, authenticator model, synced or not, last use  | To know them, and to fix sign-in faults     | Until they delete it |
 | Each visit: phone or computer, invited or not, which opening line    | To compare ways in                          | 180 days             |
 | Each step: screens reached, bets, orders, answers, when and how long | To see where the game confuses or bores     | 180 days             |
 | How long they looked away                                            | To see when attention is lost               | 180 days             |
@@ -105,11 +106,15 @@ Each stage keeps everything the one before it required.
 | **Who**               | Friends, invited by the owner                        | Anybody with the link                                    | Anybody, and some pay                      |
 | **Recording**         | On, said on the front door, with a switch to stop it | Asked first where the law wants consent. **Legal check** | The same, and looked at again each year    |
 | **Seeing reports**    | Averages only, at an address that is not advertised  | Behind a sign-in                                         | The same, with a record of who looked      |
-| **Seeing one player** | Only to fix a fault                                  | Only to fix a fault, and noted                           | On the player's request, and noted         |
+| **Seeing one player** | The owner, in a password-protected lab               | Only to fix a fault, and noted                           | On the player's request, and noted         |
 | **Being asked**       | Delete by themselves                                 | Also a copy of what is held, and an address to write to  | Answered within the time the law sets      |
 | **If it leaks**       | The owner tells everybody affected                   | A written plan, rehearsed once. **Legal check**          | The same, and the regulator where required |
 | **Changes**           | Told in person                                       | Shown in the game before they apply                      | The same                                   |
 | **Children**          | Not invited. Adults only                             | An age limit is set and applied. **Legal check**         | The same                                   |
+
+The lab is `/player-connections-lab`: who is connected, and each player's name, devices, IP addresses
+and passkeys, to check that people are recognised correctly and to spot one person with two records. It
+changes nothing. Online it stays shut until `PLAYER_LAB_PASSWORD` is set.
 
 A stage begins only when its whole column is true. Stage 2 is not ready: reports have no sign-in, nobody
 can ask for a copy, and there is no address to write to.

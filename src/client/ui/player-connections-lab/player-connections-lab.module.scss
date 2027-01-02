@@ -1,0 +1,173 @@
+.lab {
+  height: 100%;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, calc((100% - 80rem) / 2)) 2rem;
+  overflow-y: auto;
+
+  select,
+  input,
+  button {
+    font: inherit;
+  }
+
+  h2 {
+    margin: 1.75rem 0 0.6rem;
+    font-size: 1.15rem;
+  }
+
+  h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1rem;
+  }
+
+  small {
+    display: block;
+    color: var(--gambit-street-grey);
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  input,
+  button {
+    min-height: 44px;
+  }
+
+  button {
+    padding-inline: 1.25rem;
+    border: 1.5px solid #62cbff;
+  }
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+
+  button {
+    min-height: 40px;
+    padding-inline: 1rem;
+    border: 1.5px solid rgb(255 255 255 / 0.36);
+
+    &[aria-pressed="true"] {
+      border-color: #62cbff;
+      background: rgb(79 220 255 / 0.22);
+    }
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+
+  label {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  input,
+  select,
+  button {
+    min-width: 0;
+    min-height: 40px;
+  }
+
+  button {
+    border: 1.5px solid rgb(255 255 255 / 0.36);
+  }
+}
+
+// The rows scroll inside this, with their headings staying at the top.
+.tableFrame {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  scrollbar-color: #62cbff rgb(255 255 255 / 0.1);
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+}
+
+.playersTable {
+  > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #15151b;
+  }
+
+  button {
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+// The players' table is the page's main thing, so its scroll bar always shows.
+.tableFrame:has(> .playersTable) {
+  height: 60vh;
+  min-height: 16rem;
+  overflow-y: scroll;
+}
+
+.details {
+  padding: 0.25rem 0 0.75rem;
+
+  // The tables inside are short, and grow with what is in them.
+  .tableFrame {
+    max-height: none;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--gambit-street-grey);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.rules,
+.candidate {
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+
+  summary {
+    cursor: pointer;
+  }
+}

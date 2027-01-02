@@ -3,6 +3,7 @@ import type {
   ClientIdentity,
   GameDisplayIdentity,
   ManagerOptionsLabIdentity,
+  PlayerConnectionsLabIdentity,
 } from "@/shared-types/communications/client-identity";
 import type { MessagesToClient, MessagesToServer } from "@/shared-types/communications/messages";
 import { keepServerClock } from "./server-clock";
@@ -12,7 +13,8 @@ export type ServerSocket = RealtimeClientSocket<MessagesToClient, MessagesToServ
 
 // The connection that players and game displays both need. It reconnects by itself.
 export function connectToServer(
-  readIdentity: () => ClientIdentity | GameDisplayIdentity | ManagerOptionsLabIdentity,
+  readIdentity: () =>
+    ClientIdentity | GameDisplayIdentity | ManagerOptionsLabIdentity | PlayerConnectionsLabIdentity,
   onConnectionChange: (isConnected: boolean) => void,
 ): ServerSocket {
   const socket = connectRealtime<MessagesToClient, MessagesToServer>({

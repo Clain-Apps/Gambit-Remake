@@ -34,8 +34,42 @@ export type LinkNews = {
 // "proved" for this profile's own passkey, and "joined" once the other's has made the two one.
 export type ProofOutcome = "proved" | "joined" | "failed";
 
+// A player's own record, as they are shown it.
+export type ProfileSummary = {
+  name: string;
+  firstSeenAt: string;
+  gamesFinished: number;
+  passkeys: PasskeySummary[];
+  devices: DeviceSummary[];
+};
+
+export type PasskeySummary = {
+  // The first part of its id, to tell two apart.
+  shortId: string;
+  // What made it, such as "Windows Hello", or a plain description when the model is not known.
+  madeBy: string;
+  // Where the authenticator is, such as "Built into the device" or "USB".
+  reachedBy: string[];
+  // Undefined when it was not kept.
+  isSynced?: boolean;
+  createdAt: string;
+  createdOn?: string;
+  lastUsedAt?: string;
+  lastUsedOn?: string;
+};
+
+export type DeviceSummary = {
+  // The first part of the fingerprint of the key its browser keeps.
+  shortId: string;
+  description: string;
+  isThisOne: boolean;
+  firstUsedAt: string;
+  lastUsedAt: string;
+};
+
 // Each that takes an answer is given null, or false, when it could not be done.
 export type MessagesToAccounts = {
+  readProfileSummary: (onAnswer: (summary: ProfileSummary | null) => void) => void;
   startPasskeySetup: (
     onAnswer: (options: PublicKeyCredentialCreationOptionsJSON | null) => void,
   ) => void;

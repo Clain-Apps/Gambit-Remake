@@ -33,3 +33,8 @@ export type GameDisplayIdentity = {
 export type ManagerOptionsLabIdentity = {
   isManagerOptionsLab: true;
 };
+
+// What the player connections lab says instead. It is nobody: its password comes with each request.
+export type PlayerConnectionsLabIdentity = {
+  isPlayerConnectionsLab: true;
+};

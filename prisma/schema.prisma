@@ -52,6 +52,19 @@ model Passkey {
   counter      BigInt
   transports   String[]
   createdAt    DateTime @default(now())
+  // What the authenticator and browser said about it. Missing for passkeys made before these were kept.
+  // The AAGUID is the model of authenticator, such as Windows Hello or a make of security key.
+  aaguid               String?
+  // "platform" when it was made by the device itself, "cross-platform" for a phone or security key.
+  attachment           String?
+  // Whether it can be copied to the owner's other devices, and whether it has been.
+  isSyncable           Boolean?
+  isBackedUp           Boolean?
+  createdOnFingerprint String?
+  createdOnDevice      String?
+  lastUsedAt           DateTime?
+  lastUsedFingerprint  String?
+  lastUsedDevice       String?
 }
 
 // Somebody on a new device saying they are a player who is already known, for that player to confirm.

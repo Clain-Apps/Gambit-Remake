@@ -5,10 +5,16 @@ import type {
   AccountRequests,
   SendToServer,
 } from "@/client/server-communications/use-server-connection";
-import type { LinkNews, ProfileStatus } from "@/shared-types/player-accounts/account-messages";
+import type {
+  LinkNews,
+  ProfileStatus,
+  ProfileSummary,
+} from "@/shared-types/player-accounts/account-messages";
+import { AddPasskey } from "./add-passkey";
 import { InstallGambit } from "./install-gambit";
 import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
+import { ProfileStatusSummary } from "./profile-status-summary";
 import { RestoreProfileButton } from "./restore-profile-button";
 import styles from "./profile-button.module.scss";
 
@@ -44,6 +50,7 @@ export function ProfileButton({
     "ready",
   );
   const [isOpen, setIsOpen] = useState(false);
+  const [summary, setSummary] = useState<ProfileSummary | null>(null);
 
   const request = linkNews?.request ?? null;
   const suggestedName = linkNews?.suggestedName ?? null;
@@ -58,6 +65,10 @@ export function ProfileButton({
     setOptions(await accountRequests.startPasskeySetup());
   }
 
+  async function readSummary(): Promise<void> {
+    setSummary(await accountRequests.readProfileSummary());
+  }
+
   async function saveProfile(optionsJSON: PublicKeyCredentialCreationOptionsJSON): Promise<void> {
     setProgress("saving");
     try {
@@ -66,6 +77,9 @@ export function ProfileButton({
         // Asks the browser not to clear away the key that says this is them.
         void navigator.storage?.persist?.();
         setProgress("saved");
+        await readSummary();
+        // Ready for another one.
+        await prepare();
         return;
       }
       setProgress("failed");
@@ -104,7 +118,6 @@ export function ProfileButton({
         </>
       );
     }
-    if (progress === "saved") return <h2 role="status">Profile saved</h2>;
     if (sentCode !== null) {
       return (
         <>
@@ -130,23 +143,18 @@ export function ProfileButton({
       );
     }
     if (!canUsePasskeys) return null;
-    if (!canSave) {
+    // A profile that has just been saved stays on "saved" until the server has said so.
+    if (!canSave || progress === "saved") {
       return (
         <>
-          <button
-            type="button"
-            className={styles.otherButton}
-            disabled={options === null || progress === "saving"}
-            onClick={() => void saveProfile(options!)}
-          >
-            Add a passkey for this device
-          </button>
-          <p className={styles.note}>
-            Your face, fingerprint, Windows Hello or a security key. Each of your devices can have
-            one.
-          </p>
+          <h2 role="status">Profile saved</h2>
+          <AddPasskey
+            options={progress === "saving" ? null : options}
+            onAdd={(chosenOptions) => void saveProfile(chosenOptions)}
+          />
           <p role="status">
-            {progress === "already" && "This device already has one."}
+            {progress === "saved" && "Passkey added."}
+            {progress === "already" && "That one already has a passkey for you."}
             {progress === "failed" && "That did not work. Try again."}
           </p>
         </>
@@ -211,7 +219,10 @@ export function ProfileButton({
         aria-label="Your profile"
         onToggle={(event) => {
           setIsOpen(event.newState === "open");
-          if (event.newState === "open" && canUsePasskeys) void prepare();
+          if (event.newState !== "open") return;
+          if (canUsePasskeys) void prepare();
+          setProgress("ready");
+          if (isNamed && profileStatus !== "unavailable") void readSummary();
         }}
       >
         <p className={styles.accessLevelMeaning}>
@@ -220,6 +231,7 @@ export function ProfileButton({
             : "Anonymous: only this device knows you."}
         </p>
         {renderOffer()}
+        {isNamed && summary !== null && <ProfileStatusSummary summary={summary} />}
         {isOpen && canUsePasskeys && !canSave && canSwitchPlayer && (
           <JoinOwnProfiles accountRequests={accountRequests} />
         )}

@@ -47,7 +47,8 @@ export async function createPasskeySetupOptions(
   return { ...options, hints: ["client-device", "hybrid", "security-key"] };
 }
 
-// Undefined when the response does not prove anything.
+// Undefined when the response does not prove anything. Otherwise the passkey, and what the
+// authenticator and browser said about it.
 export async function checkNewPasskey(
   site: Site,
   challenge: string,
@@ -62,7 +63,17 @@ export async function checkNewPasskey(
   });
   if (!verified) return undefined;
   const { id, publicKey, counter, transports = [] } = registrationInfo.credential;
-  return { credentialId: id, playerId, publicKey, counter, transports };
+  return {
+    credentialId: id,
+    playerId,
+    publicKey,
+    counter,
+    transports,
+    aaguid: registrationInfo.aaguid,
+    attachment: response.authenticatorAttachment,
+    isSyncable: registrationInfo.credentialDeviceType === "multiDevice",
+    isBackedUp: registrationInfo.credentialBackedUp,
+  };
 }
 
 export function createPasskeySignInOptions(
@@ -72,13 +83,14 @@ export function createPasskeySignInOptions(
   return generateAuthenticationOptions({ rpID: site.domain, userVerification: "required" });
 }
 
-// Undefined when the response does not prove they hold the passkey, and otherwise its new counter.
+// Undefined when the response does not prove they hold the passkey, and otherwise what has changed
+// about it.
 export async function checkPasskeySignIn(
   site: Site,
   challenge: string,
   passkey: SavedPasskey,
   response: AuthenticationResponseJSON,
-): Promise<number | undefined> {
+): Promise<{ counter: number; isBackedUp: boolean } | undefined> {
   const { verified, authenticationInfo } = await verifyAuthenticationResponse({
     response,
     expectedChallenge: challenge,
@@ -86,5 +98,7 @@ export async function checkPasskeySignIn(
     expectedRPID: site.domain,
     credential: { ...passkey, id: passkey.credentialId },
   });
-  return verified ? authenticationInfo.newCounter : undefined;
+  if (!verified) return undefined;
+  const { newCounter: counter, credentialBackedUp: isBackedUp } = authenticationInfo;
+  return { counter, isBackedUp };
 }

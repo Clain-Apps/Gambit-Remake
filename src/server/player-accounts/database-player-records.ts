@@ -1,9 +1,21 @@
 import { connectDatabase } from "@app-framework/database";
-import { PrismaClient } from "@/generated/prisma/client";
+import {
+  PrismaClient,
+  type DevicePlayer as DevicePlayerModel,
+  type LinkRequest as LinkRequestModel,
+  type Passkey as PasskeyModel,
+  type Player as PlayerModel,
+} from "@/generated/prisma/client";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import { createInviteCode } from "./invite-code";
 import { normalizePlayerName } from "./player-name";
-import type { KnownPlayer, LinkRequest, PlayerRecords } from "./player-records";
+import type {
+  KeptPasskey,
+  KnownPlayer,
+  LinkRequest,
+  PlayerRecord,
+  PlayerRecords,
+} from "./player-records";
 
 const getDatabase = connectDatabase((adapter) => new PrismaClient({ adapter }));
 
@@ -217,29 +229,105 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
     },
 
     async listPasskeys(playerId) {
-      return await getDatabase().passkey.findMany({
+      const passkeys = await getDatabase().passkey.findMany({
         where: { playerId },
-        select: { credentialId: true, transports: true },
+        orderBy: { createdAt: "asc" },
       });
+      return passkeys.map(readKeptPasskey);
     },
 
     async findPasskey(credentialId) {
       const passkey = await getDatabase().passkey.findUnique({ where: { credentialId } });
-      if (passkey === null) return undefined;
-      return {
-        credentialId,
-        playerId: passkey.playerId,
-        publicKey: new Uint8Array(passkey.publicKey),
-        counter: Number(passkey.counter),
-        transports: passkey.transports,
-      };
+      return passkey === null ? undefined : readKeptPasskey(passkey);
     },
 
-    async updatePasskeyCounter(credentialId, counter) {
+    async recordPasskeyUse(credentialId, { counter, isBackedUp, deviceFingerprint, device }) {
       await getDatabase().passkey.update({
         where: { credentialId },
-        data: { counter: BigInt(counter) },
+        data: {
+          counter: BigInt(counter),
+          isBackedUp,
+          lastUsedAt: new Date(),
+          lastUsedFingerprint: deviceFingerprint,
+          lastUsedDevice: device,
+        },
       });
+    },
+
+    async readPlayerRecord(playerId) {
+      const player = await getDatabase().player.findUnique({
+        where: { id: playerId },
+        include: everythingAboutPlayer,
+      });
+      return player === null ? undefined : readPlayerRecord(player);
+    },
+
+    async listPlayerRecords(limit) {
+      const players = await getDatabase().player.findMany({
+        orderBy: { lastSeenAt: "desc" },
+        include: everythingAboutPlayer,
+        take: limit,
+      });
+      return players.map(readPlayerRecord);
+    },
+  };
+}
+
+const everythingAboutPlayer = {
+  devices: { orderBy: { lastUsedAt: "desc" } },
+  passkeys: { orderBy: { createdAt: "asc" } },
+  linkRequests: true,
+} as const;
+
+function readKeptPasskey(passkey: PasskeyModel): KeptPasskey {
+  return {
+    credentialId: passkey.credentialId,
+    playerId: passkey.playerId,
+    publicKey: new Uint8Array(passkey.publicKey),
+    counter: Number(passkey.counter),
+    transports: passkey.transports,
+    aaguid: passkey.aaguid ?? undefined,
+    attachment: passkey.attachment ?? undefined,
+    isSyncable: passkey.isSyncable ?? undefined,
+    isBackedUp: passkey.isBackedUp ?? undefined,
+    createdOnFingerprint: passkey.createdOnFingerprint ?? undefined,
+    createdOnDevice: passkey.createdOnDevice ?? undefined,
+    createdAt: passkey.createdAt,
+    lastUsedAt: passkey.lastUsedAt ?? undefined,
+    lastUsedFingerprint: passkey.lastUsedFingerprint ?? undefined,
+    lastUsedDevice: passkey.lastUsedDevice ?? undefined,
+  };
+}
+
+function readPlayerRecord(
+  player: PlayerModel & {
+    devices: DevicePlayerModel[];
+    passkeys: PasskeyModel[];
+    linkRequests: LinkRequestModel[];
+  },
+): PlayerRecord {
+  const request = player.linkRequests.at(0);
+  return {
+    playerId: player.id,
+    name: player.name,
+    manager: readManager(player.manager),
+    firstSeenAt: player.firstSeenAt,
+    lastSeenAt: player.lastSeenAt,
+    introducedAt: player.introducedAt ?? undefined,
+    gamesFinished: player.gamesFinished,
+    gamesWon: player.gamesWon,
+    devices: player.devices.map((use) => ({
+      deviceFingerprint: use.deviceFingerprint,
+      firstUsedAt: use.firstUsedAt,
+      lastUsedAt: use.lastUsedAt,
+      ipAddress: use.lastIpAddress ?? undefined,
+      device: use.lastDevice ?? undefined,
+      language: use.lastLanguage ?? undefined,
+    })),
+    passkeys: player.passkeys.map(readKeptPasskey),
+    linkRequest: request && {
+      toPlayerId: request.toPlayerId,
+      answer: readLinkAnswer(request.answer),
     },
   };
 }
@@ -269,6 +357,9 @@ function readLinkRequest(
   request: Omit<LinkRequest, "answer"> & { answer: string | null },
 ): LinkRequest {
   const { id, fromPlayerId, toPlayerId, deviceKind, code, answer } = request;
-  const knownAnswer = answer === "same" || answer === "different" ? answer : undefined;
-  return { id, fromPlayerId, toPlayerId, deviceKind, code, answer: knownAnswer };
+  return { id, fromPlayerId, toPlayerId, deviceKind, code, answer: readLinkAnswer(answer) };
+}
+
+function readLinkAnswer(answer: string | null): LinkRequest["answer"] {
+  return answer === "same" || answer === "different" ? answer : undefined;
 }
