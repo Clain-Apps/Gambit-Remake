@@ -3,6 +3,7 @@ import {
   overtrainedExhaustion,
   skillfulMoves,
 } from "@/fight-simulation/fighter-capabilities";
+import { kickInjuryRules } from "@/fight-simulation/land-strikes";
 import { injuryRules } from "@/shared-game-rules/injury-rules";
 import { skillGainChances } from "@/shared-game-rules/skill-rules";
 import { calculateTrainingInjuryChance, trainingRules } from "@/shared-game-rules/training-rules";
@@ -93,10 +94,7 @@ export const fighterTopics = defineTopics({
   stamina: {
     title: "Stamina",
     summary: "How much more a fighter can take. At zero they are knocked out.",
-    points: [
-      "Every punch and kick that lands takes some. An injured fighter loses 20% more.",
-      "Only resting gets it back.",
-    ],
+    points: ["Every punch and kick that lands takes some.", "Only resting gets it back."],
     children: ["resting"],
   },
   energy: {
@@ -150,7 +148,8 @@ export const fighterTopics = defineTopics({
     points: [
       "They can never have more than 70% of their stamina, and move 10% slower.",
       "After taking a hit they may flinch, unable to do anything for a moment.",
-      `An assault, training or a fight can injure, for this week and ${injuryRules.furtherWeeksInjured} more. Training or fighting injured risks starting it over.`,
+      `An assault or training can injure, and so can any kick that lands in a fight: ${kickInjuryRules.chance * 100} in 100.`,
+      `It lasts for this week and ${injuryRules.furtherWeeksInjured} more. Somebody already injured is likelier to be hurt again, which starts it over: ${kickInjuryRules.chanceWhenInjured * 100} in 100 for each kick.`,
       `Against an equal they win ${conditionWinRates.injured}% of the time.`,
     ],
     children: ["assault-fighter", "training"],

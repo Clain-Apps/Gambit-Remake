@@ -264,6 +264,8 @@ function poseFighter(
     contact: null,
     lastHit: null,
     isBruised,
+    isHurtInFight: false,
+    statuses: [],
     strike: readPosedStrike(pose, milliseconds),
     distanceInPose: ((unitsPerSecond[pose] ?? 0) * milliseconds) / 1000,
     speed: unitsPerSecond[pose] ?? 0,

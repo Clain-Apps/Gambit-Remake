@@ -77,10 +77,11 @@ export type FightEvent = {
     | "attack-dodged"
     | "attack-missed"
     | "rampage-started"
+    | "injured"
     | "knocked-out";
-  // Who did it, or who it happened to for a rampage or a knockout.
+  // Who did it, or who it happened to for a rampage, an injury or a knockout.
   fighterId: string;
-  // Who it was done to, or who knocked them out.
+  // Who it was done to, or who injured or knocked them out.
   otherFighterId: string | null;
   // A punch or kick that landed where its target could not see it.
   isFromBehind?: boolean;

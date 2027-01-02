@@ -1,5 +1,6 @@
 import type {
   FightEvent,
+  FighterStatus,
   FightRecording,
   RecordedFighter,
   RecordedMoment,
@@ -37,6 +38,10 @@ export type FighterAtTime = RecordedMoment & {
   strike: Strike | null;
   // For the rest of the fight, from the first time they were in real trouble.
   isBruised: boolean;
+  // A kick has injured them at some point before now in this fight.
+  isHurtInFight: boolean;
+  // What they came in with, and an injury once they have picked one up.
+  statuses: FighterStatus[];
   // Whom the strike they are showing met. Null when it met nobody's body or guard.
   contact: { at: number; struckId: string } | null;
   // The latest punch or kick to have landed on them. Null before the first.
@@ -112,8 +117,17 @@ export function readFighterAt(
         fighterId === fighter.id &&
         contactKinds.includes(kind),
     );
+  const isHurtInFight = events.some(
+    ({ at, kind, fighterId }) =>
+      kind === "injured" && fighterId === fighter.id && at <= milliseconds,
+  );
   return {
     ...moment,
+    isHurtInFight,
+    statuses:
+      isHurtInFight && !fighter.statuses.includes("injured")
+        ? ["injured", ...fighter.statuses]
+        : fighter.statuses,
     ...readPositionAt(fighter, milliseconds),
     fighter,
     previousPose:

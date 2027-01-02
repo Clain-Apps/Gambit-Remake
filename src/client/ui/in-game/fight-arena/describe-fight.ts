@@ -13,13 +13,16 @@ export function readCommentary(
   }
   const event = events.findLast(
     ({ at, kind }) =>
-      (kind === "knocked-out" || kind === "rampage-started") &&
+      (kind === "knocked-out" || kind === "rampage-started" || kind === "injured") &&
       at <= milliseconds &&
       milliseconds - at < commentaryMilliseconds,
   );
   if (event === undefined) return "";
   const name = readName(fighters, event.fighterId);
   if (event.kind === "rampage-started") return `${name} goes on a rampage!`;
+  if (event.kind === "injured") {
+    return `${name} is injured by ${readName(fighters, event.otherFighterId)}'s kick!`;
+  }
   return `${name} is knocked out by ${readName(fighters, event.otherFighterId)}!`;
 }
 

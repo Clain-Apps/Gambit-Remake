@@ -2,6 +2,7 @@ import { noticeOpponent } from "./fighter-awareness";
 import {
   calculateDamage,
   calculateMaximumStamina,
+  calculateStaminaCeiling,
   happensSkillfully,
   readCapabilities,
   readStaminaShare,
@@ -47,6 +48,12 @@ export const stunRules = {
   extraChanceWhenWornDown: 0.03,
   wornDownStaminaShare: 0.35,
   milliseconds: 500,
+};
+
+// Of an injury from one kick that lands, to whoever it lands on.
+export const kickInjuryRules = {
+  chance: 0.06,
+  chanceWhenInjured: 0.3,
 };
 
 export function landStrikes(state: FightState, strikes: Strike[]): void {
@@ -262,6 +269,9 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     attacker.tally.damageDealt += Math.min(damage, Math.max(0, target.stamina));
     target.stamina -= damage;
   }
+  for (const { attacker, kind } of hits) {
+    if (kind === "kick") riskKickInjury(state, target, attacker);
+  }
   changeSpirit(target, -hits.length, now);
   target.lastTookHitAt = now;
 
@@ -285,6 +295,29 @@ function answerStrikes(state: FightState, target: FightingFighter, strikes: Judg
     { pose: "taking-hit", milliseconds: takeTime(state, target, 450) },
   ]);
   startRampageIfProvoked(state, target, false);
+}
+
+// It takes hold at once. One injury a fight is enough, as a second would change nothing.
+function riskKickInjury(
+  state: FightState,
+  target: FightingFighter,
+  attacker: FightingFighter,
+): void {
+  const isAlreadyHurtTonight = state.events.some(
+    ({ kind, fighterId }) => kind === "injured" && fighterId === target.id,
+  );
+  if (isAlreadyHurtTonight) return;
+  const { chance: usual, chanceWhenInjured } = kickInjuryRules;
+  if (!state.chance.happens(target.condition.isInjured ? chanceWhenInjured : usual)) return;
+  // A new object, because the set-up of the fight shares the old one.
+  target.condition = { ...target.condition, isInjured: true };
+  target.stamina = Math.min(target.stamina, calculateStaminaCeiling(target));
+  state.events.push({
+    at: state.now,
+    kind: "injured",
+    fighterId: target.id,
+    otherFighterId: attacker.id,
+  });
 }
 
 function isStunnedByPunch({ chance }: FightState, target: FightingFighter): boolean {

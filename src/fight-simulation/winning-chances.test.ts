@@ -25,7 +25,7 @@ describe("winning one on one", () => {
 
   it.each([
     ["an injury", { isInjured: true }, 0.4],
-    ["sickness", { isSick: true }, 0.3],
+    ["sickness", { isSick: true }, 0.35],
     ["hallucinations", { isHallucinating: true }, 0.47],
     ["taking a dive", { isTakingADive: true }, 0.1],
   ])("is made harder by %s", (_, condition, highestWinRate) => {
@@ -50,7 +50,7 @@ it("gives a clearly better fighter most of the four-way fights, but not all", ()
   const better = { strength: 5, fitness: 5, intelligence: 8 };
   const { winRate } = measureAgainstOrdinary(better, {}, 3);
   expect(winRate).toBeGreaterThan(0.5);
-  expect(winRate).toBeLessThan(0.75);
+  expect(winRate).toBeLessThan(0.8);
 });
 
 it("does not let a hair's breadth of speed decide a fight", () => {

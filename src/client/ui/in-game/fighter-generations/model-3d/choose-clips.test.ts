@@ -29,6 +29,7 @@ const injuredWalking: ShownMoment = {
   millisecondsInPose: 500,
   poseMilliseconds: 1000,
   fighter: { wasAssaulted: true, wasHurtInTraining: false, isOvertrained: false },
+  isHurtInFight: false,
 };
 
 it("has an injured fighter limp as they walk", () => {

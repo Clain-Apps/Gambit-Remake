@@ -77,6 +77,7 @@ export type ShownMoment = Pick<
   | "distanceInPose"
   | "millisecondsInPose"
   | "poseMilliseconds"
+  | "isHurtInFight"
 > & {
   fighter: Pick<FighterAtTime["fighter"], "wasAssaulted" | "wasHurtInTraining" | "isOvertrained">;
 };
@@ -120,8 +121,8 @@ function chooseFadeMilliseconds(pose: FighterPose, previousPose: FighterPose): n
 
 function chooseClip(fighterAtTime: ShownMoment, lengths: ClipLengths): Omit<ModelClip, "weight"> {
   const { pose, mood, strike, stamina, energy, distanceInPose } = fighterAtTime;
-  const { millisecondsInPose, poseMilliseconds, fighter } = fighterAtTime;
-  const isInjured = fighter.wasAssaulted || fighter.wasHurtInTraining;
+  const { millisecondsInPose, poseMilliseconds, fighter, isHurtInFight } = fighterAtTime;
+  const isInjured = isHurtInFight || fighter.wasAssaulted || fighter.wasHurtInTraining;
   const isHurt = isInjured || stamina < lowStamina;
   const isSpent = fighter.isOvertrained || energy < lowEnergy;
 

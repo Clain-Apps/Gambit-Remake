@@ -66,7 +66,7 @@ export function MissingArtAboveHead({
 
 // Apart from the figure, so that it can go on top of whatever stands in front of the fighter.
 export function FighterName({
-  fighterAtTime: { fighter, pose },
+  fighterAtTime: { fighter, pose, statuses },
   x,
   y,
   size,
@@ -88,7 +88,7 @@ export function FighterName({
       >
         {fighter.name}
       </text>
-      <StatusIconSlots statuses={fighter.statuses} x={x} y={size * 1.75 - y} size={size * 1.2} />
+      <StatusIconSlots statuses={statuses} x={x} y={size * 1.75 - y} size={size * 1.2} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { kickInjuryRules } from "@/fight-simulation/land-strikes";
 import { createPlayerGameView } from "../create-player-game-view";
 import { gameSettings } from "../game-settings";
 import { setUpGame } from "../game-setup/set-up-game";
@@ -86,6 +87,32 @@ describe("week loop", () => {
       if (gameState.pastFights[0].winner?.id === strong.id) wins += 1;
     }
     expect(wins).toBeGreaterThan(14);
+  });
+
+  it("keeps an injury picked up in the fight, and nobody else is hurt by it", async () => {
+    const usualChance = kickInjuryRules.chance;
+    kickInjuryRules.chance = 1;
+    let injuredCount = 0;
+    // A fight can end without a kick landing, so it is tried until one does.
+    for (let fight = 0; fight < 30 && injuredCount === 0; fight += 1) {
+      const gameState = createTestGame();
+      const fighters = gameState.fighters.slice(0, 2);
+      gameState.weekFighters = fighters;
+      const stageTools = createTestStageTools();
+      const hurtIds: string[] = [];
+      stageTools.wait.mockImplementationOnce(async () => {
+        const events = gameState.fight?.recording.events ?? [];
+        hurtIds.push(...events.filter(({ kind }) => kind === "injured").map((e) => e.fighterId));
+      });
+      await runFightDayStage(gameState, stageTools);
+      const injured = fighters.filter(
+        ({ injuredUntilWeek }) => injuredUntilWeek === gameState.weekNumber + 2,
+      );
+      expect(injured.map(({ id }) => id).toSorted()).toEqual(hurtIds.toSorted());
+      injuredCount = injured.length;
+    }
+    kickInjuryRules.chance = usualChance;
+    expect(injuredCount).toBeGreaterThan(0);
   });
 
   it.each([

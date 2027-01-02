@@ -60,3 +60,20 @@ it("starts taking a hit again when another blow lands before they have recovered
     millisecondsInPose: 30,
   });
 });
+
+it("shows an injury only from the moment it happens in the fight", () => {
+  const injury = {
+    at: 1000,
+    kind: "injured" as const,
+    fighterId: fighter.id,
+    otherFighterId: "kicker-id",
+  };
+  expect(readFighterAt(fighter, 900, [injury])).toMatchObject({
+    isHurtInFight: false,
+    statuses: [],
+  });
+  expect(readFighterAt(fighter, 1100, [injury])).toMatchObject({
+    isHurtInFight: true,
+    statuses: ["injured"],
+  });
+});

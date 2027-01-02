@@ -64,6 +64,7 @@ export function readActionMoment(action: ModelAction, milliseconds: number): Sho
     distanceInPose: 0,
     millisecondsInPose: actionTime,
     fighter: { wasAssaulted: false, wasHurtInTraining: false, isOvertrained: false },
+    isHurtInFight: false,
     poseMilliseconds: playsMilliseconds,
     ...momentAt(actionTime),
   };

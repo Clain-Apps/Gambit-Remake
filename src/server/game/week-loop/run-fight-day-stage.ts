@@ -1,6 +1,6 @@
 import { simulateFight } from "@/fight-simulation/simulate-fight";
-import { calculateFightInjuryChance } from "@/shared-game-rules/injury-rules";
 import { skillGainChances } from "@/shared-game-rules/skill-rules";
+import type { FightRecording } from "@/shared-types/game/fight-recording";
 import { happensWithPercentage } from "../chance";
 import { findManager } from "../find-in-game";
 import { readGameTime } from "../game-clock";
@@ -22,14 +22,14 @@ export async function runFightDayStage(
 ): Promise<void> {
   const { fightCountdownSeconds, fightResultSeconds } = gameSettings;
   const livingFighters = gameState.weekFighters.filter(({ isDead }) => !isDead);
-  const { recording, winnerId } = simulateFight(setUpFight(livingFighters));
+  const { recording } = simulateFight(setUpFight(livingFighters));
 
   gameState.fight = { recording, startsAt: readGameTime(gameState) + fightCountdownSeconds * 1000 };
   gameState.weekStage = "fight-day";
   announceGameState();
   await wait(fightCountdownSeconds + recording.durationMilliseconds / 1000);
 
-  recordResult(gameState, livingFighters, winnerId);
+  recordResult(gameState, livingFighters, recording);
   announceGameState();
   await wait(fightResultSeconds);
   gameState.fight = null;
@@ -39,8 +39,9 @@ export async function runFightDayStage(
 function recordResult(
   gameState: GameState,
   livingFighters: Fighter[],
-  winnerId: string | null,
+  recording: FightRecording,
 ): void {
+  const { winnerId } = recording;
   const winner = livingFighters.find(({ id }) => id === winnerId) ?? null;
   for (const fighter of livingFighters) fighter.numberOfFights += 1;
   if (winner !== null) winner.numberOfWins += 1;
@@ -52,7 +53,7 @@ function recordResult(
   settleBets(gameState, winner);
   updatePublicityAfterFight(gameState, livingFighters, winner);
   for (const fighter of livingFighters) {
-    riskAnInjury(gameState, fighter);
+    keepInjury(gameState, fighter, recording);
     learnFromFight(gameState, fighter);
   }
 }
@@ -72,9 +73,13 @@ function learnFromFight(gameState: GameState, fighter: Fighter): void {
   });
 }
 
-function riskAnInjury(gameState: GameState, fighter: Fighter): void {
+// An injury picked up in the fight stays with them once it is over.
+function keepInjury(gameState: GameState, fighter: Fighter, { events }: FightRecording): void {
+  const isHurtInFight = events.some(
+    ({ kind, fighterId }) => kind === "injured" && fighterId === fighter.id,
+  );
+  if (!isHurtInFight) return;
   const { isInjured } = fighter.condition;
-  if (!happensWithPercentage(calculateFightInjuryChance(isInjured))) return;
   injureFighter(gameState, fighter);
   const manager = gameState.managers.find(({ id }) => id === fighter.managerId);
   if (manager === undefined) return;

@@ -128,6 +128,7 @@ At the 1 to 5 points fighters start with that is about one skillful move in a fi
 - A punch is quick and cheap, and does half a kick's damage or so. A kick has about twice the wind-up and leaves the kicker open longer.
 - **Choosing.** Better judgement kicks an opponent who cannot answer, and punches one who can. A clever fighter also kicks somebody nearly spent (little energy, spirit and stamina) before they get away to rest.
 - **Stun.** A punch that lands stuns 4 times in 100, or 7 when the target is below 35% stamina. Between the two halves of taking the hit they stagger for half a second, and cannot block or dodge. Whoever sees it, clever or aggressive, is much likelier to kick. Kicks never stun.
+- **Injury.** A kick that lands can injure whoever it lands on, there and then. See [Injuries](#injuries).
 - **Barrage.** A very fast, aggressive fighter, above all on a rampage, can punch again before a slow one has got over the last punch. The target can then only block or dodge. `land-strikes.test.ts` keeps it possible, and not between equals.
 
 ## Rules for moments that decide bets
@@ -140,34 +141,76 @@ At the 1 to 5 points fighters start with that is about one skillful move in a fi
 - No move takes exactly the same time twice: it varies by up to 10%. Without that, whoever is a hair faster lands first every time, and 0.01 of speed used to win 69% of duels.
 - Movement and decisions are worked out for everybody before anybody acts, so the order of the list never matters.
 
+## Injuries
+
+A fighter is either injured or not: there are no degrees, and no treatment. The odds for a kick are `kickInjuryRules` in `land-strikes.ts`. How long an injury lasts, and the odds outside a fight, are in `injury-rules.ts`, `training-rules.ts` and `ability-outcomes.ts`, all in `shared-game-rules/`.
+
+### What causes one
+
+| Cause                                     | If healthy           | If already injured | When it happens  |
+| ----------------------------------------- | -------------------- | ------------------ | ---------------- |
+| A kick that lands, to whoever it lands on | 6%                   | 30%                | During the fight |
+| A training session                        | 2% to 74%, see below | 3 times as likely  | Before the fight |
+| A Thug's assault                          | See below            | Nothing happens    | Before the fight |
+
+- **Kicks.** Only one that lands counts: a blocked, dodged or missed kick, and any punch, cannot injure. Skillful kicks and kicks from behind are no likelier to. A fighter picks up at most one injury in a fight, so later kicks change nothing. Somebody who came in injured and is hurt again starts their weeks over. It applies to every fighter in the fight, including one knocked out by that kick.
+- **How often that is.** Ordinary fighters take about 0.6 landed kicks each in a fight one on one and 1.0 in a four-way fight, so roughly 4 in 100 and 6 in 100 of them are injured.
+- **Training.** The chance is 2% plus 0.3 for each point of exhaustion the fighter had before the session, rounded, and three times that if injured. A session adds 25 exhaustion and a week takes 20 away. Somebody at 100 cannot train. A session that injures gains nothing, but still exhausts.
+- **Assault.** It succeeds 60% of the time plus 5 for each point of the Thug's skill (65% to 75%). Against a guard it is 15% plus 5 for each point the Thug's skill is above the guards'. Somebody already injured cannot be injured again this way: the attempt is wasted, and nobody watching can notice it.
+
+| Exhaustion before training | Healthy | Already injured |
+| -------------------------- | ------- | --------------- |
+| 0                          | 2%      | 6%              |
+| 25                         | 10%     | 29%             |
+| 50                         | 17%     | 51%             |
+| 75                         | 25%     | 74%             |
+
+### How long it lasts
+
+For the week it happens in and the two after it, then they are healthy. Training and assault come before that week's fight, so all three of its fights are affected. A kick's injury affects the rest of that fight and the two weeks after.
+
+Being hurt again does not add weeks or make it worse. It starts the count again: the week of the new injury and two more.
+
+### What it does in a fight
+
+- They can never have more than 70% of their stamina. One picked up mid-fight takes away at once any stamina above that.
+- They count as hurt for the whole time: 10% slower, and more careful.
+- After taking a hit they flinch 30% of the time, unless on a rampage: 0.9 seconds of backing away, unable to do anything else.
+
+Against an equal, somebody who comes in injured wins about a third of the time.
+
+### Who hears of it
+
+Their manager is told, and sees on the fighter's page until when it lasts. Everybody watching sees an injury in the arena: an icon, bruises, and a call when a kick causes it. The newspapers report an assault, and an injury in training to somebody fighting that week. Each one counts towards the manager's injuries in the results at the end.
+
 ## What differs from the original on purpose
 
 The arena, attack timings, attack energy costs and rampage formula are the original's. These are not:
 
-| Change                                                                                                                            | Why                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Intentions, instead of one weighting of every action every 20 ms                                                                  | Fighters lost track of what they were doing                               |
-| One reading of the situation, instead of a table of cases in each action                                                          | The recovery rules had become impossible to reason about                  |
-| Weights are new, and there are far fewer                                                                                          | Same influences, simpler sums. The original author called his too complex |
-| Stats and times are not rounded                                                                                                   | Every point of training matters                                           |
-| Running costs less energy, and an exhausted fighter still flees, only slower                                                      | A desperate retreat used to end after a second                            |
-| An attacker steps in while swinging                                                                                               | Nearly every attack on somebody backing away missed                       |
-| Moving fighters can block and dodge, less well                                                                                    | They never could, by mistake                                              |
-| An injury caps stamina at 70% and costs 10% of speed. Too much training caps energy at 70%. Sickness costs no stats               | What a player can see is what they are told                               |
-| Somebody sick feels it coming, may get clear if they have the sense, then is helpless for 2.5 seconds                             | A moment that can be watched, in place of hidden penalties                |
-| A rampage opens with a roar, once they finish what they were doing. An attack on them cuts it short                               | Everybody can see that it has started                                     |
-| Somebody who starts seeing things with nobody close stops and holds their head                                                    | A moment that can be watched                                              |
-| Somebody seeing things punches, kicks, guards and ducks at nobody; a real exchange can start a rampage in which they do not tire  | The one affliction that can backfire on the poisoner                      |
-| Being sick and hallucinating are chances per second                                                                               | A chance per decision was close to certain                                |
-| Somebody taking a dive pulls their punches, never presses, and stays down at about 20% stamina, except while on a rampage         | Losing control is the one way the plan can fail                           |
-| Attacking with too little energy works, with up to half the damage                                                                | Tired fighters should look tired                                          |
-| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                    | Fitness won too often, and rests dragged fights out                       |
-| Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking | It should be a trade, and lacking it should never help                    |
-| A punch can stun, and finishing kicks are chosen on purpose                                                                       | New: it rewards timing, and watching                                      |
-| Resting defends at about half of standing (the original kept a fifth)                                                             | Kneeling down should be a risk, not a sentence                            |
-| Moves vary in length by up to 10%                                                                                                 | The slightest edge in speed decided fights                                |
-| Strength decides blocks and fitness decides dodges, with intelligence adding little                                               | Intelligence should show in choices, and the body in how well they work   |
-| Nobody can leave the arena                                                                                                        | The original check never worked                                           |
+| Change                                                                                                                                          | Why                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Intentions, instead of one weighting of every action every 20 ms                                                                                | Fighters lost track of what they were doing                               |
+| One reading of the situation, instead of a table of cases in each action                                                                        | The recovery rules had become impossible to reason about                  |
+| Weights are new, and there are far fewer                                                                                                        | Same influences, simpler sums. The original author called his too complex |
+| Stats and times are not rounded                                                                                                                 | Every point of training matters                                           |
+| Running costs less energy, and an exhausted fighter still flees, only slower                                                                    | A desperate retreat used to end after a second                            |
+| An attacker steps in while swinging                                                                                                             | Nearly every attack on somebody backing away missed                       |
+| Moving fighters can block and dodge, less well                                                                                                  | They never could, by mistake                                              |
+| An injury caps stamina at 70% and costs 10% of speed (see [Injuries](#injuries)). Too much training caps energy at 70%. Sickness costs no stats | What a player can see is what they are told                               |
+| Somebody sick feels it coming, may get clear if they have the sense, then is helpless for 2.5 seconds                                           | A moment that can be watched, in place of hidden penalties                |
+| A rampage opens with a roar, once they finish what they were doing. An attack on them cuts it short                                             | Everybody can see that it has started                                     |
+| Somebody who starts seeing things with nobody close stops and holds their head                                                                  | A moment that can be watched                                              |
+| Somebody seeing things punches, kicks, guards and ducks at nobody; a real exchange can start a rampage in which they do not tire                | The one affliction that can backfire on the poisoner                      |
+| Being sick and hallucinating are chances per second                                                                                             | A chance per decision was close to certain                                |
+| Somebody taking a dive pulls their punches, never presses, and stays down at about 20% stamina, except while on a rampage                       | Losing control is the one way the plan can fail                           |
+| Attacking with too little energy works, with up to half the damage                                                                              | Tired fighters should look tired                                          |
+| Fitness adds less speed, energy and recovery, and a rest gives back about half as much stamina                                                  | Fitness won too often, and rests dragged fights out                       |
+| Aggression adds damage and faster attacks, and no longer adds stamina or energy. Passive fighters do nothing instead of attacking               | It should be a trade, and lacking it should never help                    |
+| A punch can stun, and finishing kicks are chosen on purpose                                                                                     | New: it rewards timing, and watching                                      |
+| Resting defends at about half of standing (the original kept a fifth)                                                                           | Kneeling down should be a risk, not a sentence                            |
+| Moves vary in length by up to 10%                                                                                                               | The slightest edge in speed decided fights                                |
+| Strength decides blocks and fitness decides dodges, with intelligence adding little                                                             | Intelligence should show in choices, and the body in how well they work   |
+| Nobody can leave the arena                                                                                                                      | The original check never worked                                           |
 
 ## How a fighter looks
 
@@ -175,7 +218,7 @@ In the game and the lab, strength sets one of five amounts of muscle and fitness
 
 Every fighter is put together from pieces that they keep all game: one of two faces, bald or with a pink mohawk, one of four pairs of shorts, and hand wraps or none. Standing shows all of it, with seven expressions. The other poses (stepping back, a block, a punch, an uppercut, a kick, a hit, hands on knees, a stagger and a victory) are finished pictures of the average body in plain shorts, with either haircut. The broadest bodies have a punch of their own, and the older face only its own hit and hands on knees. So a fighter loses their clothes, and often their body, while they are in one of those poses. Walking, running, dodging, being sick, falling and lying down have not been painted at all. A small hollow amber diamond marks everything that stands in for missing art, in the arena, the news and the films. **Fighter art** in the fight lab says in words what is missing. Lying down is the hit, turned on its back and made a little flatter, because the floors are seen from low down. One punch in three is shown as an uppercut, which the fight itself knows nothing about.
 
-A fighter's condition shows on the standing body. Sweat starts below half energy, is all there at 30%, and dries again when they have rested. Somebody exhausted by training is sweaty for the whole fight, however much energy they have: one session is enough for all of it, and what is left weeks later shows less. Bruises appear the first time they have less than a quarter of their stamina left, and stay for the rest of the fight. Somebody who was assaulted comes in with the heavy marks of it, which nothing else causes. An injury from training shows as the milder bruises, from the start of every fight until it has healed. `FightCondition.wasAssaulted` is only for show. Everything but exhaustion and an injury from training is gone in the next week. The face shows whatever is most the matter, as listed under "Faces" in [3D Fighter Model Specification.md](3D%20Fighter%20Model%20Specification.md). The painted fighters have fewer faces, and show the nearest one. `read-visible-condition.ts` has these rules.
+A fighter's condition shows on the standing body. Sweat starts below half energy, is all there at 30%, and dries again when they have rested. Somebody exhausted by training is sweaty for the whole fight, however much energy they have: one session is enough for all of it, and what is left weeks later shows less. Bruises appear the first time they have less than a quarter of their stamina left, and stay for the rest of the fight. Somebody who was assaulted comes in with the heavy marks of it, which nothing else causes. Any other injury shows as the milder bruises, from the start of every fight until it has healed, and from the moment of the kick for one picked up in the fight. `FightCondition.wasAssaulted` is only for show. Everything but exhaustion and an injury is gone in the next week. The face shows whatever is most the matter, as listed under "Faces" in [3D Fighter Model Specification.md](3D%20Fighter%20Model%20Specification.md). The painted fighters have fewer faces, and show the nearest one. `read-visible-condition.ts` has these rules.
 
 Every fighter follows the same animation rules. The punch or kick is shown from when the arm or leg goes out, and stays out well after the attack arrives: a punch for about 0.6 seconds and a kick for about 0.9, which is the first part of the time they stand open after it. Being hit cuts it short. After that they are standing again, or doubled over when they are low on energy, whether it landed or not. A hit, a block and a dodge are each held for as long as they last. `step-to-contact.ts` draws an attacker a little nearer or further while the arm or leg is out, so that the blow meets the other fighter, while the simulated fight stays the same.
 

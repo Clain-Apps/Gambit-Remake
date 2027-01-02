@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FighterStats } from "./fight-state";
 import { placeFighters } from "./enter-arena";
 import type { FightingFighter, FightState } from "./fight-state";
-import { happensSkillfully, skillfulMoves } from "./fighter-capabilities";
+import { calculateStaminaCeiling, happensSkillfully, skillfulMoves } from "./fighter-capabilities";
 import { createEntrant } from "./fighters-for-tests";
 import { landStrikes, stunRules, weighAnswers } from "./land-strikes";
 import { startAction } from "./perform-action";
@@ -253,5 +253,44 @@ describe("a barrage of punches", () => {
 
   it("does not happen between equals", () => {
     expect(canPunchAgainInTime({}, false)).toBe(false);
+  });
+});
+
+describe("injuries from kicks", () => {
+  // The middle fighter has their back to the one on the left, so the attack cannot be answered.
+  // The injury is decided by how likely it is: anything likelier than the threshold happens.
+  function landOnMiddle(kind: "punch" | "kick", threshold: number, isInjured = false) {
+    const fight = createCloseFight();
+    const { left, middle, chance } = fight;
+    fight.chance = { ...chance, happens: (probability) => probability > threshold };
+    const conditionBefore = { ...middle.condition, isInjured };
+    middle.condition = conditionBefore;
+    landStrikes(fight, [{ attacker: left, kind, targetId: middle.id }]);
+    const injuries = fight.events.filter((event) => event.kind === "injured");
+    return { fight, left, middle, injuries, conditionBefore };
+  }
+
+  it("injures whoever the kick lands on, at once", () => {
+    const { left, middle, injuries, conditionBefore } = landOnMiddle("kick", 0.05);
+    expect(middle.condition.isInjured).toBe(true);
+    expect(middle.stamina).toBeLessThanOrEqual(calculateStaminaCeiling(middle));
+    expect(injuries).toMatchObject([{ fighterId: middle.id, otherFighterId: left.id }]);
+    // The set-up of the fight, which shares this, is left alone.
+    expect(conditionBefore.isInjured).toBe(false);
+  });
+
+  it("never injures with a punch", () => {
+    expect(landOnMiddle("punch", 0.05).injuries).toEqual([]);
+  });
+
+  it("is likelier to hurt somebody who is injured already", () => {
+    expect(landOnMiddle("kick", 0.1).injuries).toEqual([]);
+    expect(landOnMiddle("kick", 0.1, true).injuries).toHaveLength(1);
+  });
+
+  it("injures somebody only once in a fight", () => {
+    const { fight, left, middle } = landOnMiddle("kick", 0.05);
+    landStrikes(fight, [{ attacker: left, kind: "kick", targetId: middle.id }]);
+    expect(fight.events.filter((event) => event.kind === "injured")).toHaveLength(1);
   });
 });
