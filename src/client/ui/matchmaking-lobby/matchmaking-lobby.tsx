@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SendToServer } from "@/client/server-communications/use-server-connection";
+import { readPreferredGameMode } from "@/client/ui/preferred-game-mode";
 import type { GameBeingPlayed } from "@/shared-types/game/game-messages";
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { ChatMessage } from "@/shared-types/matchmaking-lobby/lobby-messages";
@@ -54,6 +55,12 @@ export function MatchmakingLobby({
   const isInGame = joinedGame !== undefined;
   const { createGameButtonReference, joinedGameHeadingReference } = useFocusAfterJoining(isInGame);
 
+  // In the mode they prefer. They can still change it for this game.
+  function createGame(): void {
+    sendToServer("createGame");
+    sendToServer("chooseGameMode", readPreferredGameMode());
+  }
+
   return (
     <LobbyScreen
       lobbyState={lobbyState}
@@ -76,7 +83,7 @@ export function MatchmakingLobby({
           readInviteCode={readInviteCode}
           onOpen={() => {
             // So that whoever follows the link has somewhere to sit.
-            if (!isInGame) sendToServer("createGame");
+            if (!isInGame) createGame();
             sendToServer("recordStep", "invite-opened", null);
           }}
           onSent={(way) => sendToServer("recordStep", "invite-sent", way)}
@@ -90,7 +97,7 @@ export function MatchmakingLobby({
             sign={createGameSignPicture}
             words="Create Game"
             disabled={!isConnected}
-            onClick={() => sendToServer("createGame")}
+            onClick={createGame}
           />
         )
       }

@@ -36,7 +36,8 @@
   text-align: left;
 }
 
-.name {
+.name,
+.accessLevel {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -46,6 +47,18 @@
   color: rgb(255 255 255 / 0.7);
   font-size: 0.66rem;
   font-weight: 500;
+}
+
+// On the narrowest phones the button's title takes both lines.
+@media (max-width: 359px) {
+  .name {
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+
+  .accessLevel {
+    display: none;
+  }
 }
 
 .dialog {
@@ -302,9 +315,29 @@
     margin-left: auto;
     width: 2rem;
     height: 2rem;
+    min-height: 0;
+    padding: 0;
     border-radius: 50%;
     background: #ffffff10;
     font-size: 1.3rem;
+  }
+}
+.identifiers {
+  margin: 0.8rem 0 0;
+
+  dt {
+    color: #cdd4e5;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0 0 0.4rem;
+    color: #afb9ce;
+    font-family: monospace;
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 }
 .keys {

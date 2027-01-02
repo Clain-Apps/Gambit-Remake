@@ -14,7 +14,7 @@
 
 The landing page has a way in for each kind of player. Somebody new bets on a fight before they are asked anything, somebody with an invite (`/join/<code>`) sees who is waiting for them and gives a name, and whoever has played on this device picks their name. After that, a player who has never been introduced gets the introduction first, and the lobby shows the others that they are learning. The introduction and the practice bets run in the browser alone. Installing Gambit is only ever offered, behind the player's name in the bar; `client/install-on-phone/choose-way-to-install.ts` decides how.
 
-Every player's screen has the same bar above it (`ui/top-bar/`): Back, their name and level of access, the volume, How the Game Works and the time of day. Only what matters on every screen belongs there; anything about a lobby or a game belongs to its own screen. A screen is laid out in the space below the bar, so `position: fixed` inside it never covers the bar. Styles that keep clear of a phone's notch use `var(--space-above, env(safe-area-inset-top))`, because the bar has already done so. Back closes whatever is open within a screen first (`useBackStep`), then leaves the screen; leaving a running game asks first. A game display has no bar.
+Every player's screen has the same bar above it (`ui/top-bar/`): Back, “User profile & settings” with their name and level of access under it, the volume, and “How to play docs”. Only what matters on every screen belongs there; anything about a lobby or a game belongs to its own screen. A screen is laid out in the space below the bar, so `position: fixed` inside it never covers the bar. Styles that keep clear of a phone's notch use `var(--space-above, env(safe-area-inset-top))`, because the bar has already done so. Back closes whatever is open within a screen first (`useBackStep`), then leaves the screen; leaving a running game asks first. A game display has no bar.
 
 What a player does is recorded as steps unless they say no. [Our Promise to Players](Our%20Promise%20to%20Players.md) says what may be kept and why, and [Player Journey](Player%20Journey.md) what it is for.
 
@@ -100,6 +100,8 @@ src/
 │       ├── game-picture.tsx                  # The one way to show a picture, with a fallback when it is missing
 │       ├── play-sound.ts                     # The one way to play a short sound, once the page has been touched
 │       ├── sound-volume.ts                   # How loud this device is. Every sound follows it
+│       ├── volume-control.tsx                # The slider and mute, in the bar and in a player's settings
+│       ├── preferred-game-mode.ts            # The mode a player's games start in, on this device
 │       ├── power-saving.ts                   # Device motion preference for still scenery, no blur, and fewer and
 │       │                                     # less sharp frames in a fight
 │       ├── game-focus.ts                     # Whether the player is looking at the game. All sound stops while they are not

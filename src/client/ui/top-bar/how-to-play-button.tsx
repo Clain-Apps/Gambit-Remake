@@ -1,26 +1,22 @@
 import { useState } from "react";
 import { GameGuide } from "@/client/ui/game-guide/game-guide";
-import styles from "./how-the-game-works-button.module.scss";
+import styles from "./how-to-play-button.module.scss";
 
 const guideId = "how-the-game-works";
 
-// The whole game, explained from the top. It starts at the top every time it is opened.
-export function HowTheGameWorksButton({ className }: { className: string }) {
+// The game's documentation, from the top. It starts at the top every time it is opened.
+export function HowToPlayButton() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <button
-        type="button"
-        className={className}
-        aria-label="How the Game Works"
-        title="How the Game Works"
-        popoverTarget={guideId}
-      >
+      <button type="button" className={styles.openButton} popoverTarget={guideId}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" />
-          <path d="M9.3 9.5a2.8 2.8 0 1 1 4 2.5c-.9.4-1.3 1-1.3 2M12 17v.1" />
+          {/* A documentation page: a title, a list of contents, and the text beside it. */}
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 8h18M9 8v13M5 12h2M5 15h2M12 12h6M12 15h6M12 18h4" />
         </svg>
+        <span>How to play docs</span>
       </button>
 
       {/* The browser closes it on Escape, or a press anywhere else. */}
@@ -28,7 +24,7 @@ export function HowTheGameWorksButton({ className }: { className: string }) {
         id={guideId}
         popover="auto"
         className={styles.guidePanel}
-        aria-label="How the Game Works"
+        aria-label="How to play docs"
         onToggle={(event) => setIsOpen(event.newState === "open")}
       >
         <div className={styles.pages}>

@@ -2,15 +2,16 @@ import { Portrait } from "@/client/ui/in-game/portraits/portrait";
 import { managerPortraits, type ManagerPortrait } from "@/shared-types/game/portrait";
 import styles from "./manager-picker.module.scss";
 
-const choicesId = "manager-choices";
-
 // Shows a player who they are in the game, and lets them change.
 export function ManagerPicker({
+  id: choicesId = "manager-choices",
   chosenManager,
   takenManagers,
   isConnected,
   onChooseManager,
 }: {
+  // Needed where there is a second picker on the page.
+  id?: string;
   chosenManager: ManagerPortrait | undefined;
   // Chosen by others in the same game.
   takenManagers: ManagerPortrait[];

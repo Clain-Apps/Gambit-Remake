@@ -1,5 +1,4 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
-import Link from "next/link";
 import { useState } from "react";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
@@ -10,6 +9,7 @@ import type { EntryOutcome } from "@/shared-types/matchmaking-lobby/lobby-messag
 import type { PlayerProfile } from "@/shared-types/player-accounts/account-messages";
 import { hooks, type HookName } from "@/shared-types/player-journey/hooks";
 import { isVisitingPlayer, switchPlayer } from "@/client/server-communications/remembered-client";
+import { DevLabsLink } from "./dev-labs-link";
 import styles from "./landing-page.module.scss";
 import { IsThisYou } from "./is-this-you";
 import { NameForm } from "./name-form";
@@ -190,9 +190,7 @@ export function LandingPage({
         </div>
       </div>
 
-      <Link href="/dashboard" className={styles.devButton}>
-        Dev labs
-      </Link>
+      <DevLabsLink />
     </div>
   );
 }

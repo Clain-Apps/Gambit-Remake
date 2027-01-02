@@ -4,10 +4,13 @@ import styles from "./game-settings-picker.module.scss";
 
 // The host's choice of how much there is to their game.
 export function GameModePicker({
+  name = "game-mode",
   chosenMode,
   isConnected,
   onChoose,
 }: {
+  // Needed where there is a second picker on the page.
+  name?: string;
   chosenMode: GameMode;
   isConnected: boolean;
   onChoose(gameMode: GameMode): void;
@@ -19,7 +22,7 @@ export function GameModePicker({
         <label key={gameMode}>
           <input
             type="radio"
-            name="game-mode"
+            name={name}
             checked={gameMode === chosenMode}
             onChange={() => onChoose(gameMode)}
           />

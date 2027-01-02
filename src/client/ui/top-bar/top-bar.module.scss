@@ -40,13 +40,6 @@
   color: var(--gambit-neon-green);
 }
 
-.timeOfDay {
-  flex: none;
-  color: rgb(255 255 255 / 0.75);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 // Whatever is left over goes to the name.
 .profile {
   display: flex;

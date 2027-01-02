@@ -67,8 +67,16 @@ export function handleAccountMessages(
         verifiedKey = proof.id;
       }
       const keys = await playerRecords.listPasskeys(playerId);
-      if (keys.length && !(await hasAccess())) return null;
+      const hasShownPasskey = await hasAccess();
+      // A device with a passkey of theirs is trusted to show everything. Changing it takes a touch.
+      const keyInUse = hasShownPasskey
+        ? keys.find((key) => key.credentialId === verifiedKey)
+        : keys.find(isHere);
+      if (keys.length && keyInUse === undefined) return null;
       return {
+        profileId: playerId,
+        deviceId: deviceFingerprint,
+        hasShownPasskey,
         keys: keys.map((key) => ({
           id: key.credentialId,
           name:
@@ -83,6 +91,7 @@ export function handleAccountMessages(
                 : describePasskey(key).madeBy,
           added: key.createdAt?.toISOString() ?? "",
           here: isHere(key),
+          inUse: key === keyInUse,
         })),
         data: await playerRecords.storedData(playerId),
       };

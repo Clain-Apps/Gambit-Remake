@@ -118,10 +118,16 @@ wakes up. A game display is not a player, so it is not affected.
 
 ### Seeing who is who
 
-Behind their name, a player sees their own passkeys and devices, and adds passkeys: on this device, on
-a phone by scanning a code, or on a security key. Two phones signed in to one password keeper share one
+Behind “User profile & settings”, a player sees their own passkeys, which one lets them in now, their
+profile ID and this device's ID, and adds passkeys: on this device, on a phone by scanning a code, or
+on a security key.
+
+A device that has one of their passkeys is trusted: it shows all of that without asking. Whoever holds
+the device, or picks that name on it, can therefore read the profile. Every change to it (adding or
+deleting a passkey, deleting data) still asks for a passkey. A device without one only plays until it
+is shown one. Two phones signed in to one password keeper share one
 passkey. A text message is not a passkey and is not offered: it needs a paid sending service and the
-player's phone number. Nobody can remove a single passkey yet.
+player's phone number. A passkey can be deleted as long as another is left.
 
 An admin profile (`player-accounts/admin-players.ts`) has two extra locks: another passkey can be added
 only after showing one it has, and no newcomer is asked whether they are that admin.
@@ -143,11 +149,13 @@ phone.
 
 ## Where the offer appears
 
-Behind the player's name, in the bar at the top of every screen, never a pop-up. It opens only when
+Behind “User profile & settings”, in the bar at the top of every screen, never a pop-up. It opens only when
 pressed, shows a dot when there is something to answer, and glints now and then while a profile is not
-saved, but never during a fight or a film. The app and the player's privacy choices are behind it too.
+saved, but never during a fight or a film. The app and the player's privacy choices are behind it too,
+and their settings: their manager, the volume, and the mode (Advanced or Simple) their games start in.
+The volume and mode are kept on the device.
 
-Under the name is the player's level of access:
+Under the button's words, beside their name, is the player's level of access:
 
 | Level     | Who                                                  |
 | --------- | ---------------------------------------------------- |

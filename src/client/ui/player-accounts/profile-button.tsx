@@ -5,7 +5,7 @@ import {
 } from "@simplewebauthn/browser";
 import { rememberManager } from "@/client/server-communications/remembered-client";
 import { readAllowsRecording } from "@/client/player-journey/visit";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import type {
   AccountRequests,
   SendToServer,
@@ -37,6 +37,7 @@ export function ProfileButton({
   linkNews,
   accountRequests,
   sendToServer,
+  settings,
 }: {
   // Undefined until they have given one.
   playerName: string | undefined;
@@ -49,6 +50,7 @@ export function ProfileButton({
   linkNews: LinkNews | null;
   accountRequests: AccountRequests;
   sendToServer: SendToServer;
+  settings: ReactNode;
 }) {
   const [details, setDetails] = useState<AccountDetails | null>(null);
   const [busy, setBusy] = useState(false);
@@ -63,8 +65,8 @@ export function ProfileButton({
   const canSave = available && profileStatus === "unsaved" && !!playerName;
   useEffect(() => {
     if (profileStatus !== "saved" || !playerName) return;
+    // Left by signing in just before this page loaded. A linked device needs none.
     const token = sessionStorage.getItem("gambit-profile-unlock");
-    if (!token) return;
     sessionStorage.removeItem("gambit-profile-unlock");
     void accountRequests.readAccount(token).then((data) => {
       if (data) setDetails(data);
@@ -127,10 +129,14 @@ export function ProfileButton({
     setProblem("");
     try {
       let proof = null;
+      // Being on a trusted device is enough to look, and not to change.
+      if (action !== "unlock" && keys.length && !details?.hasShownPasskey) {
+        const shown = await accountRequests.readAccount(await askForPasskey());
+        if (!shown) throw Error();
+        setDetails(shown);
+      }
       if (action === "unlock") {
-        const optionsJSON = await accountRequests.startPasskeySignIn();
-        if (!optionsJSON) throw Error();
-        proof = await startAuthentication({ optionsJSON });
+        proof = await askForPasskey();
       } else if (action === "client-device" || action === "hybrid" || action === "security-key") {
         const options = await accountRequests.startPasskeySetup();
         if (!options) throw Error();
@@ -166,6 +172,11 @@ export function ProfileButton({
     } finally {
       setBusy(false);
     }
+  }
+  async function askForPasskey() {
+    const optionsJSON = await accountRequests.startPasskeySignIn();
+    if (!optionsJSON) throw Error();
+    return await startAuthentication({ optionsJSON });
   }
   function remove(kind: string, label: string, id = "") {
     if (window.confirm("Delete " + label + " from Gambit? This cannot be undone."))
@@ -235,9 +246,9 @@ export function ProfileButton({
       >
         {icon}
         <span className={styles.identity}>
-          <span className={styles.name}>{playerName ?? "Guest"}</span>
+          <span className={styles.name}>User profile &amp; settings</span>
           <span className={styles.accessLevel}>
-            {isAdmin && keys.length > 0 ? "Admin - " : ""}
+            {playerName ?? "Guest"} &middot; {isAdmin && keys.length > 0 ? "Admin - " : ""}
             {accessLevel}
           </span>
         </span>
@@ -252,10 +263,10 @@ export function ProfileButton({
         id={dialogId}
         popover="auto"
         className={styles.dialog}
-        aria-label="Your profile"
+        aria-label="User profile and settings"
         onToggle={(event) => {
           setIsOpen(event.newState === "open");
-          if (event.newState === "open" && (canSave || keys.length))
+          if (event.newState === "open" && playerName && available)
             void accountRequests.readAccount(null).then((data) => {
               if (data) setDetails(data);
             });
@@ -306,6 +317,7 @@ export function ProfileButton({
                     <div>
                       {key.name}
                       {key.here && <em>This device</em>}
+                      {key.inUse && <em>In use now</em>}
                       <small>
                         Added{" "}
                         {new Date(key.added).toLocaleDateString(undefined, { dateStyle: "medium" })}
@@ -353,6 +365,15 @@ export function ProfileButton({
             )}
           </>
         )}
+        {details && (
+          <dl className={styles.identifiers}>
+            <dt>Profile ID</dt>
+            <dd>{details.profileId}</dd>
+            <dt>This device’s ID</dt>
+            <dd>{details.deviceId}</dd>
+          </dl>
+        )}
+        {settings}
         {isOpen && available && canSwitchPlayer && (!playerName || canSave) && (
           <RestoreProfileButton
             accountRequests={accountRequests}

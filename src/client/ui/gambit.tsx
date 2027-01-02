@@ -27,7 +27,9 @@ import { Introduction } from "./introduction/introduction";
 import { LandingPage } from "./landing-page/landing-page";
 import { MatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
 import { ProfileButton } from "./player-accounts/profile-button";
+import { PlayerSettings } from "./player-accounts/player-settings";
 import { PlayingElsewhere } from "./playing-elsewhere/playing-elsewhere";
+import { readPreferredGameMode, subscribeToPreferredGameMode } from "./preferred-game-mode";
 import { SceneProgression } from "./scene-progression";
 import { ScreenWithTopBar } from "./top-bar/screen-with-top-bar";
 import { useInvitation, type Invitation } from "./use-invitation";
@@ -83,6 +85,13 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
   // Before they have a name: looking at the game, or done with that.
   const [firstLook, setFirstLook] = useState<"not-yet" | "playing" | "done">("not-yet");
   const [ownManager, setOwnManager] = useState(dealOwnManager);
+  // Picked in their settings outside the lobby, and told to the server once they are in.
+  const [managerPickedOutside, setManagerPickedOutside] = useState<ManagerPortrait | null>();
+  const preferredGameMode = useSyncExternalStore(
+    subscribeToPreferredGameMode,
+    readPreferredGameMode,
+    () => "advanced" as const,
+  );
   const noteLookingAway = useCallback(
     (seconds: number) => sendToServer("recordStep", "looked-away", `${seconds} s`),
     [sendToServer],
@@ -147,7 +156,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     gameView === null || gameView.results !== null || gameView.weekStage === "manager-options";
 
   return (
-    <GuideGameMode value={gameView?.gameMode ?? joinedGame?.gameMode ?? "advanced"}>
+    <GuideGameMode value={gameView?.gameMode ?? joinedGame?.gameMode ?? preferredGameMode}>
       <ScreenWithTopBar
         onBack={findWayBack()}
         // Empty until the server has said who this is.
@@ -166,6 +175,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
               linkNews={linkNews}
               accountRequests={accountRequests}
               sendToServer={sendToServer}
+              settings={renderSettings()}
             />
           )
         }
@@ -183,6 +193,29 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
       </ScreenWithTopBar>
     </GuideGameMode>
   );
+
+  function renderSettings() {
+    const inLobby = lobbyState?.onlinePlayers.find(({ id }) => id === player?.id);
+    return (
+      <PlayerSettings
+        chosenManager={inLobby?.chosenManager ?? managerPickedOutside ?? readRememberedManager()}
+        takenManagers={
+          joinedGame?.players
+            .filter(({ id }) => id !== player?.id)
+            .flatMap(({ chosenManager }) => chosenManager ?? []) ?? []
+        }
+        canChooseManager={isConnected && gameView === null}
+        onChooseManager={(manager) => {
+          chooseManager(manager);
+          if (!isNamed) {
+            setManagerPickedOutside(manager);
+            if (manager !== null) setOwnManager(manager);
+          }
+        }}
+        onChooseGameMode={(gameMode) => sendToServer("chooseGameMode", gameMode)}
+      />
+    );
+  }
 
   function renderScreen() {
     if (player === undefined) return <Connecting />;
@@ -231,7 +264,14 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
             onEnterLobby={async (name, other) => {
               if (currentProfile?.name === name && experience?.isIntroduced === false)
                 finishIntroduction();
-              return enterLobby(name, other);
+              const outcome = await enterLobby(name, other);
+              // Not for somebody else who plays on this device.
+              const isSamePlayer = currentProfile === undefined || currentProfile.name === name;
+              if (outcome === "entered" && isSamePlayer && managerPickedOutside !== undefined) {
+                chooseManager(managerPickedOutside);
+                setManagerPickedOutside(undefined);
+              }
+              return outcome;
             }}
             onBecomeGameDisplay={becomeGameDisplay}
             deviceProfiles={deviceProfiles}

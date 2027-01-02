@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { muteOrUnmute, readVolume, setVolume, subscribeToVolume } from "@/client/ui/sound-volume";
+import { readVolume, subscribeToVolume } from "@/client/ui/sound-volume";
+import { VolumeControl } from "@/client/ui/volume-control";
 import styles from "./volume-button.module.scss";
 
 const panelId = "volume";
@@ -26,20 +27,7 @@ export function VolumeButton({ className }: { className: string }) {
         </svg>
       </button>
       <div id={panelId} popover="auto" className={styles.panel} aria-label="Volume">
-        <label>
-          Volume
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={percentage}
-            onChange={({ target }) => setVolume(Number(target.value) / 100)}
-          />
-        </label>
-        <button type="button" onClick={muteOrUnmute}>
-          {isMuted ? "Unmute" : "Mute"}
-        </button>
+        <VolumeControl />
       </div>
     </>
   );

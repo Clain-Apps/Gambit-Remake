@@ -76,7 +76,14 @@ export type DeviceSummary = {
 
 // Each that takes an answer is given null, or false, when it could not be done.
 export type AccountDetails = {
-  keys: { id: string; name: string; added: string; here: boolean }[];
+  // The id of their record.
+  profileId: string;
+  // What the server knows this browser by: a fingerprint of the key it keeps in local storage.
+  deviceId: string;
+  // They have touched a passkey on this connection, so changes need no other.
+  hasShownPasskey: boolean;
+  // inUse marks the one that lets them in now: the one they touched, or this device's own.
+  keys: { id: string; name: string; added: string; here: boolean; inUse: boolean }[];
   data: { kind: string; label: string; value: string }[];
 };
 export type MessagesToAccounts = {

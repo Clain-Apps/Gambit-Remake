@@ -215,19 +215,33 @@ describe("passkeys", () => {
     return { records, onPhone, passkey, isSaved };
   }
 
-  it("keeps account details and registration locked on a remembered browser until proof", async () => {
-    const { records, passkey } = await createSavedFrank();
+  it("shows a linked device everything, and changes nothing without a touch", async () => {
+    const { records, passkey, onPhone } = await createSavedFrank();
     const returning = await play(records, "phone", "Frank");
-    expect(await returning.ask("readAccount", null)).toBeNull();
+    await expect(returning.ask("readAccount", null)).resolves.toMatchObject({
+      profileId: onPhone.playerId,
+      deviceId: "phone",
+      hasShownPasskey: false,
+      keys: [{ here: true, inUse: true }],
+    });
     expect(await returning.ask("startPasskeySetup")).toBeNull();
     expect(await returning.ask("removeAccountItem", "games", "")).toBe(false);
     const { challenge } = await returning.ask<{ challenge: string }>("startPasskeySignIn");
-    const details = await returning.ask<{ keys: { id: string; here: boolean }[] }>(
+    const details = await returning.ask<{ keys: { id: string }[] }>(
       "readAccount",
       passkey.signIn(challenge),
     );
-    expect(details.keys[0].here).toBe(true);
+    expect(details).toMatchObject({ hasShownPasskey: true });
     expect(await returning.ask("removeAccountItem", "key", details.keys[0].id)).toBe(false);
+  });
+
+  it("keeps account details from a device that has no passkey of theirs", async () => {
+    const { records } = await createSavedFrank();
+    await records.linkDevice("computer", (await records.findPlayersNamed("frank"))[0].playerId);
+    const onComputer = await play(records, "computer", "Frank", "198.51.100.4");
+
+    expect(await onComputer.ask("readAccount", null)).toBeNull();
+    expect(await onComputer.ask("startPasskeySetup")).toBeNull();
   });
   it("refuses a second platform passkey for this browser", async () => {
     const { onPhone } = await createSavedFrank();
