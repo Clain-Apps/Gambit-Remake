@@ -11,6 +11,7 @@ import type {
   ProfileSummary,
 } from "@/shared-types/player-accounts/account-messages";
 import { AddPasskey } from "./add-passkey";
+import { AdminPrivileges } from "./admin-privileges";
 import { InstallGambit } from "./install-gambit";
 import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
@@ -21,6 +22,12 @@ import styles from "./profile-button.module.scss";
 
 const dialogId = "profile-offers";
 
+const accessLevelMeanings = {
+  Anonymous: "Anonymous: only this device knows you.",
+  Standard: "Standard: your profile is saved, and a passkey proves it is you.",
+  Admin: "Admin: you run Gambit, and a passkey proves it is you.",
+};
+
 // Who is playing, and how far Gambit knows them. It never opens by itself. Behind it is whichever comes
 // first: another device asking to be theirs, an account that might already be theirs, or keeping this one
 // with a passkey, and below it the app and their privacy. A dot says there is something to answer, and a
@@ -30,6 +37,7 @@ export function ProfileButton({
   hasTimeToSpare,
   canSwitchPlayer,
   profileStatus,
+  isAdmin,
   linkNews,
   accountRequests,
   sendToServer,
@@ -41,6 +49,7 @@ export function ProfileButton({
   // Not in the middle of a game, or with a seat in one, which would be lost.
   canSwitchPlayer: boolean;
   profileStatus: ProfileStatus;
+  isAdmin: boolean;
   linkNews: LinkNews | null;
   accountRequests: AccountRequests;
   sendToServer: SendToServer;
@@ -57,7 +66,8 @@ export function ProfileButton({
   const suggestedName = linkNews?.suggestedName ?? null;
   const sentCode = linkNews?.sentCode ?? null;
   const isNamed = playerName !== undefined;
-  const accessLevel = isNamed && profileStatus === "saved" ? "Standard" : "Anonymous";
+  const isSaved = isNamed && profileStatus === "saved";
+  const accessLevel = !isSaved ? "Anonymous" : isAdmin ? "Admin" : "Standard";
   const canUsePasskeys = isNamed && profileStatus !== "unavailable" && browserSupportsWebAuthn();
   const canSave = canUsePasskeys && profileStatus === "unsaved";
   const hasSomethingToAnswer = request !== null || suggestedName !== null;
@@ -235,11 +245,8 @@ export function ProfileButton({
           if (isNamed && profileStatus !== "unavailable") void readSummary();
         }}
       >
-        <p className={styles.accessLevelMeaning}>
-          {accessLevel === "Standard"
-            ? "Standard: your profile is saved, and a passkey proves it is you."
-            : "Anonymous: only this device knows you."}
-        </p>
+        <p className={styles.accessLevelMeaning}>{accessLevelMeanings[accessLevel]}</p>
+        {accessLevel === "Admin" && <AdminPrivileges />}
         {renderOffer()}
         {isNamed && summary !== null && <ProfileStatusSummary summary={summary} />}
         {isOpen && canUsePasskeys && !canSave && canSwitchPlayer && (

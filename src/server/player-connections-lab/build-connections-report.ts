@@ -15,6 +15,7 @@ export async function buildConnectionsReport(
   playerRecords: PlayerRecords | undefined,
   pages: ConnectedPage[],
   isInGame: (playerId: string) => boolean,
+  isAdmin: (playerId: string) => boolean,
 ): Promise<ConnectionsReport> {
   const records = (await playerRecords?.listPlayerRecords(mostRecordsRead)) ?? [];
   const recordsById = new Map(records.map((record) => [record.playerId, record]));
@@ -39,6 +40,7 @@ export async function buildConnectionsReport(
     const record = recordsById.get(playerId);
     return {
       playerId,
+      isAdmin: isAdmin(playerId),
       name: record?.name ?? page?.name,
       connection: page && {
         connectedAt: page.connectedAt.toISOString(),

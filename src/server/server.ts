@@ -146,6 +146,8 @@ export function startServer(): void {
       handleJourneyMessages(socket, recorder);
 
       socket.emit("profileStatusUpdated", profileStatus);
+      // Only for what their page says. The lab checks a passkey for itself.
+      socket.emit("adminStatusUpdated", isAdminPlayer(playerId));
       socket.emit("experienceUpdated", experience);
       socket.emit(
         "deviceProfilesUpdated",

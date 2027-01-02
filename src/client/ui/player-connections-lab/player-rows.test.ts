@@ -9,6 +9,7 @@ const report: ConnectionsReport = {
   players: [
     {
       playerId: "frank",
+      isAdmin: false,
       name: "Frank",
       connection: {
         connectedAt: "2027-01-02T11:00:00Z",
@@ -18,7 +19,7 @@ const report: ConnectionsReport = {
         isInGame: false,
       },
     },
-    { playerId: "sam", name: "Sam" },
+    { playerId: "sam", isAdmin: false, name: "Sam" },
   ],
   mergeCandidates: [],
   mergeRules: { clues: [], flagAt: 60, lookAt: 45, conditions: [] },

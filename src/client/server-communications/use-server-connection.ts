@@ -70,6 +70,7 @@ export type ServerConnection = {
   gameView: PlayerGameView | null;
   // Unavailable until the server says otherwise.
   profileStatus: ProfileStatus;
+  isAdmin: boolean;
   accountRequests: AccountRequests;
   // Everybody who has played on this device.
   deviceProfiles: PlayerProfile[];
@@ -107,6 +108,7 @@ export function useServerConnection(): ServerConnection {
   const [gameView, setGameView] = useState<PlayerGameView | null>(null);
 
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("unavailable");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const [deviceProfiles, setDeviceProfiles] = useState<PlayerProfile[]>([]);
   const [linkNews, setLinkNews] = useState<LinkNews | null>(null);
@@ -126,6 +128,7 @@ export function useServerConnection(): ServerConnection {
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
     socket.on("profileStatusUpdated", setProfileStatus);
+    socket.on("adminStatusUpdated", setIsAdmin);
     socket.on("experienceUpdated", setExperience);
     let profiles: PlayerProfile[] = [];
     socket.on("deviceProfilesUpdated", (updatedProfiles) => {
@@ -338,6 +341,7 @@ export function useServerConnection(): ServerConnection {
     gamesBeingPlayed,
     gameView,
     profileStatus,
+    isAdmin,
     accountRequests,
     deviceProfiles,
     linkNews,

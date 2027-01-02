@@ -221,3 +221,18 @@
     font-size: 0.75rem;
   }
 }
+
+.privileges {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+
+  ul {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: #62cbff;
+  }
+}

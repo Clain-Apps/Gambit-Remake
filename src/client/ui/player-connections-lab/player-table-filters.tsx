@@ -5,7 +5,7 @@ type Choice = Exclude<keyof RowFilters, "search" | "deviceKind">;
 
 const choices: { filter: Choice; label: string; values: RowFilters[Choice][] }[] = [
   { filter: "connection", label: "Connection", values: ["any", "connected", "in a game", "away"] },
-  { filter: "account", label: "Account", values: ["any", "Standard", "Anonymous"] },
+  { filter: "account", label: "Account", values: ["any", "Admin", "Standard", "Anonymous"] },
   { filter: "passkeys", label: "Passkeys", values: ["any", "none", "one", "several"] },
   { filter: "devices", label: "Devices", values: ["any", "one", "several"] },
   { filter: "games", label: "Games finished", values: ["any", "none", "some"] },

@@ -15,6 +15,7 @@ export type Connection = {
 
 export type LabPlayer = {
   playerId: string;
+  isAdmin: boolean;
   // Missing for somebody who has not given one.
   name?: string;
   // Missing when they are not connected.

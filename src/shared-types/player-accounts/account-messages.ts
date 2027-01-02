@@ -107,6 +107,7 @@ export type MessagesToAccounts = {
 
 export type MessagesFromAccounts = {
   profileStatusUpdated: (profileStatus: ProfileStatus) => void;
+  adminStatusUpdated: (isAdmin: boolean) => void;
   experienceUpdated: (experience: PlayerExperience) => void;
   deviceProfilesUpdated: (profiles: PlayerProfile[]) => void;
   // The name they gave means somebody else on this device, so they connect again as that player.

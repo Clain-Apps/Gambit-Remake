@@ -61,7 +61,12 @@ export function handleConnectionsLabMessages(
   socket.on("readPlayerConnections", (onAnswer: unknown) => {
     if (typeof onAnswer !== "function") return;
     if (!isSignedIn) return onAnswer({ status: "locked" });
-    void buildConnectionsReport(playerRecords, connectedPlayers.list(), isInGame).then(
+    void buildConnectionsReport(
+      playerRecords,
+      connectedPlayers.list(),
+      isInGame,
+      access.isAdmin,
+    ).then(
       (report) => onAnswer({ status: "open", report }),
       (error: unknown) => {
         console.error("Could not report who is connected.", error);

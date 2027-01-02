@@ -8,7 +8,7 @@ export type PlayerRow = {
   player: LabPlayer;
   name: string;
   connection: "in a game" | "connected" | "away";
-  account: "Standard" | "Anonymous";
+  account: "Admin" | "Standard" | "Anonymous";
   passkeyCount: number;
   deviceCount: number;
   deviceKinds: string[];
@@ -112,7 +112,11 @@ export function readPlayerRows(report: ConnectionsReport, now: number): PlayerRo
       player,
       name: name ?? "No name yet",
       connection: !connection ? "away" : connection.isInGame ? "in a game" : "connected",
-      account: record && record.passkeys.length > 0 ? "Standard" : "Anonymous",
+      account: player.isAdmin
+        ? "Admin"
+        : record && record.passkeys.length > 0
+          ? "Standard"
+          : "Anonymous",
       passkeyCount: record?.passkeys.length ?? 0,
       deviceCount: devices.length || (connection ? 1 : 0),
       // The part before the browser, such as "Windows computer".

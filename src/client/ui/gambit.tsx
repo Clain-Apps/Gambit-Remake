@@ -60,6 +60,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     gamesBeingPlayed,
     gameView,
     profileStatus,
+    isAdmin,
     accountRequests,
     deviceProfiles,
     linkNews,
@@ -153,6 +154,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
               hasTimeToSpare={hasTimeToSpare}
               canSwitchPlayer={gameView === null && joinedGame === undefined}
               profileStatus={profileStatus}
+              isAdmin={isAdmin}
               linkNews={linkNews}
               accountRequests={accountRequests}
               sendToServer={sendToServer}

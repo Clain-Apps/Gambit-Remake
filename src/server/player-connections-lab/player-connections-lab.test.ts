@@ -75,7 +75,12 @@ describe("the connections report", () => {
       connectedAt: new Date(),
     };
 
-    const report = await buildConnectionsReport(records, [page], () => false);
+    const report = await buildConnectionsReport(
+      records,
+      [page],
+      () => false,
+      () => false,
+    );
 
     expect(report.players.map(({ name, connection }) => [name, Boolean(connection)])).toEqual([
       ["Frank", true],
@@ -91,7 +96,12 @@ describe("the connections report", () => {
       connectedAt: new Date(),
     };
 
-    const report = await buildConnectionsReport(undefined, [page], () => true);
+    const report = await buildConnectionsReport(
+      undefined,
+      [page],
+      () => true,
+      () => false,
+    );
 
     expect(report.hasDatabase).toBe(false);
     expect(report.players[0].connection?.isInGame).toBe(true);
