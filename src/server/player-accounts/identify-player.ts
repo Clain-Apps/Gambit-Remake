@@ -27,10 +27,12 @@ export async function identifyPlayer(
   {
     playerName,
     hasChosenName = false,
+    resumeLobby = false,
     isPlaying = () => false,
   }: {
     playerName?: string;
     hasChosenName?: boolean;
+    resumeLobby?: boolean;
     // Whether somebody is in a running game, which they must not be moved out of.
     isPlaying?(playerId: string): boolean;
   } = {},
@@ -39,7 +41,7 @@ export async function identifyPlayer(
     playerId: deviceFingerprint,
     profileStatus: "unavailable",
     deviceProfiles: [],
-    canEnter: playerName !== undefined,
+    canEnter: resumeLobby && playerName !== undefined,
     // Nobody can be told apart from a newcomer, so nobody is made to sit through the introduction.
     experience: { isIntroduced: true, gamesFinished: 0 },
   };
@@ -55,6 +57,7 @@ export async function identifyPlayer(
       profileStatus: profile?.hasPasskey ? "saved" : "unsaved",
       deviceProfiles,
       canEnter:
+        resumeLobby &&
         playerName !== undefined &&
         (hasChosenName || deviceProfiles.length <= 1 || isPlaying(playerId)),
       savedManager: profile?.manager,

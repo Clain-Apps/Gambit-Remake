@@ -29,7 +29,6 @@ import type { Player } from "@/shared-types/player";
 import { addChatMessage } from "./add-chat-message";
 import { connectToServer, type ServerSocket } from "./connect-to-server";
 import {
-  forgetPlayerName,
   markNameChosen,
   readRememberedClient,
   rememberManager,
@@ -124,10 +123,11 @@ export function useServerConnection(): ServerConnection {
 
   useEffect(() => {
     let hasConnectedBefore = false;
+    let resumeLobby = false;
     const socket = connectToServer(() => {
       const isReconnecting = hasConnectedBefore;
       hasConnectedBefore = true;
-      return { ...readRememberedClient(), isInGame: isInGame.current, isReconnecting };
+      return { ...readRememberedClient(), resumeLobby, isInGame: isInGame.current, isReconnecting };
     }, setIsConnected);
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
@@ -149,6 +149,7 @@ export function useServerConnection(): ServerConnection {
     // That name is somebody else on this device. Connecting again, with it, makes this page theirs.
     socket.on("playerSwitched", (playerName) => {
       const profile = profiles.find(({ name }) => name === playerName);
+      resumeLobby = true;
       rememberPlayerName(playerName);
       rememberManager(profile?.manager ?? null);
       markNameChosen();
@@ -166,10 +167,9 @@ export function useServerConnection(): ServerConnection {
     });
     socket.on("playerUpdated", (updatedPlayer) => {
       setPlayer(updatedPlayer);
-      if (updatedPlayer === null) {
-        forgetPlayerName();
-        return;
-      }
+      resumeLobby = updatedPlayer !== null;
+      if (updatedPlayer === null) return;
+      markNameChosen();
       rememberPlayerName(updatedPlayer.name);
       rememberManager(updatedPlayer.chosenManager ?? null);
       if (wasIntroducedNameless.current) {

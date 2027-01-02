@@ -77,7 +77,7 @@ export function ProfileButton({
   const state = locked ? "locked" : !keys.length ? "guest" : complete ? "ready" : "setup";
   const accessLevel = {
     guest: "Anonymous",
-    locked: "Profile found",
+    locked: playerName ? "Recognized" : "Profile found",
     setup: here && keys.length >= 2 ? "Verified" : "Finish setup",
     ready: "Secured",
   }[state];
@@ -90,7 +90,7 @@ export function ProfileButton({
   const message = !available
     ? "Profile storage is unavailable."
     : locked
-      ? "This device remembers a profile. Use your passkey to open it."
+      ? "Use your passkey to manage your profile and saved data."
       : !playerName
         ? "Choose a player name to save your progress."
         : !keys.length

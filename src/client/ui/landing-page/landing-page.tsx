@@ -9,7 +9,7 @@ import { useBackStep } from "@/client/ui/top-bar/back-step";
 import type { EntryOutcome } from "@/shared-types/matchmaking-lobby/lobby-messages";
 import type { PlayerProfile } from "@/shared-types/player-accounts/account-messages";
 import { hooks, type HookName } from "@/shared-types/player-journey/hooks";
-import { readCouldBeGameDisplay } from "./could-be-game-display";
+import { isVisitingPlayer, switchPlayer } from "@/client/server-communications/remembered-client";
 import styles from "./landing-page.module.scss";
 import { IsThisYou } from "./is-this-you";
 import { NameForm } from "./name-form";
@@ -47,23 +47,21 @@ export function LandingPage({
   onTryTheGame(): void;
   onKnowsTheGame(): void;
 }) {
-  const [offersGameDisplay] = useState(readCouldBeGameDisplay);
+  const [visiting] = useState(isVisitingPlayer);
+  const current = deviceProfiles.find((profile) => profile.isCurrent);
+  const choosePlayer = deviceProfiles.length > 0;
+
   const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
   const isEntering = progress === "entering";
-  // Whoever is not among those who have played here types their name.
-  const [isSomeoneElse, setIsSomeoneElse] = useState(false);
-  const asksWhoIsPlaying = deviceProfiles.length > 0 && !isSomeoneElse;
   const [hasPlayedBefore, setHasPlayedBefore] = useState(false);
-  const isStranger = deviceProfiles.length === 0 && inviter === undefined;
-  const showsGameFirst = isStranger && !hasSeenTheGame && !hasPlayedBefore;
-  const isNewcomer = deviceProfiles.length === 0 && !hasSeenTheGame && !hasPlayedBefore;
-
+  const showsGameFirst =
+    !choosePlayer && !visiting && !inviter && !hasSeenTheGame && !hasPlayedBefore;
   // The name they gave, when somebody has saved a profile under it.
   const [savedName, setSavedName] = useState<string | null>(null);
 
-  useBackStep(hasPlayedBefore || isSomeoneElse, () => {
+  useBackStep(visiting && !current, switchPlayer);
+  useBackStep(hasPlayedBefore, () => {
     setHasPlayedBefore(false);
-    setIsSomeoneElse(false);
   });
 
   // Added last, so that it is the first to close.
@@ -98,7 +96,7 @@ export function LandingPage({
             </div>
           )}
 
-          {isNewcomer && (
+          {showsGameFirst && (
             <div className={styles.hook}>
               <p>{hooks[hook].headline}</p>
               <p>{hooks[hook].promise}</p>
@@ -135,62 +133,65 @@ export function LandingPage({
                 </button>
               </>
             )}
-            {savedName === null && !showsGameFirst && asksWhoIsPlaying && (
+            {savedName === null && choosePlayer && (
               <WhoIsPlaying
                 profiles={deviceProfiles}
                 isEntering={isEntering}
                 onPick={(playerName) => void tryToEnter(playerName)}
-                onSomeoneElse={() => setIsSomeoneElse(true)}
+                onSomeoneElse={switchPlayer}
+                visiting={visiting}
               />
             )}
-            {savedName === null && !showsGameFirst && !asksWhoIsPlaying && (
+            {savedName === null && !showsGameFirst && !choosePlayer && (
               <NameForm
-                label={hasSeenTheGame ? "What do they call you?" : "Your name"}
-                buttonText={inviter === undefined ? "Enter" : "Sit down"}
+                label={
+                  visiting
+                    ? "Play as a guest"
+                    : hasSeenTheGame
+                      ? "What do they call you?"
+                      : "Your name"
+                }
+                buttonText={inviter === undefined ? "Play" : "Join"}
                 isEntering={isEntering}
                 onEnter={(playerName) => void tryToEnter(playerName)}
               />
             )}
-            {savedName === null && !showsGameFirst && !hasSeenTheGame && accountRequests && (
-              <RestoreProfileButton
-                accountRequests={accountRequests}
-                className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
-                problemClassName={styles.problem}
-                suggestsInNameBox
-              >
-                I saved my profile
-              </RestoreProfileButton>
-            )}
+            {savedName === null &&
+              !choosePlayer &&
+              !showsGameFirst &&
+              !hasSeenTheGame &&
+              accountRequests && (
+                <RestoreProfileButton
+                  accountRequests={accountRequests}
+                  className={`${styles.displayButton} ${styles.wideButton} ${styles.restoreButton}`}
+                  problemClassName={styles.problem}
+                  suggestsInNameBox
+                >
+                  Sign in with a passkey
+                </RestoreProfileButton>
+              )}
           </div>
 
-          {offersGameDisplay && inviter === undefined && !hasSeenTheGame && (
-            <>
-              <p className={styles.or}>or</p>
-
-              <button
-                type="button"
-                className={`${styles.displayButton} ${styles.wideButton}`}
-                onClick={onBecomeGameDisplay}
-              >
-                This is a game display
-              </button>
-            </>
-          )}
-
+          <button type="button" className={styles.watch} onClick={onBecomeGameDisplay}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 18v3" />
+            </svg>
+            <span>
+              Use as game display<small>Watch a game from the lobby</small>
+            </span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </button>
           <p role="status" className={styles.problem}>
             {progress === "failed" && "Gambit did not answer. Try again."}
             {progress !== "failed" && !isConnected && "Reconnecting…"}
             {isEntering && isConnected && "Entering…"}
           </p>
-
-          <p className={styles.recordingNote}>
-            Gambit notes how you play, to get better. <Link href="/our-promise">Our promise</Link>
-          </p>
         </div>
       </div>
 
       <Link href="/dashboard" className={styles.devButton}>
-        Dev
+        Dev labs
       </Link>
     </div>
   );

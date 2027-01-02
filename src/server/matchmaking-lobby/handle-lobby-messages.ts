@@ -76,8 +76,7 @@ export function handleLobbyMessages(
     return "entered";
   }
 
-  // A returning client already has a name, so they go straight into the lobby, unless more than one
-  // person plays on their device and they have yet to say which they are.
+  // Only resume a lobby the current page already entered.
   const returningName = canEnter
     ? readText(socket.handshake.auth.playerName, textLengthLimits.playerName)
     : undefined;

@@ -11,7 +11,12 @@ import type { ManagerPortrait } from "../game/portrait";
 export type ProfileStatus = "saved" | "unsaved" | "unavailable";
 
 // Somebody who has played on this device, or who has just signed in on it.
-export type PlayerProfile = { name: string; manager?: ManagerPortrait; unlockToken?: string };
+export type PlayerProfile = {
+  name: string;
+  manager?: ManagerPortrait;
+  isCurrent?: boolean;
+  unlockToken?: string;
+};
 
 // How far they have come, which decides whether the game is explained to them first.
 export type PlayerExperience = {

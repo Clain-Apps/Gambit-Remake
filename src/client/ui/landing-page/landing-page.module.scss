@@ -32,7 +32,7 @@
   @media #{$wide-screen} {
     --setup-unit: max(1px, min(100cqw / 1080, 100cqh / 760));
     --setup-left: 8cqw;
-    --setup-top: 25cqh;
+    --setup-top: max(36px, (100cqh - #{drawn(392)}) / 2);
     --phone-to-desktop-width: min(224px + (100cqw - 390px) * 0.161, 335px);
     --setup-width: calc(var(--phone-to-desktop-width) + 335 * (var(--setup-unit) - 1px));
   }
@@ -77,7 +77,8 @@
 .devButton {
   position: absolute;
   bottom: max(12px, env(safe-area-inset-bottom));
-  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  padding: 0 0.8rem;
   display: grid;
   place-items: center;
   min-width: 52px;
@@ -96,17 +97,6 @@
 
   [data-leaving-for] & {
     opacity: 0;
-  }
-
-  // On a short phone the controls reach down to it.
-  @container (max-height: 600px) {
-    right: max(12px, env(safe-area-inset-right));
-    left: auto;
-  }
-
-  // An open keyboard, or a phone on its side, leaves no room below the controls.
-  @container (max-height: 440px) {
-    display: none;
   }
 }
 
@@ -184,25 +174,6 @@
   font-size: drawn(15);
 }
 
-// A fine line on either side of the word.
-.or {
-  display: flex;
-  align-items: center;
-  gap: drawn(12);
-  margin: drawn(17) 0;
-  color: rgb(255 255 255 / 0.72);
-  font-size: drawn(14);
-  line-height: drawn(22);
-
-  &::before,
-  &::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: rgb(255 255 255 / 0.3);
-  }
-}
-
 // Takes no room until there is something to say.
 .problem {
   margin: drawn(8) 0 0;
@@ -263,19 +234,6 @@
   }
 }
 
-.recordingNote {
-  max-width: drawn(215);
-  margin: drawn(18) 0 0;
-  color: rgb(255 255 255 / 0.65);
-  font-size: drawn(12);
-
-  a {
-    color: inherit;
-  }
-}
-
-// A phone on its side has no room for more than one line to draw them in, and what is recorded has to be
-// seen without scrolling.
 @media #{$sideways-phone} {
   .interface {
     --setup-top: 10px;
@@ -305,9 +263,106 @@
   .inviter .inviterFace {
     width: drawn(48);
   }
-
-  .recordingNote {
-    max-width: none;
-    margin-top: drawn(8);
+}
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: drawn(12);
+  margin: drawn(24) 0 drawn(18);
+  .profileFace {
+    width: drawn(54);
+    flex: none;
+    border: 1px solid #65d8f8;
+    border-radius: drawn(14);
+  }
+  div {
+    min-width: 0;
+  }
+  small {
+    font-weight: 500;
+    font-size: drawn(14);
+    color: #bfd1de;
+  }
+  h2 {
+    margin: 0;
+    font-size: drawn(24);
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+  }
+}
+.setup {
+  .continueButton,
+  .switchButton,
+  .watch {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: drawn(12);
+    min-height: drawn(52);
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+    svg {
+      width: drawn(21);
+      flex: none;
+      stroke: currentcolor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  .continueButton {
+    justify-content: space-between;
+    color: #061722;
+    background: #66dfff;
+    border: 1px solid #a9f3ff;
+    box-shadow: 0 4px 22px #00bbff30;
+    span {
+      font-size: drawn(24);
+    }
+    &:hover {
+      background: #a1eeff;
+    }
+  }
+  .switchButton,
+  .watch {
+    justify-content: flex-start;
+    font-size: drawn(15);
+    text-align: left;
+    background: rgb(9 17 24 / 0.85);
+    border: 1px solid #ffffff45;
+    svg {
+      color: #9ce6ff;
+    }
+    &:hover {
+      background: #152c37;
+      border-color: #70dcff;
+    }
+  }
+  .switchButton {
+    margin-top: drawn(10);
+  }
+  .watch {
+    margin-top: drawn(20);
+    padding-block: drawn(11);
+    small {
+      display: block;
+      font-weight: 400;
+      color: #b1c0ce;
+      font-size: drawn(12);
+      margin-top: drawn(2);
+    }
+    span:last-child {
+      margin-left: auto;
+      font-size: drawn(22);
+      color: #a3bbcc;
+    }
+  }
+}
+@media (max-width: 550px) {
+  .interface {
+    --setup-width: min(320px, calc(100cqw - 40px));
+    padding-bottom: 76px;
   }
 }

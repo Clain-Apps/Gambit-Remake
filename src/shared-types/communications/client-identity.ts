@@ -20,6 +20,7 @@ export type ClientIdentity = {
   visit: VisitDescription;
   // This page has been connected before, so its player has not just arrived.
   isReconnecting: boolean;
+  resumeLobby?: boolean;
 };
 
 // What a game display says instead. It is nobody, so it has no key and no name.

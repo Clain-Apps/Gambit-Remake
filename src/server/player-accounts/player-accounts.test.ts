@@ -94,20 +94,29 @@ describe("people and devices", () => {
     const records = createPlayerRecordsForTests();
     await play(records, "phone", "Frank");
     const alone = await identifyPlayer(records, "phone", { playerName: "Frank" });
-    expect(alone.canEnter).toBe(true);
+    expect(alone.canEnter).toBe(false);
+    expect(
+      await identifyPlayer(records, "phone", { playerName: "Frank", resumeLobby: true }),
+    ).toMatchObject({ canEnter: true });
 
     await play(records, "phone", "Sam");
-    const shared = await identifyPlayer(records, "phone", { playerName: "Frank" });
+    const shared = await identifyPlayer(records, "phone", {
+      playerName: "Frank",
+      resumeLobby: true,
+    });
     expect(shared.canEnter).toBe(false);
     const midGame = await identifyPlayer(records, "phone", {
       playerName: "Frank",
+      resumeLobby: true,
       isPlaying: () => true,
     });
     expect(midGame.canEnter).toBe(true);
   });
 
   it("works without a database, by the device alone", async () => {
-    await expect(identifyPlayer(undefined, "phone", { playerName: "Sam" })).resolves.toMatchObject({
+    await expect(
+      identifyPlayer(undefined, "phone", { playerName: "Sam", resumeLobby: true }),
+    ).resolves.toMatchObject({
       playerId: "phone",
       profileStatus: "unavailable",
       canEnter: true,
@@ -250,7 +259,18 @@ describe("passkeys", () => {
     expect(onPhone.emit).toHaveBeenCalledWith("profileStatusUpdated", "saved");
     await expect(identifyPlayer(records, "phone", { playerName: "Frank" })).resolves.toMatchObject({
       profileStatus: "saved",
+      canEnter: false,
     });
+    await expect(
+      identifyPlayer(records, "phone", { playerName: "Frank", hasChosenName: true }),
+    ).resolves.toMatchObject({ playerId: onPhone.playerId, canEnter: false });
+    await expect(
+      identifyPlayer(records, "phone", {
+        playerName: "Frank",
+        hasChosenName: true,
+        resumeLobby: true,
+      }),
+    ).resolves.toMatchObject({ playerId: onPhone.playerId, canEnter: true });
   });
 
   it("adds a device whose passkey signs in, taking in who they were there before", async () => {

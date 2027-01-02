@@ -108,6 +108,8 @@ export function startServer(): void {
     const isIdentified = identifyPlayer(playerRecords, deviceFingerprint, {
       playerName: readText(playerName, textLengthLimits.playerName),
       hasChosenName: hasChosenName === true,
+      resumeLobby:
+        socket.handshake.auth.isReconnecting === true && socket.handshake.auth.resumeLobby === true,
       isPlaying: (playerId) => activeGames.findGameView(playerId) !== undefined,
     }).then((identification) => {
       if (!socket.connected) return;
@@ -151,7 +153,11 @@ export function startServer(): void {
       socket.emit("experienceUpdated", experience);
       socket.emit(
         "deviceProfilesUpdated",
-        deviceProfiles.map(({ name, manager }) => ({ name, manager })),
+        deviceProfiles.map(({ name, manager, playerId: id }) => ({
+          name,
+          manager,
+          isCurrent: id === playerId,
+        })),
       );
 
       const account = createPlayerAccount(

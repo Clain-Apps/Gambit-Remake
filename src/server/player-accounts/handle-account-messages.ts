@@ -108,7 +108,11 @@ export function handleAccountMessages(
       const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
       socket.emit(
         "deviceProfilesUpdated",
-        profiles.map(({ name, manager }) => ({ name, manager })),
+        profiles.map(({ name, manager, playerId: id }) => ({
+          name,
+          manager,
+          isCurrent: id === playerId,
+        })),
       );
     })().catch((error: unknown) => console.error("Could not list who plays here.", error));
   });

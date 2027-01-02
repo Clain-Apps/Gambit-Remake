@@ -17,6 +17,7 @@ export function subscribeToIsGameDisplay(onChange: () => void): () => void {
 }
 
 export function becomeGameDisplay(): void {
+  rememberWatchedGame(null);
   sessionStorage.setItem(isDisplayStorageKey, "yes");
   for (const listener of listeners) listener();
 }

@@ -14,9 +14,9 @@ const pageId = createRandomId();
 // The browser remembers who this client is, so refreshing or coming back later needs no login.
 export function readRememberedClient(): Omit<ClientIdentity, "isInGame" | "isReconnecting"> {
   return {
-    secretKey: localStorage.getItem(secretKeyStorageKey) ?? createSecretKey(),
+    secretKey: identityStorage().getItem(secretKeyStorageKey) ?? createSecretKey(),
     pageId,
-    playerName: localStorage.getItem(playerNameStorageKey) ?? undefined,
+    playerName: identityStorage().getItem(playerNameStorageKey) ?? undefined,
     manager: readRememberedManager(),
     hasChosenName: sessionStorage.getItem(nameChosenStorageKey) !== null,
     allowsRecording: readAllowsRecording(),
@@ -25,7 +25,7 @@ export function readRememberedClient(): Omit<ClientIdentity, "isInGame" | "isRec
 }
 
 export function rememberPlayerName(playerName: string): void {
-  localStorage.setItem(playerNameStorageKey, playerName);
+  identityStorage().setItem(playerNameStorageKey, playerName);
 }
 
 // Lasts as long as the tab, so that closing the app asks again who is playing on a shared device.
@@ -33,23 +33,23 @@ export function markNameChosen(): void {
   sessionStorage.setItem(nameChosenStorageKey, "yes");
 }
 
-export function forgetPlayerName(): void {
-  localStorage.removeItem(playerNameStorageKey);
+function forgetPlayerName(): void {
+  identityStorage().removeItem(playerNameStorageKey);
 }
 
 export function readRememberedManager(): ManagerPortrait | undefined {
-  const rememberedManager = localStorage.getItem(managerStorageKey);
+  const rememberedManager = identityStorage().getItem(managerStorageKey);
   return managerPortraits.find((manager) => manager === rememberedManager);
 }
 
 export function rememberManager(manager: ManagerPortrait | null): void {
-  if (manager === null) localStorage.removeItem(managerStorageKey);
-  else localStorage.setItem(managerStorageKey, manager);
+  if (manager === null) identityStorage().removeItem(managerStorageKey);
+  else identityStorage().setItem(managerStorageKey, manager);
 }
 
 function createSecretKey(): string {
   const secretKey = createRandomId();
-  localStorage.setItem(secretKeyStorageKey, secretKey);
+  identityStorage().setItem(secretKeyStorageKey, secretKey);
   return secretKey;
 }
 
@@ -59,4 +59,26 @@ export function forgetClient(): void {
   forgetPlayerName();
   rememberManager(null);
   sessionStorage.clear();
+}
+
+// A different player gets a fresh browser identity for this tab, even with the same name.
+export function isVisitingPlayer(): boolean {
+  return sessionStorage.getItem(secretKeyStorageKey) !== null;
+}
+function identityStorage() {
+  return isVisitingPlayer() ? sessionStorage : localStorage;
+}
+export function switchPlayer(): void {
+  const visiting = isVisitingPlayer();
+  for (const key of [
+    secretKeyStorageKey,
+    playerNameStorageKey,
+    managerStorageKey,
+    nameChosenStorageKey,
+    "gambit-profile-unlock",
+    "gambit-visit",
+  ])
+    sessionStorage.removeItem(key);
+  if (!visiting) sessionStorage.setItem(secretKeyStorageKey, createRandomId());
+  window.location.reload();
 }

@@ -77,6 +77,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
   } = useServerConnection();
 
   const isNamed = player !== null && player !== undefined;
+  const currentProfile = deviceProfiles.find((profile) => profile.isCurrent);
   const inviteOutcome = useInvitation(invitation, isNamed, acceptInvite);
   const [isPractising, setIsPractising] = useState(false);
   // Before they have a name: looking at the game, or done with that.
@@ -135,7 +136,10 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     }
     if (!isNamed) return firstLook === "not-yet" ? undefined : () => setFirstLook("not-yet");
     if (isLearning && !needsIntroduction) return () => setIsPractising(false);
-    return () => sendToServer("leaveLobby");
+    return () => {
+      setFirstLook("not-yet");
+      sendToServer("leaveLobby");
+    };
   }
 
   // Not while a fight or a film is on.
@@ -150,8 +154,11 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
         profileButton={
           player !== undefined && (
             <ProfileButton
-              key={JSON.stringify([player?.name, profileStatus === "unavailable"])}
-              playerName={player?.name}
+              key={JSON.stringify([
+                player?.name ?? currentProfile?.name,
+                profileStatus === "unavailable",
+              ])}
+              playerName={player?.name ?? currentProfile?.name}
               hasTimeToSpare={hasTimeToSpare}
               canSwitchPlayer={gameView === null && joinedGame === undefined}
               profileStatus={profileStatus}
@@ -221,7 +228,11 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
         <SceneProgression place="street">
           <LandingPage
             isConnected={isConnected}
-            onEnterLobby={enterLobby}
+            onEnterLobby={async (name, other) => {
+              if (currentProfile?.name === name && experience?.isIntroduced === false)
+                finishIntroduction();
+              return enterLobby(name, other);
+            }}
             onBecomeGameDisplay={becomeGameDisplay}
             deviceProfiles={deviceProfiles}
             inviter={invitation?.inviter}
