@@ -1,3 +1,5 @@
+@use "../upright-screen" as screen;
+
 // The arena in the middle, and only the same room out of focus around it.
 .fightArena {
   position: relative;
@@ -77,5 +79,40 @@
     align-self: end;
     margin-bottom: 4vmin;
     font-size: 6vmin;
+  }
+}
+
+// Upright: the managers, the fight, and the fighters below it. Wide: a fighter on either side of the
+// fight, and the managers along the bottom.
+.fightArena[data-has-panels] {
+  grid-template:
+    "managers" auto
+    "fight" auto
+    "fighters" minmax(0, 1fr) / minmax(0, 1fr);
+  padding-top: var(--space-above, env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
+
+  .screen {
+    grid-area: fight;
+  }
+
+  .nobodyLeft {
+    grid-area: fight;
+    align-self: center;
+  }
+
+  @container #{screen.$wide-screen} {
+    --managers-height: 3.5rem;
+
+    grid-template:
+      "left-fighters fight right-fighters" minmax(0, 1fr)
+      "managers managers managers" var(--managers-height) / minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+
+    .screen {
+      align-self: center;
+      // As high as there is room for, as long as the panels beside it can still be read.
+      width: min(56cqw, 125 * (100cqh - var(--managers-height)) / 100);
+    }
   }
 }

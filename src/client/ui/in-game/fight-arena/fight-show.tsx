@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { GamePicture } from "@/client/ui/game-picture";
 import type { FighterIdentity } from "@/shared-types/game/fighter";
 import type { FightRecording } from "@/shared-types/game/fight-recording";
@@ -20,6 +21,7 @@ export function FightShow({
   identities,
   managers,
   isDecided = false,
+  panels,
 }: {
   label: string;
   fight: SharedPlayback & { recording: FightRecording };
@@ -29,6 +31,8 @@ export function FightShow({
   managers: ManagerIdentity[];
   // The result is known, so there is nothing left to play.
   isDecided?: boolean;
+  // What is shown around the fight. Without any, it has the whole screen to itself.
+  panels?: ReactNode;
 }) {
   const milliseconds = useSharedClock(fight);
   const { recording } = fight;
@@ -39,7 +43,12 @@ export function FightShow({
   const countdown = Math.ceil(-milliseconds / 1000);
 
   return (
-    <section className={styles.fightArena} data-look="fight" aria-label={label}>
+    <section
+      className={styles.fightArena}
+      data-look="fight"
+      data-has-panels={panels !== undefined || undefined}
+      aria-label={label}
+    >
       <GamePicture image={venuePictures[venue].room} className={styles.backdrop} />
       <div className={styles.screen}>
         <FightScene
@@ -61,6 +70,7 @@ export function FightShow({
       {recording.fighters.length === 0 && (
         <p className={styles.nobodyLeft}>Nobody is left alive to fight.</p>
       )}
+      {panels}
     </section>
   );
 }

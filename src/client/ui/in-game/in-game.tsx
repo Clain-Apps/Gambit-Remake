@@ -38,12 +38,15 @@ export function InGame({
     return () => leaveSoundToGameDisplay(false);
   }, [isOnGameDisplay]);
 
+  // The one stage that is laid out for a phone on its side as well.
+  const isWatchingFight = gameView.weekStage === "fight-day" && gameView.results === null;
+
   return (
-    <section className={styles.inGame}>
+    <section className={styles.inGame} data-watching-fight={isWatchingFight || undefined}>
       <h1 className="visually-hidden">
         Gambit{gameView.weekNumber > 0 && `, week ${gameView.weekNumber}`}
       </h1>
-      <p className={styles.turnUpright}>Turn your phone upright to play</p>
+      {!isWatchingFight && <p className={styles.turnUpright}>Turn your phone upright to play</p>}
       {!isConnected && (
         <p role="alert" className={styles.connectionAlert}>
           Disconnected, reconnecting. Your place is kept.

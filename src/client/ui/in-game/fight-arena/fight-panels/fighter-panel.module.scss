@@ -1,0 +1,114 @@
+@use "../../upright-screen" as screen;
+
+.panel {
+  --side-colour: var(--gambit-street-grey);
+
+  display: flex;
+  flex: 0 0 var(--panel-width);
+  flex-direction: column;
+  min-width: 0;
+  max-height: 24rem;
+  padding: 0.2rem 0.5rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  border-top: 3px solid var(--side-colour);
+  background: var(--gambit-night-panel);
+  // As large as the space allows: eight stats have to fit on the smallest phone.
+  font-size: clamp(0.7rem, min(1.75cqh, 3.6cqw), 1rem);
+  line-height: 1.15;
+  scroll-snap-align: start;
+
+  &[data-side="left"] {
+    --side-colour: var(--gambit-neon-pink);
+  }
+
+  &[data-side="right"] {
+    --side-colour: var(--gambit-neon-blue);
+  }
+
+  @container #{screen.$wide-screen} {
+    flex: none;
+    max-height: none;
+    margin-block: auto;
+    overflow: visible;
+    font-size: clamp(0.7rem, min(2.6cqh, 1.5cqw), 1.15rem);
+  }
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  padding-bottom: 0.15em;
+}
+
+.portrait {
+  width: 2.2em;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.2em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  color: var(--side-colour);
+  font-weight: 700;
+}
+
+.stats {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 1.2em;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+
+  dt {
+    flex: 1;
+  }
+
+  dd {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    margin: 0;
+  }
+
+  &[data-unknown] {
+    color: var(--gambit-street-grey);
+  }
+
+  @container #{screen.$wide-screen} {
+    min-height: 1.6em;
+  }
+}
+
+.value {
+  font-size: 1.1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// Always as wide, so that the values above each other line up.
+.age,
+.stat[data-unknown] dd::after {
+  content: "";
+  width: 3.6em;
+  color: var(--gambit-street-grey);
+  text-align: right;
+  white-space: nowrap;
+}

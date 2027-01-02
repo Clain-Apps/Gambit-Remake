@@ -1,0 +1,54 @@
+@use "../../upright-screen" as screen;
+
+// Upright, everybody is in one row below the fight. Any more than two are reached by swiping, and the
+// edge of the next panel shows that they are there.
+.fighters {
+  --panel-width: calc((100% - 0.4rem) / 2);
+
+  position: relative;
+  grid-area: fighters;
+  display: flex;
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.4rem;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0.4rem;
+
+  &[data-has-more] {
+    --panel-width: 44%;
+  }
+
+  @container #{screen.$wide-screen} {
+    display: contents;
+  }
+}
+
+.leftFighters,
+.rightFighters {
+  display: contents;
+
+  // Wide, they are stacked on either side of the fight, and each side scrolls by itself.
+  @container #{screen.$wide-screen} {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.4rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+.leftFighters {
+  grid-area: left-fighters;
+}
+
+.rightFighters {
+  grid-area: right-fighters;
+}

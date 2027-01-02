@@ -11,6 +11,15 @@
   margin-inline: auto;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(120 30 110 / 0.28), transparent 60%), var(--gambit-night);
+
+  // The fight fits itself to this space, and has panels to fill the sides of a wide one.
+  &[data-watching-fight] {
+    container-type: size;
+
+    @media #{screen.$wide-screen} {
+      --game-width: 100vw;
+    }
+  }
 }
 
 // Only there to be switched off as one.

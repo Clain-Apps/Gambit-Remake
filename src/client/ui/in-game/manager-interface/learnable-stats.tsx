@@ -1,19 +1,7 @@
-import { gameContents } from "@/shared-game-rules/game-modes";
-import { learnableStatLabels } from "@/shared-game-rules/fact-labels";
+import { listLearnableStats } from "@/client/ui/in-game/list-learnable-stats";
 import type { GameMode } from "@/shared-types/game/game-mode";
-import type { FighterRecord, KnownFact, LearnableStatName } from "@/shared-types/game/fighter";
+import type { FighterRecord, KnownFact } from "@/shared-types/game/fighter";
 import styles from "./learnable-stats.module.scss";
-
-const statOrder: LearnableStatName[] = [
-  "numberOfFights",
-  "numberOfWins",
-  "skill",
-  "strength",
-  "fitness",
-  "intelligence",
-  "aggression",
-  "publicity",
-];
 
 // Everything about a fighter that is a number to be learned, each shown in the same way: what it was,
 // and the week that was seen. A question mark until then.
@@ -26,17 +14,10 @@ export function LearnableStats({
   weekNumber: number;
   gameMode: GameMode;
 }) {
-  const statNames = gameContents[gameMode].hasPublicity
-    ? statOrder
-    : statOrder.filter((name) => name !== "publicity");
   return (
     <dl className={styles.panel} aria-label="Stats">
-      {statNames.map((name) => (
-        <LearnableStat
-          key={name}
-          label={learnableStatLabels[name]}
-          fact={readFact(fighter, name, weekNumber)}
-        />
+      {listLearnableStats(fighter, weekNumber, gameMode).map(({ name, label, fact }) => (
+        <LearnableStat key={name} label={label} fact={fact} />
       ))}
     </dl>
   );
@@ -65,13 +46,4 @@ function LearnableStat({ label, fact }: { label: string; fact: KnownFact<number>
       </dd>
     </div>
   );
-}
-
-// Publicity is the one stat that everybody learns by themselves, every week.
-function readFact(
-  { facts, publicity }: FighterRecord,
-  name: LearnableStatName,
-  weekNumber: number,
-): KnownFact<number> | undefined {
-  return name === "publicity" ? { value: publicity, observedInWeek: weekNumber } : facts[name];
 }

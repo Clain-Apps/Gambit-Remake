@@ -144,8 +144,9 @@ src/
 │       │                                     # use-lamp-and-bouncer.ts moves the bouncer along with the lamp
 │       └── in-game/
 │           ├── in-game.tsx                   # Chooses the view for the current week stage
-│           ├── _upright-screen.scss          # The game is only laid out for an upright phone: its width on bigger screens,
-│           │                                 # and when to ask for a phone on its side to be turned
+│           ├── _upright-screen.scss          # All but the fight is only laid out for an upright phone: its width on bigger
+│           │                                 # screens, and when to ask for a phone on its side to be turned
+│           ├── list-learnable-stats.ts       # Every stat of a fighter that can be learned, for the office and the fight
 │           ├── managers-arriving.tsx         # Before week 1: progress, and who the game is waiting for
 │           ├── fighter-art/                  # The painted fighters, a folder for each kind of piece: bodies, heads, hair,
 │           │                                 # shorts, hands, wraps, marks and whole poses. Used by the office and the arena.
@@ -218,6 +219,9 @@ src/
 │           │   └── backgrounds/, guards/     # Registered by news-pictures.ts
 │           ├── fight-arena/                  # Fight day
 │           │   ├── fight-arena.tsx           # The week's fight
+│           │   ├── fight-panels/             # Around the fight on a player's own screen: every manager's bet, and what this
+│           │   │                             # player knows about each fighter. fight-arena.module.scss places them,
+│           │   │                             # differently on an upright and a wide screen
 │           │   ├── fight-show.tsx            # The countdown and the fight, with the room out of focus around it. The final
 │           │   │                             # tournament uses it too
 │           │   │                             # describe-missing-moment-art.ts: stuns and hits that no generation has a picture for

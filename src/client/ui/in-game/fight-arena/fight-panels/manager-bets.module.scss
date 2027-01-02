@@ -1,0 +1,112 @@
+@use "../../upright-screen" as screen;
+
+.managers {
+  position: relative;
+  grid-area: managers;
+  display: grid;
+  grid-template-columns: repeat(var(--upright-columns), minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+
+  @container #{screen.$wide-screen} {
+    grid-template-columns: repeat(var(--manager-count), minmax(0, 14rem));
+    justify-content: center;
+  }
+}
+
+.manager {
+  --side-colour: var(--gambit-street-grey);
+
+  container-type: inline-size;
+  display: grid;
+  grid-template: repeat(3, auto) / auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 0.15rem 0.25rem;
+  border-bottom: 2px solid transparent;
+  background: var(--gambit-night-panel);
+  font-size: 0.7rem;
+  line-height: 1.15;
+
+  &[data-has-bet] {
+    border-bottom-color: var(--side-colour);
+  }
+
+  &[data-side="left"] {
+    --side-colour: var(--gambit-neon-pink);
+  }
+
+  &[data-side="right"] {
+    --side-colour: var(--gambit-neon-blue);
+  }
+}
+
+.portrait {
+  grid-row: 1 / -1;
+  width: 1.6rem;
+  margin-right: 0.3rem;
+
+  // Eight managers on a small phone: the bet matters more than the face, which is in the crowd too.
+  @container (max-width: 5rem) {
+    display: none;
+  }
+}
+
+.name,
+.backedFighter {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Beside the face, or across the whole tile where there is none.
+.name,
+.size,
+.noBet,
+.backedFighter {
+  grid-column: 2;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.size {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--side-colour);
+  font-weight: 700;
+}
+
+.noBet {
+  color: var(--gambit-street-grey);
+}
+
+.sizeBars {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 1px;
+
+  i {
+    width: 3px;
+    height: 4px;
+    background: rgb(255 255 255 / 0.25);
+
+    &:nth-child(2) {
+      height: 6px;
+    }
+
+    &:nth-child(3) {
+      height: 8px;
+    }
+
+    &[data-filled] {
+      background: currentColor;
+    }
+  }
+}

@@ -17,6 +17,11 @@
   pointer-events: none;
   rotate: -5deg;
 
+  // The managers and their bets are above the scene.
+  [data-has-panels] & {
+    top: 2cqw;
+  }
+
   // On a game display the scene is much wider, and fades out at its sides.
   [data-landscape] & {
     --letter-size: min(12cqw, 100cqw / var(--letters));
