@@ -11,7 +11,7 @@ import type { ManagerPortrait } from "../game/portrait";
 export type ProfileStatus = "saved" | "unsaved" | "unavailable";
 
 // Somebody who has played on this device, or who has just signed in on it.
-export type PlayerProfile = { name: string; manager?: ManagerPortrait };
+export type PlayerProfile = { name: string; manager?: ManagerPortrait; unlockToken?: string };
 
 // How far they have come, which decides whether the game is explained to them first.
 export type PlayerExperience = {
@@ -70,8 +70,18 @@ export type DeviceSummary = {
 };
 
 // Each that takes an answer is given null, or false, when it could not be done.
+export type AccountDetails = {
+  keys: { id: string; name: string; added: string; here: boolean }[];
+  data: { kind: string; label: string; value: string }[];
+};
 export type MessagesToAccounts = {
   readProfileSummary: (onAnswer: (summary: ProfileSummary | null) => void) => void;
+  readAccount: (
+    proof: AuthenticationResponseJSON | string | null,
+    answer: (details: AccountDetails | null) => void,
+  ) => void;
+  removeAccountItem: (kind: string, id: string, answer: (removed: boolean) => void) => void;
+
   startPasskeySetup: (
     onAnswer: (options: PublicKeyCredentialCreationOptionsJSON | null) => void,
   ) => void;

@@ -169,6 +169,18 @@ export function createPlayerRecordsForTests(): PlayerRecords {
         request.id === requestId ? { ...request, answer } : request,
       );
     },
+    async storedData() {
+      return [];
+    },
+    async removeItem(playerId, kind, id) {
+      if (
+        kind !== "key" ||
+        passkeys.get(id)?.playerId !== playerId ||
+        [...passkeys.values()].filter((key) => key.playerId === playerId).length < 2
+      )
+        return false;
+      return passkeys.delete(id);
+    },
     async addPasskey(passkey) {
       passkeys.set(passkey.credentialId, { ...passkey, createdAt: new Date((moment += 1)) });
     },

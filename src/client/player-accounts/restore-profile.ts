@@ -7,7 +7,8 @@ import type { PlayerProfile } from "@/shared-types/player-accounts/account-messa
 
 // The server now counts this device as theirs. Starting again with their name remembered takes them
 // straight into the lobby, or back into their game, as it would on the phone they saved it from.
-export function restoreProfile({ name, manager }: PlayerProfile): void {
+export function restoreProfile({ name, manager, unlockToken }: PlayerProfile): void {
+  if (unlockToken) sessionStorage.setItem("gambit-profile-unlock", unlockToken);
   rememberPlayerName(name);
   rememberManager(manager ?? null);
   markNameChosen();

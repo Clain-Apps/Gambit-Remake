@@ -222,6 +222,101 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
       await getDatabase().linkRequest.update({ where: { id: requestId }, data: { answer } });
     },
 
+    async storedData(playerId) {
+      const db = getDatabase();
+      const [player, visits, invites, links] = await Promise.all([
+        db.player.findUniqueOrThrow({ where: { id: playerId }, include: { devices: true } }),
+        db.visit.count({ where: { playerId } }),
+        db.invite.count({ where: { playerId } }),
+        db.linkRequest.count({
+          where: { OR: [{ fromPlayerId: playerId }, { toPlayerId: playerId }] },
+        }),
+      ]);
+      const data = [
+        {
+          kind: "profile",
+          label: player.name,
+          value: "Player ID, name, sign-in devices and dates",
+        },
+      ];
+      function add(kind: string, label: string, value: string) {
+        data.push({ kind, label, value });
+      }
+      if (player.manager) add("manager", "Manager", player.manager);
+      if (player.introducedAt) add("intro", "Introduction", "Completed or skipped");
+      if (player.gamesFinished || player.gamesWon)
+        add(
+          "games",
+          "Game record",
+          player.gamesFinished + " finished, " + player.gamesWon + " won",
+        );
+      if (visits) add("visits", "Play activity", visits + " visits and their steps");
+      if (invites) add("invites", "Invite links", String(invites));
+      if (links) add("links", "Device requests", String(links));
+      if (player.devices.some((device) => device.lastIpAddress))
+        add("ip", "IP addresses", "Last address per device");
+      if (player.devices.some((device) => device.lastDevice))
+        add("browser", "Browser details", "Device and browser versions");
+      if (player.devices.some((device) => device.lastLanguage))
+        add("language", "Languages", "Browser preferences");
+      return data;
+    },
+    async removeItem(playerId, kind, id) {
+      const db = getDatabase();
+      const where = { playerId };
+      switch (kind) {
+        case "key":
+          return db.$transaction(
+            async (tx) => {
+              if ((await tx.passkey.count({ where })) < 2) return false;
+              return (
+                (await tx.passkey.deleteMany({ where: { playerId, credentialId: id } })).count === 1
+              );
+            },
+            { isolationLevel: "Serializable" },
+          );
+        case "visits":
+          await db.visit.deleteMany({ where });
+          break;
+        case "invites":
+          await db.invite.deleteMany({ where });
+          break;
+        case "links":
+          await db.linkRequest.deleteMany({
+            where: { OR: [{ fromPlayerId: playerId }, { toPlayerId: playerId }] },
+          });
+          break;
+        case "ip":
+        case "language":
+        case "browser":
+          await db.devicePlayer.updateMany({
+            where,
+            data:
+              kind === "ip"
+                ? { lastIpAddress: null }
+                : kind === "language"
+                  ? { lastLanguage: null }
+                  : { lastDevice: null },
+          });
+          break;
+        case "manager":
+        case "intro":
+        case "games":
+          await db.player.update({
+            where: { id: playerId },
+            data:
+              kind === "manager"
+                ? { manager: null }
+                : kind === "intro"
+                  ? { introducedAt: null }
+                  : { gamesFinished: 0, gamesWon: 0 },
+          });
+          break;
+        default:
+          return false;
+      }
+      return true;
+    },
     async addPasskey(passkey) {
       await getDatabase().passkey.create({
         data: { ...passkey, counter: BigInt(passkey.counter) },
@@ -241,13 +336,17 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
       return passkey === null ? undefined : readKeptPasskey(passkey);
     },
 
-    async recordPasskeyUse(credentialId, { counter, isBackedUp, deviceFingerprint, device }) {
+    async recordPasskeyUse(
+      credentialId,
+      { localDevice, counter, isBackedUp, deviceFingerprint, device },
+    ) {
       await getDatabase().passkey.update({
         where: { credentialId },
         data: {
           counter: BigInt(counter),
           isBackedUp,
           lastUsedAt: new Date(),
+          deviceFingerprint: localDevice,
           lastUsedFingerprint: deviceFingerprint ?? null,
           lastUsedDevice: device,
         },
@@ -282,6 +381,8 @@ const everythingAboutPlayer = {
 function readKeptPasskey(passkey: PasskeyModel): KeptPasskey {
   return {
     credentialId: passkey.credentialId,
+    deviceFingerprint: passkey.deviceFingerprint ?? undefined,
+    label: passkey.label,
     playerId: passkey.playerId,
     publicKey: new Uint8Array(passkey.publicKey),
     counter: Number(passkey.counter),

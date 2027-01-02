@@ -150,6 +150,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
         profileButton={
           player !== undefined && (
             <ProfileButton
+              key={JSON.stringify([player?.name, profileStatus === "unavailable"])}
               playerName={player?.name}
               hasTimeToSpare={hasTimeToSpare}
               canSwitchPlayer={gameView === null && joinedGame === undefined}

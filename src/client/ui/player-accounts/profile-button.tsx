@@ -1,32 +1,28 @@
-import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
-import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
-import { useState } from "react";
+import {
+  browserSupportsWebAuthn,
+  startRegistration,
+  startAuthentication,
+} from "@simplewebauthn/browser";
+import { rememberManager } from "@/client/server-communications/remembered-client";
+import { readAllowsRecording } from "@/client/player-journey/visit";
+import { useState, useEffect } from "react";
 import type {
   AccountRequests,
   SendToServer,
 } from "@/client/server-communications/use-server-connection";
 import type {
+  AccountDetails,
   LinkNews,
   ProfileStatus,
-  ProfileSummary,
 } from "@/shared-types/player-accounts/account-messages";
-import { AddPasskey } from "./add-passkey";
 import { AdminPrivileges } from "./admin-privileges";
 import { InstallGambit } from "./install-gambit";
 import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
-import { ProveToAddPasskey } from "./prove-to-add-passkey";
-import { ProfileStatusSummary } from "./profile-status-summary";
 import { RestoreProfileButton } from "./restore-profile-button";
 import styles from "./profile-button.module.scss";
 
 const dialogId = "profile-offers";
-
-const accessLevelMeanings = {
-  Anonymous: "Anonymous: only this device knows you.",
-  Standard: "Standard: your profile is saved, and a passkey proves it is you.",
-  Admin: "Admin: you run Gambit, and a passkey proves it is you.",
-};
 
 // Who is playing, and how far Gambit knows them. It never opens by itself. Behind it is whichever comes
 // first: another device asking to be theirs, an account that might already be theirs, or keeping this one
@@ -54,60 +50,127 @@ export function ProfileButton({
   accountRequests: AccountRequests;
   sendToServer: SendToServer;
 }) {
-  // Asked for as the dialog opens, so that the press itself can go straight to the phone's own prompt.
-  const [options, setOptions] = useState<PublicKeyCredentialCreationOptionsJSON | null>(null);
-  const [progress, setProgress] = useState<"ready" | "saving" | "saved" | "already" | "failed">(
-    "ready",
-  );
+  const [details, setDetails] = useState<AccountDetails | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [summary, setSummary] = useState<ProfileSummary | null>(null);
-
+  const [allowsRecording, setRecording] = useState(readAllowsRecording);
   const request = linkNews?.request ?? null;
   const suggestedName = linkNews?.suggestedName ?? null;
   const sentCode = linkNews?.sentCode ?? null;
-  const isNamed = playerName !== undefined;
-  const isSaved = isNamed && profileStatus === "saved";
-  const accessLevel = !isSaved ? "Anonymous" : isAdmin ? "Admin" : "Standard";
-  const canUsePasskeys = isNamed && profileStatus !== "unavailable" && browserSupportsWebAuthn();
-  const canSave = canUsePasskeys && profileStatus === "unsaved";
-  const hasSomethingToAnswer = request !== null || suggestedName !== null;
-
-  async function prepare(): Promise<void> {
-    setOptions(await accountRequests.startPasskeySetup());
-  }
-
-  async function readSummary(): Promise<void> {
-    setSummary(await accountRequests.readProfileSummary());
-  }
-
-  async function refresh(): Promise<void> {
-    await readSummary();
-    await prepare();
-  }
-
-  async function saveProfile(optionsJSON: PublicKeyCredentialCreationOptionsJSON): Promise<void> {
-    setProgress("saving");
+  const hasSomethingToAnswer = !!(request || suggestedName);
+  const available = profileStatus !== "unavailable";
+  const canSave = available && profileStatus === "unsaved" && !!playerName;
+  useEffect(() => {
+    if (profileStatus !== "saved" || !playerName) return;
+    const token = sessionStorage.getItem("gambit-profile-unlock");
+    if (!token) return;
+    sessionStorage.removeItem("gambit-profile-unlock");
+    void accountRequests.readAccount(token).then((data) => {
+      if (data) setDetails(data);
+    });
+  }, [accountRequests, profileStatus, playerName]);
+  const keys = details?.keys ?? [];
+  const here = keys.some((key) => key.here);
+  const locked = profileStatus === "saved" && !keys.length;
+  const complete = here && keys.length >= 2 && allowsRecording;
+  const state = locked ? "locked" : !keys.length ? "guest" : complete ? "ready" : "setup";
+  const accessLevel = {
+    guest: "Anonymous",
+    locked: "Profile found",
+    setup: here && keys.length >= 2 ? "Verified" : "Finish setup",
+    ready: "Secured",
+  }[state];
+  const title = {
+    guest: "Playing as a guest",
+    locked: "Welcome back",
+    setup: "Profile unlocked",
+    ready: "You are all set",
+  }[state];
+  const message = !available
+    ? "Profile storage is unavailable."
+    : locked
+      ? "This device remembers a profile. Use your passkey to open it."
+      : !playerName
+        ? "Choose a player name to save your progress."
+        : !keys.length
+          ? "Save your player name and manager with a passkey."
+          : !here
+            ? "Add a passkey here for quick sign-in."
+            : keys.length < 2
+              ? "Add a backup in case you lose this device."
+              : !allowsRecording
+                ? "Your passkeys are set. Optional play activity is off."
+                : "This device and a backup are ready.";
+  const icon = (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {state === "guest" ? (
+        <>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </>
+      ) : state === "locked" ? (
+        <>
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+        </>
+      ) : (
+        <>
+          <path d="M12 2 21 6v5q0 7-9 11-9-4-9-11V6Z" />
+          <path d={complete ? "m8 12 3 3 5-6" : "M12 7v6m0 3v.2"} />
+        </>
+      )}
+    </svg>
+  );
+  async function change(action: string, id = "") {
+    setBusy(true);
+    setProblem("");
     try {
-      const response = await startRegistration({ optionsJSON });
-      if (await accountRequests.finishPasskeySetup(response)) {
-        // Asks the browser not to clear away the key that says this is them.
+      let proof = null;
+      if (action === "unlock") {
+        const optionsJSON = await accountRequests.startPasskeySignIn();
+        if (!optionsJSON) throw Error();
+        proof = await startAuthentication({ optionsJSON });
+      } else if (action === "client-device" || action === "hybrid" || action === "security-key") {
+        const options = await accountRequests.startPasskeySetup();
+        if (!options) throw Error();
+        const response = await startRegistration({
+          optionsJSON: {
+            ...options,
+            hints: [action],
+            authenticatorSelection: {
+              ...options.authenticatorSelection,
+              authenticatorAttachment: action === "client-device" ? "platform" : "cross-platform",
+            },
+          },
+        });
+        if (!(await accountRequests.finishPasskeySetup(response))) throw Error();
         void navigator.storage?.persist?.();
-        setProgress("saved");
-        await readSummary();
-        // Ready for another one.
-        await prepare();
+      } else if (!(await accountRequests.removeAccountItem(action, id))) throw Error();
+      if (action === "manager") rememberManager(null);
+      const updated = await accountRequests.readAccount(proof);
+      setDetails(updated);
+      if (!updated && action === "key") {
+        setProblem("Passkey deleted. Unlock with a remaining passkey.");
         return;
       }
-      setProgress("failed");
-    } catch (error: unknown) {
-      const reason = error instanceof Error ? error.name : "";
-      if (reason === "InvalidStateError") setProgress("already");
-      // Closing the device's prompt is not a failure.
-      else setProgress(reason === "NotAllowedError" ? "ready" : "failed");
+      if (!updated) throw Error();
+    } catch (error) {
+      setProblem(
+        error instanceof Error && error.name === "InvalidStateError"
+          ? "That passkey is already registered."
+          : error instanceof Error && error.name === "NotAllowedError"
+            ? "Passkey prompt closed."
+            : "Could not complete that change. Please try again.",
+      );
+    } finally {
+      setBusy(false);
     }
-    await prepare();
   }
-
+  function remove(kind: string, label: string, id = "") {
+    if (window.confirm("Delete " + label + " from Gambit? This cannot be undone."))
+      void change(kind, id);
+  }
   function renderOffer() {
     if (request !== null) {
       return (
@@ -134,6 +197,7 @@ export function ProfileButton({
         </>
       );
     }
+
     if (sentCode !== null) {
       return (
         <>
@@ -158,72 +222,24 @@ export function ProfileButton({
         </>
       );
     }
-    if (!canUsePasskeys) return null;
-    // A profile that has just been saved stays on "saved" until the server has said so.
-    if (!canSave || progress === "saved") {
-      return (
-        <>
-          <h2 role="status">Profile saved</h2>
-          {summary?.needsProofToAddPasskey ? (
-            <ProveToAddPasskey accountRequests={accountRequests} onProved={() => void refresh()} />
-          ) : (
-            <AddPasskey
-              options={progress === "saving" ? null : options}
-              onAdd={(chosenOptions) => void saveProfile(chosenOptions)}
-            />
-          )}
-          <p role="status">
-            {progress === "saved" && "Passkey added."}
-            {progress === "already" && "That one already has a passkey for you."}
-            {progress === "failed" && "That did not work. Try again."}
-          </p>
-        </>
-      );
-    }
-    return (
-      <>
-        <h2>Save your profile</h2>
-        <p>Keep your name and manager, even on a new phone. No password.</p>
-        <button
-          type="button"
-          className={styles.mainButton}
-          disabled={options === null || progress === "saving"}
-          onClick={() => void saveProfile(options!)}
-        >
-          Use face or fingerprint
-        </button>
-        <p role="status">{progress === "failed" && "That did not work. Try again."}</p>
-        <p className={styles.note}>
-          Do this on your own phone, not a borrowed one. Your face and fingerprint never leave it.
-        </p>
-        {isOpen && canSwitchPlayer && (
-          <RestoreProfileButton
-            accountRequests={accountRequests}
-            className={styles.otherButton}
-            problemClassName={styles.note}
-          >
-            I already have a profile
-          </RestoreProfileButton>
-        )}
-      </>
-    );
+    return null;
   }
-
   return (
     <>
       <button
         type="button"
         className={styles.profileButton}
+        data-state={state}
         data-catches-the-eye={(canSave && hasTimeToSpare) || undefined}
         popoverTarget={dialogId}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 20c1-4 4-6 8-6s7 2 8 6" />
-        </svg>
+        {icon}
         <span className={styles.identity}>
-          <span className={styles.name}>{playerName ?? "New here"}</span>
-          <span className={styles.accessLevel}>{accessLevel}</span>
+          <span className={styles.name}>{playerName ?? "Guest"}</span>
+          <span className={styles.accessLevel}>
+            {isAdmin && keys.length > 0 ? "Admin - " : ""}
+            {accessLevel}
+          </span>
         </span>
         {hasSomethingToAnswer && (
           <span className={styles.dot}>
@@ -239,28 +255,152 @@ export function ProfileButton({
         aria-label="Your profile"
         onToggle={(event) => {
           setIsOpen(event.newState === "open");
-          if (event.newState !== "open") return;
-          if (canUsePasskeys) void prepare();
-          setProgress("ready");
-          if (isNamed && profileStatus !== "unavailable") void readSummary();
+          if (event.newState === "open" && (canSave || keys.length))
+            void accountRequests.readAccount(null).then((data) => {
+              if (data) setDetails(data);
+            });
         }}
+        data-state={state}
       >
-        <p className={styles.accessLevelMeaning}>{accessLevelMeanings[accessLevel]}</p>
-        {accessLevel === "Admin" && <AdminPrivileges />}
-        {renderOffer()}
-        {isNamed && summary !== null && <ProfileStatusSummary summary={summary} />}
-        {isOpen && canUsePasskeys && !canSave && canSwitchPlayer && (
-          <JoinOwnProfiles accountRequests={accountRequests} />
+        <header className={styles.heading}>
+          <span>{icon}</span>
+          <div>
+            <small>{playerName ?? "Guest"}</small>
+            <h2>{title}</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close profile"
+            popoverTarget={dialogId}
+            popoverTargetAction="hide"
+          >
+            &times;
+          </button>
+        </header>
+        <p>{message}</p>
+        {isAdmin && keys.length > 0 && (
+          <details className={styles.privacy}>
+            <summary>Admin privileges</summary>
+            <AdminPrivileges />
+          </details>
         )}
-        <InstallGambit onAsk={() => sendToServer("recordStep", "install-asked", null)} />
-        {profileStatus !== "unavailable" && (
+        {available && !browserSupportsWebAuthn() ? (
+          <p>Use a browser with passkey support to manage sign-in.</p>
+        ) : locked && playerName ? (
+          <button
+            type="button"
+            disabled={busy}
+            className={styles.mainButton}
+            onClick={() => void change("unlock")}
+          >
+            Unlock with passkey
+          </button>
+        ) : null}
+        {available && !locked && playerName && (
+          <>
+            {keys.length > 0 && (
+              <section className={styles.keys}>
+                <h3>Passkeys &middot; {keys.length}</h3>
+                {keys.map((key) => (
+                  <div className={styles.row} key={key.id}>
+                    <div>
+                      {key.name}
+                      {key.here && <em>This device</em>}
+                      <small>
+                        Added{" "}
+                        {new Date(key.added).toLocaleDateString(undefined, { dateStyle: "medium" })}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busy || keys.length === 1}
+                      title={keys.length === 1 ? "Add another passkey first" : "Remove passkey"}
+                      aria-label={"Delete " + key.name}
+                      onClick={() => remove("key", key.name, key.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))}
+              </section>
+            )}
+            {browserSupportsWebAuthn() && (
+              <fieldset disabled={busy} className={styles.actions}>
+                {!here && (
+                  <button
+                    type="button"
+                    className={styles.mainButton}
+                    onClick={() => void change("client-device")}
+                  >
+                    {keys.length ? "+ This device" : "Save on this device"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.otherButton}
+                  onClick={() => void change("hybrid")}
+                >
+                  + Phone
+                </button>
+                <button
+                  type="button"
+                  className={styles.otherButton}
+                  onClick={() => void change("security-key")}
+                >
+                  + Security key
+                </button>
+              </fieldset>
+            )}
+          </>
+        )}
+        {isOpen && available && canSwitchPlayer && (!playerName || canSave) && (
+          <RestoreProfileButton
+            accountRequests={accountRequests}
+            className={locked ? styles.mainButton : styles.otherButton}
+            problemClassName={styles.note}
+          >
+            {locked ? "Unlock with passkey" : "Use an existing profile"}
+          </RestoreProfileButton>
+        )}
+        <p role="status">{busy ? "Please wait..." : problem}</p>
+        {!locked && renderOffer()}
+        {available && !locked && (
           <PrivacyChoices
-            canDelete={isNamed}
+            canDelete={!!playerName}
             profileStatus={profileStatus}
             accountRequests={accountRequests}
-            onAllowRecording={(isAllowed) => sendToServer("allowRecording", isAllowed)}
-          />
+            allowsRecording={allowsRecording}
+            onAllowRecording={(allowed) => {
+              setRecording(allowed);
+              sendToServer("allowRecording", allowed);
+            }}
+          >
+            {details?.data.map((item) => (
+              <div key={item.kind} className={styles.row}>
+                <div>
+                  {item.label}
+                  <small>{item.value}</small>
+                </div>
+                {item.kind !== "profile" && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => remove(item.kind, item.label)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            ))}
+          </PrivacyChoices>
         )}
+        <details className={styles.privacy}>
+          <summary>More options</summary>
+          {isOpen && !!keys.length && canSwitchPlayer && (
+            <JoinOwnProfiles accountRequests={accountRequests} />
+          )}
+          <InstallGambit onAsk={() => sendToServer("recordStep", "install-asked", null)} />
+        </details>
       </div>
     </>
   );

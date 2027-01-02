@@ -1,7 +1,7 @@
 import { startAuthentication } from "@simplewebauthn/browser";
 import Link from "next/link";
 import { useState } from "react";
-import { readAllowsRecording, setAllowsRecording } from "@/client/player-journey/visit";
+import { setAllowsRecording } from "@/client/player-journey/visit";
 import { forgetClient } from "@/client/server-communications/remembered-client";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
 import type { ProfileStatus } from "@/shared-types/player-accounts/account-messages";
@@ -9,18 +9,21 @@ import styles from "./profile-button.module.scss";
 
 // What a player can do about what is kept: say no to being recorded, or have it all deleted.
 export function PrivacyChoices({
+  allowsRecording,
+  children,
   canDelete,
   profileStatus,
   accountRequests,
   onAllowRecording,
 }: {
   // Somebody who has not said who they are could be deleting another person on the device.
+  allowsRecording: boolean;
+  children: React.ReactNode;
   canDelete: boolean;
   profileStatus: ProfileStatus;
   accountRequests: AccountRequests;
   onAllowRecording(isAllowed: boolean): void;
 }) {
-  const [allowsRecording, setChoice] = useState(readAllowsRecording);
   const [deletion, setDeletion] = useState<"no" | "asking" | "deleting" | "failed">("no");
 
   async function deleteEverything(): Promise<void> {
@@ -46,9 +49,13 @@ export function PrivacyChoices({
 
   return (
     <details className={styles.privacy}>
-      <summary>Your privacy</summary>
+      <summary>Saved data &amp; privacy</summary>
+      {children}
+      <p className={styles.note}>
+        Playing again can add new data. Your name and sign-in history go with your profile.
+      </p>
       <p>
-        <Link href="/our-promise">What Gambit keeps, and our promise to you</Link>
+        <Link href="/our-promise">What Gambit keeps</Link>
       </p>
       <label>
         <input
@@ -56,11 +63,11 @@ export function PrivacyChoices({
           checked={allowsRecording}
           onChange={({ target }) => {
             setAllowsRecording(target.checked);
-            setChoice(target.checked);
+
             onAllowRecording(target.checked);
           }}
         />
-        Let Gambit note how I play
+        Share play activity (optional)
       </label>
       {!canDelete ? null : deletion === "no" || deletion === "failed" ? (
         <button type="button" className={styles.otherButton} onClick={() => setDeletion("asking")}>

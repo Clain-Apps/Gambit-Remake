@@ -46,6 +46,9 @@ model DevicePlayer {
 // The public half of a passkey. The private half never leaves the player's phone or password keeper.
 model Passkey {
   credentialId String   @id
+  // Browser where the key was verified locally, including older keys without creation metadata.
+  deviceFingerprint String?
+  label String @default("Passkey")
   playerId     String
   player       Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
   publicKey    Bytes

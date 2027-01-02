@@ -44,6 +44,8 @@ export type LinkRequest = {
 
 export type SavedPasskey = {
   credentialId: string;
+  deviceFingerprint?: string;
+  label?: string;
   playerId: string;
   publicKey: Uint8Array<ArrayBuffer>;
   counter: number;
@@ -66,6 +68,7 @@ export type KeptPasskey = SavedPasskey & {
 
 // What changes each time a passkey is used.
 export type PasskeyUse = {
+  localDevice?: string;
   counter: number;
   isBackedUp: boolean;
   // Missing when it was used from a page that does not say which browser it is.
@@ -128,6 +131,10 @@ export type PlayerRecords = {
   // One that is still waiting for this player's answer.
   findLinkRequestTo(playerId: string): Promise<LinkRequest | undefined>;
   answerLinkRequest(requestId: string, answer: "same" | "different"): Promise<void>;
+  storedData(
+    playerId: string,
+  ): Promise<import("@/shared-types/player-accounts/account-messages").AccountDetails["data"]>;
+  removeItem(playerId: string, kind: string, id: string): Promise<boolean>;
   addPasskey(passkey: SavedPasskey): Promise<void>;
   listPasskeys(playerId: string): Promise<KeptPasskey[]>;
   findPasskey(credentialId: string): Promise<KeptPasskey | undefined>;

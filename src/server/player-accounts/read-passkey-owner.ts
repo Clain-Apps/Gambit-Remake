@@ -14,6 +14,11 @@ export async function readPasskeyOwner(
   if (passkey === undefined) return undefined;
   const use = await checkPasskeySignIn(site, challenge, passkey, response);
   if (use === undefined) return undefined;
-  await playerRecords.recordPasskeyUse(passkey.credentialId, { ...use, ...usedFrom });
+  await playerRecords.recordPasskeyUse(passkey.credentialId, {
+    ...use,
+    ...usedFrom,
+    localDevice:
+      response.authenticatorAttachment === "platform" ? usedFrom.deviceFingerprint : undefined,
+  });
   return passkey.playerId;
 }

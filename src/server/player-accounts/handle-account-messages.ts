@@ -1,4 +1,7 @@
-import { randomInt } from "node:crypto";
+import { randomUUID, randomInt } from "node:crypto";
+import { describePasskey } from "./describe-passkey";
+import type { KeptPasskey } from "./player-records";
+
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
@@ -16,6 +19,7 @@ import type { PlayerRecords } from "./player-records";
 import { readPasskeyOwner } from "./read-passkey-owner";
 import { summarizeProfile } from "./summarize-profile";
 
+const pendingUnlocks = new Map<string, { device: string; player: string; credential: string }>();
 const noNews: LinkNews = { suggestedName: null, sentCode: null, request: null, isLinked: false };
 
 // Lets one client save their profile with a passkey, get it back with one, and join a new device to it.
@@ -37,6 +41,62 @@ export function handleAccountMessages(
   // They have shown this profile's own passkey on this connection.
   let hasProvedThisProfile = false;
 
+  function isHere(key: KeptPasskey) {
+    return (
+      key.deviceFingerprint === deviceFingerprint ||
+      (key.createdOnFingerprint === deviceFingerprint &&
+        (key.attachment === "platform" || (!key.attachment && key.transports.includes("internal"))))
+    );
+  }
+  let verifiedKey: string | undefined;
+  async function hasAccess() {
+    if (!verifiedKey) return false;
+    return (await playerRecords.findPasskey(verifiedKey))?.playerId === playerId;
+  }
+  socket.on("readAccount", (proof, onAnswer) => {
+    const challenge = proof ? takeSignInChallenge() : undefined;
+    void answer(onAnswer, null, async () => {
+      await account.whenRemembered();
+      if (typeof proof === "string") {
+        const pending = pendingUnlocks.get(proof);
+        if (pending?.device !== deviceFingerprint || pending.player !== playerId) return null;
+        pendingUnlocks.delete(proof);
+        verifiedKey = pending.credential;
+      } else if (proof) {
+        if ((await readWhoSignedIn(challenge, proof)) !== playerId) return null;
+        verifiedKey = proof.id;
+      }
+      const keys = await playerRecords.listPasskeys(playerId);
+      if (keys.length && !(await hasAccess())) return null;
+      return {
+        keys: keys.map((key) => ({
+          id: key.credentialId,
+          name:
+            key.label && key.label !== "Passkey"
+              ? key.label
+              : describePasskey(key).madeBy === "Passkey"
+                ? key.transports.includes("hybrid") && key.attachment === "cross-platform"
+                  ? "Phone"
+                  : key.attachment === "cross-platform"
+                    ? "Security key"
+                    : "Device passkey"
+                : describePasskey(key).madeBy,
+          added: key.createdAt?.toISOString() ?? "",
+          here: isHere(key),
+        })),
+        data: await playerRecords.storedData(playerId),
+      };
+    });
+  });
+  socket.on("removeAccountItem", (kind, id, onAnswer) => {
+    void answer(onAnswer, false, async () => {
+      if (typeof kind !== "string" || typeof id !== "string") return false;
+      const keys = await playerRecords.listPasskeys(playerId);
+      if (keys.length && !(await hasAccess())) return false;
+      if (!keys.length && kind === "key") return false;
+      return playerRecords.removeItem(playerId, kind, id);
+    });
+  });
   function tellPlayerOfNews(otherPlayerId: string): void {
     clientSockets.to(otherPlayerId).emit("linkNewsChanged");
   }
@@ -56,9 +116,10 @@ export function handleAccountMessages(
   socket.on("readProfileSummary", (onAnswer) => {
     void answer(onAnswer, null, async () => {
       await account.whenRemembered();
+      if (await needsProofToAddPasskey()) return null;
       const record = await playerRecords.readPlayerRecord(playerId);
       if (record === undefined) return null;
-      return summarizeProfile(record, deviceFingerprint, await needsProofToAddPasskey());
+      return summarizeProfile(record, deviceFingerprint, false);
     });
   });
 
@@ -87,11 +148,18 @@ export function handleAccountMessages(
       if (await needsProofToAddPasskey()) return false;
       const passkey = await checkNewPasskey(site, challenge, playerId, response);
       if (passkey === undefined) return false;
+      const local =
+        passkey.attachment === "platform" ||
+        (!passkey.attachment && passkey.transports.includes("internal"));
+      if (local && (await playerRecords.listPasskeys(playerId)).some(isHere)) return false;
       await playerRecords.addPasskey({
         ...passkey,
+        deviceFingerprint: local ? deviceFingerprint : undefined,
+        label: describePasskey({ ...passkey, createdAt: new Date() }).madeBy,
         createdOnFingerprint: deviceFingerprint,
         createdOnDevice: account.userAgent,
       });
+      verifiedKey = passkey.credentialId;
       clientSockets.to(playerId).emit("profileStatusUpdated", "saved");
       onProfileSaved();
       return true;
@@ -111,7 +179,17 @@ export function handleAccountMessages(
     const challenge = takeSignInChallenge();
     void answer(onAnswer, null, async () => {
       const verifiedPlayerId = await readWhoSignedIn(challenge, response);
-      return verifiedPlayerId === undefined ? null : await joinDevice(verifiedPlayerId);
+      if (!verifiedPlayerId) return null;
+      const profile = await joinDevice(verifiedPlayerId);
+      if (!profile) return null;
+      const unlockToken = randomUUID();
+      pendingUnlocks.set(unlockToken, {
+        device: deviceFingerprint,
+        player: verifiedPlayerId,
+        credential: response.id,
+      });
+      setTimeout(() => pendingUnlocks.delete(unlockToken), 60000).unref();
+      return { ...profile, unlockToken };
     });
   });
 
@@ -121,6 +199,7 @@ export function handleAccountMessages(
       const otherPlayerId = await readWhoSignedIn(challenge, response);
       if (otherPlayerId === undefined) return "failed";
       if (otherPlayerId === playerId) {
+        verifiedKey = response.id;
         hasProvedThisProfile = true;
         return "proved";
       }
@@ -155,7 +234,7 @@ export function handleAccountMessages(
   // Whoever borrows an admin's unlocked device must not be able to add a passkey of their own, so an
   // admin who already has one shows it first.
   async function needsProofToAddPasskey(): Promise<boolean> {
-    if (!isAdmin(playerId) || hasProvedThisProfile) return false;
+    if (await hasAccess()) return false;
     return (await playerRecords.listPasskeys(playerId)).length > 0;
   }
 

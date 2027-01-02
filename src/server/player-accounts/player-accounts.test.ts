@@ -206,6 +206,44 @@ describe("passkeys", () => {
     return { records, onPhone, passkey, isSaved };
   }
 
+  it("keeps account details and registration locked on a remembered browser until proof", async () => {
+    const { records, passkey } = await createSavedFrank();
+    const returning = await play(records, "phone", "Frank");
+    expect(await returning.ask("readAccount", null)).toBeNull();
+    expect(await returning.ask("startPasskeySetup")).toBeNull();
+    expect(await returning.ask("removeAccountItem", "games", "")).toBe(false);
+    const { challenge } = await returning.ask<{ challenge: string }>("startPasskeySignIn");
+    const details = await returning.ask<{ keys: { id: string; here: boolean }[] }>(
+      "readAccount",
+      passkey.signIn(challenge),
+    );
+    expect(details.keys[0].here).toBe(true);
+    expect(await returning.ask("removeAccountItem", "key", details.keys[0].id)).toBe(false);
+  });
+  it("refuses a second platform passkey for this browser", async () => {
+    const { onPhone } = await createSavedFrank();
+    const { challenge } = await onPhone.ask<{ challenge: string }>("startPasskeySetup");
+    expect(
+      await onPhone.ask(
+        "finishPasskeySetup",
+        createPasskeyDeviceForTests(site).register(challenge),
+      ),
+    ).toBe(false);
+  });
+  it("removes a backup without deleting the device passkey", async () => {
+    const { onPhone, records } = await createSavedFrank();
+    const { challenge } = await onPhone.ask<{ challenge: string }>("startPasskeySetup");
+    const backup = createPasskeyDeviceForTests(site).register(challenge);
+    expect(
+      await onPhone.ask("finishPasskeySetup", {
+        ...backup,
+        authenticatorAttachment: "cross-platform",
+      }),
+    ).toBe(true);
+    expect(await onPhone.ask("removeAccountItem", "key", backup.id)).toBe(true);
+    expect(await records.findPasskey(backup.id)).toBeUndefined();
+    expect(await records.listPasskeys(onPhone.playerId)).toHaveLength(1);
+  });
   it("saves a profile with a passkey", async () => {
     const { records, onPhone, isSaved } = await createSavedFrank();
     expect(isSaved).toBe(true);
@@ -221,9 +259,9 @@ describe("passkeys", () => {
     const unverified = await play(records, "computer", "Frank", "198.51.100.4");
 
     const { challenge } = await unverified.ask<{ challenge: string }>("startPasskeySignIn");
-    await expect(unverified.ask("finishPasskeySignIn", passkey.signIn(challenge))).resolves.toEqual(
-      { name: "Frank", manager: "manager-02" },
-    );
+    await expect(
+      unverified.ask("finishPasskeySignIn", passkey.signIn(challenge)),
+    ).resolves.toMatchObject({ name: "Frank", manager: "manager-02" });
 
     await expect(listNames(records, "computer")).resolves.toEqual(["Frank", "Sam"]);
     await expect(
@@ -275,8 +313,13 @@ describe("passkeys", () => {
     const { records, onPhone, passkey } = await createSavedFrank();
     const newcomer = await play(records, "computer", "Frank", "198.51.100.4");
     const { challenge } = await newcomer.ask<{ challenge: string }>("startPasskeySignIn");
-    await newcomer.ask("finishPasskeySignIn", passkey.signIn(challenge));
+    const { unlockToken } = await newcomer.ask<{ unlockToken: string }>(
+      "finishPasskeySignIn",
+      passkey.signIn(challenge),
+    );
     const onComputer = await play(records, "computer", "Frank", "198.51.100.4");
+    expect(await onComputer.ask("readAccount", unlockToken)).not.toBeNull();
+    expect(await onComputer.ask("readAccount", unlockToken)).toBeNull();
     const computerPasskey = await savePasskey(onComputer);
 
     const onTablet = await play(records, "tablet", "Frank", "198.51.100.5");
@@ -318,9 +361,7 @@ describe("an admin's profile", () => {
     admins.add(admin.playerId);
 
     await expect(admin.ask("startPasskeySetup")).resolves.toBeNull();
-    await expect(admin.ask("readProfileSummary")).resolves.toMatchObject({
-      needsProofToAddPasskey: true,
-    });
+    await expect(admin.ask("readProfileSummary")).resolves.toBeNull();
   });
 
   it("is never offered to a newcomer of the same name on the same network", async () => {

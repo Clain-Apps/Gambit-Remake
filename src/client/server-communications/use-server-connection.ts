@@ -47,6 +47,10 @@ export type SendToServer = <MessageName extends keyof MessagesToServer>(
 // when the server did not manage it.
 export type AccountRequests = {
   readProfileSummary(): Promise<ProfileSummary | null>;
+  readAccount(
+    proof: AuthenticationResponseJSON | string | null,
+  ): Promise<import("@/shared-types/player-accounts/account-messages").AccountDetails | null>;
+  removeAccountItem(kind: string, id: string): Promise<boolean>;
   startPasskeySetup(): Promise<PublicKeyCredentialCreationOptionsJSON | null>;
   finishPasskeySetup(response: RegistrationResponseJSON): Promise<boolean>;
   startPasskeySignIn(): Promise<PublicKeyCredentialRequestOptionsJSON | null>;
@@ -127,6 +131,7 @@ export function useServerConnection(): ServerConnection {
     }, setIsConnected);
     socketReference.current = socket;
     socket.on("lobbyStateUpdated", setLobbyState);
+    socket.on("disconnect", () => setProfileStatus("unavailable"));
     socket.on("profileStatusUpdated", setProfileStatus);
     socket.on("adminStatusUpdated", setIsAdmin);
     socket.on("experienceUpdated", setExperience);
@@ -275,6 +280,14 @@ export function useServerConnection(): ServerConnection {
         await readSocket()
           .emitWithAck("readProfileSummary")
           .catch(() => null),
+      readAccount: async (proof) =>
+        readSocket()
+          .emitWithAck("readAccount", proof)
+          .catch(() => null),
+      removeAccountItem: async (kind, id) =>
+        readSocket()
+          .emitWithAck("removeAccountItem", kind, id)
+          .catch(() => false),
       startPasskeySetup: async () =>
         await readSocket()
           .emitWithAck("startPasskeySetup")

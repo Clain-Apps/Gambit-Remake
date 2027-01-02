@@ -51,14 +51,20 @@
 .dialog {
   @include smoked-glass(0.94);
 
-  width: 20rem;
+  width: 24rem;
+  max-height: min(88dvh, 42rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   max-width: calc(100vw - 1.5rem);
   margin: auto;
   padding: 1.25rem;
-  border: 1.5px solid #2ba9ea;
+  border: 1px solid rgb(255 255 255 / 0.19);
+  box-shadow: 0 22px 80px rgb(0 0 0 / 0.55);
   border-radius: 1.1rem;
   color: white;
-  text-align: center;
+  text-align: left;
+  font-size: 0.88rem;
+  line-height: 1.4;
 
   &::backdrop {
     background: rgb(0 0 0 / 0.55);
@@ -82,7 +88,9 @@
   width: 100%;
   min-height: 44px;
   margin-top: 0.9rem;
-  border: 1.5px solid #62cbff;
+  border: 0;
+  background: #68dcff;
+  color: #07151f;
   border-radius: 999px;
   font-weight: 600;
 }
@@ -143,16 +151,10 @@
   }
 }
 
-.dialog .accessLevelMeaning {
-  margin: 0 0 1rem;
-  color: rgb(255 255 255 / 0.7);
-  font-size: 0.8rem;
-}
-
 .install,
 .privacy {
-  margin-top: 1rem;
-  padding-top: 1rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
   border-top: 1px solid rgb(255 255 255 / 0.18);
 
   &:first-child {
@@ -177,7 +179,7 @@
   label {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.6rem;
     min-height: 44px;
   }
@@ -200,25 +202,160 @@
   font-weight: 700;
 }
 
-.status {
-  margin-top: 1rem;
-
-  ul {
-    margin: 0;
-    padding: 0;
+.profileButton,
+.dialog {
+  --accent: #c1c5d6;
+  &[data-state="locked"] {
+    --accent: #64d7ff;
+  }
+  &[data-state="setup"] {
+    --accent: #ffca78;
+  }
+  &[data-state="ready"] {
+    --accent: #60e9ba;
+  }
+  svg,
+  .accessLevel {
+    color: var(--accent);
+  }
+}
+.profileButton {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.dialog {
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--accent) 11%, transparent),
+      transparent 18rem
+    ),
+    #11131d;
+  p {
+    font-size: 0.82rem;
+    color: #c3c8d6;
+  }
+  button {
+    cursor: pointer;
+    transition: filter 0.16s;
+  }
+  button:hover {
+    filter: brightness(1.18);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 0.83rem;
     list-style: none;
-    text-align: left;
   }
-
-  li {
+  summary::after {
+    content: "+";
+    color: #adb7cb;
+    font-size: 1.2rem;
+  }
+  details[open] > summary::after {
+    content: "-";
+  }
+  small {
+    display: block;
+    color: #afb9ce;
+    font-size: 0.73rem;
+    font-weight: 400;
+  }
+}
+.heading {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.22rem;
+    letter-spacing: -0.025em;
+  }
+  span {
     display: grid;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
-
-  li span {
-    color: rgb(255 255 255 / 0.65);
-    font-size: 0.75rem;
+  svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  button {
+    margin-left: auto;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #ffffff10;
+    font-size: 1.3rem;
+  }
+}
+.keys {
+  margin-top: 1rem;
+  h3 {
+    font-size: 0.82rem;
+    color: #cdd4e5;
+    margin: 0;
+  }
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #ffffff18;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  em {
+    display: inline-block;
+    color: #72e2c1;
+    background: #72e2c111;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    font-size: 0.65rem;
+    font-style: normal;
+    margin-left: 0.4rem;
+  }
+  button {
+    flex: none;
+    color: #ffa3b7;
+    font-size: 0.76rem;
+    min-height: 2rem;
+    padding: 0.25rem;
+  }
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.8rem 0 0;
+  min-width: 0;
+  border: 0;
+  button {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+  .mainButton {
+    grid-column: 1/-1;
   }
 }
 
