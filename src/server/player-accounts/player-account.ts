@@ -1,6 +1,6 @@
 import type { ManagerPortrait } from "@/shared-types/game/portrait";
 import type { Player } from "@/shared-types/player";
-import { choosePlayerId } from "./identify-player";
+import { findPlayerIdOnDevice } from "./identify-player";
 import { normalizePlayerName } from "./player-name";
 import type { PlayerRecords } from "./player-records";
 
@@ -19,6 +19,8 @@ export type PlayerAccount = {
   savedManager(): ManagerPortrait | undefined;
   // False when that name means somebody else on this device.
   isThisPlayer(playerName: string): Promise<boolean>;
+  // False when new players are not being taken and this name is nobody known on this device.
+  mayEnterAs(playerName: string): Promise<boolean>;
   // Whether somebody on other devices has saved a profile under that name, which nobody here goes by.
   isSavedElsewhere(playerName: string): Promise<boolean>;
   rememberPlayer(player: Player): void;
@@ -36,6 +38,7 @@ export function createPlayerAccount(
   { playerId, savedManager }: { playerId: string; savedManager?: ManagerPortrait },
   deviceFingerprint: string,
   { headers, address }: ConnectionDetails,
+  isOpenToNewPlayers = true,
 ): PlayerAccount {
   // One write after another, so that two in a row cannot both try to create the record.
   let writing = Promise.resolve();
@@ -56,10 +59,28 @@ export function createPlayerAccount(
     try {
       await writing;
       const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
-      return choosePlayerId(profiles, deviceFingerprint, playerName) === playerId;
+      return (
+        (await findPlayerIdOnDevice(playerRecords, profiles, deviceFingerprint, playerName)) ===
+        playerId
+      );
     } catch (error: unknown) {
       console.error("Could not check a player's name.", error);
       return true;
+    }
+  }
+
+  async function mayEnterAs(playerName: string): Promise<boolean> {
+    if (isOpenToNewPlayers) return true;
+    // Shut when it cannot tell.
+    if (playerRecords === undefined) return false;
+    try {
+      await writing;
+      const profiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
+      const id = await findPlayerIdOnDevice(playerRecords, profiles, deviceFingerprint, playerName);
+      return profiles.some((profile) => profile.playerId === id);
+    } catch (error: unknown) {
+      console.error("Could not check who may enter.", error);
+      return false;
     }
   }
 
@@ -107,6 +128,7 @@ export function createPlayerAccount(
     userAgent,
     savedManager: () => latestManager,
     isThisPlayer,
+    mayEnterAs,
     isSavedElsewhere,
     rememberPlayer,
     stopRemembering: () => {

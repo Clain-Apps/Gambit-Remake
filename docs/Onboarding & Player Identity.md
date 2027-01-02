@@ -163,6 +163,21 @@ The owner's lab, `/player-connections-lab`, which only an admin's passkey opens,
 scores pairs of records that might be one person (`player-accounts/find-merge-candidates.ts`, which
 holds the numbers the lab shows). The score only points them out. It never joins anything.
 
+### Passkeys and remembered browsers
+
+The profile lists the two kinds of thing that let somebody in, apart, each with a picture:
+
+|                        | What it can do                                  | How it is told apart                                                                                              | Taken away by |
+| ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------- |
+| **Passkey**            | Opens the profile and changes it                | Where it is kept, whether it is copied, when and from where it was added and last used, and the name they give it | Delete        |
+| **Remembered browser** | Plays as them, and changes nothing that matters | Kind of device, browser, last played                                                                              | Forget        |
+
+- Only what the authenticator or browser said is shown. What is not known says so: a browser does not
+  tell a Motorola from a Samsung, so the player names them. "Which is which?" lights up the one they use.
+- A forgotten browser is a stranger from then on, and any page open on it is closed. This holds even for
+  the first device, whose ID is also the profile's. A passkey kept on it still works until it is deleted.
+- Naming, deleting and forgetting each take a passkey.
+
 ### One person, several passkeys
 
 A phone and a computer are two devices of one person, never two people. Any of their passkeys gets them

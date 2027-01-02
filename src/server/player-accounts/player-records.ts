@@ -136,6 +136,7 @@ export type PlayerRecords = {
   ): Promise<import("@/shared-types/player-accounts/account-messages").AccountDetails["data"]>;
   removeItem(playerId: string, kind: string, id: string): Promise<boolean>;
   addPasskey(passkey: SavedPasskey): Promise<void>;
+  renamePasskey(playerId: string, credentialId: string, label: string): Promise<boolean>;
   listPasskeys(playerId: string): Promise<KeptPasskey[]>;
   findPasskey(credentialId: string): Promise<KeptPasskey | undefined>;
   recordPasskeyUse(credentialId: string, use: PasskeyUse): Promise<void>;

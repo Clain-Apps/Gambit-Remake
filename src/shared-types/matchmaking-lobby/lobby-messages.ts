@@ -14,7 +14,8 @@ export type ChatMessage = {
 export type InviteOutcome = "seated" | "waiting" | "not-found";
 
 // "is-this-you" when somebody has saved a profile under that name, and this device does not know them.
-export type EntryOutcome = "entered" | "is-this-you" | "refused";
+// "closed" while new players are not being taken.
+export type EntryOutcome = "entered" | "is-this-you" | "closed" | "refused";
 
 export type MessagesToLobby = {
   // With isSomeoneElse they have already said that they are not the one known by that name.

@@ -28,6 +28,8 @@ export type GameDisplayIdentity = {
   isGameDisplay: true;
   // Missing until somebody has chosen a game on it.
   watchedGameId?: string;
+  // Missing on a device nobody has played on.
+  secretKey?: string;
 };
 
 // What the manager options lab says instead. Its game is its own, so it needs no name either.

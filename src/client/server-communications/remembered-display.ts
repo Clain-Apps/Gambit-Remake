@@ -29,7 +29,12 @@ export function stopBeingGameDisplay(): void {
 }
 
 export function readGameDisplayIdentity(): GameDisplayIdentity {
-  return { isGameDisplay: true, watchedGameId: readWatchedGame() ?? undefined };
+  return {
+    isGameDisplay: true,
+    watchedGameId: readWatchedGame() ?? undefined,
+    // Says whose device this is, while only known players may watch.
+    secretKey: localStorage.getItem("gambit-secret-key") ?? undefined,
+  };
 }
 
 export function readWatchedGame(): string | null {

@@ -10,6 +10,13 @@ export function describeDeviceKind(userAgent = ""): string {
   return "another device";
 }
 
+// For a picture of it. Unknown rather than a guess.
+export function readDeviceShape(userAgent: string | undefined): "phone" | "computer" | "unknown" {
+  const kind = describeDeviceKind(userAgent);
+  if (kind === "another device") return "unknown";
+  return /iPhone|iPad|Android/.test(kind) ? "phone" : "computer";
+}
+
 // Such as "Windows computer · Edge".
 export function describeDevice(userAgent: string | undefined): string {
   if (userAgent === undefined) return "Unknown device";

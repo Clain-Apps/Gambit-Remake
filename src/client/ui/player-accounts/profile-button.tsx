@@ -17,6 +17,7 @@ import type {
 } from "@/shared-types/player-accounts/account-messages";
 import { AdminPrivileges } from "./admin-privileges";
 import { InstallGambit } from "./install-gambit";
+import { PlayerAccess } from "./player-access";
 import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
 import { RestoreProfileButton } from "./restore-profile-button";
@@ -124,7 +125,7 @@ export function ProfileButton({
       )}
     </svg>
   );
-  async function change(action: string, id = "") {
+  async function change(action: string, id = "", name = "") {
     setBusy(true);
     setProblem("");
     try {
@@ -152,6 +153,8 @@ export function ProfileButton({
         });
         if (!(await accountRequests.finishPasskeySetup(response))) throw Error();
         void navigator.storage?.persist?.();
+      } else if (action === "rename") {
+        if (!(await accountRequests.renamePasskey(id, name))) throw Error();
       } else if (!(await accountRequests.removeAccountItem(action, id))) throw Error();
       if (action === "manager") rememberManager(null);
       const updated = await accountRequests.readAccount(proof);
@@ -309,32 +312,19 @@ export function ProfileButton({
         ) : null}
         {available && !locked && playerName && (
           <>
-            {keys.length > 0 && (
-              <section className={styles.keys}>
-                <h3>Passkeys &middot; {keys.length}</h3>
-                {keys.map((key) => (
-                  <div className={styles.row} key={key.id}>
-                    <div>
-                      {key.name}
-                      {key.here && <em>This device</em>}
-                      {key.inUse && <em>In use now</em>}
-                      <small>
-                        Added{" "}
-                        {new Date(key.added).toLocaleDateString(undefined, { dateStyle: "medium" })}
-                      </small>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={busy || keys.length === 1}
-                      title={keys.length === 1 ? "Add another passkey first" : "Remove passkey"}
-                      aria-label={"Delete " + key.name}
-                      onClick={() => remove("key", key.name, key.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))}
-              </section>
+            {details !== null && (
+              <PlayerAccess
+                keys={keys}
+                devices={details.devices}
+                isBusy={busy}
+                onFind={() => void change("unlock")}
+                onRename={(id, name) => void change("rename", id, name)}
+                onDeleteKey={(key) => remove("key", key.name, key.id)}
+                onForgetDevice={(device) => {
+                  const question = `Forget ${device.name}? It will need a passkey to play as you.`;
+                  if (window.confirm(question)) void change("device", device.id);
+                }}
+              />
             )}
             {browserSupportsWebAuthn() && (
               <fieldset disabled={busy} className={styles.actions}>

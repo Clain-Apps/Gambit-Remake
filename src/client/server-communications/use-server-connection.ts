@@ -50,6 +50,7 @@ export type AccountRequests = {
     proof: AuthenticationResponseJSON | string | null,
   ): Promise<import("@/shared-types/player-accounts/account-messages").AccountDetails | null>;
   removeAccountItem(kind: string, id: string): Promise<boolean>;
+  renamePasskey(id: string, name: string): Promise<boolean>;
   startPasskeySetup(): Promise<PublicKeyCredentialCreationOptionsJSON | null>;
   finishPasskeySetup(response: RegistrationResponseJSON): Promise<boolean>;
   startPasskeySignIn(): Promise<PublicKeyCredentialRequestOptionsJSON | null>;
@@ -81,6 +82,8 @@ export type ServerConnection = {
   linkNews: LinkNews | null;
   // Undefined until the server has answered.
   experience: PlayerExperience | undefined;
+  // Null until the server has answered.
+  isOpenToNewPlayers: boolean | null;
   // Before they have a name too: then it is noted as soon as they do.
   finishIntroduction(): void;
   // Null when there can be no invites.
@@ -116,6 +119,7 @@ export function useServerConnection(): ServerConnection {
   const [deviceProfiles, setDeviceProfiles] = useState<PlayerProfile[]>([]);
   const [linkNews, setLinkNews] = useState<LinkNews | null>(null);
   const [experience, setExperience] = useState<PlayerExperience>();
+  const [isOpenToNewPlayers, setIsOpenToNewPlayers] = useState<boolean | null>(null);
   // They were introduced before they had a name to note it under.
   const wasIntroducedNameless = useRef(false);
   // Changes whenever the server says there is something new to read.
@@ -136,6 +140,7 @@ export function useServerConnection(): ServerConnection {
     socket.on("adminStatusUpdated", setIsAdmin);
     socket.on("experienceUpdated", setExperience);
     let profiles: PlayerProfile[] = [];
+    socket.on("openToNewPlayersUpdated", setIsOpenToNewPlayers);
     socket.on("deviceProfilesUpdated", (updatedProfiles) => {
       profiles = updatedProfiles;
       setDeviceProfiles(updatedProfiles);
@@ -288,6 +293,10 @@ export function useServerConnection(): ServerConnection {
         readSocket()
           .emitWithAck("removeAccountItem", kind, id)
           .catch(() => false),
+      renamePasskey: async (id, name) =>
+        readSocket()
+          .emitWithAck("renamePasskey", id, name)
+          .catch(() => false),
       startPasskeySetup: async () =>
         await readSocket()
           .emitWithAck("startPasskeySetup")
@@ -359,6 +368,7 @@ export function useServerConnection(): ServerConnection {
     deviceProfiles,
     linkNews,
     experience,
+    isOpenToNewPlayers,
     finishIntroduction,
     readInviteCode,
     acceptInvite,

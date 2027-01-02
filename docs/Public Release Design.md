@@ -3,6 +3,11 @@
 What Gambit must be before anybody with the link can play it: for adults only, lawful, hard to cheat
 and hard to tamper with. **Proposed on 2 January 2027. Nothing here is built unless it says so.**
 
+**Built on 2 January 2027:** online, the game is shut to new players, by `isOpenToNewPlayers` in
+`src/server/server.ts`. Only somebody already known on the device, or with a passkey, gets in or may use
+it as a game display. When the server cannot tell, nobody gets in. The developer labs' own addresses are
+still open to anybody.
+
 No design can promise that nothing unlawful ever happens. This one aims for two things: every rule has
 a named check, and anything that cannot be checked **fails closed**, so the game stays shut.
 

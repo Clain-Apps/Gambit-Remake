@@ -74,6 +74,35 @@ export type DeviceSummary = {
   lastUsedAt: string;
 };
 
+// Where a passkey is kept, which is what tells a person which of theirs it is.
+export type PasskeyHome = "phone" | "computer" | "security-key" | "password-manager" | "unknown";
+
+export type AccountPasskey = {
+  id: string;
+  name: string;
+  home: PasskeyHome;
+  // What made it, when the authenticator said.
+  madeBy?: string;
+  // Copied between their devices by a password manager, rather than kept in one place. Undefined when
+  // that was not noted.
+  isSynced?: boolean;
+  added: string;
+  addedFrom?: string;
+  lastUsed?: string;
+  lastUsedOn?: string;
+  here: boolean;
+  // The one that lets them in now: the one they touched, or this device's own.
+  inUse: boolean;
+};
+
+export type AccountDevice = {
+  id: string;
+  name: string;
+  kind: "phone" | "computer" | "unknown";
+  lastUsed: string;
+  isThisOne: boolean;
+};
+
 // Each that takes an answer is given null, or false, when it could not be done.
 export type AccountDetails = {
   // The id of their record.
@@ -82,8 +111,9 @@ export type AccountDetails = {
   deviceId: string;
   // They have touched a passkey on this connection, so changes need no other.
   hasShownPasskey: boolean;
-  // inUse marks the one that lets them in now: the one they touched, or this device's own.
-  keys: { id: string; name: string; added: string; here: boolean; inUse: boolean }[];
+  keys: AccountPasskey[];
+  // Every browser that may play as them without a passkey.
+  devices: AccountDevice[];
   data: { kind: string; label: string; value: string }[];
 };
 export type MessagesToAccounts = {
@@ -93,6 +123,8 @@ export type MessagesToAccounts = {
     answer: (details: AccountDetails | null) => void,
   ) => void;
   removeAccountItem: (kind: string, id: string, answer: (removed: boolean) => void) => void;
+  // The name they know it by, such as "Work laptop".
+  renamePasskey: (id: string, name: string, answer: (isRenamed: boolean) => void) => void;
 
   startPasskeySetup: (
     onAnswer: (options: PublicKeyCredentialCreationOptionsJSON | null) => void,
@@ -131,6 +163,7 @@ export type MessagesFromAccounts = {
   profileStatusUpdated: (profileStatus: ProfileStatus) => void;
   adminStatusUpdated: (isAdmin: boolean) => void;
   experienceUpdated: (experience: PlayerExperience) => void;
+  openToNewPlayersUpdated: (isOpenToNewPlayers: boolean) => void;
   deviceProfilesUpdated: (profiles: PlayerProfile[]) => void;
   // The name they gave means somebody else on this device, so they connect again as that player.
   playerSwitched: (playerName: string) => void;

@@ -43,6 +43,8 @@ export function startServer(): void {
   const connectedPlayers = createConnectedPlayers();
   // While developing there is no saved profile to sign in with.
   const isLabOpenToAll = process.env.NODE_ENV !== "production";
+  // Shut to new players until their age can be checked: "docs/Public Release Design.md".
+  const isOpenToNewPlayers = process.env.NODE_ENV !== "production";
   const journeyRecords = createDatabaseJourneyRecords();
   keepDeletingOldVisits(journeyRecords);
   // How to note a step for somebody who is connected, for what a whole game does.
@@ -74,8 +76,19 @@ export function startServer(): void {
 
     // A display is not a client: it never gets as far as the messages that players can send.
     if (socket.handshake.auth.isGameDisplay === true) {
-      socket.emit("serverIdentified", serverStartId);
-      handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames);
+      // A display shows fights and bets, so it too needs somebody already known on the device.
+      const isAllowed = mayShowGames(fingerprintBrowserKey(socket.handshake.auth)).then(
+        (mayShow) => {
+          if (!socket.connected) return;
+          if (!mayShow) {
+            socket.disconnect(true);
+            return;
+          }
+          socket.emit("serverIdentified", serverStartId);
+          handleDisplayMessages(socket, clientSockets, matchmakingLobby, activeGames);
+        },
+      );
+      socket.use((_message, next) => void isAllowed.then(() => next()));
       return;
     }
 
@@ -111,6 +124,7 @@ export function startServer(): void {
       resumeLobby:
         socket.handshake.auth.isReconnecting === true && socket.handshake.auth.resumeLobby === true,
       isPlaying: (playerId) => activeGames.findGameView(playerId) !== undefined,
+      isOpenToNewPlayers,
     }).then((identification) => {
       if (!socket.connected) return;
       const { playerId, profileStatus, deviceProfiles, canEnter, experience } = identification;
@@ -151,6 +165,8 @@ export function startServer(): void {
       // Only for what their page says. The lab checks a passkey for itself.
       socket.emit("adminStatusUpdated", isAdminPlayer(playerId));
       socket.emit("experienceUpdated", experience);
+      // Before who plays here, so that a page never offers what it is about to take away.
+      socket.emit("openToNewPlayersUpdated", isOpenToNewPlayers);
       socket.emit(
         "deviceProfilesUpdated",
         deviceProfiles.map(({ name, manager, playerId: id }) => ({
@@ -165,6 +181,7 @@ export function startServer(): void {
         identification,
         deviceFingerprint,
         socket.handshake,
+        isOpenToNewPlayers,
       );
       const stopListing = connectedPlayers.add({
         playerId,
@@ -218,6 +235,17 @@ export function startServer(): void {
     // Whatever the client sends before then waits, rather than finding nothing listening for it.
     socket.use((_message, next) => void isIdentified.then(() => next()));
   });
+
+  async function mayShowGames(deviceFingerprint: string | undefined): Promise<boolean> {
+    if (isOpenToNewPlayers) return true;
+    if (deviceFingerprint === undefined || playerRecords === undefined) return false;
+    try {
+      return (await playerRecords.listDeviceProfiles(deviceFingerprint)).length > 0;
+    } catch (error: unknown) {
+      console.error("Could not check a game display.", error);
+      return false;
+    }
+  }
 }
 
 function readClientSockets(): ClientSockets {

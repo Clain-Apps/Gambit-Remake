@@ -19,6 +19,8 @@ const secondsToReconnect = 5;
 export type LobbyAccount = {
   // False when that name means somebody else on this device.
   isThisPlayer(playerName: string): Promise<boolean>;
+  // False when new players are not being taken and this name is nobody known on this device.
+  mayEnterAs(playerName: string): Promise<boolean>;
   // Whether somebody on other devices has saved a profile under that name.
   isSavedElsewhere(playerName: string): Promise<boolean>;
   savedManager(): ManagerPortrait | undefined;
@@ -69,6 +71,7 @@ export function handleLobbyMessages(
 
   async function answerEntry(name: string, isSomeoneElse: boolean): Promise<EntryOutcome> {
     if (!isSomeoneElse && (await account.isSavedElsewhere(name))) return "is-this-you";
+    if (!(await account.mayEnterAs(name))) return "closed";
     if (await account.isThisPlayer(name)) {
       enterLobby(name);
       recordStep("named");

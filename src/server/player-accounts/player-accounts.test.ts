@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
+import { fingerprintBrowserKey } from "@/server/client-communications/fingerprint-browser-key";
 import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
 import { handleAccountMessages } from "./handle-account-messages";
 import { identifyPlayer } from "./identify-player";
@@ -11,6 +12,8 @@ import type { PlayerRecords } from "./player-records";
 const site = { origin: "https://gambit.example", domain: "gambit.example" };
 const home = "203.0.113.7";
 const admins = new Set<string>();
+// Every page open anywhere, as the server sees them.
+const openSockets = new Map<string, { handshake: { auth: object }; disconnect(): void }>();
 
 // A person playing on a device: identified as they would be, and written down as they enter the lobby.
 async function play(playerRecords: PlayerRecords, device: string, name: string, address = home) {
@@ -32,7 +35,7 @@ async function play(playerRecords: PlayerRecords, device: string, name: string, 
   };
   handleAccountMessages(
     socket as unknown as ClientSocket,
-    { to: () => ({ emit }) } as unknown as ClientSockets,
+    { to: () => ({ emit }), sockets: { sockets: openSockets } } as unknown as ClientSockets,
     account,
     playerRecords,
     () => {},
@@ -120,6 +123,39 @@ describe("people and devices", () => {
       playerId: "phone",
       profileStatus: "unavailable",
       canEnter: true,
+    });
+  });
+});
+
+describe("while shut to new players", () => {
+  async function visit(records: PlayerRecords | undefined, device: string, playerName: string) {
+    const details = { playerName, hasChosenName: true, resumeLobby: true };
+    const identification = await identifyPlayer(records, device, {
+      ...details,
+      isOpenToNewPlayers: false,
+    });
+    const connection = { headers: {}, address: home };
+    const account = createPlayerAccount(records, identification, device, connection, false);
+    return { canResume: identification.canEnter, mayEnter: await account.mayEnterAs(playerName) };
+  }
+
+  it("lets in whoever is known on the device, and nobody else", async () => {
+    const records = createPlayerRecordsForTests();
+    await play(records, "phone", "Frank");
+
+    await expect(visit(records, "phone", "frank")).resolves.toEqual({
+      canResume: true,
+      mayEnter: true,
+    });
+    const shut = { canResume: false, mayEnter: false };
+    await expect(visit(records, "phone", "Somebody new")).resolves.toEqual(shut);
+    await expect(visit(records, "computer", "Frank")).resolves.toEqual(shut);
+  });
+
+  it("lets nobody in when it cannot tell who is known", async () => {
+    await expect(visit(undefined, "phone", "Frank")).resolves.toEqual({
+      canResume: false,
+      mayEnter: false,
     });
   });
 });
@@ -261,6 +297,66 @@ describe("passkeys", () => {
     expect(await onComputer.ask("readAccount", null)).toBeNull();
     expect(await onComputer.ask("startPasskeySetup")).toBeNull();
   });
+  async function touchPasskey(
+    page: Awaited<ReturnType<typeof play>>,
+    passkey: ReturnType<typeof createPasskeyDeviceForTests>,
+  ) {
+    const { challenge } = await page.ask<{ challenge: string }>("startPasskeySignIn");
+    return await page.ask<{ keys: { id: string; name: string }[]; devices: { id: string }[] }>(
+      "readAccount",
+      passkey.signIn(challenge),
+    );
+  }
+
+  it("lets a player name their passkeys, after a touch", async () => {
+    const { records, passkey } = await createSavedFrank();
+    const returning = await play(records, "phone", "Frank");
+    const [{ credentialId }] = await records.listPasskeys(returning.playerId);
+    expect(await returning.ask("renamePasskey", credentialId, "Work laptop")).toBe(false);
+
+    await touchPasskey(returning, passkey);
+    expect(await returning.ask("renamePasskey", credentialId, "Work laptop")).toBe(true);
+    await expect(returning.ask("readAccount", null)).resolves.toMatchObject({
+      keys: [{ name: "Work laptop" }],
+    });
+  });
+
+  it("makes a forgotten browser a stranger, even the one the profile began on", async () => {
+    const { records, passkey, onPhone } = await createSavedFrank();
+    await records.linkDevice("computer", onPhone.playerId);
+    const onComputer = await play(records, "computer", "Frank");
+    expect(await onComputer.ask("removeAccountItem", "device", "phone")).toBe(false);
+
+    const details = await touchPasskey(onComputer, passkey);
+    expect(details.devices.map(({ id }) => id).toSorted()).toEqual(["computer", "phone"]);
+    // Not the one in their hand.
+    expect(await onComputer.ask("removeAccountItem", "device", "computer")).toBe(false);
+    expect(await onComputer.ask("removeAccountItem", "device", "phone")).toBe(true);
+
+    await expect(listNames(records, "phone")).resolves.toEqual([]);
+    const stranger = await play(records, "phone", "Frank");
+    expect(stranger.playerId).not.toBe(onPhone.playerId);
+    await expect(stranger.account.isThisPlayer("Frank")).resolves.toBe(true);
+    await expect(stranger.ask("readAccount", null)).resolves.not.toMatchObject({
+      profileId: onPhone.playerId,
+    });
+  });
+
+  it("closes a page left open on a forgotten browser, and no other", async () => {
+    const { records, passkey, onPhone } = await createSavedFrank();
+    const soldComputer = fingerprintBrowserKey({ secretKey: "sold" })!;
+    await records.linkDevice(soldComputer, onPhone.playerId);
+    const sold = { handshake: { auth: { secretKey: "sold" } }, disconnect: vi.fn() };
+    const other = { handshake: { auth: { secretKey: "other" } }, disconnect: vi.fn() };
+    openSockets.set("sold", sold).set("other", other);
+
+    await touchPasskey(onPhone, passkey);
+    expect(await onPhone.ask("removeAccountItem", "device", soldComputer)).toBe(true);
+    expect(sold.disconnect).toHaveBeenCalled();
+    expect(other.disconnect).not.toHaveBeenCalled();
+    openSockets.clear();
+  });
+
   it("refuses a second platform passkey for this browser", async () => {
     const { onPhone } = await createSavedFrank();
     const { challenge } = await onPhone.ask<{ challenge: string }>("startPasskeySetup");

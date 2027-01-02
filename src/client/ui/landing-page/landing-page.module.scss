@@ -384,3 +384,32 @@
     text-decoration: underline;
   }
 }
+
+.shut {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background: rgb(3 7 12 / 0.85);
+  color: white;
+  text-align: center;
+
+  svg {
+    width: 2.5rem;
+    fill: none;
+    stroke: #68dcff;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}

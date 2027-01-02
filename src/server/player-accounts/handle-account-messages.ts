@@ -1,11 +1,13 @@
 import { randomUUID, randomInt } from "node:crypto";
-import { describePasskey } from "./describe-passkey";
+import { describeOwnPasskey, describePasskey } from "./describe-passkey";
 import type { KeptPasskey } from "./player-records";
 
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { ClientSocket, ClientSockets } from "@/server/client-communications/client-socket";
 import type { LinkNews } from "@/shared-types/player-accounts/account-messages";
-import { describeDeviceKind } from "./describe-device";
+import { describeDevice, describeDeviceKind, readDeviceShape } from "./describe-device";
+import { fingerprintBrowserKey } from "@/server/client-communications/fingerprint-browser-key";
+import { readText } from "@/server/client-communications/read-text";
 import { findLikelyMatch } from "./likely-match";
 import {
   checkNewPasskey,
@@ -78,23 +80,32 @@ export function handleAccountMessages(
         deviceId: deviceFingerprint,
         hasShownPasskey,
         keys: keys.map((key) => ({
-          id: key.credentialId,
-          name:
-            key.label && key.label !== "Passkey"
-              ? key.label
-              : describePasskey(key).madeBy === "Passkey"
-                ? key.transports.includes("hybrid") && key.attachment === "cross-platform"
-                  ? "Phone"
-                  : key.attachment === "cross-platform"
-                    ? "Security key"
-                    : "Device passkey"
-                : describePasskey(key).madeBy,
-          added: key.createdAt?.toISOString() ?? "",
+          ...describeOwnPasskey(key),
           here: isHere(key),
           inUse: key === keyInUse,
         })),
+        devices: await listDevices(),
         data: await playerRecords.storedData(playerId),
       };
+    });
+  });
+  async function listDevices() {
+    const record = await playerRecords.readPlayerRecord(playerId);
+    return (record?.devices ?? [])
+      .toSorted((first, second) => second.lastUsedAt.getTime() - first.lastUsedAt.getTime())
+      .map((device) => ({
+        id: device.deviceFingerprint,
+        name: describeDevice(device.device),
+        kind: readDeviceShape(device.device),
+        lastUsed: device.lastUsedAt.toISOString(),
+        isThisOne: device.deviceFingerprint === deviceFingerprint,
+      }));
+  }
+  socket.on("renamePasskey", (id, value, onAnswer) => {
+    void answer(onAnswer, false, async () => {
+      const name = readText(value, 40);
+      if (typeof id !== "string" || name === undefined || !(await hasAccess())) return false;
+      return playerRecords.renamePasskey(playerId, id, name);
     });
   });
   socket.on("removeAccountItem", (kind, id, onAnswer) => {
@@ -102,10 +113,21 @@ export function handleAccountMessages(
       if (typeof kind !== "string" || typeof id !== "string") return false;
       const keys = await playerRecords.listPasskeys(playerId);
       if (keys.length && !(await hasAccess())) return false;
-      if (!keys.length && kind === "key") return false;
-      return playerRecords.removeItem(playerId, kind, id);
+      if (!keys.length && (kind === "key" || kind === "device")) return false;
+      // The device in their hand is the one they cannot be told to forget.
+      if (kind === "device" && id === deviceFingerprint) return false;
+      const isRemoved = await playerRecords.removeItem(playerId, kind, id);
+      if (isRemoved && kind === "device") disconnectBrowser(id);
+      return isRemoved;
     });
   });
+  // A page left open there would otherwise go on as them, and link itself to them again.
+  function disconnectBrowser(forgottenFingerprint: string): void {
+    for (const other of clientSockets.sockets.sockets.values()) {
+      if (fingerprintBrowserKey(other.handshake.auth) === forgottenFingerprint)
+        other.disconnect(true);
+    }
+  }
   function tellPlayerOfNews(otherPlayerId: string): void {
     clientSockets.to(otherPlayerId).emit("linkNewsChanged");
   }

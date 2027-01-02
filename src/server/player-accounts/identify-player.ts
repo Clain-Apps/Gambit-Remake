@@ -29,19 +29,22 @@ export async function identifyPlayer(
     hasChosenName = false,
     resumeLobby = false,
     isPlaying = () => false,
+    isOpenToNewPlayers = true,
   }: {
     playerName?: string;
     hasChosenName?: boolean;
     resumeLobby?: boolean;
     // Whether somebody is in a running game, which they must not be moved out of.
     isPlaying?(playerId: string): boolean;
+    // When it is not, only a player already known on this device gets in.
+    isOpenToNewPlayers?: boolean;
   } = {},
 ): Promise<Identification> {
   const withoutRecords: Identification = {
     playerId: deviceFingerprint,
     profileStatus: "unavailable",
     deviceProfiles: [],
-    canEnter: resumeLobby && playerName !== undefined,
+    canEnter: isOpenToNewPlayers && resumeLobby && playerName !== undefined,
     // Nobody can be told apart from a newcomer, so nobody is made to sit through the introduction.
     experience: { isIntroduced: true, gamesFinished: 0 },
   };
@@ -50,7 +53,12 @@ export async function identifyPlayer(
   try {
     await applyConfirmedLinks(playerRecords, deviceFingerprint, isPlaying);
     const deviceProfiles = await playerRecords.listDeviceProfiles(deviceFingerprint);
-    const playerId = choosePlayerId(deviceProfiles, deviceFingerprint, playerName);
+    const playerId = await findPlayerIdOnDevice(
+      playerRecords,
+      deviceProfiles,
+      deviceFingerprint,
+      playerName,
+    );
     const profile = deviceProfiles.find((other) => other.playerId === playerId);
     return {
       playerId,
@@ -58,6 +66,7 @@ export async function identifyPlayer(
       deviceProfiles,
       canEnter:
         resumeLobby &&
+        (isOpenToNewPlayers || profile !== undefined) &&
         playerName !== undefined &&
         (hasChosenName || deviceProfiles.length <= 1 || isPlaying(playerId)),
       savedManager: profile?.manager,
@@ -68,6 +77,20 @@ export async function identifyPlayer(
     console.error("Could not look up a player.", error);
     return withoutRecords;
   }
+}
+
+// A record the device is not linked to belongs to somebody it was told to forget. Whoever is on it now is
+// a stranger, including on the first device, which would otherwise share its id with that record.
+export async function findPlayerIdOnDevice(
+  playerRecords: PlayerRecords,
+  deviceProfiles: DeviceProfile[],
+  deviceFingerprint: string,
+  playerName: string | undefined,
+): Promise<string> {
+  const playerId = choosePlayerId(deviceProfiles, deviceFingerprint, playerName);
+  if (deviceProfiles.some((profile) => profile.playerId === playerId)) return playerId;
+  if ((await playerRecords.findPlayer(playerId)) === undefined) return playerId;
+  return derivePlayerId(deviceFingerprint, `forgotten:${normalizePlayerName(playerName ?? "")}`);
 }
 
 // The player this name means on this device.

@@ -1,5 +1,9 @@
-import type { PasskeySummary } from "@/shared-types/player-accounts/account-messages";
-import { describeDevice } from "./describe-device";
+import type {
+  AccountPasskey,
+  PasskeyHome,
+  PasskeySummary,
+} from "@/shared-types/player-accounts/account-messages";
+import { describeDevice, readDeviceShape } from "./describe-device";
 import type { KeptPasskey } from "./player-records";
 
 // The common authenticators, from the list at github.com/passkeydeveloper/passkey-authenticator-aaguids.
@@ -53,5 +57,42 @@ export function describePasskey(passkey: KeptPasskey): PasskeySummary {
     }
     const isSecurityKey = transports.some((transport) => ["usb", "nfc", "ble"].includes(transport));
     return isSecurityKey ? "Security key" : "Passkey";
+  }
+}
+
+const homeNames: Record<PasskeyHome, string> = {
+  phone: "Phone passkey",
+  computer: "Computer passkey",
+  "security-key": "Security key",
+  "password-manager": "Synced passkey",
+  unknown: "Passkey",
+};
+
+// As the player is shown it among their own: where it is kept, and a name they can tell it by.
+export function describeOwnPasskey(passkey: KeptPasskey): Omit<AccountPasskey, "here" | "inUse"> {
+  const summary = describePasskey(passkey);
+  const home = readHome();
+  const isGeneric = (name: string) =>
+    ["Passkey", "Security key"].includes(name) || name.startsWith("Authenticator model");
+  return {
+    id: passkey.credentialId,
+    name: passkey.label && !isGeneric(passkey.label) ? passkey.label : homeNames[home],
+    home,
+    madeBy: isGeneric(summary.madeBy) ? undefined : summary.madeBy,
+    isSynced: passkey.isBackedUp,
+    added: summary.createdAt,
+    addedFrom: summary.createdOn,
+    lastUsed: summary.lastUsedAt,
+    lastUsedOn: summary.lastUsedOn,
+  };
+
+  function readHome(): PasskeyHome {
+    const { transports, attachment } = passkey;
+    if (passkey.isSyncable) return "password-manager";
+    if (attachment === "platform" || (!attachment && transports.includes("internal")))
+      return readDeviceShape(passkey.createdOnDevice);
+    if (transports.some((transport) => ["usb", "nfc", "ble"].includes(transport)))
+      return "security-key";
+    return transports.includes("hybrid") ? "phone" : "unknown";
   }
 }

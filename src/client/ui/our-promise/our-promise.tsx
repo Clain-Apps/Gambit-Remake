@@ -65,9 +65,10 @@ export function OurPromise() {
 
       <h2>Shared devices</h2>
       <p>
-        A device that holds your passkey, or that you have played on, is trusted to show your
-        profile. Anybody using it can see what is there. They cannot add or remove a passkey, or
-        delete your profile, without your face, fingerprint or device PIN.
+        A browser you have played on remembers you, so anybody using it can play as you. If it also
+        holds your passkey, they can see your profile. They cannot add, rename or remove a passkey,
+        or delete your profile, without your face, fingerprint or device PIN. Your profile lists
+        every such browser, and can forget any of them.
       </p>
 
       <h2>Where we are now</h2>

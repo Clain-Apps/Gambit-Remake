@@ -172,7 +172,18 @@ export function createPlayerRecordsForTests(): PlayerRecords {
     async storedData() {
       return [];
     },
+    async renamePasskey(playerId, credentialId, label) {
+      const passkey = passkeys.get(credentialId);
+      if (passkey?.playerId !== playerId) return false;
+      passkeys.set(credentialId, { ...passkey, label });
+      return true;
+    },
     async removeItem(playerId, kind, id) {
+      if (kind === "device") {
+        const before = uses.length;
+        uses = uses.filter((use) => use.playerId !== playerId || use.deviceFingerprint !== id);
+        return uses.length < before;
+      }
       if (
         kind !== "key" ||
         passkeys.get(id)?.playerId !== playerId ||

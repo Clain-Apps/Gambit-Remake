@@ -275,6 +275,11 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
             },
             { isolationLevel: "Serializable" },
           );
+        case "device":
+          return (
+            (await db.devicePlayer.deleteMany({ where: { playerId, deviceFingerprint: id } }))
+              .count === 1
+          );
         case "visits":
           await db.visit.deleteMany({ where });
           break;
@@ -321,6 +326,14 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
       await getDatabase().passkey.create({
         data: { ...passkey, counter: BigInt(passkey.counter) },
       });
+    },
+
+    async renamePasskey(playerId, credentialId, label) {
+      const renamed = await getDatabase().passkey.updateMany({
+        where: { playerId, credentialId },
+        data: { label },
+      });
+      return renamed.count === 1;
     },
 
     async listPasskeys(playerId) {

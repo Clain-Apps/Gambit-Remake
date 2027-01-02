@@ -26,6 +26,7 @@ export function LandingPage({
   onBecomeGameDisplay,
   accountRequests,
   deviceProfiles,
+  isOpenToNewPlayers,
   inviter,
   hook,
   hasSeenTheGame,
@@ -39,6 +40,8 @@ export function LandingPage({
   accountRequests?: AccountRequests;
   // Everybody who has played on this device.
   deviceProfiles: PlayerProfile[];
+  // Null until the server has said.
+  isOpenToNewPlayers: boolean | null;
   // Whoever sent them the link they followed.
   inviter?: PlayerProfile;
   // What draws in somebody new.
@@ -51,12 +54,21 @@ export function LandingPage({
   const [visiting] = useState(isVisitingPlayer);
   const current = deviceProfiles.find((profile) => profile.isCurrent);
   const choosePlayer = deviceProfiles.length > 0;
+  // A stranger is offered nothing to play or watch until new players are taken again.
+  const isKnownHere = choosePlayer;
+  const isShut = !isKnownHere && isOpenToNewPlayers === false;
+  const isUnsure = !isKnownHere && isOpenToNewPlayers === null;
 
-  const [progress, setProgress] = useState<"waiting" | "entering" | "failed">("waiting");
+  const [progress, setProgress] = useState<"waiting" | "entering" | "closed" | "failed">("waiting");
   const isEntering = progress === "entering";
   const [hasPlayedBefore, setHasPlayedBefore] = useState(false);
   const showsGameFirst =
-    !choosePlayer && !visiting && !inviter && !hasSeenTheGame && !hasPlayedBefore;
+    !choosePlayer &&
+    !visiting &&
+    !inviter &&
+    !hasSeenTheGame &&
+    !hasPlayedBefore &&
+    isOpenToNewPlayers === true;
   // The name they gave, when somebody has saved a profile under it.
   const [savedName, setSavedName] = useState<string | null>(null);
 
@@ -75,7 +87,7 @@ export function LandingPage({
     // A browser without passkeys cannot answer the question, so it is not asked.
     const outcome = await onEnterLobby(playerName, isNotThem || !browserSupportsWebAuthn());
     if (outcome === "is-this-you") setSavedName(playerName);
-    setProgress(outcome === "refused" ? "failed" : "waiting");
+    setProgress(outcome === "refused" ? "failed" : outcome === "closed" ? "closed" : "waiting");
   }
 
   return (
@@ -86,7 +98,7 @@ export function LandingPage({
         <div className={styles.setup}>
           <GambitLogo />
 
-          {inviter !== undefined && (
+          {inviter !== undefined && !isShut && (
             <div className={styles.inviter}>
               <Portrait
                 portrait={inviter.manager ?? null}
@@ -105,6 +117,28 @@ export function LandingPage({
           )}
 
           <div className={styles.wayIn}>
+            {isShut && savedName === null && (
+              <section className={styles.shut} aria-labelledby="not-open">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="11" rx="3" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+                </svg>
+                <h2 id="not-open">Not open to new players yet</h2>
+                <p>Gambit is for adults, and stays shut until it can check that properly.</p>
+                {accountRequests && (
+                  <>
+                    <p>Played before? Your passkey lets you in.</p>
+                    <RestoreProfileButton
+                      accountRequests={accountRequests}
+                      className={`${styles.mainButton} ${styles.wideButton}`}
+                      problemClassName={styles.problem}
+                    >
+                      Sign in with a passkey
+                    </RestoreProfileButton>
+                  </>
+                )}
+              </section>
+            )}
             {savedName !== null && accountRequests && (
               <IsThisYou
                 playerName={savedName}
@@ -143,7 +177,7 @@ export function LandingPage({
                 visiting={visiting}
               />
             )}
-            {savedName === null && !showsGameFirst && !choosePlayer && (
+            {savedName === null && !showsGameFirst && !choosePlayer && !isShut && !isUnsure && (
               <NameForm
                 label={
                   visiting
@@ -160,6 +194,8 @@ export function LandingPage({
             {savedName === null &&
               !choosePlayer &&
               !showsGameFirst &&
+              !isShut &&
+              !isUnsure &&
               !hasSeenTheGame &&
               accountRequests && (
                 <RestoreProfileButton
@@ -173,18 +209,21 @@ export function LandingPage({
               )}
           </div>
 
-          <button type="button" className={styles.watch} onClick={onBecomeGameDisplay}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="4" width="20" height="14" rx="2" />
-              <path d="M8 21h8M12 18v3" />
-            </svg>
-            <span>
-              Use as game display<small>Watch a game from the lobby</small>
-            </span>
-            <span aria-hidden="true">&rsaquo;</span>
-          </button>
+          {!isShut && !isUnsure && (
+            <button type="button" className={styles.watch} onClick={onBecomeGameDisplay}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 18v3" />
+              </svg>
+              <span>
+                Use as game display<small>Watch a game from the lobby</small>
+              </span>
+              <span aria-hidden="true">&rsaquo;</span>
+            </button>
+          )}
           <p role="status" className={styles.problem}>
             {progress === "failed" && "Gambit did not answer. Try again."}
+            {progress === "closed" && "Gambit isn’t taking new players yet."}
             {progress !== "failed" && !isConnected && "Reconnecting…"}
             {isEntering && isConnected && "Entering…"}
           </p>
@@ -195,7 +234,7 @@ export function LandingPage({
         </div>
       </div>
 
-      <DevLabsLink />
+      {!isShut && !isUnsure && <DevLabsLink />}
     </div>
   );
 }

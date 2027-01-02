@@ -67,6 +67,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
     deviceProfiles,
     linkNews,
     experience,
+    isOpenToNewPlayers,
     finishIntroduction,
     readInviteCode,
     acceptInvite,
@@ -275,6 +276,7 @@ function PlayerScreens({ invitation }: { invitation?: Invitation }) {
             }}
             onBecomeGameDisplay={becomeGameDisplay}
             deviceProfiles={deviceProfiles}
+            isOpenToNewPlayers={isOpenToNewPlayers}
             inviter={invitation?.inviter}
             hook={readVisit().hook ?? hookNames[0]}
             hasSeenTheGame={firstLook === "done"}
