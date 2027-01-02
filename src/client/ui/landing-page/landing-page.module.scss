@@ -369,3 +369,18 @@
     padding-bottom: 76px;
   }
 }
+
+.terms {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgb(3 7 12 / 0.85);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

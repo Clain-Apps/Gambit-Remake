@@ -12,6 +12,7 @@ export function OurPromise() {
         for it.
       </p>
       <ul>
+        <li>Gambit is for adults. Do not play if you are under 18.</li>
         <li>You can play without an account, and without giving us anything but a name.</li>
         <li>We ask for something only when you want what it makes possible.</li>
         <li>We never sell or share what we know about you, and there is no advertising.</li>
@@ -53,13 +54,20 @@ export function OurPromise() {
 
       <h2>Your choices</h2>
       <p>
-        In the lobby, press the round icon at the side and open “Your privacy”. There you can stop
-        us noting how you play, or delete everything. A saved profile asks for your face or
-        fingerprint first, so that nobody else can delete it.
+        At the top of the screen, press “User profile &amp; settings” and open “Saved data &amp;
+        privacy”. There you can stop us noting how you play, or delete everything. A saved profile
+        asks for your face or fingerprint first, so that nobody else can delete it.
       </p>
       <p>
         Deleted records can stay in our backups until those are replaced. We only use backups to
         repair the game.
+      </p>
+
+      <h2>Shared devices</h2>
+      <p>
+        A device that holds your passkey, or that you have played on, is trusted to show your
+        profile. Anybody using it can see what is there. They cannot add or remove a passkey, or
+        delete your profile, without your face, fingerprint or device PIN.
       </p>
 
       <h2>Where we are now</h2>

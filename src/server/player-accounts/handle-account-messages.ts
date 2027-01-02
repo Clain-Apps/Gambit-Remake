@@ -244,8 +244,8 @@ export function handleAccountMessages(
     return await readPasskeyOwner(playerRecords, site, challenge, response, usedFrom);
   }
 
-  // Whoever borrows an admin's unlocked device must not be able to add a passkey of their own, so an
-  // admin who already has one shows it first.
+  // Whoever borrows a trusted device must not be able to add a way in of their own, so a profile that
+  // has a passkey shows one first.
   async function needsProofToAddPasskey(): Promise<boolean> {
     if (await hasAccess()) return false;
     return (await playerRecords.listPasskeys(playerId)).length > 0;
@@ -298,8 +298,8 @@ export function handleAccountMessages(
     return { name: verified.name, manager: verified.manager };
   }
 
-  // Never an admin: a yes would add this device, and any passkey made on it, to their profile. An
-  // admin joins a device by signing in on it with a passkey.
+  // Never somebody with a passkey: a yes needs no touch, and would add this device to their profile.
+  // They join a device by signing in on it with that passkey. Never an admin either.
   async function findMatchToAsk() {
     const match = await findLikelyMatch(
       playerRecords,
@@ -307,7 +307,7 @@ export function handleAccountMessages(
       deviceFingerprint,
       account.ipAddress,
     );
-    return match !== undefined && isAdmin(match.playerId) ? undefined : match;
+    return match && (match.hasPasskey || isAdmin(match.playerId)) ? undefined : match;
   }
 
   socket.on("readLinkNews", (onAnswer) => {
@@ -348,6 +348,8 @@ export function handleAccountMessages(
       const request = await playerRecords.findLinkRequestTo(playerId);
       // Only the player who was asked can answer.
       if (request === undefined || request.id !== requestId) return;
+      // They may have saved their profile since they were asked, and a yes then takes their passkey.
+      if (isSame === true && (await needsProofToAddPasskey())) return;
       await playerRecords.answerLinkRequest(request.id, isSame === true ? "same" : "different");
       tellPlayerOfNews(request.fromPlayerId);
       tellPlayerOfNews(playerId);

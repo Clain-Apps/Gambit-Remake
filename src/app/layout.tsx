@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: "Manage fighters, place bets, and outwit rival managers.",
   title: "Gambit",
   applicationName: "Gambit",
+  // A private test for invited adults is not something to be found by searching.
+  robots: { index: false, follow: false },
   // Opened from an iPhone's home screen, the game runs without the browser around it.
   appleWebApp: { capable: true, title: "Gambit", statusBarStyle: "black-translucent" },
   other: { "apple-mobile-web-app-capable": "yes" },

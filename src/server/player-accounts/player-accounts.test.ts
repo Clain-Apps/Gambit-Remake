@@ -161,6 +161,24 @@ describe("joining a second device", () => {
     }
   });
 
+  it("never asks to join a profile that has a passkey, which is signed in to instead", async () => {
+    const records = createPlayerRecordsForTests();
+    const onPhone = await play(records, "phone", "Frank");
+    await records.addPasskey({
+      credentialId: "frank-key",
+      playerId: onPhone.playerId,
+      publicKey: new Uint8Array(),
+      counter: 0,
+      transports: [],
+    });
+    const onComputer = await play(records, "computer", "frank", "203.0.113.90");
+
+    await expect(onComputer.ask<LinkNews>("readLinkNews")).resolves.toMatchObject({
+      suggestedName: null,
+    });
+    await expect(onComputer.ask("askToLink")).resolves.toBeNull();
+  });
+
   it("makes the two one player once the other device says so", async () => {
     const { records, onPhone, onComputer } = await createFrankOnTwoDevices();
     const code = await onComputer.ask<string>("askToLink");

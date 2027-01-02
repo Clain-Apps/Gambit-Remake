@@ -1,4 +1,5 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import Link from "next/link";
 import { useState } from "react";
 import type { AccountRequests } from "@/client/server-communications/use-server-connection";
 import { Portrait } from "@/client/ui/in-game/portraits/portrait";
@@ -186,6 +187,10 @@ export function LandingPage({
             {progress === "failed" && "Gambit did not answer. Try again."}
             {progress !== "failed" && !isConnected && "Reconnecting…"}
             {isEntering && isConnected && "Entering…"}
+          </p>
+          <p className={styles.terms}>
+            For adults, 18 and over. Gambit notes how you play so it can get better; you can switch
+            that off in your profile. <Link href="/our-promise">What we keep</Link>
           </p>
         </div>
       </div>

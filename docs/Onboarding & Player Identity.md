@@ -38,6 +38,32 @@ the feature that needs it.
 | Several people on one device | To be themselves       | "Who's playing?"                       |
 | Somebody with no invitation  | To find out what it is | A look at the game before any question |
 
+### The journey for each kind of player
+
+Set on 2 January 2027 from a review of security and the law, which the owner asked to have the last
+word. Nobody types a password, email address or date of birth.
+
+| Who                                | What they do                   | What proves it is them               | What they can change             |
+| ---------------------------------- | ------------------------------ | ------------------------------------ | -------------------------------- |
+| New                                | Reads the 18+ line, gives name | Nothing yet: this browser's key      | Everything about this new record |
+| Back on the same device, not saved | Taps their name                | This browser's key                   | The same, including delete       |
+| Back on a trusted device, saved    | Taps their name                | This browser's key                   | Manager, volume, mode            |
+| The same, changing their security  | Touches their passkey          | Face, fingerprint or device PIN      | Passkeys, stored data, delete    |
+| Saved, on a new device             | "Is that you?", or signs in    | A passkey, which may be on a phone   | As above                         |
+| Not saved, on a new device         | Answers yes on the old device  | The old device and a four-digit code | Joined into the older record     |
+| Several people on one device       | Picks a name                   | Nothing: they trust each other       | Saved profiles keep their locks  |
+| Says no to "Is that you?"          | Plays under the same name      | Nothing: a separate record           | Their own record only            |
+| Game display                       | Chooses a game to watch        | Nothing: it has no profile           | Nothing                          |
+| Admin                              | As a saved player              | A passkey for the connections lab    | The lab only reads               |
+| Under 18                           | Must not play                  | Nothing stops them yet: see below    | Their guardian may ask to delete |
+
+### Before the game is opened to anybody with the link
+
+Betting with made-up money is likely "simulated gambling", which Australia restricts to adults, and
+its online safety codes do not accept somebody saying their own age as a check. The 18+ line on the
+front door is honest, but does not meet that. **Legal check**, and until then the game is for invited
+adults. See [Our Promise to Players](Our%20Promise%20to%20Players.md).
+
 ### Accounts as a Framework module
 
 Other applications need accounts too, so they belong in App-Framework as their own module beside
@@ -97,7 +123,8 @@ before playing.
    "Frank, is that you?" Yes is proved with a passkey. No makes them an anonymous player of the same
    name with a record of their own, kept against this device's key and network. This device is not asked
    about that name again, and they can still save their profile. Several people may share a name.
-5. **A likely match** is the same name seen on the same network, by somebody longer known. The newcomer
+5. **A likely match** is the same name seen on the same network, by somebody longer known who has no
+   passkey (with one, step 4 covers it, and a yes without a touch could be talked out of them). The newcomer
    is asked, behind their name in the bar, "Played as Frank before?". The other device then shows "Is this
    you?" with the same four-digit code. Only a yes there joins the two, and the newcomer's record is
    folded into the older one. A no is remembered, and they are not asked again.

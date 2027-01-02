@@ -122,8 +122,18 @@ can ask for a copy, and there is no address to write to.
 
 ### To settle before stage 2
 
+Checked by search on 2 January 2027, from summaries rather than the official texts. A lawyer has to
+confirm each before it is relied on.
+
 - **Gambling.** Gambit has made-up money and no way to cash it in, but betting is what it is about.
-  Countries rate simulated gambling differently, and some only allow it for adults. **Legal check**
+  Australia's classification rules rate
+  [simulated gambling](https://www.classification.gov.au/classification-ratings/new-classifications-for-gambling-content-video-games)
+  R 18+, and its
+  [online safety codes](https://www.esafety.gov.au/sites/default/files/2026-09/Online-Safety-Codes-and-Standards-Regulatory-Guidance-September2026.pdf),
+  in force since March 2026, ask such a service to check age and do not accept a player's own word.
+  Either check ages through a provider, keep the game invited, or take the betting out. **Legal check**
+- **Consent to record.** In the European Union, noting how somebody plays needs a yes first. Before
+  anybody there is invited, the switch has to start off. **Legal check**
 - **Children.** The game is not for them, but a phone gets handed around. What may be recorded about a
   child, and how they may be persuaded, is limited by law. **Legal check**
 - **Which laws apply** follows where the players are, not where the server is.
