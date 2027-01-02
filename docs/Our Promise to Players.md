@@ -106,7 +106,7 @@ Each stage keeps everything the one before it required.
 | **Who**               | Friends, invited by the owner                        | Anybody with the link                                    | Anybody, and some pay                      |
 | **Recording**         | On, said on the front door, with a switch to stop it | Asked first where the law wants consent. **Legal check** | The same, and looked at again each year    |
 | **Seeing reports**    | Averages only, at an address that is not advertised  | Behind a sign-in                                         | The same, with a record of who looked      |
-| **Seeing one player** | The owner, in a password-protected lab               | Only to fix a fault, and noted                           | On the player's request, and noted         |
+| **Seeing one player** | The owner, in a lab their passkey opens              | Only to fix a fault, and noted                           | On the player's request, and noted         |
 | **Being asked**       | Delete by themselves                                 | Also a copy of what is held, and an address to write to  | Answered within the time the law sets      |
 | **If it leaks**       | The owner tells everybody affected                   | A written plan, rehearsed once. **Legal check**          | The same, and the regulator where required |
 | **Changes**           | Told in person                                       | Shown in the game before they apply                      | The same                                   |
@@ -114,7 +114,8 @@ Each stage keeps everything the one before it required.
 
 The lab is `/player-connections-lab`: who is connected, and each player's name, devices, IP addresses
 and passkeys, to check that people are recognised correctly and to spot one person with two records. It
-changes nothing. Online it stays shut until `PLAYER_LAB_PASSWORD` is set.
+changes nothing. Online it opens only to a passkey of an admin
+(`src/server/player-accounts/admin-players.ts`), who is the owner.
 
 A stage begins only when its whole column is true. Stage 2 is not ready: reports have no sign-in, nobody
 can ask for a copy, and there is no address to write to.

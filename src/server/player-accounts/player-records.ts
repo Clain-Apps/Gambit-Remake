@@ -68,7 +68,8 @@ export type KeptPasskey = SavedPasskey & {
 export type PasskeyUse = {
   counter: number;
   isBackedUp: boolean;
-  deviceFingerprint: string;
+  // Missing when it was used from a page that does not say which browser it is.
+  deviceFingerprint?: string;
   device?: string;
 };
 

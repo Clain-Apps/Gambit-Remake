@@ -14,6 +14,7 @@ import { AddPasskey } from "./add-passkey";
 import { InstallGambit } from "./install-gambit";
 import { JoinOwnProfiles } from "./join-own-profiles";
 import { PrivacyChoices } from "./privacy-choices";
+import { ProveToAddPasskey } from "./prove-to-add-passkey";
 import { ProfileStatusSummary } from "./profile-status-summary";
 import { RestoreProfileButton } from "./restore-profile-button";
 import styles from "./profile-button.module.scss";
@@ -67,6 +68,11 @@ export function ProfileButton({
 
   async function readSummary(): Promise<void> {
     setSummary(await accountRequests.readProfileSummary());
+  }
+
+  async function refresh(): Promise<void> {
+    await readSummary();
+    await prepare();
   }
 
   async function saveProfile(optionsJSON: PublicKeyCredentialCreationOptionsJSON): Promise<void> {
@@ -148,10 +154,14 @@ export function ProfileButton({
       return (
         <>
           <h2 role="status">Profile saved</h2>
-          <AddPasskey
-            options={progress === "saving" ? null : options}
-            onAdd={(chosenOptions) => void saveProfile(chosenOptions)}
-          />
+          {summary?.needsProofToAddPasskey ? (
+            <ProveToAddPasskey accountRequests={accountRequests} onProved={() => void refresh()} />
+          ) : (
+            <AddPasskey
+              options={progress === "saving" ? null : options}
+              onAdd={(chosenOptions) => void saveProfile(chosenOptions)}
+            />
+          )}
           <p role="status">
             {progress === "saved" && "Passkey added."}
             {progress === "already" && "That one already has a passkey for you."}

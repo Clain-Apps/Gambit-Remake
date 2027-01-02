@@ -6,7 +6,6 @@ import { describeDeviceKind } from "./describe-device";
 import { findLikelyMatch } from "./likely-match";
 import {
   checkNewPasskey,
-  checkPasskeySignIn,
   createPasskeySetupOptions,
   createPasskeySignInOptions,
   readSite,
@@ -14,6 +13,7 @@ import {
 import type { PlayerAccount } from "./player-account";
 import { normalizePlayerName } from "./player-name";
 import type { PlayerRecords } from "./player-records";
+import { readPasskeyOwner } from "./read-passkey-owner";
 import { summarizeProfile } from "./summarize-profile";
 
 const noNews: LinkNews = { suggestedName: null, sentCode: null, request: null, isLinked: false };
@@ -27,6 +27,7 @@ export function handleAccountMessages(
   onProfileSaved: () => void,
   // Whether somebody is in a running game, which would lose them if their record went.
   isPlaying: (playerId: string) => boolean,
+  isAdmin: (playerId: string) => boolean,
 ): void {
   const { playerId, deviceFingerprint } = account;
   const site = readSite(socket.handshake.headers);
@@ -56,7 +57,8 @@ export function handleAccountMessages(
     void answer(onAnswer, null, async () => {
       await account.whenRemembered();
       const record = await playerRecords.readPlayerRecord(playerId);
-      return record === undefined ? null : summarizeProfile(record, deviceFingerprint);
+      if (record === undefined) return null;
+      return summarizeProfile(record, deviceFingerprint, await needsProofToAddPasskey());
     });
   });
 
@@ -65,6 +67,7 @@ export function handleAccountMessages(
       await account.whenRemembered();
       const player = await playerRecords.findPlayer(playerId);
       if (site === undefined || player === undefined) return null;
+      if (await needsProofToAddPasskey()) return null;
       const options = await createPasskeySetupOptions(
         site,
         playerId,
@@ -81,6 +84,7 @@ export function handleAccountMessages(
     setupChallenge = undefined;
     void answer(onAnswer, false, async () => {
       if (site === undefined || challenge === undefined) return false;
+      if (await needsProofToAddPasskey()) return false;
       const passkey = await checkNewPasskey(site, challenge, playerId, response);
       if (passkey === undefined) return false;
       await playerRecords.addPasskey({
@@ -139,22 +143,20 @@ export function handleAccountMessages(
     return challenge;
   }
 
-  // The player whose passkey it is, or undefined when it proves nothing.
   async function readWhoSignedIn(
     challenge: string | undefined,
     response: AuthenticationResponseJSON,
   ): Promise<string | undefined> {
     if (site === undefined || challenge === undefined) return undefined;
-    const passkey = await playerRecords.findPasskey(String(response?.id));
-    if (passkey === undefined) return undefined;
-    const use = await checkPasskeySignIn(site, challenge, passkey, response);
-    if (use === undefined) return undefined;
-    await playerRecords.recordPasskeyUse(passkey.credentialId, {
-      ...use,
-      deviceFingerprint,
-      device: account.userAgent,
-    });
-    return passkey.playerId;
+    const usedFrom = { deviceFingerprint, device: account.userAgent };
+    return await readPasskeyOwner(playerRecords, site, challenge, response, usedFrom);
+  }
+
+  // Whoever borrows an admin's unlocked device must not be able to add a passkey of their own, so an
+  // admin who already has one shows it first.
+  async function needsProofToAddPasskey(): Promise<boolean> {
+    if (!isAdmin(playerId) || hasProvedThisProfile) return false;
+    return (await playerRecords.listPasskeys(playerId)).length > 0;
   }
 
   socket.on("deleteProfile", (response, onAnswer) => {
@@ -204,15 +206,24 @@ export function handleAccountMessages(
     return { name: verified.name, manager: verified.manager };
   }
 
+  // Never an admin: a yes would add this device, and any passkey made on it, to their profile. An
+  // admin joins a device by signing in on it with a passkey.
+  async function findMatchToAsk() {
+    const match = await findLikelyMatch(
+      playerRecords,
+      playerId,
+      deviceFingerprint,
+      account.ipAddress,
+    );
+    return match !== undefined && isAdmin(match.playerId) ? undefined : match;
+  }
+
   socket.on("readLinkNews", (onAnswer) => {
     void answer(onAnswer, noNews, async () => {
       await account.whenRemembered();
       const asked = await playerRecords.findLinkRequestTo(playerId);
       const sent = await playerRecords.findLinkRequestFrom(playerId);
-      const match =
-        sent === undefined
-          ? await findLikelyMatch(playerRecords, playerId, deviceFingerprint, account.ipAddress)
-          : undefined;
+      const match = sent === undefined ? await findMatchToAsk() : undefined;
       return {
         suggestedName: match?.name ?? null,
         sentCode: sent !== undefined && sent.answer === undefined ? sent.code : null,
@@ -226,12 +237,7 @@ export function handleAccountMessages(
     void answer(onAnswer, null, async () => {
       if ((await playerRecords.findLinkRequestFrom(playerId)) !== undefined) return null;
       // Found again here, so that a client can never choose whom to ask.
-      const match = await findLikelyMatch(
-        playerRecords,
-        playerId,
-        deviceFingerprint,
-        account.ipAddress,
-      );
+      const match = await findMatchToAsk();
       if (match === undefined) return null;
       const code = String(randomInt(1000, 10000));
       await playerRecords.addLinkRequest({

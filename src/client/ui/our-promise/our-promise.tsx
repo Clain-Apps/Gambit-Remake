@@ -47,8 +47,8 @@ export function OurPromise() {
         can fix it. Reports are about groups of players, and name nobody.
       </p>
       <p>
-        The person who runs Gambit can also see who is connected and each player’s profile, behind a
-        password, to check that players are recognised correctly.
+        The person who runs Gambit can also see who is connected and each player’s profile, behind
+        their passkey, to check that players are recognised correctly.
       </p>
 
       <h2>Your choices</h2>

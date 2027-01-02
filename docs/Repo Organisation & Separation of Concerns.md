@@ -262,12 +262,14 @@ src/
     │   ├── player-account.ts                 # One connection's player: keeping their record up to date
     │   ├── likely-match.ts                   # Who a newcomer might be. player-name.ts compares names
     │   ├── passkeys.ts                       # Making and checking passkeys
+    │   ├── read-passkey-owner.ts             # Whose passkey signed in
+    │   ├── admin-players.ts                  # Who has admin access
     │   ├── describe-device.ts, describe-passkey.ts, summarize-profile.ts # Records in words people read
     │   ├── find-merge-candidates.ts          # Which two records might be one person, for the lab
     │   ├── handle-account-messages.ts        # Saving a profile, getting it back, and joining devices
     │   ├── player-records.ts                 # What is kept. database-player-records.ts keeps it
     │   └── …-for-tests.ts                    # Records in memory, and a stand-in for a phone's passkey
-    ├── player-connections-lab/               # Who is connected (in memory), and the lab's password-protected report
+    ├── player-connections-lab/               # Who is connected (in memory), and the lab's report, for admins only
     ├── player-journey/                       # Writes down the steps players take, deletes old ones, and adds them up into a report
     ├── matchmaking-lobby/
     │   ├── matchmaking-lobby.ts              # Online players, games being created

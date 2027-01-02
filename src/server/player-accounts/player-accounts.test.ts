@@ -10,6 +10,7 @@ import type { PlayerRecords } from "./player-records";
 
 const site = { origin: "https://gambit.example", domain: "gambit.example" };
 const home = "203.0.113.7";
+const admins = new Set<string>();
 
 // A person playing on a device: identified as they would be, and written down as they enter the lobby.
 async function play(playerRecords: PlayerRecords, device: string, name: string, address = home) {
@@ -36,6 +37,7 @@ async function play(playerRecords: PlayerRecords, device: string, name: string, 
     playerRecords,
     () => {},
     () => false,
+    (playerId) => admins.has(playerId),
   );
   function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
     return new Promise((resolve) => handlers.get(message)!(...details, resolve));
@@ -299,5 +301,34 @@ describe("passkeys", () => {
       playerId: onComputer.playerId,
       profileStatus: "saved",
     });
+  });
+});
+
+describe("an admin's profile", () => {
+  it("takes no further passkey until one they have has been shown", async () => {
+    const records = createPlayerRecordsForTests();
+    const admin = await play(records, "computer", "Dana");
+    await records.addPasskey({
+      credentialId: "existing",
+      playerId: admin.playerId,
+      publicKey: new Uint8Array(),
+      counter: 0,
+      transports: [],
+    });
+    admins.add(admin.playerId);
+
+    await expect(admin.ask("startPasskeySetup")).resolves.toBeNull();
+    await expect(admin.ask("readProfileSummary")).resolves.toMatchObject({
+      needsProofToAddPasskey: true,
+    });
+  });
+
+  it("is never offered to a newcomer of the same name on the same network", async () => {
+    const records = createPlayerRecordsForTests();
+    const admin = await play(records, "computer", "Dana");
+    admins.add(admin.playerId);
+    const stranger = await play(records, "phone", "Dana");
+
+    await expect(stranger.ask("askToLink")).resolves.toBeNull();
   });
 });

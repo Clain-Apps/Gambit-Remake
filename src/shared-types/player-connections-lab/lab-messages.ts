@@ -1,3 +1,7 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+} from "@simplewebauthn/browser";
 import type { DeviceSummary, PasskeySummary } from "../player-accounts/account-messages";
 
 // One connected page, as the server holds it now.
@@ -55,10 +59,22 @@ export type ConnectionsReport = {
   mergeRules: MergeRules;
 };
 
-// "locked" for a missing or wrong password, and "closed" where no password has been set up.
+// "locked" until this connection has signed in as an admin.
 export type ConnectionsAnswer =
-  { status: "open"; report: ConnectionsReport } | { status: "locked" | "closed" | "failed" };
+  { status: "open"; report: ConnectionsReport } | { status: "locked" } | { status: "failed" };
+
+// A player who is not an admin is told their own id, which is what would make them one.
+export type LabSignInOutcome =
+  { status: "admin" } | { status: "not-admin"; playerId: string } | { status: "failed" };
 
 export type MessagesToConnectionsLab = {
-  readPlayerConnections: (password: string, onAnswer: (answer: ConnectionsAnswer) => void) => void;
+  // Answered with null where there are no passkeys to check.
+  startLabSignIn: (
+    onAnswer: (options: PublicKeyCredentialRequestOptionsJSON | null) => void,
+  ) => void;
+  finishLabSignIn: (
+    response: AuthenticationResponseJSON,
+    onAnswer: (outcome: LabSignInOutcome) => void,
+  ) => void;
+  readPlayerConnections: (onAnswer: (answer: ConnectionsAnswer) => void) => void;
 };

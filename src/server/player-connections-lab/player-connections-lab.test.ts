@@ -1,26 +1,64 @@
 import { describe, expect, it } from "vitest";
+import type { ClientSocket } from "@/server/client-communications/client-socket";
+import { createPasskeyDeviceForTests } from "@/server/player-accounts/passkey-device-for-tests";
+import { checkNewPasskey } from "@/server/player-accounts/passkeys";
 import { createPlayerRecordsForTests } from "@/server/player-accounts/player-records-for-tests";
 import { buildConnectionsReport } from "./build-connections-report";
-import { createLabPasswordCheck } from "./check-lab-password";
+import { createConnectedPlayers } from "./connected-players";
+import { handleConnectionsLabMessages } from "./handle-connections-lab-messages";
 
-describe("the lab's password", () => {
-  it("keeps the lab shut online when no password is set", () => {
-    expect(createLabPasswordCheck(undefined, true)("anything")).toBe("closed");
+const site = { origin: "https://gambit.example", domain: "gambit.example" };
+
+// A lab page as it is online, and a player who has saved a passkey.
+async function openLab(isAdmin: boolean) {
+  const records = createPlayerRecordsForTests();
+  await records.rememberPlayer("frank", "computer", { name: "Frank" });
+  const phone = createPasskeyDeviceForTests(site);
+  const saved = await checkNewPasskey(site, "setup", "frank", phone.register("setup"));
+  await records.addPasskey(saved!);
+
+  const handlers = new Map<string, (...details: unknown[]) => void>();
+  const socket = {
+    handshake: { headers: { host: "gambit.example" } },
+    on: (message: string, handler: (...details: unknown[]) => void) =>
+      handlers.set(message, handler),
+  };
+  handleConnectionsLabMessages(
+    socket as unknown as ClientSocket,
+    { isOpenToAll: false, isAdmin: () => isAdmin },
+    records,
+    createConnectedPlayers(),
+    () => false,
+  );
+  function ask<Answer>(message: string, ...details: unknown[]): Promise<Answer> {
+    return new Promise((resolve) => handlers.get(message)!(...details, resolve));
+  }
+  async function signIn() {
+    const options = await ask<{ challenge: string }>("startLabSignIn");
+    return await ask("finishLabSignIn", phone.signIn(options.challenge));
+  }
+  return { ask, signIn };
+}
+
+describe("getting into the lab", () => {
+  it("shows nothing to somebody who has not signed in", async () => {
+    const lab = await openLab(true);
+
+    await expect(lab.ask("readPlayerConnections")).resolves.toEqual({ status: "locked" });
   });
 
-  it("opens only for the right password", () => {
-    const check = createLabPasswordCheck("neon-fist", true);
+  it("opens for an admin's passkey", async () => {
+    const lab = await openLab(true);
 
-    expect(check("")).toBe("locked");
-    expect(check("neon")).toBe("locked");
-    expect(check("neon-fist")).toBe("open");
+    await expect(lab.signIn()).resolves.toEqual({ status: "admin" });
+    await expect(lab.ask("readPlayerConnections")).resolves.toMatchObject({ status: "open" });
   });
 
-  it("stops listening after ten wrong guesses, even to the right one", () => {
-    const check = createLabPasswordCheck("neon-fist", true);
-    for (let guess = 0; guess < 10; guess += 1) check("wrong");
+  it("stays shut to anybody else's passkey, and tells them their id", async () => {
+    const lab = await openLab(false);
 
-    expect(check("neon-fist")).toBe("locked");
+    await expect(lab.signIn()).resolves.toEqual({ status: "not-admin", playerId: "frank" });
+    await expect(lab.ask("readPlayerConnections")).resolves.toEqual({ status: "locked" });
   });
 });
 

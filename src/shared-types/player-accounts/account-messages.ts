@@ -41,6 +41,8 @@ export type ProfileSummary = {
   gamesFinished: number;
   passkeys: PasskeySummary[];
   devices: DeviceSummary[];
+  // One of their passkeys has to be shown before another can be added.
+  needsProofToAddPasskey: boolean;
 };
 
 export type PasskeySummary = {

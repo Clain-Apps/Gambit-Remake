@@ -123,7 +123,10 @@ a phone by scanning a code, or on a security key. Two phones signed in to one pa
 passkey. A text message is not a passkey and is not offered: it needs a paid sending service and the
 player's phone number. Nobody can remove a single passkey yet.
 
-The owner's lab, `/player-connections-lab`, lists every player in a table to sort and filter, and
+An admin profile (`player-accounts/admin-players.ts`) has two extra locks: another passkey can be added
+only after showing one it has, and no newcomer is asked whether they are that admin.
+
+The owner's lab, `/player-connections-lab`, which only an admin's passkey opens, lists every player in a table to sort and filter, and
 scores pairs of records that might be one person (`player-accounts/find-merge-candidates.ts`, which
 holds the numbers the lab shows). The score only points them out. It never joins anything.
 

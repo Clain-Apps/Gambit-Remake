@@ -18,11 +18,11 @@ import { handleDisplayMessages, sendGameDisplayView } from "./game-display/handl
 import { handleLabMessages } from "./manager-options-lab/handle-lab-messages";
 import { handleLobbyMessages } from "./matchmaking-lobby/handle-lobby-messages";
 import { createMatchmakingLobby } from "./matchmaking-lobby/matchmaking-lobby";
+import { isAdminPlayer } from "./player-accounts/admin-players";
 import { createDatabasePlayerRecords } from "./player-accounts/database-player-records";
 import { handleAccountMessages } from "./player-accounts/handle-account-messages";
 import { identifyPlayer } from "./player-accounts/identify-player";
 import { createPlayerAccount } from "./player-accounts/player-account";
-import { createLabPasswordCheck } from "./player-connections-lab/check-lab-password";
 import { createConnectedPlayers } from "./player-connections-lab/connected-players";
 import { handleConnectionsLabMessages } from "./player-connections-lab/handle-connections-lab-messages";
 import { createDatabaseJourneyRecords } from "./player-journey/database-journey-records";
@@ -41,10 +41,8 @@ export function startServer(): void {
   const activePages = createActivePages();
   const playerRecords = createDatabasePlayerRecords();
   const connectedPlayers = createConnectedPlayers();
-  const checkLabPassword = createLabPasswordCheck(
-    process.env.PLAYER_LAB_PASSWORD,
-    process.env.NODE_ENV === "production",
-  );
+  // While developing there is no saved profile to sign in with.
+  const isLabOpenToAll = process.env.NODE_ENV !== "production";
   const journeyRecords = createDatabaseJourneyRecords();
   keepDeletingOldVisits(journeyRecords);
   // How to note a step for somebody who is connected, for what a whole game does.
@@ -92,7 +90,7 @@ export function startServer(): void {
       socket.emit("serverIdentified", serverStartId);
       handleConnectionsLabMessages(
         socket,
-        checkLabPassword,
+        { isOpenToAll: isLabOpenToAll, isAdmin: isAdminPlayer },
         playerRecords,
         connectedPlayers,
         (playerId) => activeGames.findGameView(playerId) !== undefined,
@@ -190,6 +188,7 @@ export function startServer(): void {
           playerRecords,
           () => recordStep("profile-saved"),
           (otherPlayerId) => activeGames.findGameView(otherPlayerId) !== undefined,
+          isAdminPlayer,
         );
       }
       handleLobbyMessages(

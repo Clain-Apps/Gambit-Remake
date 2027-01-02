@@ -248,7 +248,7 @@ export function createDatabasePlayerRecords(): PlayerRecords | undefined {
           counter: BigInt(counter),
           isBackedUp,
           lastUsedAt: new Date(),
-          lastUsedFingerprint: deviceFingerprint,
+          lastUsedFingerprint: deviceFingerprint ?? null,
           lastUsedDevice: device,
         },
       });

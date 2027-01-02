@@ -7,9 +7,11 @@ import type { PlayerRecord } from "./player-records";
 export function summarizeProfile(
   record: PlayerRecord,
   thisDeviceFingerprint: string,
+  needsProofToAddPasskey: boolean,
 ): ProfileSummary {
   return {
     name: record.name,
+    needsProofToAddPasskey,
     firstSeenAt: record.firstSeenAt.toISOString(),
     gamesFinished: record.gamesFinished,
     passkeys: record.passkeys.map(describePasskey),

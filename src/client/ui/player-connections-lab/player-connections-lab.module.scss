@@ -24,21 +24,15 @@
     color: var(--gambit-street-grey);
   }
 
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  input,
-  button {
+  > button {
     min-height: 44px;
-  }
-
-  button {
     padding-inline: 1.25rem;
     border: 1.5px solid #62cbff;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 }
 
